@@ -60,19 +60,18 @@ class MaiHoa {
     return r == 0 ? m : r;
   }
 
-  /// Gieo theo giờ/ngày/tháng/năm âm lịch.
-  static GieoKetQua calc(MaiHoaInput input) {
-    final t = input.yearChiIndex + input.month + input.day;
-    final quaiThuong = _mod(t, 8);
-    final haoDong = _mod(t + input.hourChiIndex, 6);
-    final quaiHa = _mod(t + input.hourChiIndex, 8);
-
+  /// Dựng kết quả từ (quái thượng, quái hạ, hào động) — dùng chung cho
+  /// gieo Mai Hoa (theo giờ) và gieo 2 số.
+  static GieoKetQua fromQuai({
+    required int quaiThuong,
+    required int quaiHa,
+    required int haoDong,
+  }) {
     // binary bottom→top: 3 bit hạ (hào 1-3) rồi 3 bit thượng (hào 4-6).
     final bits = <int>[...quaiBits[quaiHa]!, ...quaiBits[quaiThuong]!];
     final bitsBien = [...bits]..[haoDong - 1] = bits[haoDong - 1] == 0 ? 1 : 0;
     final kwGoc = kingWenByBinary[bits.join()]!;
     final kwBien = kingWenByBinary[bitsBien.join()]!;
-
     return GieoKetQua(
       quaiThuong: quaiThuong,
       quaiHa: quaiHa,
@@ -82,5 +81,14 @@ class MaiHoa {
       binaryGoc: List.unmodifiable(bits),
       binaryBien: List.unmodifiable(bitsBien),
     );
+  }
+
+  /// Gieo theo giờ/ngày/tháng/năm âm lịch.
+  static GieoKetQua calc(MaiHoaInput input) {
+    final t = input.yearChiIndex + input.month + input.day;
+    final quaiThuong = _mod(t, 8);
+    final haoDong = _mod(t + input.hourChiIndex, 6);
+    final quaiHa = _mod(t + input.hourChiIndex, 8);
+    return fromQuai(quaiThuong: quaiThuong, quaiHa: quaiHa, haoDong: haoDong);
   }
 }

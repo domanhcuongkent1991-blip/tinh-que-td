@@ -1,5 +1,5 @@
 // SINH TỰ ĐỘNG từ data_sources/nhatnguyet_64que.csv (cột hao, bottom→top)
-// 2026-11-29 — Task 4. Task 6 script build lại để chéo — CẤM sửa tay.
+// bởi tools/build_kinh_dich_data.py — CẤM sửa tay.
 const kingWenByBinary = <String, int>{
   '111111': 1,
   '000000': 2,

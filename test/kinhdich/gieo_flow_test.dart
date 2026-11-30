@@ -109,7 +109,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Xem chi tiết'), findsOneWidget);
-    expect(find.text('Luận giải sâu (cần key)'), findsOneWidget);
+    expect(find.text('Luận giải sâu'), findsOneWidget);
     // Tượng + Đoán giải có mặt
     expect(find.text('Tượng'), findsOneWidget);
     expect(find.text('Đoán giải'), findsOneWidget);

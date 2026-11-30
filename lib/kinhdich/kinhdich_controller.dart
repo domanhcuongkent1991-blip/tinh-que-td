@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/core/settings/settings_repository.dart';
+import 'package:tinhque/kinhdich/data/lap_xuan_loader.dart';
 import 'package:tinhque/kinhdich/data/que_data_loader.dart';
 import 'package:tinhque/kinhdich/logic/lunar_service.dart';
 import 'package:tinhque/kinhdich/logic/mai_hoa.dart';
@@ -25,6 +27,34 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
     return _all64;
   }
 
+  /// Đọc setting (mốc năm chi + Tý khuya) → quy đổi thời điểm.
+  ///
+  /// Lỗi đọc setting KHÔNG chặn gieo — fallback về mặc định (Tết, Tý dùng
+  /// ngày hiện tại) như design doc.
+  Future<LunarInfo> _amLich(DateTime dt) async {
+    AppSettings s;
+    try {
+      s = await (await SettingsRepository.open()).load();
+    } catch (_) {
+      s = const AppSettings(
+        aiApiKey: '',
+        aiBaseUrl: '',
+        aiModel: '',
+        namChiMoc: 'tet',
+        tyMoNgayMoi: false,
+      );
+    }
+    final lapXuanMap = s.namChiMoc == 'lapXuan'
+        ? await LapXuanLoader.load()
+        : null;
+    return LunarService.toLunar(
+      dt,
+      tyMoNgayMoi: s.tyMoNgayMoi,
+      namChiMoc: s.namChiMoc,
+      lapXuanMap: lapXuanMap,
+    );
+  }
+
   @override
   Future<KetQuaGieo?> build() async => null; // chưa gieo lần nào trong phiên
 
@@ -33,7 +63,7 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
     await _loadQue();
     state = const AsyncLoading<KetQuaGieo?>();
     final now = at ?? DateTime.now();
-    final lunar = LunarService.toLunar(now);
+    final lunar = await _amLich(now);
     final input = MaiHoaInput(
       yearChiIndex: lunar.yearChiIndex,
       month: lunar.month,
@@ -58,7 +88,7 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
     await _loadQue();
     state = const AsyncLoading<KetQuaGieo?>();
     final now = DateTime.now();
-    final lunar = LunarService.toLunar(now);
+    final lunar = await _amLich(now);
     final input = MaiHoaInput(
       yearChiIndex: lunar.yearChiIndex,
       month: lunar.month,

@@ -67,6 +67,7 @@ flutter:
 
   assets:
     - assets/data/kinh_dich/que_64_vi.json
+    - assets/data/kinh_dich/lap_xuan_map.json
 
   # Fonts bundle — design doc mục 11: Cormorant (display, đủ glyph VI
   # đã xác minh) + Inter (body). Variable font từ google/fonts, seal ở

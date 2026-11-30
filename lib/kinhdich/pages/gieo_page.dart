@@ -3,26 +3,56 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:tinhque/core/settings/settings_repository.dart';
+import 'package:tinhque/kinhdich/data/lap_xuan_loader.dart';
 import 'package:tinhque/kinhdich/kinhdich_controller.dart';
 import 'package:tinhque/kinhdich/logic/lunar_service.dart';
 
 import 'ket_qua_page.dart';
 
 /// Màn gieo quẻ — 2 chế độ: Mai Hoa theo giờ hiện tại / 2 số tùy hứng.
-class GieoPage extends StatefulWidget {
+class GieoPage extends ConsumerStatefulWidget {
   const GieoPage({super.key});
 
   static Route<GieoPage> route() =>
       MaterialPageRoute(builder: (_) => const GieoPage());
 
   @override
-  State<GieoPage> createState() => _GieoPageState();
+  ConsumerState<GieoPage> createState() => _GieoPageState();
 }
 
-class _GieoPageState extends State<GieoPage> {
+class _GieoPageState extends ConsumerState<GieoPage> {
   final _so1 = TextEditingController();
   final _so2 = TextEditingController();
   bool _dangGieo = false;
+
+  /// Thông tin âm lịch theo SETTING (mốc năm + Tý khuya) — nạp 1 lần khi
+  /// mở màn, hiển thị đúng thứ người dùng sẽ gieo.
+  LunarInfo? _lunar;
+  int _hourChi = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _napAmLich();
+  }
+
+  Future<void> _napAmLich() async {
+    final now = DateTime.now();
+    final s = await (await SettingsRepository.open()).load();
+    final map = s.namChiMoc == 'lapXuan' ? await LapXuanLoader.load() : null;
+    final lunar = LunarService.toLunar(
+      now,
+      tyMoNgayMoi: s.tyMoNgayMoi,
+      namChiMoc: s.namChiMoc,
+      lapXuanMap: map,
+    );
+    if (!mounted) return;
+    setState(() {
+      _lunar = lunar;
+      _hourChi = LunarService.hourChiIndex(now);
+    });
+  }
 
   @override
   void dispose() {
@@ -82,10 +112,9 @@ class _GieoPageState extends State<GieoPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final now = DateTime.now();
-    final lunar = LunarService.toLunar(now);
-    final chi = LunarService.hourChiIndex(now);
-    final tenChi = const [
+    final lunar = _lunar;
+    final chi = _hourChi;
+    const tenChi = [
       'Tý',
       'Sửu',
       'Dần',
@@ -98,8 +127,8 @@ class _GieoPageState extends State<GieoPage> {
       'Dậu',
       'Tuất',
       'Hợi',
-    ][chi - 1];
-    final tenNam = const [
+    ];
+    const tenNam = [
       'Tý',
       'Sửu',
       'Dần',
@@ -112,7 +141,10 @@ class _GieoPageState extends State<GieoPage> {
       'Dậu',
       'Tuất',
       'Hợi',
-    ][lunar.yearChiIndex - 1];
+    ];
+    final tenChiHien = tenChi[chi - 1];
+    final tenNamHien =
+        lunar == null ? '—' : tenNam[lunar.yearChiIndex - 1];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Gieo quẻ')),
@@ -130,8 +162,8 @@ class _GieoPageState extends State<GieoPage> {
                       style: theme.textTheme.titleMedium),
                   const SizedBox(height: 8),
                   Text(
-                    'Ngày âm ${lunar.day}/${lunar.month} • năm chi $tenNam • '
-                    'giờ chi $tenChi',
+                    'Ngày âm ${lunar?.day ?? '—'}/${lunar?.month ?? '—'} • '
+                    'năm chi $tenNamHien • giờ chi $tenChiHien',
                     style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant),
                   ),

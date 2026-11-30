@@ -1,4 +1,5 @@
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/core/history/history_repository.dart';
@@ -20,6 +21,8 @@ import 'package:tinhque/core/history/history_repository.dart';
 /// ```
 Future<HistoryRepository> moLichSuInMemory() async {
   sqfliteFfiInit();
+  // Controller đọc setting khi gieo → cần mock shared_preferences.
+  SharedPreferences.setMockInitialValues({});
   return HistoryRepository.openInMemory(factory: databaseFactoryFfiNoIsolate);
 }
 

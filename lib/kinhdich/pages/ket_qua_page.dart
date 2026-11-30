@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:tinhque/core/ai/ai_service.dart';
+import 'package:tinhque/core/ai/prompts.dart';
+import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/core/settings/settings_repository.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
 import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
@@ -7,13 +12,29 @@ import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
 import 'que_chi_tiet_page.dart';
 
 /// Màn kết quả gieo: quẻ gốc + hào động + quẻ biến (doc mục 11).
-class KetQuaPage extends StatelessWidget {
+class KetQuaPage extends ConsumerStatefulWidget {
   const KetQuaPage({super.key, required this.ketQua});
 
   static Route<KetQuaPage> route(KetQuaGieo ketQua) =>
       MaterialPageRoute(builder: (_) => KetQuaPage(ketQua: ketQua));
 
   final KetQuaGieo ketQua;
+
+  @override
+  ConsumerState<KetQuaPage> createState() => _KetQuaPageState();
+}
+
+class _KetQuaPageState extends ConsumerState<KetQuaPage> {
+  KetQuaGieo get ketQua => widget.ketQua;
+
+  bool _aiDangChay = false;
+  String? _luanGiaiAI;
+
+  @override
+  void initState() {
+    super.initState();
+    _luanGiaiAI = ketQua.luanGiaiAI;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,7 +111,20 @@ class KetQuaPage extends StatelessWidget {
           Text('Đoán giải', style: theme.textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(goc.luanGiai, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
+
+          // Kết quả AI (nếu đã có)
+          if (_luanGiaiAI != null && _luanGiaiAI!.isNotEmpty) ...[
+            Text('Luận giải sâu (AI)', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(_luanGiaiAI!, style: theme.textTheme.bodyMedium),
+              ),
+            ),
+            const SizedBox(height: 16),
+          ],
 
           // Hành động
           Row(
@@ -106,13 +140,122 @@ class KetQuaPage extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: FilledButton.icon(
-                  onPressed: null, // nối AI ở Task 10 — disable khi chưa có key
-                  icon: const Icon(Icons.auto_awesome),
-                  label: const Text('Luận giải sâu (cần key)'),
+                  onPressed: _aiDangChay ? null : _goiAI,
+                  icon: _aiDangChay
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.auto_awesome),
+                  label: Text(_aiDangChay
+                      ? 'Đang luận giải...'
+                      : 'Luận giải sâu'),
                 ),
               ),
             ],
           ),
+        ],
+      ),
+    );
+  }
+
+  /// Gọi AI — hành vi dialog theo plan Task 10:
+  /// loading có spinner + nút đóng (đóng = hủy, KHÔNG lưu);
+  /// lỗi → message tiếng Việt + nút thử lại/đóng;
+  /// thành công → hiện kết quả + ghi `luanGiaiAI` vào bản ghi lịch sử.
+  Future<void> _goiAI() async {
+    final settings = await (await SettingsRepository.open()).load();
+    if (!mounted) return;
+
+    if (!settings.hasApiKey) {
+      await _dialog(
+        tieuDe: 'Chưa cấu hình AI',
+        noiDung: 'Vào Cài đặt để điền API key, Base URL và model '
+            'thì mới gọi được luận giải sâu.',
+        nutChinh: null,
+      );
+      return;
+    }
+
+    setState(() => _aiDangChay = true);
+    try {
+      final svc = AiService(
+        baseUrl: settings.aiBaseUrl,
+        apiKey: settings.aiApiKey,
+        model: settings.aiModel,
+      );
+      final raw = await svc.chat(KdPrompts.messages(ketQua, ''));
+      svc.close();
+
+      if (!mounted) return;
+      setState(() {
+        _luanGiaiAI = raw;
+        _aiDangChay = false;
+      });
+      await _luuLuanGiaiAI(raw);
+    } on AiException catch (e) {
+      if (!mounted) return;
+      setState(() => _aiDangChay = false);
+      await _dialog(
+        tieuDe: 'Không gọi được AI',
+        noiDung: e.message,
+        nutChinh: 'Thử lại',
+        onChinh: _goiAI,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _aiDangChay = false);
+      await _dialog(
+        tieuDe: 'Lỗi không mong đợi',
+        noiDung: '$e',
+        nutChinh: null,
+      );
+    }
+  }
+
+  /// Ghi output AI vào bản ghi lịch sử (bản ghi gần nhất của module này).
+  Future<void> _luuLuanGiaiAI(String noiDung) async {
+    try {
+      final repo = await ref.read(historyRepositoryProvider.future);
+      final all = await repo.getAll(phanLoai: 'kinhdich');
+      if (all.isEmpty) return;
+      final e = all.first;
+      // Chỉ ghi đè khi bản ghi này cùng lượt gieo đang xem.
+      if (e.ketQuaJson['kingWenGoc'] != ketQua.queGoc.kingWen) return;
+      final json = Map<String, dynamic>.from(e.ketQuaJson)
+        ..['luanGiaiAI'] = noiDung;
+      await repo.updateKetQuaJson(e.id, json);
+    } catch (_) {
+      // Lỗi ghi lịch sử không chặn việc hiển thị kết quả.
+    }
+  }
+
+  /// Dialog kết quả / lỗi.
+  Future<void> _dialog({
+    required String tieuDe,
+    required String noiDung,
+    required String? nutChinh,
+    Future<void> Function()? onChinh,
+  }) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tieuDe),
+        content: SingleChildScrollView(child: Text(noiDung)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Đóng'),
+          ),
+          if (nutChinh != null)
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                onChinh?.call();
+              },
+              child: Text(nutChinh),
+            ),
         ],
       ),
     );

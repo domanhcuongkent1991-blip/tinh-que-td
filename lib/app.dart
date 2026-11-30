@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'core/history/history_page.dart';
 import 'core/nav/main_shell.dart';
+import 'core/settings/settings_page.dart';
 import 'core/theme/app_theme.dart';
 import 'kinhdich/pages/home_page.dart';
 import 'kinhdich/pages/placeholder_page.dart';
@@ -52,7 +53,7 @@ final _router = GoRouter(
     ),
     GoRoute(
       path: '/settings',
-      builder: (_, _) => const PlaceholderPage(tieuDe: 'Cài đặt'),
+      builder: (_, _) => const SettingsPage(),
     ),
   ],
 );

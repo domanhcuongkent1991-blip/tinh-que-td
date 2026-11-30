@@ -10,10 +10,10 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: App()));
     await tester.pumpAndSettle();
 
-    // 4 tab bottom nav
+    // 4 tab bottom nav + card Tarot/Tử Vi trên home → findsWidgets
     expect(find.text('Kinh Dịch'), findsWidgets);
-    expect(find.text('Tarot'), findsOneWidget);
-    expect(find.text('Tử Vi'), findsOneWidget);
+    expect(find.text('Tarot'), findsWidgets);
+    expect(find.text('Tử Vi'), findsWidgets);
     expect(find.text('Lịch sử'), findsOneWidget);
 
     // Tab mặc định là Kinh Dịch (title appbar)

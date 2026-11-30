@@ -2,12 +2,16 @@
 # Ghép nguồn cục bộ (đã seal trong data_sources/) → asset JSON + king_wen_map.dart
 # Chạy: python -I tools/build_kinh_dich_data.py
 # KHÔNG network. Nguồn: nhatnguyet (CC BY 4.0), wilhelm (bản cá nhân), tinix (bản cá nhân).
-import csv, json, subprocess, sys
+import csv, json, os, subprocess, sys
 
 sys.stdout.reconfigure(encoding='utf-8')
 DS = 'data_sources'
 OUT_JSON = 'assets/data/kinh_dich/que_64_vi.json'
 OUT_MAP = 'lib/kinhdich/data/king_wen_map.dart'
+# Bản dịch VI của giaiThuong (Task 11) — file tracked trong repo, KHÔNG nằm trong
+# data_sources/ (vốn .gitignore). Script overlay file này lên asset, nên chạy lại
+# script KHÔNG làm mất bản dịch.
+TRANS_VI = 'translations/que_64_giai_thuong_vi.json'
 
 # ── nhatnguyet 64 quẻ ─────────────────────────────────────────────
 rows = list(csv.DictReader(open(f'{DS}/nhatnguyet_64que.csv', encoding='utf-8-sig')))
@@ -52,6 +56,16 @@ def build_luan_giai(v):
     return '\n'.join(parts)
 
 out = []
+thiếu_vi = []
+
+# ── bản dịch VI giaiThuong (Task 11) ────────────────────────────
+trans_vi = {}
+if os.path.exists(TRANS_VI):
+    trans_vi = json.load(open(TRANS_VI, encoding='utf-8'))
+    trans_vi = {k: v for k, v in trans_vi.items() if not k.startswith('_')}
+else:
+    print(f'CANH BAO: khong tim thay {TRANS_VI} — giaiThuong se giu tieng Anh')
+
 for r in rows:
     kw = int(r['so'])
     ten_quai_t = r['que_thuong'].strip()
@@ -59,6 +73,12 @@ for r in rows:
     assert ten_quai_t in TEN_QUE_AI and ten_quai_h in TEN_QUE_AI, (kw, ten_quai_t, ten_quai_h)
     w = wil[str(kw)]
     iv = interp[str(kw)]
+    # Bản dịch VI (Task 11) thay bản EN placeholder. Thiếu bản dịch → dùng EN
+    # và in cảnh báo, KHÔNG làm script fail (để còn build được asset khung).
+    giai_thuong_vi = trans_vi.get(str(kw), {}).get('giaiThuong')
+    if not giai_thuong_vi:
+        thiếu_vi.append(kw)
+        giai_thuong_vi = w['wilhelm_judgment']['text']
     out.append({
         'kingWen': kw,
         'ten': r['ten'].strip(),
@@ -66,7 +86,7 @@ for r in rows:
         'binary': r['hao'].strip(),  # bottom→top (cột hao nhatnguyet)
         'quaiThuong': TEN_QUE_AI[ten_quai_t],
         'quaiHa': TEN_QUE_AI[ten_quai_h],
-        'giaiThuong': w['wilhelm_judgment']['text'],  # EN placeholder — Task 11 dịch VI
+        'giaiThuong': giai_thuong_vi,
         'giaiImage': r['tuong'].strip(),
         'luanGiai': build_luan_giai(iv),
         'hao': [],
@@ -81,6 +101,11 @@ os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
 with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 print(f'OK {OUT_JSON}: 64 quẻ')
+if thiếu_vi:
+    print(f'CANH BAO: {len(thiếu_vi)} quẻ chua co ban dich VI '
+          f'(giaiThuong giu tieng Anh): {thiếu_vi}')
+else:
+    print('OK: 64/64 giaiThuong da ban dich tieng Viet')
 
 # ── king_wen_map.dart (chéo với hardcode Task 4) ─────────────────
 lines = [f"  '{x['binary']}': {x['kingWen']}," for x in out]

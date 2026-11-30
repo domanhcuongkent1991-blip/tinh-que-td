@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/kinhdich/data/que_data_loader.dart';
 import 'package:tinhque/kinhdich/logic/lunar_service.dart';
 import 'package:tinhque/kinhdich/logic/mai_hoa.dart';
@@ -7,9 +8,15 @@ import 'package:tinhque/kinhdich/logic/so_ngau_nhien.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
 
-/// State gieo quẻ + nạp 64 quẻ. Lưu lịch sử nằm ở Task 9 (sau khi repository có).
+/// State gieo quẻ + nạp 64 quẻ. Mỗi lần gieo xong TỰ LƯU vào lịch sử.
 class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
   List<Que> _all64 = const [];
+
+  /// id bản ghi lịch sử của lần gieo gần nhất — Task 10 dùng để ghi output AI.
+  int? _lastHistoryId;
+
+  /// Id bản ghi lịch sử gần nhất (null nếu chưa gieo).
+  int? get lastHistoryId => _lastHistoryId;
 
   Future<List<Que>> _loadQue() async {
     if (_all64.isEmpty) {
@@ -41,6 +48,7 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
       thoiDiem: now,
       cheDo: 'maiHoa',
     );
+    await _luuLichSu(ketQua, {'cheDo': 'maiHoa'});
     state = AsyncData(ketQua);
     return ketQua;
   }
@@ -65,10 +73,38 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
       thoiDiem: now,
       cheDo: 'soNgauNhien',
     );
+    await _luuLichSu(ketQua, {'cheDo': 'soNgauNhien', 'so1': so1, 'so2': so2});
     state = AsyncData(ketQua);
     return ketQua;
+  }
+
+  /// Tự lưu lịch sử sau khi gieo (phản biện 3b — không cần nút lưu riêng).
+  ///
+  /// Lỗi ghi DB KHÔNG được làm hỏng cả lượt gieo — nuốt lỗi, chỉ log.
+  Future<void> _luuLichSu(
+    KetQuaGieo ketQua,
+    Map<String, dynamic> input,
+  ) async {
+    try {
+      final repo = await ref.read(historyRepositoryProvider.future);
+      _lastHistoryId = await repo.add(
+        phanLoai: 'kinhdich',
+        ngayGio: ketQua.thoiDiem,
+        inputJson: input,
+        ketQuaJson: ketQua.toJson(),
+      );
+      // Làm mới danh sách lịch sử + quẻ gần nhất trên home.
+      ref.invalidate(historyListProvider);
+    } catch (e) {
+      _lastHistoryId = null;
+      // ignore: avoid_print
+      print('Lỗi lưu lịch sử (gieo vẫn thành công): $e');
+    }
   }
 }
 
 final kinhdichControllerProvider =
     AsyncNotifierProvider<KinhdichController, KetQuaGieo?>(() => KinhdichController());
+
+/// 64 quẻ — nạp 1 lần, dùng chung (controller + màn lịch sử rehydrate).
+final queAllProvider = FutureProvider<List<Que>>((ref) => QueDataLoader.loadAll());

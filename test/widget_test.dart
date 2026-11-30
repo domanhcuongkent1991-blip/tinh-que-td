@@ -4,10 +4,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinhque/app.dart';
 
+import 'helpers/history_test_helper.dart';
+
 void main() {
   testWidgets('App boot — 4 tab + tab Kinh Dịch mặc định',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
     await tester.pumpAndSettle();
 
     // 4 tab bottom nav + card Tarot/Tử Vi trên home → findsWidgets

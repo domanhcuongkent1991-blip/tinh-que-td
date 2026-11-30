@@ -3,10 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinhque/app.dart';
 
+import '../helpers/history_test_helper.dart';
+
 void main() {
   testWidgets('Home sketch: hộp GIEO QUẺ + 2 card + quẻ gần nhất',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
     await tester.pumpAndSettle();
 
     expect(find.text('GIEO QUẺ'), findsOneWidget);
@@ -18,7 +25,12 @@ void main() {
 
   testWidgets('Tap GIEO QUẺ → GieoPage có 2 nút chế độ ≥44px',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('GIEO QUẺ'));
@@ -38,7 +50,12 @@ void main() {
 
   testWidgets('Validation: 0 / abc / rỗng → SnackBar lỗi, KHÔNG navigate',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('GIEO QUẺ'));
@@ -65,7 +82,12 @@ void main() {
 
   testWidgets('Gieo 17/8 → KetQuaPage hiện tên quẻ + Hào N động + quẻ biến',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: App()));
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('GIEO QUẺ'));

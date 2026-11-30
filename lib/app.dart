@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/history/history_page.dart';
 import 'core/nav/main_shell.dart';
 import 'core/theme/app_theme.dart';
 import 'kinhdich/pages/home_page.dart';
@@ -43,7 +44,7 @@ final _router = GoRouter(
           routes: [
             GoRoute(
               path: '/lichsu',
-              builder: (_, _) => const PlaceholderPage(tieuDe: 'Lịch sử'),
+              builder: (_, _) => const HistoryPage(),
             ),
           ],
         ),

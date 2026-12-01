@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data_credits/data_credits_page.dart';
 import 'settings_repository.dart';
 
 /// Màn Cài đặt — API key (KHÔNG log/in key), base URL, model, mốc năm chi,
@@ -154,6 +155,17 @@ class _SettingsPageState extends State<SettingsPage> {
                   onChanged: (v) => setState(() => _tyMoNgayMoi = v),
                 ),
                 const SizedBox(height: 24),
+
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.info_outline),
+                  title: const Text('Nguồn dữ liệu'),
+                  subtitle: const Text(
+                      'Nguồn, license và công dụng của từng bộ dữ liệu'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.push(context, DataCreditsPage.route()),
+                ),
+                const SizedBox(height: 16),
 
                 FilledButton.icon(
                   onPressed: _luu,

@@ -1,0 +1,179 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:tinhque/app.dart';
+import 'package:tinhque/core/data_credits/data_credits_page.dart';
+
+import '../helpers/history_test_helper.dart';
+
+/// Task 12 — màn "Nguồn dữ liệu" (credits) + disclaimer.
+
+/// ListView là lazy → widget ở dưới fold chưa được build.
+/// Cuộn ListView cho tới khi `finder` có kết quả (hoặc hết trang).
+Future<void> cuonDen(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 12; i++) {
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Cuộn cho tới khi `finder` CÓ và nằm trong viewport (để tap được).
+Future<void> cuonDenTrongViewport(WidgetTester tester, Finder finder) async {
+  for (var i = 0; i < 12; i++) {
+    final els = finder.evaluate();
+    if (els.isNotEmpty) {
+      final box = tester.getRect(finder.first);
+      final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+      if (box.top >= 0 && box.bottom <= screen.height) return;
+    }
+    await tester.drag(find.byType(ListView).last, const Offset(0, -200));
+    await tester.pumpAndSettle();
+  }
+}
+
+/// Cuộn hết ListView và gom MỌI text đã hiện ra (kể cả phần đã build rồi bị
+/// thay thế) — dùng để kiểm nội dung của trang dài có lazy build.
+Future<String> thuThapToanBoText(WidgetTester tester) async {
+  final buf = StringBuffer();
+  for (var i = 0; i < 12; i++) {
+    for (final t in tester.widgetList<Text>(find.byType(Text))) {
+      final d = t.data;
+      if (d != null) {
+        buf.write(d);
+        buf.write('\n');
+      }
+    }
+    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    await tester.pumpAndSettle();
+  }
+  return buf.toString();
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 6 mục', (WidgetTester tester) async {
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
+    await tester.pumpAndSettle();
+
+    // Mở từ Cài đặt → "Nguồn dữ liệu"
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    await cuonDen(tester, find.text('Nguồn dữ liệu'));
+    await tester.tap(find.text('Nguồn dữ liệu'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DataCreditsPage), findsOneWidget);
+
+    // 6 nguồn dữ liệu — cuộn hết trang rồi kiểm tên từng nguồn.
+    final toanBoText = await thuThapToanBoText(tester);
+    for (final tenNguon in const [
+      'Nhat Nguyệt',
+      'tinix-bazi-pro',
+      'iching-wilhelm-dataset',
+      'opencosmos-ai/iching',
+      'vnlunar',
+      'Cormorant',
+    ]) {
+      expect(toanBoText, contains(tenNguon),
+          reason: 'thiếu nguồn "$tenNguon"');
+    }
+  });
+
+  testWidgets('Credits ghi đúng license thực tế của từng nguồn',
+      (WidgetTester tester) async {
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.settings));
+    await tester.pumpAndSettle();
+    await cuonDen(tester, find.text('Nguồn dữ liệu'));
+    await tester.tap(find.text('Nguồn dữ liệu'));
+    await tester.pumpAndSettle();
+
+    final credit = DataCreditsPage.credits;
+
+    expect(credit.length, 6, reason: 'phải đúng 6 mục');
+
+    // CC BY 4.0
+    expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,
+        contains('CC BY 4.0'));
+    // tinix KHÔNG có LICENSE — phải ghi rõ
+    expect(credit.firstWhere((c) => c.ten.contains('tinix')).license,
+        contains('không LICENSE'));
+    // opencosmos CC0
+    expect(credit.firstWhere((c) => c.ten.contains('opencosmos')).license,
+        contains('CC0'));
+    // vnlunar BSD-3
+    expect(credit.firstWhere((c) => c.ten.contains('vnlunar')).license,
+        contains('BSD-3'));
+  });
+
+  testWidgets('Disclaimer hiện ở trang kết quả gieo', (WidgetTester tester) async {
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('GIEO QUẺ'));
+    await tester.pumpAndSettle();
+    // Ô nhập số nằm dưới fold → cuộn tới trước khi nhập.
+    await cuonDen(tester, find.byType(TextField));
+    await tester.enterText(find.byType(TextField).at(0), '17');
+    await tester.enterText(find.byType(TextField).at(1), '8');
+    await tester.tap(find.text('Gieo theo số'));
+    await tester.pumpAndSettle();
+
+    // Banner disclaimer nằm dưới fold → cuộn hết trang rồi thu text.
+    final toanBoText = await thuThapToanBoText(tester);
+    expect(toanBoText, contains('tham khảo tinh thần'));
+    expect(toanBoText, contains('không phải lời khuyên'));
+  });
+
+  testWidgets('Disclaimer hiện ở màn chi tiết quẻ', (WidgetTester tester) async {
+    final db = await moLichSuInMemory();
+    addTearDown(db.close);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [lichSuOverride(db)],
+      child: const App(),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('GIEO QUẺ'));
+    await tester.pumpAndSettle();
+    // Ô nhập số nằm dưới fold → cuộn tới trước khi nhập.
+    await cuonDen(tester, find.byType(TextField));
+    await tester.enterText(find.byType(TextField).at(0), '17');
+    await tester.enterText(find.byType(TextField).at(1), '8');
+    await tester.tap(find.text('Gieo theo số'));
+    await tester.pumpAndSettle();
+
+    await cuonDenTrongViewport(tester, find.text('Xem chi tiết'));
+    await tester.tap(find.text('Xem chi tiết'));
+    await tester.pumpAndSettle();
+
+    // Banner disclaimer nằm dưới fold → cuộn hết trang rồi thu text.
+    final toanBoText = await thuThapToanBoText(tester);
+    expect(toanBoText, contains('tham khảo tinh thần'));
+  });
+}

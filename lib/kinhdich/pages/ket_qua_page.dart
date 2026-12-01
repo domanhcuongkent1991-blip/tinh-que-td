@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tinhque/core/ai/ai_service.dart';
 import 'package:tinhque/core/ai/prompts.dart';
+import 'package:tinhque/core/data_credits/data_credits_page.dart';
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/core/settings/settings_repository.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
@@ -155,6 +156,10 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
               ),
             ],
           ),
+          const SizedBox(height: 24),
+
+          // Miễn trừ trách nhiệm — hiện ở MỌI trang kết quả (spec mục 4)
+          const DisclaimerBanner(),
         ],
       ),
     );

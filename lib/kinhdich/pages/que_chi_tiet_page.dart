@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:tinhque/core/data_credits/data_credits_page.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
 import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
 
-/// Chi tiết 1 quẻ: tượng + đoán giải + ý nghĩa (placeholder EN — Task 11 dịch).
+/// Chi tiết 1 quẻ: tượng + đoán giải + ý nghĩa (giaiThuong đã dịch VI ở Task 11).
 class QueChiTietPage extends StatelessWidget {
   const QueChiTietPage({super.key, required this.que});
 
@@ -77,6 +78,10 @@ class QueChiTietPage extends StatelessWidget {
                     style: theme.textTheme.bodyMedium),
               ),
           ],
+          const SizedBox(height: 24),
+
+          // Miễn trừ trách nhiệm — hiện ở MỌI trang kết quả (spec mục 4)
+          const DisclaimerBanner(),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,6 +24,18 @@ Future<HistoryRepository> moLichSuInMemory() async {
   sqfliteFfiInit();
   // Controller đọc setting khi gieo → cần mock shared_preferences.
   SharedPreferences.setMockInitialValues({});
+  // Xoá cache asset của `rootBundle` (CachingAssetBundle) — BẮT BUỘC cho
+  // test-isolation.
+  //
+  // Lý do: `rootBundle.loadString(key)` cache Future<String> trong
+  // `CachingAssetBundle._stringCache` SUỐT VÌNH ỨNG DỤNG. Future đó được
+  // tạo trong zone của test đầu tiên; khi test đó kết thúc, zone bị hủy và
+  // Future không bao giờ hoàn tất nữa. Test thứ 2 gọi `loadString` cùng key
+  // → `putIfAbsent` trả về Future orphan đó → await treo vô hạn.
+  //
+  // Bằng chứng: test/core/diag4_test.dart (loadString lần 1 OK, lần 2 treo),
+  // diag5 (cache=false lần 2 OK), diag6 (identical(f1,f2)=true → trả Future cũ).
+  rootBundle.clear();
   return HistoryRepository.openInMemory(factory: databaseFactoryFfiNoIsolate);
 }
 

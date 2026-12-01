@@ -8,59 +8,71 @@ import 'core/theme/app_theme.dart';
 import 'kinhdich/pages/home_page.dart';
 import 'kinhdich/pages/placeholder_page.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>();
-
-final _router = GoRouter(
-  navigatorKey: _rootNavigatorKey,
-  initialLocation: '/kinhdich',
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, shell) => MainShell(shell: shell),
-      branches: [
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/kinhdich',
-              builder: (_, _) => const KinhdichHomePage(),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/tarot',
-              builder: (_, _) => const PlaceholderPage(tieuDe: 'Tarot'),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/tuvi',
-              builder: (_, _) => const PlaceholderPage(tieuDe: 'Tử Vi'),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/lichsu',
-              builder: (_, _) => const HistoryPage(),
-            ),
-          ],
-        ),
-      ],
-    ),
-    GoRoute(
-      path: '/settings',
-      builder: (_, _) => const SettingsPage(),
-    ),
-  ],
-);
+/// Tạo router MỚI cho mỗi lần khởi tạo app.
+///
+/// Router là stateful: nếu dùng global singleton thì trạng thái điều hướng
+/// (vị trí hiện tại) rò sang lần khởi tạo app sau — trong test điều này làm
+/// test sau bắt đầu ở màn của test trước. Mỗi `App` có router riêng.
+GoRouter _taoRouter() {
+  return GoRouter(
+    navigatorKey: GlobalKey<NavigatorState>(),
+    initialLocation: '/kinhdich',
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, shell) => MainShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/kinhdich',
+                builder: (_, _) => const KinhdichHomePage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/tarot',
+                builder: (_, _) => const PlaceholderPage(tieuDe: 'Tarot'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/tuvi',
+                builder: (_, _) => const PlaceholderPage(tieuDe: 'Tử Vi'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/lichsu',
+                builder: (_, _) => const HistoryPage(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => const SettingsPage(),
+      ),
+    ],
+  );
+}
 
 /// Root app — Material 3, theme "Đêm huyền bí" (dark identity + light đầy đủ).
-class App extends StatelessWidget {
+class App extends StatefulWidget {
   const App({super.key});
+
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  late final GoRouter _router = _taoRouter();
 
   @override
   Widget build(BuildContext context) {

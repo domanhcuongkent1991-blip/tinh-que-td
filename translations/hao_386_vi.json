@@ -1,0 +1,1164 @@
+{
+ "_comment": "Ban dich VI cua chu nhan — nguon: Han van CC0 opencosmos",
+ "_source": "opencosmos-ai/iching (CC0)",
+ "_format": "key = <kingWen>-<line_no> (7=dung hao Can, 8=dung hao Khon)",
+ "_text": "%s",
+ "1-1": {
+  "text": "Rồng còn ẩn dưới nước, chớ dùng."
+ },
+ "1-2": {
+  "text": "Rồng hiện ra ở đồng ruộng, lợi gặp đại nhân."
+ },
+ "1-3": {
+  "text": "Quân tử suốt ngày cần cù, tối vẫn giữ cảnh giác; gian nan mà không lỗi."
+ },
+ "1-4": {
+  "text": "Hoặc nhảy lên từ vực sâu, không lỗi."
+ },
+ "1-5": {
+  "text": "Rồng bay trên trời, lợi gặp đại nhân."
+ },
+ "1-6": {
+  "text": "Rồng cao ngạo quá đà, có điều đáng tiếc."
+ },
+ "1-7": {
+  "text": "Thấy đàn rồng không có đầu, gặp may."
+ },
+ "2-1": {
+  "text": "Đi tìm sương giá, đá cứng sắp đến."
+ },
+ "2-2": {
+  "text": "Ngay thẳng, vuông vắn, lớn lao; không cần luyện tập, không gì bất lợi."
+ },
+ "2-3": {
+  "text": "Ẩn chức tài năng, có thể giữ chính. Hoặc theo việc vua, không tự tạo công nhưng có thành tựu."
+ },
+ "2-4": {
+  "text": "Bịt miệng túi, không lỗi cũng không được khen."
+ },
+ "2-5": {
+  "text": "Mặc áo vàng, gặp may lớn."
+ },
+ "2-6": {
+  "text": "Rồng giao tranh ngoài đồng, máu đen lẫn vàng."
+ },
+ "2-8": {
+  "text": "Lợi giữ chính lâu dài."
+ },
+ "3-1": {
+  "text": "Chậm lại, vướng mắc; lợi giữ chính ở nơi ở, lợi lập bề tôi."
+ },
+ "3-2": {
+  "text": "Trói xe ngựa rối loạn, kẻ đến không phải cướp mà cầu hôn; nữ nhân giữ chính không nhận lời, phải mười năm mới nhận."
+ },
+ "3-3": {
+  "text": "Đuổi hươu mà không thợ săn, chỉ vào rừng thì không ra; quân tử biết dừng bỏ hơn là tiếp tục, đi tiếp thì phi lý."
+ },
+ "3-4": {
+  "text": "Xe ngựa rối loạn, cầu hôn tức là tìm cách hợp nhất; đi thì gặp may, không gì bất lợi."
+ },
+ "3-5": {
+  "text": "Tích trữ quân lương mà không phân phát; giữ chính ít thì gặp may, giữ chính nhiều thì xấu."
+ },
+ "3-6": {
+  "text": "Xe ngựa rối loạn, nước mắt máu chảy dài dòng."
+ },
+ "4-1": {
+  "text": "Khai mở sự mông muội, lợi dùng hình phạt và giải tỏa gông xiềng; cứ đi thế thì phi lý."
+ },
+ "4-2": {
+  "text": "Dung tú người mông muội thì gặp may; cưới vợ thì gặp may, người con nối được gia đình."
+ },
+ "4-3": {
+  "text": "Chớ cưới người nữ ấy, thấy người đàn ông như vàng thì mất chính mình, không gì lợi."
+ },
+ "4-4": {
+  "text": "Bị mông muội vướng mắc, phi lý."
+ },
+ "4-5": {
+  "text": "Mông muội như trẻ nhỏ, gặp may."
+ },
+ "4-6": {
+  "text": "Trị mông muội bằng đánh; không lợi làm kẻ cướp, chỉ lợi chống giữ kẻ cướp."
+ },
+ "5-1": {
+  "text": "Chờ ở ngoài đồng, lợi giữ bền bỉ, không lỗi."
+ },
+ "5-2": {
+  "text": "Chờ ở bãi cát, có chút tranh cãi, cuối cùng gặp may."
+ },
+ "5-3": {
+  "text": "Chờ ở bùn lầy, kẻ cướp đến."
+ },
+ "5-4": {
+  "text": "Chờ trong máu, hãy ra khỏi hang."
+ },
+ "5-5": {
+  "text": "Chờ ở chỗ rượu thịt, giữ chính thì gặp may."
+ },
+ "5-6": {
+  "text": "Rơi vào hang, có ba vị khách không mời đến; kính trọng họ thì cuối cùng gặp may."
+ },
+ "6-1": {
+  "text": "Không kéo dài việc tranh tụng, có chút tranh cãi, cuối cùng gặp may."
+ },
+ "6-2": {
+  "text": "Không thắng được kiện tụng, trốn về nơi dân xóm ba trăm hộ; không ai mang tội."
+ },
+ "6-3": {
+  "text": "Ăn lấy đức cũ, giữ chính thì gian nan, cuối cùng gặp may. Hoặc theo việc vua, không tự tạo công."
+ },
+ "6-4": {
+  "text": "Không thắng được kiện tụng, quay lại chịu theo mệnh lệnh, đổi dự ý mà yên ổn giữ chính thì gặp may."
+ },
+ "6-5": {
+  "text": "Tranh tụng mà gặp may lớn."
+ },
+ "6-6": {
+  "text": "Hoặc được ban dây đai, nhưng cả buổi sáng bị giật ba lần."
+ },
+ "7-1": {
+  "text": "Xuất quân phải theo đạo luật; quân số không lành thì xấu."
+ },
+ "7-2": {
+  "text": "Ở giữa đạo quân, gặp may, không lỗi; vua ban quân hâm ba lần."
+ },
+ "7-3": {
+  "text": "Quân có khi xe chở xác, xấu."
+ },
+ "7-4": {
+  "text": "Quân rút lại tạm nghỉ, không lỗi."
+ },
+ "7-5": {
+  "text": "Ngoài đồng có chim thú, lợi giữ lời nói, không lỗi. Con trưởng chỉ huy quân, đệ tử chở xác; giữ chính thì xấu."
+ },
+ "7-6": {
+  "text": "Đại vương ban mệnh, lập quốc và phong tước cho gia đình; chớ dùng kẻ tiểu nhân."
+ },
+ "8-1": {
+  "text": "Có lòng thành mà gần gũi, không lỗi. Lòng thành đầy như bình đất, cuối cùng có kẻ khác đến, gặp may."
+ },
+ "8-2": {
+  "text": "Gần gũi từ bên trong, giữ chính thì gặp may."
+ },
+ "8-3": {
+  "text": "Gần gũi nhầm người không xứng."
+ },
+ "8-4": {
+  "text": "Gần gũi từ bên ngoài, giữ chính thì gặp may."
+ },
+ "8-5": {
+  "text": "Hiện rõ sự gần gũi. Vua săn thì dồn ba mặt, bỏ mất thú chạy trước; dân trong ấp không cần nhắc, gặp may."
+ },
+ "8-6": {
+  "text": "Gần gũi mà không có đầu, xấu."
+ },
+ "9-1": {
+  "text": "Quay lại đúng đạo, lỗi ở đâu mà có? Gặp may."
+ },
+ "9-2": {
+  "text": "Bị kéo quay lại, gặp may."
+ },
+ "9-3": {
+  "text": "Trục xe rơi tuột, vợ chồng trở mặt trừng nhau."
+ },
+ "9-4": {
+  "text": "Có lòng thành, máu tan, nỗi sợ tan, không lỗi."
+ },
+ "9-5": {
+  "text": "Có lòng thành mà gắn bó, giàu có nhờ hàng xóm."
+ },
+ "9-6": {
+  "text": "Mưa đã xuống, đã yên ở; còn đức làm nền, vợ giữ chính thì gian nan; trăng gần tròn, quân tử tiến thì xấu."
+ },
+ "10-1": {
+  "text": "Giữ điện bộ đơn giản, đi thì không lỗi."
+ },
+ "10-2": {
+  "text": "Đi trên đường bằng phẳng, kẻ ẩn dật giữ chính thì gặp may."
+ },
+ "10-3": {
+  "text": "Mắt hỏ mắt thấy được, chân khập khiễng đi được; đạp phải đuôi hổ thì bị cắn, xấu. Kẻ võ đồng cốc lại làm hầu vua."
+ },
+ "10-4": {
+  "text": "Đạp phải đuôi hổ, răn rủ dè dặt thì cuối cùng gặp may."
+ },
+ "10-5": {
+  "text": "Đi đứng dứt khoát, giữ chính mà phải cảnh giác."
+ },
+ "10-6": {
+  "text": "Nhìn lại cách đi của mình để xét điều lành; việc hoàn thành thì gặp may lớn."
+ },
+ "11-1": {
+  "text": "Nhổ cỏ mạch thì cả bụi đi theo; hành động thì gặp may."
+ },
+ "11-2": {
+  "text": "Dung tú sự hoang dã. Dùng sức vượt sông, không bỏ sót việc xa; không còn bạn bè. Được sự quý trọng ở hành động giữa đạo."
+ },
+ "11-3": {
+  "text": "Không có nào bằng phẳng mà không dốc, không có đi mà không quay lại; giữ chính trong gian nan thì không lỗi. Chớ lo lắng về lòng tin ấy, phần ăn uống của mình có phúc."
+ },
+ "11-4": {
+  "text": "Phi hành nhẹ nhàng, không giàu có nhờ hàng xóm; chớ buông lỏng lòng tin."
+ },
+ "11-5": {
+  "text": "Vua Đỉnh Bác gả em gái, có phúc, gặp may lớn."
+ },
+ "11-6": {
+  "text": "Thành đổ lại xuống hào; chớ dùng quân, hãy ra lệnh trong ấp mình, giữ chính thì phi lý."
+ },
+ "12-1": {
+  "text": "Nhổ cỏ mạch thì cả bụi đi theo, giữ chính thì gặp may, thông suốt."
+ },
+ "12-2": {
+  "text": "Chịu đựng và nâng đỡ thì kẻ nhỏ gặp may, đại nhân thì không; thông suốt."
+ },
+ "12-3": {
+  "text": "Chịu đựng nhục nhã."
+ },
+ "12-4": {
+  "text": "Có mệnh lệnh thì không lỗi, người cùng tư tưởng cùng hưởng phúc."
+ },
+ "12-5": {
+  "text": "Bế tắc đang tan; đại nhân gặp may. \"Suy đổi, suy đổi\", gieo mối với cành dâu tươi."
+ },
+ "12-6": {
+  "text": "Bế tắc đổ nghiêng, trước bế tắc sau vui vẻ."
+ },
+ "13-1": {
+  "text": "Cùng người ở ngoài cửa, không lỗi."
+ },
+ "13-2": {
+  "text": "Cùng người trong cùng tông tộc, phi lý."
+ },
+ "13-3": {
+  "text": "Ẩn binh khí trong bụi rậm, leo lên đồi cao, ba năm không dấy lên."
+ },
+ "13-4": {
+  "text": "Trèo lên thành đầu hào, đánh không thắng được; nhưng ra đánh thì gặp may."
+ },
+ "13-5": {
+  "text": "Cùng người, trước khóc lóc sau cười; đại quân thắng rồi mới gặp nhau."
+ },
+ "13-6": {
+  "text": "Cùng người ở ngoài đồng, không đáng tiếc."
+ },
+ "14-1": {
+  "text": "Không dây dưa với điều hại, không phải lỗi; giữ ý thức về khó khăn thì không lỗi."
+ },
+ "14-2": {
+  "text": "Đại xe để chở, có việc cần đi thì không lỗi."
+ },
+ "14-3": {
+  "text": "Công tử dâng lễ lên thiên tử, kẻ tiểu nhân không thể làm."
+ },
+ "14-4": {
+  "text": "Phân biệt mình với người bên cạnh, không lỗi."
+ },
+ "14-5": {
+  "text": "Lòng tin rõ ràng mà vẫn uy nghiêm, gặp may."
+ },
+ "14-6": {
+  "text": "Trời trời giúp, gặp may, không gì bất lợi."
+ },
+ "15-1": {
+  "text": "Quân tử khiêm tốn lại càng khiêm tốn, dùng việc vượt sông lớn, gặp may."
+ },
+ "15-2": {
+  "text": "Khiêm tốn mà vang ra, giữ chính thì gặp may."
+ },
+ "15-3": {
+  "text": "Quân tử khiêm tốn mà có công, có kết quả, gặp may."
+ },
+ "15-4": {
+  "text": "Không gì bất lợi, cứ khiêm tốn mà tiến."
+ },
+ "15-5": {
+  "text": "Không giàu có, không khoe của cả với hàng xóm; lợi dùng việc xâm lược, không gì bất lợi."
+ },
+ "15-6": {
+  "text": "Khiêm tốn mà vang ra, lợi dùng việc xuất quân, chinh phạt ấp nước mình."
+ },
+ "16-1": {
+  "text": "Hân hoan mà lộ ra ngoài, xấu."
+ },
+ "16-2": {
+  "text": "Ở giữa đá vững như đá, chẳng trọn một ngày, giữ chính thì gặp may."
+ },
+ "16-3": {
+  "text": "Hân hoan mà ngước lên thì đáng tiếc; do dự chậm chạp thì đáng tiếc."
+ },
+ "16-4": {
+  "text": "Nguồn của sự hân hoan, đạt được điều lớn. Chớ nghi ngờ. Bạn bè quy tụ như trăm lược gài tóc."
+ },
+ "16-5": {
+  "text": "Bệnh tật dai dẳng, vẫn không chết."
+ },
+ "16-6": {
+  "text": "Hân hoan trong mê muội, nhưng hoàn thành rồi biết đổi thì không lỗi."
+ },
+ "17-1": {
+  "text": ""
+ },
+ "17-2": {
+  "text": ""
+ },
+ "17-3": {
+  "text": ""
+ },
+ "17-4": {
+  "text": ""
+ },
+ "17-5": {
+  "text": ""
+ },
+ "17-6": {
+  "text": ""
+ },
+ "18-1": {
+  "text": ""
+ },
+ "18-2": {
+  "text": ""
+ },
+ "18-3": {
+  "text": ""
+ },
+ "18-4": {
+  "text": ""
+ },
+ "18-5": {
+  "text": ""
+ },
+ "18-6": {
+  "text": ""
+ },
+ "19-1": {
+  "text": ""
+ },
+ "19-2": {
+  "text": ""
+ },
+ "19-3": {
+  "text": ""
+ },
+ "19-4": {
+  "text": ""
+ },
+ "19-5": {
+  "text": ""
+ },
+ "19-6": {
+  "text": ""
+ },
+ "20-1": {
+  "text": ""
+ },
+ "20-2": {
+  "text": ""
+ },
+ "20-3": {
+  "text": ""
+ },
+ "20-4": {
+  "text": ""
+ },
+ "20-5": {
+  "text": ""
+ },
+ "20-6": {
+  "text": ""
+ },
+ "21-1": {
+  "text": ""
+ },
+ "21-2": {
+  "text": ""
+ },
+ "21-3": {
+  "text": ""
+ },
+ "21-4": {
+  "text": ""
+ },
+ "21-5": {
+  "text": ""
+ },
+ "21-6": {
+  "text": ""
+ },
+ "22-1": {
+  "text": ""
+ },
+ "22-2": {
+  "text": ""
+ },
+ "22-3": {
+  "text": ""
+ },
+ "22-4": {
+  "text": ""
+ },
+ "22-5": {
+  "text": ""
+ },
+ "22-6": {
+  "text": ""
+ },
+ "23-1": {
+  "text": ""
+ },
+ "23-2": {
+  "text": ""
+ },
+ "23-3": {
+  "text": ""
+ },
+ "23-4": {
+  "text": ""
+ },
+ "23-5": {
+  "text": ""
+ },
+ "23-6": {
+  "text": ""
+ },
+ "24-1": {
+  "text": ""
+ },
+ "24-2": {
+  "text": ""
+ },
+ "24-3": {
+  "text": ""
+ },
+ "24-4": {
+  "text": ""
+ },
+ "24-5": {
+  "text": ""
+ },
+ "24-6": {
+  "text": ""
+ },
+ "25-1": {
+  "text": ""
+ },
+ "25-2": {
+  "text": ""
+ },
+ "25-3": {
+  "text": ""
+ },
+ "25-4": {
+  "text": ""
+ },
+ "25-5": {
+  "text": ""
+ },
+ "25-6": {
+  "text": ""
+ },
+ "26-1": {
+  "text": ""
+ },
+ "26-2": {
+  "text": ""
+ },
+ "26-3": {
+  "text": ""
+ },
+ "26-4": {
+  "text": ""
+ },
+ "26-5": {
+  "text": ""
+ },
+ "26-6": {
+  "text": ""
+ },
+ "27-1": {
+  "text": ""
+ },
+ "27-2": {
+  "text": ""
+ },
+ "27-3": {
+  "text": ""
+ },
+ "27-4": {
+  "text": ""
+ },
+ "27-5": {
+  "text": ""
+ },
+ "27-6": {
+  "text": ""
+ },
+ "28-1": {
+  "text": ""
+ },
+ "28-2": {
+  "text": ""
+ },
+ "28-3": {
+  "text": ""
+ },
+ "28-4": {
+  "text": ""
+ },
+ "28-5": {
+  "text": ""
+ },
+ "28-6": {
+  "text": ""
+ },
+ "29-1": {
+  "text": ""
+ },
+ "29-2": {
+  "text": ""
+ },
+ "29-3": {
+  "text": ""
+ },
+ "29-4": {
+  "text": ""
+ },
+ "29-5": {
+  "text": ""
+ },
+ "29-6": {
+  "text": ""
+ },
+ "30-1": {
+  "text": ""
+ },
+ "30-2": {
+  "text": ""
+ },
+ "30-3": {
+  "text": ""
+ },
+ "30-4": {
+  "text": ""
+ },
+ "30-5": {
+  "text": ""
+ },
+ "30-6": {
+  "text": ""
+ },
+ "31-1": {
+  "text": ""
+ },
+ "31-2": {
+  "text": ""
+ },
+ "31-3": {
+  "text": ""
+ },
+ "31-4": {
+  "text": ""
+ },
+ "31-5": {
+  "text": ""
+ },
+ "31-6": {
+  "text": ""
+ },
+ "32-1": {
+  "text": ""
+ },
+ "32-2": {
+  "text": ""
+ },
+ "32-3": {
+  "text": ""
+ },
+ "32-4": {
+  "text": ""
+ },
+ "32-5": {
+  "text": ""
+ },
+ "32-6": {
+  "text": ""
+ },
+ "33-1": {
+  "text": ""
+ },
+ "33-2": {
+  "text": ""
+ },
+ "33-3": {
+  "text": ""
+ },
+ "33-4": {
+  "text": ""
+ },
+ "33-5": {
+  "text": ""
+ },
+ "33-6": {
+  "text": ""
+ },
+ "34-1": {
+  "text": ""
+ },
+ "34-2": {
+  "text": ""
+ },
+ "34-3": {
+  "text": ""
+ },
+ "34-4": {
+  "text": ""
+ },
+ "34-5": {
+  "text": ""
+ },
+ "34-6": {
+  "text": ""
+ },
+ "35-1": {
+  "text": ""
+ },
+ "35-2": {
+  "text": ""
+ },
+ "35-3": {
+  "text": ""
+ },
+ "35-4": {
+  "text": ""
+ },
+ "35-5": {
+  "text": ""
+ },
+ "35-6": {
+  "text": ""
+ },
+ "36-1": {
+  "text": ""
+ },
+ "36-2": {
+  "text": ""
+ },
+ "36-3": {
+  "text": ""
+ },
+ "36-4": {
+  "text": ""
+ },
+ "36-5": {
+  "text": ""
+ },
+ "36-6": {
+  "text": ""
+ },
+ "37-1": {
+  "text": ""
+ },
+ "37-2": {
+  "text": ""
+ },
+ "37-3": {
+  "text": ""
+ },
+ "37-4": {
+  "text": ""
+ },
+ "37-5": {
+  "text": ""
+ },
+ "37-6": {
+  "text": ""
+ },
+ "38-1": {
+  "text": ""
+ },
+ "38-2": {
+  "text": ""
+ },
+ "38-3": {
+  "text": ""
+ },
+ "38-4": {
+  "text": ""
+ },
+ "38-5": {
+  "text": ""
+ },
+ "38-6": {
+  "text": ""
+ },
+ "39-1": {
+  "text": ""
+ },
+ "39-2": {
+  "text": ""
+ },
+ "39-3": {
+  "text": ""
+ },
+ "39-4": {
+  "text": ""
+ },
+ "39-5": {
+  "text": ""
+ },
+ "39-6": {
+  "text": ""
+ },
+ "40-1": {
+  "text": ""
+ },
+ "40-2": {
+  "text": ""
+ },
+ "40-3": {
+  "text": ""
+ },
+ "40-4": {
+  "text": ""
+ },
+ "40-5": {
+  "text": ""
+ },
+ "40-6": {
+  "text": ""
+ },
+ "41-1": {
+  "text": ""
+ },
+ "41-2": {
+  "text": ""
+ },
+ "41-3": {
+  "text": ""
+ },
+ "41-4": {
+  "text": ""
+ },
+ "41-5": {
+  "text": ""
+ },
+ "41-6": {
+  "text": ""
+ },
+ "42-1": {
+  "text": ""
+ },
+ "42-2": {
+  "text": ""
+ },
+ "42-3": {
+  "text": ""
+ },
+ "42-4": {
+  "text": ""
+ },
+ "42-5": {
+  "text": ""
+ },
+ "42-6": {
+  "text": ""
+ },
+ "43-1": {
+  "text": ""
+ },
+ "43-2": {
+  "text": ""
+ },
+ "43-3": {
+  "text": ""
+ },
+ "43-4": {
+  "text": ""
+ },
+ "43-5": {
+  "text": ""
+ },
+ "43-6": {
+  "text": ""
+ },
+ "44-1": {
+  "text": ""
+ },
+ "44-2": {
+  "text": ""
+ },
+ "44-3": {
+  "text": ""
+ },
+ "44-4": {
+  "text": ""
+ },
+ "44-5": {
+  "text": ""
+ },
+ "44-6": {
+  "text": ""
+ },
+ "45-1": {
+  "text": ""
+ },
+ "45-2": {
+  "text": ""
+ },
+ "45-3": {
+  "text": ""
+ },
+ "45-4": {
+  "text": ""
+ },
+ "45-5": {
+  "text": ""
+ },
+ "45-6": {
+  "text": ""
+ },
+ "46-1": {
+  "text": ""
+ },
+ "46-2": {
+  "text": ""
+ },
+ "46-3": {
+  "text": ""
+ },
+ "46-4": {
+  "text": ""
+ },
+ "46-5": {
+  "text": ""
+ },
+ "46-6": {
+  "text": ""
+ },
+ "47-1": {
+  "text": ""
+ },
+ "47-2": {
+  "text": ""
+ },
+ "47-3": {
+  "text": ""
+ },
+ "47-4": {
+  "text": ""
+ },
+ "47-5": {
+  "text": ""
+ },
+ "47-6": {
+  "text": ""
+ },
+ "48-1": {
+  "text": ""
+ },
+ "48-2": {
+  "text": ""
+ },
+ "48-3": {
+  "text": ""
+ },
+ "48-4": {
+  "text": ""
+ },
+ "48-5": {
+  "text": ""
+ },
+ "48-6": {
+  "text": ""
+ },
+ "49-1": {
+  "text": ""
+ },
+ "49-2": {
+  "text": ""
+ },
+ "49-3": {
+  "text": ""
+ },
+ "49-4": {
+  "text": ""
+ },
+ "49-5": {
+  "text": ""
+ },
+ "49-6": {
+  "text": ""
+ },
+ "50-1": {
+  "text": ""
+ },
+ "50-2": {
+  "text": ""
+ },
+ "50-3": {
+  "text": ""
+ },
+ "50-4": {
+  "text": ""
+ },
+ "50-5": {
+  "text": ""
+ },
+ "50-6": {
+  "text": ""
+ },
+ "51-1": {
+  "text": ""
+ },
+ "51-2": {
+  "text": ""
+ },
+ "51-3": {
+  "text": ""
+ },
+ "51-4": {
+  "text": ""
+ },
+ "51-5": {
+  "text": ""
+ },
+ "51-6": {
+  "text": ""
+ },
+ "52-1": {
+  "text": ""
+ },
+ "52-2": {
+  "text": ""
+ },
+ "52-3": {
+  "text": ""
+ },
+ "52-4": {
+  "text": ""
+ },
+ "52-5": {
+  "text": ""
+ },
+ "52-6": {
+  "text": ""
+ },
+ "53-1": {
+  "text": ""
+ },
+ "53-2": {
+  "text": ""
+ },
+ "53-3": {
+  "text": ""
+ },
+ "53-4": {
+  "text": ""
+ },
+ "53-5": {
+  "text": ""
+ },
+ "53-6": {
+  "text": ""
+ },
+ "54-1": {
+  "text": ""
+ },
+ "54-2": {
+  "text": ""
+ },
+ "54-3": {
+  "text": ""
+ },
+ "54-4": {
+  "text": ""
+ },
+ "54-5": {
+  "text": ""
+ },
+ "54-6": {
+  "text": ""
+ },
+ "55-1": {
+  "text": ""
+ },
+ "55-2": {
+  "text": ""
+ },
+ "55-3": {
+  "text": ""
+ },
+ "55-4": {
+  "text": ""
+ },
+ "55-5": {
+  "text": ""
+ },
+ "55-6": {
+  "text": ""
+ },
+ "56-1": {
+  "text": ""
+ },
+ "56-2": {
+  "text": ""
+ },
+ "56-3": {
+  "text": ""
+ },
+ "56-4": {
+  "text": ""
+ },
+ "56-5": {
+  "text": ""
+ },
+ "56-6": {
+  "text": ""
+ },
+ "57-1": {
+  "text": ""
+ },
+ "57-2": {
+  "text": ""
+ },
+ "57-3": {
+  "text": ""
+ },
+ "57-4": {
+  "text": ""
+ },
+ "57-5": {
+  "text": ""
+ },
+ "57-6": {
+  "text": ""
+ },
+ "58-1": {
+  "text": ""
+ },
+ "58-2": {
+  "text": ""
+ },
+ "58-3": {
+  "text": ""
+ },
+ "58-4": {
+  "text": ""
+ },
+ "58-5": {
+  "text": ""
+ },
+ "58-6": {
+  "text": ""
+ },
+ "59-1": {
+  "text": ""
+ },
+ "59-2": {
+  "text": ""
+ },
+ "59-3": {
+  "text": ""
+ },
+ "59-4": {
+  "text": ""
+ },
+ "59-5": {
+  "text": ""
+ },
+ "59-6": {
+  "text": ""
+ },
+ "60-1": {
+  "text": ""
+ },
+ "60-2": {
+  "text": ""
+ },
+ "60-3": {
+  "text": ""
+ },
+ "60-4": {
+  "text": ""
+ },
+ "60-5": {
+  "text": ""
+ },
+ "60-6": {
+  "text": ""
+ },
+ "61-1": {
+  "text": ""
+ },
+ "61-2": {
+  "text": ""
+ },
+ "61-3": {
+  "text": ""
+ },
+ "61-4": {
+  "text": ""
+ },
+ "61-5": {
+  "text": ""
+ },
+ "61-6": {
+  "text": ""
+ },
+ "62-1": {
+  "text": ""
+ },
+ "62-2": {
+  "text": ""
+ },
+ "62-3": {
+  "text": ""
+ },
+ "62-4": {
+  "text": ""
+ },
+ "62-5": {
+  "text": ""
+ },
+ "62-6": {
+  "text": ""
+ },
+ "63-1": {
+  "text": ""
+ },
+ "63-2": {
+  "text": ""
+ },
+ "63-3": {
+  "text": ""
+ },
+ "63-4": {
+  "text": ""
+ },
+ "63-5": {
+  "text": ""
+ },
+ "63-6": {
+  "text": ""
+ },
+ "64-1": {
+  "text": ""
+ },
+ "64-2": {
+  "text": ""
+ },
+ "64-3": {
+  "text": ""
+ },
+ "64-4": {
+  "text": ""
+ },
+ "64-5": {
+  "text": ""
+ },
+ "64-6": {
+  "text": ""
+ }
+}

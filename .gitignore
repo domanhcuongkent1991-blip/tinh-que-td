@@ -49,3 +49,13 @@ app.*.map.json
 data_sources/
 .mimosa/
 .mimosa/
+
+# ── Dữ liệu có bản quyền, KHÔNG commit (đã gỡ khỏi git history 2026-12-01) ──
+# assets/data/kinh_dich/que_64_vi.json — chứa `luanGiai` verbatim từ tinix-bazi-pro
+#   (KHÔNG có LICENSE) → chỉ dùng cho bản cá nhân, không phát hành.
+# translations/dich_xu_dien.md — chứa trích nguyên văn tiếng Anh Wilhelm–Baynes 1950.
+# Bản dịch tiếng Việt CỦA CHỦ NHÂN (translations/que_64_giai_thuong_vi.json)
+# thì ĐƯỢC commit — không phải bản quyền Baynes.
+# Sinh lại asset: python -I tools/build_kinh_dich_data.py (cần data_sources/ có sẵn).
+assets/data/kinh_dich/que_64_vi.json
+translations/dich_xu_dien.md

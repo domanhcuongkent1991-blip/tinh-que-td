@@ -165,6 +165,20 @@ def main() -> int:
         print("Khong tim thay thu muc raw: %s" % raw, file=sys.stderr)
         return 2
 
+    # deck-id va --out phai la duong dan don: khong cho phep ".." hay dau tach
+    # de script khong ghi ra ngoai thu muc dich.
+    deck_id = args.deck_id.strip()
+    if not deck_id or "/" in deck_id or "\\" in deck_id or deck_id in (".", ".."):
+        print("deck-id khong hop le: %r" % args.deck_id, file=sys.stderr)
+        return 2
+    if ".." in args.out:
+        print("--out khong hop le: %r" % args.out, file=sys.stderr)
+        return 2
+    # Ten file anh lung phai nam trong thu muc raw, khong duoc escape ra ngoai.
+    if os.path.isabs(args.back) or ".." in args.back.split("/"):
+        print("--back khong hop le: %r" % args.back, file=sys.stderr)
+        return 2
+
     # Kiem tra seal: thu muc cha co !VERIFIED.txt o cap cha thi khong duoc dung.
     parent = os.path.dirname(raw)
     seal = os.path.join(parent, "!VERIFIED.txt")
@@ -173,7 +187,7 @@ def main() -> int:
         print("Chi duoc dung anh da qua kiem dinh.", file=sys.stderr)
         return 3
 
-    out_dir = os.path.join(args.out, args.deck_id)
+    out_dir = os.path.join(args.out, deck_id)
     cards_dir = os.path.join(out_dir, "cards")
     if os.path.isdir(cards_dir):
         shutil.rmtree(cards_dir)
@@ -207,7 +221,7 @@ def main() -> int:
         return 4
 
     manifest = {
-        "id": args.deck_id,
+        "id": deck_id,
         "ten": args.ten,
         "tacGia": args.tac_gia,
         "nguon": args.nguon,

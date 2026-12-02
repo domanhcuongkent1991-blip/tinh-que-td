@@ -210,12 +210,13 @@ void main() {
   });
 
   group('Bộ người dùng thêm', () {
-    test('bộ user xuất hiện SAU bộ mặc định', () async {
+    test('bộ user xuất hiện SAU các bộ đóng gói sẵn', () async {
       ghiBoNguoiDung('bo_user_a', ten: 'Bo A');
       TarotDeckRepository.instance.invalidate();
 
       final decks = await TarotDeckRepository.instance.load();
-      expect(decks.length, 2);
+      // 2 bộ đóng gói (RWS + Thái Dương) + 1 bộ user.
+      expect(decks.length, 3);
       expect(decks.first.id, kDeckMacDinh);
       expect(decks.first.isBundled, isTrue);
       expect(decks.last.id, 'bo_user_a');
@@ -289,10 +290,11 @@ void main() {
       expect(tenUser, ['Alpha', 'Mid', 'Zeta']);
     });
 
-    test('không có bộ user nào → chỉ bộ mặc định', () async {
+    test('không có bộ user nào → chỉ các bộ đóng gói sẵn', () async {
       final decks = await TarotDeckRepository.instance.load();
-      expect(decks.length, 1);
-      expect(decks.single.id, kDeckMacDinh);
+      expect(decks.length, 2);
+      expect(decks.first.id, kDeckMacDinh);
+      expect(decks.every((d) => d.isBundled), isTrue);
     });
   });
 

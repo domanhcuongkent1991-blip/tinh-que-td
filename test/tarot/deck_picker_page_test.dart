@@ -118,8 +118,11 @@ void main() {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      expect(find.text('Có sẵn trong app'), findsOneWidget);
+      // Hiện có 2 bộ đóng gói sẵn: RWS 1910 + Thái Dương.
+      expect(find.text('Có sẵn trong app'), findsNWidgets(2));
       expect(find.text('Public domain'), findsOneWidget);
+      // "Tự thiết kế" xuất hiện ở cả dòng tác giả lẫn license của Thái Dương.
+      expect(find.text('Tự thiết kế'), findsWidgets);
     });
 
     testWidgets('bộ người dùng thêm xuất hiện, ảnh đọc từ file trên đĩa',

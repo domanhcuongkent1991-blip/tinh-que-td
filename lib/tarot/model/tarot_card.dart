@@ -1,9 +1,13 @@
 /// Model Tarot — 78 lá, bộ bài.
 ///
 /// Ownership: `lib/tarot/` là nguồn duy nhất cho mọi thứ liên quan tarot.
-/// Nghĩa lá nằm ở `assets/data/tarot/laconthe_78_vi.json` (tự viết).
-/// Bộ hình nằm ở `assets/tarot/decks/<deckId>/` — mỗi bộ có manifest riêng,
-/// nghĩa lá KHÔNG nằm trong manifest (xem docs/superpowers/specs/2026-12-02-tarot-deck-spec.md).
+///
+/// Nghĩa lá có 2 tầng:
+/// - Nghĩa chung `assets/data/tarot/laconthe_78_vi.json` (fallback cho mọi bộ).
+/// - Nghĩa riêng của bộ: file do manifest trỏ tới qua `nghiaFile`.
+///   Bộ không khai báo `nghiaFile` (như RWS 1910) dùng nghĩa chung.
+/// Bộ hình nằm ở `assets/tarot/decks/<deckId>/` — xem
+/// docs/superpowers/specs/2026-12-02-tarot-nghia-theo-bo.md.
 library;
 
 import 'dart:convert';
@@ -21,6 +25,8 @@ class TarotCard {
     required this.thuan,
     required this.nguoc,
     required this.yDien,
+    this.tinhYeu,
+    this.suNghiep,
   });
 
   /// 0..77 — khóa ổn định, giống hệt với `id` trong manifest của bộ bài.
@@ -44,6 +50,12 @@ class TarotCard {
   /// Gợi ý ngắn gọn một dòng.
   final String yDien;
 
+  /// Góc nhìn tình yêu — chỉ có ở bộ có nghĩa riêng đầy đủ (Thái Dương).
+  final String? tinhYeu;
+
+  /// Góc nhìn sự nghiệp — chỉ có ở bộ có nghĩa riêng đầy đủ (Thái Dương).
+  final String? suNghiep;
+
   /// Nghĩa theo chiều lá.
   String nghia(bool nguocLa) => nguocLa ? nguoc : thuan;
 
@@ -56,6 +68,8 @@ class TarotCard {
         thuan: j['thuan'] as String,
         nguoc: j['nguoc'] as String,
         yDien: j['yDien'] as String? ?? '',
+        tinhYeu: j['tinhYeu'] as String?,
+        suNghiep: j['suNghiep'] as String?,
       );
 }
 
@@ -84,6 +98,7 @@ class TarotDeck {
     required this.cards,
     required this.isBundled,
     this.thuMucGoc,
+    this.nghiaFile,
   });
 
   /// Định danh bộ, ví dụ `rws_1910`. Là khoá lưu lựa chọn của người dùng.
@@ -113,6 +128,10 @@ class TarotDeck {
   /// null với bộ đóng gói sẵn (dùng asset path).
   final String? thuMucGoc;
 
+  /// Tên file nghĩa riêng của bộ (nằm cạnh manifest), ví dụ `meanings.json`.
+  /// null = bộ dùng nghĩa chung `assets/data/tarot/laconthe_78_vi.json`.
+  final String? nghiaFile;
+
   /// Đường dẫn asset đầy đủ của 1 lá (chỉ dùng cho bộ đóng gói sẵn).
   String assetPath(String file) => 'assets/tarot/decks/$id/$file';
 
@@ -128,6 +147,10 @@ class TarotDeck {
 
 /// Bộ bài mặc định đóng gói sẵn trong APK.
 const String kDeckMacDinh = 'rws_1910';
+
+/// Các bộ đóng gói bổ sung (ngoài bộ mặc định) — mỗi id phải có
+/// `assets/tarot/decks/<id>/manifest.json` và được khai báo trong pubspec.
+const List<String> kDeckDongGoiBosung = ['thai_duong'];
 
 /// Nạp nghĩa 78 lá (tự viết) — nạp 1 lần, cache lại.
 class TarotCardRepository {

@@ -76,6 +76,9 @@ flutter:
     - assets/data/tarot/laconthe_78_vi.json
     - assets/tarot/decks/rws_1910/
     - assets/tarot/decks/rws_1910/cards/
+    # Bộ Thái Dương — 78 lá + nghĩa riêng theo bộ (sinh bởi tools/tarot_import.py)
+    - assets/tarot/decks/thai_duong/
+    - assets/tarot/decks/thai_duong/cards/
 
   # Fonts bundle — design doc mục 11: Cormorant (display, đủ glyph VI
   # đã xác minh) + Inter (body). Variable font từ google/fonts, seal ở

@@ -1,0 +1,87 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:tinhque/tarot/model/tarot_card.dart';
+import 'package:tinhque/tarot/tarot_controller.dart';
+
+/// Test logic rút/trộn bài — hàm thuần, không cần widget hay asset.
+void main() {
+  TarotCard card(int id) => TarotCard(
+        id: id,
+        ten: 'Lá $id',
+        nhom: 'Trọng',
+        so: id,
+        tuKhoa: const [],
+        thuan: 'thuận $id',
+        nguoc: 'ngược $id',
+        yDien: 'ý $id',
+      );
+
+  TarotCardInDeck la(int id) => TarotCardInDeck(card: card(id), file: 'cards/$id.webp');
+
+  List<TarotCardInDeck> boDayDu() => [for (var i = 0; i < 78; i++) la(i)];
+
+  group('rutBai', () {
+    test('rút đúng số lá yêu cầu', () {
+      final out = rutBai(boDayDu(), soLa: 3, random: Random(1));
+      expect(out.length, 3);
+    });
+
+    test('không trùng lá trong một lần rút', () {
+      final out = rutBai(boDayDu(), soLa: 10, random: Random(2));
+      final ids = out.map((l) => l.card.id).toList();
+      expect(ids.toSet().length, ids.length);
+    });
+
+    test('nhập 999 bị kẹp về tối đa 10', () {
+      final out = rutBai(boDayDu(), soLa: 999, random: Random(3));
+      expect(out.length, kSoLaToiDa);
+    });
+
+    test('nhập 0 hoặc âm bị kẹp về 1', () {
+      expect(rutBai(boDayDu(), soLa: 0, random: Random(4)).length, 1);
+      expect(rutBai(boDayDu(), soLa: -5, random: Random(5)).length, 1);
+    });
+
+    test('bộ ít hơn 10 lá thì không rút quá số lá có', () {
+      final bo3 = [la(0), la(1), la(2)];
+      final out = rutBai(bo3, soLa: 10, random: Random(6));
+      expect(out.length, 3);
+    });
+
+    test('bộ rỗng trả về danh sách rỗng', () {
+      expect(rutBai(const [], soLa: 3), isEmpty);
+    });
+
+    test('mỗi lá có chiều ngược/thuận hợp lệ và file đúng', () {
+      final out = rutBai(boDayDu(), soLa: 5, random: Random(7));
+      for (final l in out) {
+        expect(l.file, 'cards/${l.card.id}.webp');
+        expect(l.nguocLa, isA<bool>());
+      }
+    });
+
+    test('cùng seed → cùng kết quả (kiểm soát ngẫu nhiên)', () {
+      final a = rutBai(boDayDu(), soLa: 5, random: Random(42));
+      final b = rutBai(boDayDu(), soLa: 5, random: Random(42));
+      expect([for (final l in a) l.card.id], [for (final l in b) l.card.id]);
+      expect([for (final l in a) l.nguocLa], [for (final l in b) l.nguocLa]);
+    });
+  });
+
+  group('tronLai', () {
+    test('giữ nguyên tập lá, chỉ đổi thứ tự/chiều', () {
+      final goc = rutBai(boDayDu(), soLa: 5, random: Random(8));
+      final tron = tronLai(goc, random: Random(9));
+      expect(tron.length, goc.length);
+      final idGoc = [for (final l in goc) l.card.id]..sort();
+      final idTron = [for (final l in tron) l.card.id]..sort();
+      expect(idTron, idGoc);
+    });
+
+    test('danh sách rỗng → rỗng', () {
+      expect(tronLai(const [], random: Random(10)), isEmpty);
+    });
+  });
+}

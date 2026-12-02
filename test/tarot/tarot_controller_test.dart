@@ -62,6 +62,15 @@ void main() {
       }
     });
 
+    test('chế độ hiện tại: TẤT CẢ lá đều xuôi (kRutLaNguoc = false)', () {
+      expect(kRutLaNguoc, isFalse);
+      // Thử nhiều seed để chắc không phải may mắn.
+      for (var seed = 0; seed < 20; seed++) {
+        final out = rutBai(boDayDu(), soLa: 10, random: Random(seed));
+        expect(out.every((l) => !l.nguocLa), isTrue, reason: 'seed $seed');
+      }
+    });
+
     test('cùng seed → cùng kết quả (kiểm soát ngẫu nhiên)', () {
       final a = rutBai(boDayDu(), soLa: 5, random: Random(42));
       final b = rutBai(boDayDu(), soLa: 5, random: Random(42));
@@ -82,6 +91,12 @@ void main() {
 
     test('danh sách rỗng → rỗng', () {
       expect(tronLai(const [], random: Random(10)), isEmpty);
+    });
+
+    test('trộn lại cũng không sinh lá ngược', () {
+      final goc = rutBai(boDayDu(), soLa: 5, random: Random(11));
+      final tron = tronLai(goc, random: Random(12));
+      expect(tron.every((l) => !l.nguocLa), isTrue);
     });
   });
 }

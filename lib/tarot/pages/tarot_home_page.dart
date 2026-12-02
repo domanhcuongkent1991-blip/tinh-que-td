@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../model/tarot_card.dart';
 import '../tarot_controller.dart';
 import 'deck_picker_page.dart';
+import 'la_chi_tiet_page.dart';
 import 'widgets/tarot_card_widget.dart';
 
 /// Màn Tarot — rút bài, lật lá, đọc nghĩa.
@@ -286,6 +287,10 @@ class _LaSlot extends StatelessWidget {
     final theme = Theme.of(context);
     final card = la.card;
 
+    void moChiTiet() {
+      Navigator.of(context).push(LaChiTietPage.route(deck, la));
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -298,15 +303,19 @@ class _LaSlot extends StatelessWidget {
             anhLung: deck.anhLung,
             nguocLa: la.nguocLa,
             width: width,
+            onTap: moChiTiet,
           ),
         const SizedBox(height: 6),
         SizedBox(
           width: width,
-          child: Text(
-            daLat ? card.ten : '—',
-            style: theme.textTheme.bodySmall,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          child: InkWell(
+            onTap: daLat ? moChiTiet : null,
+            child: Text(
+              daLat ? card.ten : '—',
+              style: theme.textTheme.bodySmall,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
         if (daLat && la.nguocLa)
@@ -369,6 +378,22 @@ class _YDienCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(card.nghia(la.nguocLa), style: theme.textTheme.bodyMedium),
+            if (card.tinhYeu != null && card.tinhYeu!.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              _GocNhin(
+                icon: Icons.favorite_outline,
+                nhan: 'Tình yêu',
+                noiDung: card.tinhYeu!,
+              ),
+            ],
+            if (card.suNghiep != null && card.suNghiep!.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              _GocNhin(
+                icon: Icons.work_outline,
+                nhan: 'Sự nghiệp',
+                noiDung: card.suNghiep!,
+              ),
+            ],
             if (card.yDien.isNotEmpty) ...[
               const SizedBox(height: 8),
               Text(
@@ -382,6 +407,50 @@ class _YDienCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Một góc nhìn bổ sung (tình yêu / sự nghiệp) — chỉ hiện với bộ có dữ liệu.
+class _GocNhin extends StatelessWidget {
+  const _GocNhin({
+    required this.icon,
+    required this.nhan,
+    required this.noiDung,
+  });
+
+  final IconData icon;
+  final String nhan;
+  final String noiDung;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '$nhan: ',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                TextSpan(
+                  text: noiDung,
+                  style: theme.textTheme.bodySmall,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

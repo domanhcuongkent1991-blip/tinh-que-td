@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tinhque/tarot/data/tarot_deck_repository.dart';
 import 'package:tinhque/tarot/model/tarot_card.dart';
 import 'package:tinhque/tarot/pages/deck_picker_page.dart';
+import 'package:tinhque/tarot/pages/la_chi_tiet_page.dart';
 import 'package:tinhque/tarot/pages/tarot_home_page.dart';
 import 'package:tinhque/tarot/pages/widgets/tarot_card_widget.dart';
 import 'package:tinhque/tarot/tarot_controller.dart';
@@ -169,6 +170,88 @@ void main() {
         find.widgetWithText(OutlinedButton, 'Lật lá'),
       );
       expect(nut.onPressed, isNotNull);
+    });
+  });
+
+  group('Xem chi tiết lá', () {
+    /// Màn test mặc định chỉ cao 600px → nội dung dưới bị ListView lazy-build
+    /// và `find.text` không thấy. Set kích thước như điện thoại thật.
+    void setManHinhDienThoai(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
+
+    testWidgets('bấm vào lá đã lật → mở trang chi tiết có nghĩa lá',
+        (tester) async {
+      setManHinhDienThoai(tester);
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+
+      await bamNut(tester, 'Rút bài');
+      await bamNut(tester, 'Lật lá');
+
+      // Bấm lá đầu tiên.
+      await tester.tap(find.byType(TarotCardWidget).first);
+      await tester.pumpAndSettle();
+
+      // Trang chi tiết: tiêu đề "Nghĩa lá" + tên lá ở AppBar.
+      expect(find.byType(LaChiTietPage), findsOneWidget);
+      expect(find.text('Nghĩa lá'), findsOneWidget);
+      expect(find.textContaining('mang tính tham khảo'), findsOneWidget);
+    });
+
+    testWidgets('bấm tên lá cũng mở được trang chi tiết', (tester) async {
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+
+      await bamNut(tester, 'Rút bài');
+      await bamNut(tester, 'Lật lá');
+
+      final tenDau = tester
+          .widgetList<TarotCardWidget>(find.byType(TarotCardWidget))
+          .first
+          .cardInDeck
+          .card
+          .ten;
+      // Bấm vào chữ tên lá (không phải ảnh) — dùng finder chính xác.
+      await tester.tap(find.text(tenDau).first);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LaChiTietPage), findsOneWidget);
+    });
+
+    testWidgets('chưa lật thì bấm lá không mở chi tiết', (tester) async {
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+
+      await bamNut(tester, 'Rút bài');
+      // Chưa lật → chưa có TarotCardWidget (chỉ có mặt lưng).
+      expect(find.byType(TarotCardWidget), findsNothing);
+      expect(find.byType(LaChiTietPage), findsNothing);
+    });
+
+    testWidgets('trang chi tiết hiện tên lá và từ khóa', (tester) async {
+      setManHinhDienThoai(tester);
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+
+      await bamNut(tester, 'Rút bài');
+      await bamNut(tester, 'Lật lá');
+
+      final w = tester.widget<TarotCardWidget>(
+        find.byType(TarotCardWidget).first,
+      );
+      final card = w.cardInDeck.card;
+
+      await tester.tap(find.byType(TarotCardWidget).first);
+      await tester.pumpAndSettle();
+
+      expect(find.text(card.ten), findsWidgets);
+      if (card.tuKhoa.isNotEmpty) {
+        expect(find.text(card.tuKhoa.first), findsWidgets);
+      }
     });
   });
 

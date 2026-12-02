@@ -15,6 +15,12 @@ final _random = Random();
 /// Số lá tối đa cho một lần rút — chặn nhập số lớn làm render cả bộ 78 lá.
 const int kSoLaToiDa = 10;
 
+/// Có rút lá ngược hay không.
+///
+/// Chủ nhân chốt 2026-12-02: **tất cả lá đều xuôi**. Giữ cờ để sau này có thể
+/// bật lại lá ngược (nghĩa `nguoc` vẫn có sẵn cho cả 78 lá).
+const bool kRutLaNguoc = false;
+
 /// Rút [soLa] lá không trùng từ [pool] — hàm thuần để test được.
 ///
 /// Số lá được kẹp vào `1..min(kSoLaToiDa, pool.length)`.
@@ -33,7 +39,7 @@ List<LaDaRut> rutBai(
       LaDaRut(
         card: c.card,
         file: c.file,
-        nguocLa: rnd.nextBool(),
+        nguocLa: kRutLaNguoc && rnd.nextBool(),
       ),
   ];
 }
@@ -44,7 +50,11 @@ List<LaDaRut> tronLai(List<LaDaRut> hienTai, {Random? random}) {
   final next = [...hienTai]..shuffle(rnd);
   return [
     for (final l in next)
-      LaDaRut(card: l.card, file: l.file, nguocLa: rnd.nextBool()),
+      LaDaRut(
+        card: l.card,
+        file: l.file,
+        nguocLa: kRutLaNguoc && rnd.nextBool(),
+      ),
   ];
 }
 

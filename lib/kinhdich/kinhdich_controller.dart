@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
@@ -127,8 +128,7 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
       ref.invalidate(historyListProvider);
     } catch (e) {
       _lastHistoryId = null;
-      // ignore: avoid_print
-      print('Lỗi lưu lịch sử (gieo vẫn thành công): $e');
+      debugPrint('Lỗi lưu lịch sử (gieo vẫn thành công): $e');
     }
   }
 }

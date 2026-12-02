@@ -26,6 +26,11 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
 
   Future<void> _rut() async {
     final so = int.tryParse(_soLaController.text.trim()) ?? 3;
+    if (so > kSoLaToiDa) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Mỗi lần chỉ rút tối đa $kSoLaToiDa lá.')),
+      );
+    }
     await ref.read(tarotDrawProvider.notifier).draw(so);
     if (mounted) setState(() => _daLat = false);
   }

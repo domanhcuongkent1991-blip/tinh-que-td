@@ -153,4 +153,23 @@ void main() {
       throwsA(isA<AiException>()),
     );
   });
+
+  test('http:// tới host công khai → chặn để không lộ API key', () async {
+    final svc =
+        AiService(baseUrl: 'http://api.example.com/v1', apiKey: 'k', model: 'm');
+    await expectLater(
+      svc.chat([{'role': 'user', 'content': 'x'}]),
+      throwsA(isA<AiException>()
+          .having((e) => e.message, 'message', contains('https://'))),
+    );
+  });
+
+  test('localhost http:// vẫn được phép (model chạy local)', () async {
+    // Server test đã bind 127.0.0.1 → chứng minh rule không chặn local.
+    final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
+    final out = await svc.chat([
+      {'role': 'user', 'content': 'x'},
+    ]);
+    expect(out, 'OK');
+  });
 }

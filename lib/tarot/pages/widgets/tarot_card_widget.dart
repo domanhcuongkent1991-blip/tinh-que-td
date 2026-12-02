@@ -105,11 +105,19 @@ class _DeckImage extends StatelessWidget {
       ),
     );
 
+    // Decode đúng kích thước hiển thị thay vì full 480×822 — giảm RAM mỗi lá
+    // từ ~1.5 MB xuống theo bề rộng thực tế (thẻ ~120 dp → ~360 px @3x).
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheW = (width * dpr).round();
+    final cacheH = (height * dpr).round();
+
     if (deck.isBundled) {
       return Image.asset(
         deck.assetPath(path),
         width: width,
         height: height,
+        cacheWidth: cacheW,
+        cacheHeight: cacheH,
         fit: BoxFit.cover,
         filterQuality: FilterQuality.medium,
         errorBuilder: (context, error, stack) => errorBox,
@@ -121,6 +129,8 @@ class _DeckImage extends StatelessWidget {
       File(deck.filePath(path)),
       width: width,
       height: height,
+      cacheWidth: cacheW,
+      cacheHeight: cacheH,
       fit: BoxFit.cover,
       filterQuality: FilterQuality.medium,
       errorBuilder: (context, error, stack) => errorBox,

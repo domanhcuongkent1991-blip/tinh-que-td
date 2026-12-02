@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:tinhque/tarot/data/tarot_deck_repository.dart';
 import 'package:tinhque/tarot/model/tarot_card.dart';
 
 /// Nội dung 78 lá + manifest bộ bài là **dữ liệu tĩnh trong repo**, không

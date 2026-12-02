@@ -51,8 +51,18 @@ class AiService {
 
     final url = '${baseUrl.trim().replaceAll(RegExp(r'/+$'), '')}/chat/completions';
     final uri = Uri.tryParse(url);
-    if (uri == null || !uri.hasScheme) {
+    if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
       throw const AiException('Địa chỉ API không hợp lệ.');
+    }
+    // Key được gửi kèm mọi request → bắt buộc HTTPS, trừ server chạy local
+    // (Ollama/LM Studio...). HTTP thường sẽ lộ key trên đường truyền.
+    final laLocalhost = uri.host == 'localhost' ||
+        uri.host == '127.0.0.1' ||
+        uri.host == '::1' ||
+        uri.host == '[::1]';
+    if (uri.scheme != 'https' && !(uri.scheme == 'http' && laLocalhost)) {
+      throw const AiException(
+          'Địa chỉ API phải bắt đầu bằng https:// (chỉ localhost được dùng http://).');
     }
 
     late http.Response res;

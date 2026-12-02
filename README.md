@@ -1,17 +1,65 @@
-# tinhque
+# Tinh Quẻ
 
-A new Flutter project.
+Ứng dụng tra cứu Kinh Dịch, rút bài Tarot và Tử Vi (tiếng Việt, bản cá nhân).
 
-## Getting Started
+## Tính năng
 
-This project is a starting point for a Flutter application.
+- **Kinh Dịch** — gieo quẻ 6 hào, quẻ biến, luận giải; nội dung Ngô Tất Tố (4 tab).
+- **Tarot** — bộ bài RWS 1910 (public domain) + bộ người dùng tự thêm; nghĩa 78 lá
+  tiếng Việt, hỗ trợ lá ngược; AI luận giải tùy chọn.
+- **Tử Vi** — đang phát triển (placeholder).
+- **Lịch sử** — lưu kết quả gieo/rút trong SQLite.
+- **AI** — client OpenAI-compatible; người dùng tự nhập Base URL + API key
+  (không nhúng key vào app, bắt buộc HTTPS trừ localhost).
 
-A few resources to get you started if this is your first Flutter project:
+## Yêu cầu
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter 3.50+ (Dart 3.14+), Android SDK 36.
+- Lần đầu chạy `flutter pub get`.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Dữ liệu không nằm trong git
+
+Một số asset sinh từ dữ liệu nguồn bị `.gitignore` (bản quyền/nội dung cá nhân):
+
+| Asset | Nguồn | Sinh lại bằng |
+|---|---|---|
+| `assets/data/kinh_dich/que_64_vi.json` | `data_sources/` | `python -I tools/build_kinh_dich_data.py` |
+| `assets/data/kinh_dich/ngtt/` | `data_sources/kinh_dich_ngo_tat_to.md` | `python -I tools/build_ngtt_data.py` |
+
+Clone mới cần `data_sources/` đầy đủ thì mới build được. Thiếu asset →
+`flutter build` báo lỗi thiếu file khai báo trong `pubspec.yaml`.
+
+## Kiểm tra
+
+```bash
+flutter analyze          # phải 0 issue
+flutter test             # 123 test
+flutter test --coverage  # báo cáo coverage/lcov.info
+```
+
+## Build APK
+
+```bash
+# Một APK chung (mọi ABI) — ~59 MB
+flutter build apk --release
+
+# Tách theo ABI — mỗi file ~20-25 MB, phù hợp phát hành
+flutter build apk --release --split-per-abi
+```
+
+Bản release hiện ký bằng debug key (`android/app/build.gradle.kts` còn TODO) —
+cần tạo keystore riêng trước khi phát hành.
+
+## Cấu trúc
+
+```
+lib/
+  core/        # ai, settings, history, disclaimer, theme, nav
+  kinhdich/    # model, logic (gieo, lunar, mai hoa), data, pages
+  tarot/       # model, data (deck), pages, controller
+assets/
+  data/        # JSON nội dung (một phần sinh từ data_sources/)
+  tarot/decks/ # bộ RWS 1910 (webp, public domain)
+  fonts/       # Cormorant + Inter (đủ glyph tiếng Việt)
+tools/         # script Python sinh dữ liệu
+```

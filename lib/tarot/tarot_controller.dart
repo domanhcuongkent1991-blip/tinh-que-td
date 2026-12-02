@@ -12,6 +12,42 @@ import 'model/tarot_card.dart';
 /// Nguồn ngẫu nhiên dùng chung cho việc rút bài.
 final _random = Random();
 
+/// Số lá tối đa cho một lần rút — chặn nhập số lớn làm render cả bộ 78 lá.
+const int kSoLaToiDa = 10;
+
+/// Rút [soLa] lá không trùng từ [pool] — hàm thuần để test được.
+///
+/// Số lá được kẹp vào `1..min(kSoLaToiDa, pool.length)`.
+List<LaDaRut> rutBai(
+  List<TarotCardInDeck> pool, {
+  required int soLa,
+  Random? random,
+}) {
+  if (pool.isEmpty) return const [];
+  final rnd = random ?? _random;
+  final shuffled = List<TarotCardInDeck>.from(pool)..shuffle(rnd);
+  final toiDa = kSoLaToiDa < shuffled.length ? kSoLaToiDa : shuffled.length;
+  final take = soLa.clamp(1, toiDa);
+  return [
+    for (final c in shuffled.take(take))
+      LaDaRut(
+        card: c.card,
+        file: c.file,
+        nguocLa: rnd.nextBool(),
+      ),
+  ];
+}
+
+/// Trộn lại tập lá hiện có (giữ nguyên lá, đổi thứ tự + chiều) — hàm thuần.
+List<LaDaRut> tronLai(List<LaDaRut> hienTai, {Random? random}) {
+  final rnd = random ?? _random;
+  final next = [...hienTai]..shuffle(rnd);
+  return [
+    for (final l in next)
+      LaDaRut(card: l.card, file: l.file, nguocLa: rnd.nextBool()),
+  ];
+}
+
 /// Danh sách bộ bài (bộ mặc định + bộ người dùng thêm).
 final tarotDecksProvider = FutureProvider<List<TarotDeck>>((ref) async {
   return TarotDeckRepository.instance.load();
@@ -73,29 +109,11 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
   Future<void> draw(int soLa) async {
     final deck = await ref.read(tarotDeckProvider.future);
     if (deck == null || deck.cards.isEmpty) return;
-
-    final pool = List<TarotCardInDeck>.from(deck.cards);
-    pool.shuffle(_random);
-    final take = pool.take(soLa.clamp(1, pool.length));
-
-    state = [
-      for (final c in take)
-        LaDaRut(
-          card: c.card,
-          file: c.file,
-          nguocLa: _random.nextBool(),
-        ),
-    ];
+    state = rutBai(deck.cards, soLa: soLa);
   }
 
   /// Trộn lại (giữ nguyên tập lá, chỉ đổi chiều + thứ tự).
-  void shuffle() {
-    final next = [...state]..shuffle(_random);
-    state = [
-      for (final l in next)
-        LaDaRut(card: l.card, file: l.file, nguocLa: _random.nextBool()),
-    ];
-  }
+  void shuffle() => state = tronLai(state);
 
   void clear() => state = const [];
 }

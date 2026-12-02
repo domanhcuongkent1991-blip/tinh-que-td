@@ -7,15 +7,33 @@ import 'package:tinhque/app.dart';
 import 'package:tinhque/core/data_credits/data_credits_page.dart';
 
 import '../helpers/history_test_helper.dart';
+import '../helpers/ngtt_preload.dart';
 
 /// Task 12 — màn "Nguồn dữ liệu" (credits) + disclaimer.
+
+/// Vùng cuộn của trang hiện tại.
+///
+/// Trang dài dùng `ListView` (lazy). Màn chi tiết quẻ (Phase 2B) dùng
+/// `TabBarView` + `SingleChildScrollView` → không có `ListView`.
+/// Trả về `null` nếu trang không có vùng cuộn nào (nội dung đã hiện hết).
+Finder? _vungCuon(WidgetTester tester) {
+  if (find.byType(ListView).evaluate().isNotEmpty) {
+    return find.byType(ListView).last;
+  }
+  if (find.byType(Scrollable).evaluate().isNotEmpty) {
+    return find.byType(Scrollable).last;
+  }
+  return null;
+}
 
 /// ListView là lazy → widget ở dưới fold chưa được build.
 /// Cuộn ListView cho tới khi `finder` có kết quả (hoặc hết trang).
 Future<void> cuonDen(WidgetTester tester, Finder finder) async {
   for (var i = 0; i < 12; i++) {
     if (finder.evaluate().isNotEmpty) return;
-    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    final vung = _vungCuon(tester);
+    if (vung == null) return;
+    await tester.drag(vung, const Offset(0, -300));
     await tester.pumpAndSettle();
   }
 }
@@ -29,7 +47,9 @@ Future<void> cuonDenTrongViewport(WidgetTester tester, Finder finder) async {
       final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
       if (box.top >= 0 && box.bottom <= screen.height) return;
     }
-    await tester.drag(find.byType(ListView).last, const Offset(0, -200));
+    final vung = _vungCuon(tester);
+    if (vung == null) return;
+    await tester.drag(vung, const Offset(0, -200));
     await tester.pumpAndSettle();
   }
 }
@@ -46,7 +66,9 @@ Future<String> thuThapToanBoText(WidgetTester tester) async {
         buf.write('\n');
       }
     }
-    await tester.drag(find.byType(ListView).last, const Offset(0, -300));
+    final vung = _vungCuon(tester);
+    if (vung == null) break;
+    await tester.drag(vung, const Offset(0, -300));
     await tester.pumpAndSettle();
   }
   return buf.toString();
@@ -59,7 +81,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 6 mục', (WidgetTester tester) async {
+  // Nội dung Ngô Tất Tố phải nạp ngoài fake-async zone (xem helpers/ngtt_preload.dart).
+  setUpAll(preloadNgtt);
+
+  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 7 mục', (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
     await tester.pumpWidget(ProviderScope(
@@ -77,7 +102,7 @@ void main() {
 
     expect(find.byType(DataCreditsPage), findsOneWidget);
 
-    // 6 nguồn dữ liệu — cuộn hết trang rồi kiểm tên từng nguồn.
+    // 7 nguồn dữ liệu — cuộn hết trang rồi kiểm tên từng nguồn.
     final toanBoText = await thuThapToanBoText(tester);
     for (final tenNguon in const [
       'Nhat Nguyệt',
@@ -86,6 +111,7 @@ void main() {
       'opencosmos-ai/iching',
       'vnlunar',
       'Cormorant',
+      'Ngô Tất Tố',
     ]) {
       expect(toanBoText, contains(tenNguon),
           reason: 'thiếu nguồn "$tenNguon"');
@@ -110,7 +136,7 @@ void main() {
 
     final credit = DataCreditsPage.credits;
 
-    expect(credit.length, 6, reason: 'phải đúng 6 mục');
+    expect(credit.length, 7, reason: 'phải đúng 7 mục');
 
     // CC BY 4.0
     expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,

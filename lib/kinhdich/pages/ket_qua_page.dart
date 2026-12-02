@@ -6,9 +6,12 @@ import 'package:tinhque/core/ai/prompts.dart';
 import 'package:tinhque/core/data_credits/data_credits_page.dart';
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/core/settings/settings_repository.dart';
+import 'package:tinhque/kinhdich/data/ngtt_loader.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
+import 'package:tinhque/kinhdich/model/ngtt_que.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
 import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
+import 'package:tinhque/kinhdich/pages/widgets/ngtt_tab_loi_hao.dart';
 
 import 'que_chi_tiet_page.dart';
 
@@ -31,10 +34,15 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
   bool _aiDangChay = false;
   String? _luanGiaiAI;
 
+  late final Future<NgttQue?> _ngttGoc;
+  late final Future<NgttQue?> _ngttBien;
+
   @override
   void initState() {
     super.initState();
     _luanGiaiAI = ketQua.luanGiaiAI;
+    _ngttGoc = NgttLoader.load(ketQua.queGoc.kingWen);
+    _ngttBien = NgttLoader.load(ketQua.queBien.kingWen);
   }
 
   @override
@@ -101,6 +109,39 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
             ],
           ),
           const SizedBox(height: 20),
+
+          // Lời hào Ngô Tất Tố — quẻ gốc (hào động highlight) + quẻ biến.
+          // 2 ExpansionTile riêng, đóng mặc định để trang không quá dài.
+          FutureBuilder<NgttQue?>(
+            future: _ngttGoc,
+            builder: (context, snap) {
+              final ngtt = snap.data;
+              if (ngtt == null) return const SizedBox.shrink();
+              return ExpansionTile(
+                title: const Text('Lời hào quẻ gốc'),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                children: [
+                  NgttTabLoiHao(
+                      ngtt: ngtt, que: goc, haoDong: ketQua.haoDong),
+                ],
+              );
+            },
+          ),
+          FutureBuilder<NgttQue?>(
+            future: _ngttBien,
+            builder: (context, snap) {
+              final ngtt = snap.data;
+              if (ngtt == null) return const SizedBox.shrink();
+              return ExpansionTile(
+                title: const Text('Lời hào quẻ biến'),
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                children: [
+                  NgttTabLoiHao(ngtt: ngtt, que: bien),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
 
           // Tượng
           Text('Tượng', style: theme.textTheme.titleMedium),

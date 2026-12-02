@@ -6,6 +6,8 @@ import 'package:tinhque/kinhdich/model/que.dart';
 import 'package:tinhque/kinhdich/pages/que_chi_tiet_page.dart';
 import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
 
+import '../helpers/ngtt_preload.dart';
+
 /// Ghim 2 bug sơ đồ hào đã sửa (2026-11-30):
 /// - bug 1: đọc `binary` SAI CHIỀU → vẽ ra quẻ khác (Truân ra thành quẻ khác).
 /// - bug 2: hào âm + hào động vẽ thành thanh liền → mất khe, đọc sai hình quẻ.
@@ -16,6 +18,8 @@ void main() {
 
   setUpAll(() async {
     all64 = await QueDataLoader.loadAll();
+    // Nội dung Ngô Tất Tố phải nạp ngoài fake-async zone (xem helpers/ngtt_preload.dart).
+    await preloadNgtt();
   });
 
   /// Chiều vẽ đúng: `binary` lưu bottom→top (index 0 = hào 1 dưới, index 5 = hào 6

@@ -46,6 +46,9 @@ void main() {
 
   test('hao rỗng (phase 1) + text đầy đủ không rỗng', () {
     for (final q in all64) {
+      // `Que.hao` (khung 64 quẻ) cố ý để rỗng: lời hào Ngô Tất Tố nằm ở
+      // model riêng `NgttQue.hao` (assets/data/kinh_dich/ngtt/*.json), không
+      // nhét lại vào khung cũ. Assert này vẫn đúng — 2 model tách biệt.
       expect(q.hao, isEmpty, reason: 'qw ${q.kingWen}');
       expect(q.ten, isNotEmpty);
       expect(q.tenHan, isNotEmpty);

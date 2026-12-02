@@ -22,7 +22,7 @@ class DataCredit {
   final String url;
 }
 
-/// Màn "Nguồn dữ liệu" — liệt kê đúng 6 nguồn app thực sự dùng.
+/// Màn "Nguồn dữ liệu" — liệt kê đúng 7 nguồn app thực sự dùng.
 ///
 /// Khai báo ở đây (không đọc file runtime) để test ghim được số mục và
 /// license; nguồn gốc chi tiết nằm ở `data_sources/CREDITS.md` (ngoài git).
@@ -32,7 +32,7 @@ class DataCreditsPage extends StatelessWidget {
   static Route<DataCreditsPage> route() =>
       MaterialPageRoute(builder: (_) => const DataCreditsPage());
 
-  /// Đúng 6 mục — thứ tự cố định để test ghim được.
+  /// Đúng 7 mục — thứ tự cố định để test ghim được.
   static const List<DataCredit> credits = [
     DataCredit(
       ten: 'Nhat Nguyệt (HuggingFace)',
@@ -74,6 +74,13 @@ class DataCreditsPage extends StatelessWidget {
       license: 'SIL Open Font License 1.1',
       dungCho: 'Font hiển thị (Cormorant) và font chữ nội dung (Inter).',
       url: 'https://fonts.google.com/',
+    ),
+    DataCredit(
+      ten: 'Kinh Dịch — Ngô Tất Tố (bản dịch giải)',
+      license: 'Public domain (tác giả 1893–1954)',
+      dungCho: 'Lời quẻ, lời hào, tượng hào, thoán truyện, văn ngôn và các tầng '
+          'giải nghĩa cho 64 quẻ.',
+      url: 'https://vi.wikisource.org/wiki/Kinh_Dịch',
     ),
   ];
 

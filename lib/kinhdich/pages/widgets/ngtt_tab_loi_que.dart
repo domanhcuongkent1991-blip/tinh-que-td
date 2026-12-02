@@ -1,0 +1,57 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'package:tinhque/kinhdich/model/ngtt_que.dart';
+import 'package:tinhque/kinhdich/pages/widgets/ngtt_tang_block.dart';
+
+/// Tab "Lời quẻ": Thoán từ + Thoán truyện + Văn ngôn.
+class NgttTabLoiQue extends StatelessWidget {
+  const NgttTabLoiQue({super.key, required this.ngtt});
+
+  final NgttQue ngtt;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Thoán từ', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(ngtt.thoanTu, style: theme.textTheme.bodyMedium),
+        const SizedBox(height: 16),
+        Text('Thoán truyện', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        for (final m in ngtt.thoanTruyen) _muc(context, m, 'Thoán truyện'),
+        const SizedBox(height: 16),
+        Text('Văn ngôn', style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        for (final m in ngtt.vanNgon) _muc(context, m, 'Văn ngôn'),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  Widget _muc(BuildContext context, NgttMuc m, String nhan) {
+    final theme = Theme.of(context);
+    final tieuDe = m.so > 0 ? '$nhan ${m.so}' : nhan;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tieuDe,
+            style: theme.textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 4),
+          if (m.dichNghia.isNotEmpty)
+            Text(m.dichNghia, style: theme.textTheme.bodyMedium),
+          const SizedBox(height: 8),
+          NgttTangBlock(tangs: m.prose),
+        ],
+      ),
+    );
+  }
+}

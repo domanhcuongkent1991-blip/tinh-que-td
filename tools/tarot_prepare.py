@@ -187,8 +187,15 @@ def main() -> int:
         print("Chi duoc dung anh da qua kiem dinh.", file=sys.stderr)
         return 3
 
-    out_dir = os.path.join(args.out, deck_id)
-    cards_dir = os.path.join(out_dir, "cards")
+    # Bao ham: moi duong dan ghi ra phai nam trong thu muc dich.
+    out_root = os.path.abspath(args.out)
+    out_dir = os.path.join(out_root, deck_id)
+    out_root_real = os.path.realpath(out_root)
+    out_dir_real = os.path.realpath(out_dir)
+    if os.path.commonpath([out_root_real, out_dir_real]) != out_root_real:
+        print("Thu muc dich nam ngoai %s — tu cho lai." % out_root, file=sys.stderr)
+        return 2
+    cards_dir = os.path.join(out_dir_real, "cards")
     if os.path.isdir(cards_dir):
         shutil.rmtree(cards_dir)
     os.makedirs(cards_dir, exist_ok=True)
@@ -213,7 +220,7 @@ def main() -> int:
 
     # Anh lung
     back_src = os.path.join(raw, args.back)
-    back_dst = os.path.join(out_dir, "back.webp")
+    back_dst = os.path.join(out_dir_real, "back.webp")
     if os.path.exists(back_src):
         ffmpeg_convert(back_src, back_dst, args.width, args.height, args.quality)
     else:
@@ -231,12 +238,15 @@ def main() -> int:
         "kichThuoc": {"rong": args.width, "cao": args.height},
         "la": entries,
     }
-    mpath = os.path.join(out_dir, "manifest.json")
+    mpath = os.path.join(out_dir_real, "manifest.json")
+    if os.path.commonpath([out_root_real, os.path.realpath(mpath)]) != out_root_real:
+        print("manifest.json nam ngoai thu muc dich.", file=sys.stderr)
+        return 2
     with open(mpath, "w", encoding="utf-8") as f:
         json.dump(manifest, f, ensure_ascii=False, indent=2)
 
     total = 0
-    for root, _dirs, files in os.walk(out_dir):
+    for root, _dirs, files in os.walk(out_dir_real):
         for fn in files:
             total += os.path.getsize(os.path.join(root, fn))
 

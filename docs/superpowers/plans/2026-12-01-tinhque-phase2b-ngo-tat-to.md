@@ -518,18 +518,20 @@ int _demChars(List<NgttTang> tangs) =>
     tangs.fold(0, (s, t) => s + t.doan.fold(0, (a, d) => a + d.length));
 ```
 
-- [ ] **Step 2: Run FAIL** → FAIL (chưa có `NgttLoader`).
+- [x] **Step 2: Run FAIL** → FAIL (chưa có `NgttLoader`).
 
-- [ ] **Step 3: Implement `lib/kinhdich/model/ngtt_que.dart`** — 4 class theo Interfaces
+- [x] **Step 3: Implement `lib/kinhdich/model/ngtt_que.dart`** — 4 class theo Interfaces
   block. `fromJson` đọc list với `as List? ?? const []`, mỗi phần tử
   `Map<String, dynamic>`; `NgttTang.doan` là `List<String>`.
 
-- [ ] **Step 4: Implement `lib/kinhdich/data/ngtt_loader.dart`** — `load(int kingWen)`
+- [x] **Step 4: Implement `lib/kinhdich/data/ngtt_loader.dart`** — `load(int kingWen)`
   trả `NgttQue?`, bọc try/catch, dùng `rootBundle.loadString`.
 
-- [ ] **Step 5: Run PASS** → PASS (83 + 5 test mới = 88).
+- [x] **Step 5: Run PASS** → PASS (83 + 6 test mới = 89; `flutter analyze` sạch).
+  Lưu ý: thêm khai báo asset `assets/data/kinh_dich/ngtt/` vào `pubspec.yaml`
+  (bắt buộc — test đọc asset qua `rootBundle`).
 
-- [ ] **Step 6: Commit** — `feat(kd): model NgttQue + loader lazy 64 quẻ Ngô Tất Tố`.
+- [x] **Step 6: Commit** — `feat(kd): model NgttQue + loader lazy 64 quẻ Ngô Tất Tố`.
 
 ---
 

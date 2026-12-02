@@ -41,6 +41,8 @@ dependencies:
   shared_preferences: ^2.5.6
   http: ^1.6.0
   material_ui: ^1.11.1
+  # Thư mục lưu trữ của app — dùng cho bộ bài tarot người dùng tự thêm
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
@@ -70,6 +72,10 @@ flutter:
     - assets/data/kinh_dich/lap_xuan_map.json
     # Nội dung Ngô Tất Tố (Phase 2B) — sinh bởi tools/build_ngtt_data.py
     - assets/data/kinh_dich/ngtt/
+    # Tarot — nghĩa 78 lá (tự viết) + bộ bài RWS 1910 public domain
+    - assets/data/tarot/laconthe_78_vi.json
+    - assets/tarot/decks/rws_1910/
+    - assets/tarot/decks/rws_1910/cards/
 
   # Fonts bundle — design doc mục 11: Cormorant (display, đủ glyph VI
   # đã xác minh) + Inter (body). Variable font từ google/fonts, seal ở

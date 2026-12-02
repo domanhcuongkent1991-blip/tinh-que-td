@@ -1,0 +1,1172 @@
+[
+ {
+  "id": 0,
+  "ten": "Người Ngốc",
+  "nhom": "Trọng",
+  "so": 0,
+  "tuKhoa": [
+   "khởi đầu",
+   "vô tội",
+   "tự do",
+   "phiêu lưu"
+  ],
+  "thuan": "Một bước khởi đầu mới đầy hy vọng và hồn nhiên. Người Ngốc bước đi với lòng tin rằng cuộc đời sẽ tự mở đường cho mình, chấp nhận rủi ro vì không còn gì để mất.",
+  "nguoc": "Sự liều lĩnh thiếu suy nghĩ, hành động theo tự do mà bỏ qua hậu quả. Có thể là cách trốn tránh một lựa chọn khó khăn bằng cách đi tới đâu cũng được.",
+  "yDien": "Bắt đầu mà không sợ hãi — nhưng đừng nhảy mà chưa biết đất ở đâu."
+ },
+ {
+  "id": 1,
+  "ten": "Nhà Ảo Ranh",
+  "nhom": "Trọng",
+  "so": 1,
+  "tuKhoa": [
+   "ý chí",
+   "kỹ năng",
+   "tập trung",
+   "thành công"
+  ],
+  "thuan": "Ý chí mạnh mẽ hướng về một mục tiêu, kết hợp tài năng và kỹ thuật để biến ý tưởng thành hiện thực. Đây là lá của người biết mình muốn gì và làm được điều đó.",
+  "nguoc": "Ý chí bị phân tán hoặc thao túng bởi tham vọng, tự phụ. Năng lực bị dùng sai mục đích, khoe khoang thay vì tạo ra kết quả thật.",
+  "yDien": "Kỹ năng chỉ thành công khi nó phục vụ một mục đích rõ ràng."
+ },
+ {
+  "id": 2,
+  "ten": "Nữ Thần Tốc Cao",
+  "nhom": "Trọng",
+  "so": 2,
+  "tuKhoa": [
+   "trí tuệ",
+   "trực giác",
+   "bí ẩn",
+   "nội tâm"
+  ],
+  "thuan": "Biết mà không cần nói, hiểu mà chưa cần chứng minh. Nữ Thần Tốc Cao là lá của trực giác, bí ẩn và ký ức sâu — nơi sự thật nằm trong im lặng.",
+  "nguoc": "Bí ẩn bị biến thành giấu giếm, trực giác bị bỏ qua hoặc bị nghi ngờ đến mức người ta không còn tin vào chính mình.",
+  "yDien": "Có những điều biết rõ hơn bằng cách im lặng."
+ },
+ {
+  "id": 3,
+  "ten": "Hoàng Hậu",
+  "nhom": "Trọng",
+  "so": 3,
+  "tuKhoa": [
+   "sinh sản",
+   "dưỡng nuôi",
+   "vẻ đẹp",
+   "phong phú"
+  ],
+  "thuan": "Sự sáng tạo và nuôi dưỡng đang đến hạt: một dự án, một mối quan hệ hay một đứa trẻ đều cần được chăm sóc để lớn lên. Hoàng Hậu đem lại sự ấm áp, sáng tạo và dư dả.",
+  "nguoc": "Nuôi dưỡng bị sa đà hoặc mất kiểm soát; sự phụ thuộc, kiểm soát quá mức hoặc bỏ bê những gì đã gieo.",
+  "yDien": "Mọi thứ đẹp đều cần được chăm sóc hằng ngày."
+ },
+ {
+  "id": 4,
+  "ten": "Hoàng Đế",
+  "nhom": "Trọng",
+  "so": 4,
+  "tuKhoa": [
+   "cương nghị",
+   "trật tự",
+   "quyền lực",
+   "kỷ luật"
+  ],
+  "thuan": "Một cấu trúc vững chắc: quyền lực, ranh giới và kỷ luật tạo ra nền tảng để mọi thứ đứng vững. Hoàng Đế là lá của người lãnh đạo biết đặt ranh giới và giữ kỷ luật.",
+  "nguoc": "Kiểm soát hóa thành cứng nhắc, uy quyền tự ý, hoặc ngược lại là thiếu cấu trúc khiến mọi thứ rơi rời.",
+  "yDien": "Cần trật tự trước khi cần tự do."
+ },
+ {
+  "id": 5,
+  "ten": "Giáo Sư",
+  "nhom": "Trọng",
+  "so": 5,
+  "tuKhoa": [
+   "truyền thống",
+   "giáo dục",
+   "tín ngưỡng",
+   "dẫn dắt"
+  ],
+  "thuan": "Giáo Sư dạy điều đã được kiểm chứng: truyền thống, đạo đức, tổ chức và những bài học có từ lâu. Đây là lá của người thầy trung thực và người học trò kính trọng.",
+  "nguoc": "Giáo đục cứng nhắc và nặng nề, học thuật hình thức, hoặc phản kháng lại truyền thống chỉ để phá bỏ nó.",
+  "yDien": "Truyền thức tốt — nhưng đừng biến nó thành lồng son."
+ },
+ {
+  "id": 6,
+  "ten": "Tình Nhân",
+  "nhom": "Trọng",
+  "so": 6,
+  "tuKhoa": [
+   "tình yêu",
+   "lựa chọn",
+   "hợp nhất",
+   "giá trị"
+  ],
+  "thuan": "Một mối ràng buộc và một lựa chọn trái tim. Tình Nhân mời gọi tình yêu thật, sự hòa hợp và việc chọn giữa điều trái tim thực sự muốn.",
+  "nguoc": "Mối quan hệ lệch lạc, lựa chọn bị trì hoãn, hoặc yêu nhầm người vì bề ngoài hơn giá trị thật.",
+  "yDien": "Tình yêu là sự chọn, không phải cảm xúc."
+ },
+ {
+  "id": 7,
+  "ten": "Xe Xa",
+  "nhom": "Trọng",
+  "so": 7,
+  "tuKhoa": [
+   "tiến bộ",
+   "quyết tâm",
+   "thắng thua",
+   "kiểm soát"
+  ],
+  "thuan": "Ý chí phối hợp với hành động để tiến lên phía trước. Xe Xa là lá của chiến thắng nhờ kỷ luật, của người biết đứng vững giữa hỗn loạn.",
+  "nguoc": "Cưỡi bạc xuống, kiểm soát bị lạm dụng, hoặc hành động mạnh mẽ nhưng sai hướng.",
+  "yDien": "Để đi xa, phải biết dừng."
+ },
+ {
+  "id": 8,
+  "ten": "Sức Mạnh",
+  "nhom": "Trọng",
+  "so": 8,
+  "tuKhoa": [
+   "dũng cảm",
+   "điềm tĩnh",
+   "lòng tốt",
+   "khẩu lực"
+  ],
+  "thuan": "Sức Mạnh mềm mại hơn Xe Xa: sự dũng cảm đi cùng lòng tốt và khả năng kiểm soát bản thân. Có thể điều phục con thú trong mình bằng sự kiên nhẫn, không bằng vũ lực.",
+  "nguoc": "Sự kiềm chế bị phá vỡ, cơn giận bùng phát, hoặc dũng cảm biến thành bạo lực.",
+  "yDien": "Sức mạnh thật là điều phục được chính mình."
+ },
+ {
+  "id": 9,
+  "ten": "Ẩn Sĩ",
+  "nhom": "Trọng",
+  "so": 9,
+  "tuKhoa": [
+   "nội tâm",
+   "cô đơn",
+   "tìm kiếm",
+   "khôn ngoan"
+  ],
+  "thuan": "Một khoảng lặng cần thiết: rút về, soi lại mình và tìm câu trả lời trong nội tâm trước khi bước ra thế giới. Ẩn Sĩ đem lại sự tỉnh táo, không phải sự cô lập.",
+  "nguoc": "Rút lui thành trốn tránh, cô lập khiến kiệt sức, hoặc quá tự chủ để không còn ai bên cạnh.",
+  "yDien": "Đôi khi câu trả lời nằm ở việc ngừng tìm."
+ },
+ {
+  "id": 10,
+  "ten": "Bánh Xe Xa Số",
+  "nhom": "Trọng",
+  "so": 10,
+  "tuKhoa": [
+   "vận hành",
+   "số phận",
+   "chu kỳ",
+   "cơ hội"
+  ],
+  "thuan": "Bánh Xe Xa Số quay: có những thời điểm mọi thứ đến đúng lúc. Cơ hội lớn, may mắn, sự chuyển biến không thể tránh khỏi trong vòng quay của cuộc đời.",
+  "nguoc": "Không theo kịp nhịp, lặp lại cùng một vòng, hoặc gắn bó vào một hoàn cảnh đã qua.",
+  "yDien": "Có lúc phải buông để lấy."
+ },
+ {
+  "id": 11,
+  "ten": "Công Lý",
+  "nhom": "Trọng",
+  "so": 11,
+  "tuKhoa": [
+   "cân bằng",
+   "sự thật",
+   "nhân quả",
+   "công bằng"
+  ],
+  "thuan": "Cân bằng và nhân quả: mọi hành động đều có hậu quả tương ứng. Công Lý đòi hỏi sự trung thực, khách quan và cân nhắc mọi khía cạnh trước khi phán xét.",
+  "nguoc": "Thiếu công bằng, phán xét thiên lệch, hoặc quá cứng nhắc khiến người ta không còn cơ hội sửa sai.",
+  "yDien": "Công bằng đôi khi nghe lạnh — nhưng nó công bằng."
+ },
+ {
+  "id": 12,
+  "ten": "Kẻ Treo",
+  "nhom": "Trọng",
+  "so": 12,
+  "tuKhoa": [
+   "dừng lại",
+   "lật ngược",
+   "hy sinh",
+   "chờ đợi"
+  ],
+  "thuan": "Một sự dừng lại không phải thất bại mà là cách nhìn mọi thứ từ góc khác. Kẻ Treo buộc người ta buông tự do, hy sinh điều mình muốn để đổi lấy sự sáng suốt.",
+  "nguoc": "Trì hoãn vô tận, lưỡng lự không dứt, hoặc hy sinh không hề được đánh giá cao.",
+  "yDien": "Đôi khi phải treo mình lên để thấy rõ."
+ },
+ {
+  "id": 13,
+  "ten": "Tử Thần",
+  "nhom": "Trọng",
+  "so": 13,
+  "tuKhoa": [
+   "kết thúc",
+   "chuyển đổi",
+   "tái sinh",
+   "dọn dẹp"
+  ],
+  "thuan": "Một chương đóng lại không phải kết thúc mà là chuyển hóa. Tử Thần đòi dọn bỏ thứ đã mất tác dụng để điều mới có thể mọc lên trên nền cũ.",
+  "nguoc": "Tham giữ thứ đã chết, sợ thay đổi, hoặc một kết thúc bị trì hoãn quá lâu.",
+  "yDien": "Cái chết của một thứ là ngày sinh của thứ khác."
+ },
+ {
+  "id": 14,
+  "ten": "Kẻ Kiểm Hãn",
+  "nhom": "Trọng",
+  "so": 14,
+  "tuKhoa": [
+   "cân bằng",
+   "hòa hợp",
+   "điều độ",
+   "trung lập"
+  ],
+  "thuan": "Hai dòng chảy được trộn lẫn thành một dòng mới. Kẻ Kiểm Hãn là lá của sự điều độ, chậm rãi và khéo léo — đôi khi cũng là cảnh báo về lạm dụng.",
+  "nguoc": "Mất cân đối, kiêu dễ và quá độ, hoặc sự trung lập biến thành thờ ơ với điều cần hành động.",
+  "yDien": "Pha trộn khéo léo, nhưng đừng pha loãng."
+ },
+ {
+  "id": 15,
+  "ten": "Ma Quỷ",
+  "nhom": "Trọng",
+  "so": 15,
+  "tuKhoa": [
+   "ràng buộc",
+   "tham vọng",
+   "mật độ",
+   "sức mãnh"
+  ],
+  "thuan": "Sức mãnh thô, bản năng và ham muốn bị xiềng vào một cái cổ chai. Ma Quỷ nhắc rằng mọi sự ràng buộc đều do chính mình tạo ra, nhưng cái giá phải trả có thể rất lớn.",
+  "nguoc": "Thoát khỏi sự trói buộc, nhận ra hệ quả, hoặc bước vào bóng tối sâu hơn vì tin rằng mình không lối thoát.",
+  "yDien": "Xiềng không siết nếu bạn không vùng vẫy."
+ },
+ {
+  "id": 16,
+  "ten": "Tháp",
+  "nhom": "Trọng",
+  "so": 16,
+  "tuKhoa": [
+   "sụp đổ",
+   "cú sốc",
+   "thay đổi",
+   "giải phóng"
+  ],
+  "thuan": "Một cơn sốc bất ngờ làm sập những gì đã xây không vững. Tháp tuy phá huỷ nhưng cũng giải phóng, mở ra trời đất khi cơn giận trời tan.",
+  "nguoc": "Suy sụp bị hoãn, hoặc kháng cự lại thay đổi cần thiết khiến sự việc tệ hơn.",
+  "yDien": "Thứ sập xuống đang che một sự thật."
+ },
+ {
+  "id": 17,
+  "ten": "Sao",
+  "nhom": "Trọng",
+  "so": 17,
+  "tuKhoa": [
+   "hy vọng",
+   "chữa lành",
+   "cảm hứng",
+   "tính phơi bày"
+  ],
+  "thuan": "Sau cơn bão, một nguồn hy vọng tràn đến. Sao là lá của niềm tin được chữa lành, của sự trẻ mới và cảm hứng thật sự.",
+  "nguoc": "Mất hy vọng, mơ hồ về tương lai, hoặc lạc quan quá mức khiến người ta không nhìn thấy vấn đề.",
+  "yDien": "Sau mưa, hãy để mình thấy ánh sáng."
+ },
+ {
+  "id": 18,
+  "ten": "Trăng",
+  "nhom": "Trọng",
+  "so": 18,
+  "tuKhoa": [
+   "mơ hồ",
+   "trực giác",
+   "sợ hãi",
+   "ẩn giấu"
+  ],
+  "thuan": "Mọi thứ trông méo mờ dưới ánh trăng: nỗi sợ bị phóng đại, điều thật chưa lộ ra. Trăng là lá của trực giác mơ hồ và những gì đang ẩn trong bóng tối.",
+  "nguoc": "Sợ hãi bị giảm nhẹ, sự thật dần lộ ra, hoặc mê hoặc bị nghi ngờ đến mức không còn phân biệt được thật giả.",
+  "yDien": "Điều đáng sợ nhất thường không phải điều đang hiện ra."
+ },
+ {
+  "id": 19,
+  "ten": "Mặt Trời",
+  "nhom": "Trọng",
+  "so": 19,
+  "tuKhoa": [
+   "vui vẻ",
+   "sức sống",
+   "thành công",
+   "rõ ràng"
+  ],
+  "thuan": "Ánh sáng tràn ngập, mọi thứ hiện rõ và đầy sức sống. Mặt Trời là lá của niềm vui thật sự, sự thành công được công nhận và năng lượng tích cực.",
+  "nguoc": "Vui vẻ bị ép, thành công đi kèm sự kiêu ngạo, hoặc năng lượng bị dùng quá tay.",
+  "yDien": "Ánh sáng rõ ràng không cần giải thích."
+ },
+ {
+  "id": 20,
+  "ten": "Tòa Xét",
+  "nhom": "Trọng",
+  "so": 20,
+  "tuKhoa": [
+   "phán xét",
+   "thức tỉnh",
+   "tái sinh",
+   "gọi tên"
+  ],
+  "thuan": "Tiếng kêu gọi vang lên: một kết thúc cũ được tuyên bố và một khởi đầu mới mở ra. Tòa Xét là lá của sự thức tỉnh, của việc gọi tên sự thật và bước vào giai đoạn mới.",
+  "nguoc": "Tự phán xét oan, tiếc nuối quá khứ, hoặc không chịu đối mặt với sự thật dù đã được gọi tên.",
+  "yDien": "Bạn không thể bỏ qua tiếng gọi của chính mình mãi mãi."
+ },
+ {
+  "id": 21,
+  "ten": "Thế Giới",
+  "nhom": "Trọng",
+  "so": 21,
+  "tuKhoa": [
+   "hoàn tất",
+   "thành công",
+   "toàn vẹn",
+   "du hành"
+  ],
+  "thuan": "Một vòng tròn khép lại trọn vẹn, nhưng cũng mở ra thế giới mới. Thế Giới là lá của sự hoàn tất, của cảm giác đã đi hết một hành trình và sẵn sàng bắt đầu chuyến tiếp theo.",
+  "nguoc": "Việc hoàn tất bị trì hoãn, thiếu vòng khép lại, hoặc thành công đến sớm khiến người ta chưa kịp hấp thụ.",
+  "yDien": "Hoàn tất một vòng để bước vào vòng kế tiếp."
+ },
+ {
+  "id": 22,
+  "ten": "Gậy Át",
+  "nhom": "Gậy",
+  "so": 1,
+  "tuKhoa": [
+   "khởi đầu",
+   "cơ hội",
+   "năng lượng",
+   "hứa khởi"
+  ],
+  "thuan": "Một tia lửa trong bàn tay: cơ hội mới đang bùng lên đòi được nắm lấy. Gậy Át là lá của sự khởi đầu đầy năng lượng, của niềm tin rằng điều mới có thể cháy.",
+  "nguoc": "Cơ hội bị trì hoãn, ý tưởng bị dập tắt, hoặc khởi đầu thiếu nền tảng.",
+  "yDien": "Cơ hội đến rồi — hãy châm lửa, đừng đứng nhìn."
+ },
+ {
+  "id": 23,
+  "ten": "Gậy Hai",
+  "nhom": "Gậy",
+  "so": 2,
+  "tuKhoa": [
+   "lên kế hoạch",
+   "nhìn xa",
+   "thăm dò",
+   "quyết định"
+  ],
+  "thuan": "Gậy Át được cầm lên cao, nhìn ra ngoài thế giới. Gậy Hai là lá của kế hoạch, của tầm nhìn xa và sự chuẩn bị trước khi ra đường.",
+  "nguoc": "Sợ hãi khiến người ta vẫn đứng ngoài, hoặc kế hoạch hoàn hảo trên giấy nhưng không bao giờ ra hành động.",
+  "yDien": "Định hướng thì dễ, bước đi mới khó."
+ },
+ {
+  "id": 24,
+  "ten": "Gậy Ba",
+  "nhom": "Gậy",
+  "so": 3,
+  "tuKhoa": [
+   "mở rộng",
+   "chờ đợi",
+   "hợp tác",
+   "tiến triển"
+  ],
+  "thuan": "Thuyền đã rời bến, kết quả đang trên đường tới. Gậy Ba là lá của sự mở rộng, của việc chờ đợi phản hồi và sức mạnh của sự hợp tác.",
+  "nguoc": "Chậm trễ, trì hoãn, hoặc kế hoạch không ra khỏi bến vì thiếu hợp tác.",
+  "yDien": "Đã rời bến thì phải kiên nhẫn chờ sóng."
+ },
+ {
+  "id": 25,
+  "ten": "Gậy Bốn",
+  "nhom": "Gậy",
+  "so": 4,
+  "tuKhoa": [
+   "ăn mừng",
+   "ổn định",
+   "gia đình",
+   "cột trụ"
+  ],
+  "thuan": "Bốn cây gậy dựng thành mái: nền tảng an toàn để vui mừng và đón nhận. Gậy Bốn là lá của sự ổn định, của cội nguồn và những gì bạn có thể tựa vào.",
+  "nguoc": "Bất an về tương lai, gia đình rạn nứt, hoặc hội nhập bị hủy vì thiếu chuẩn bị.",
+  "yDien": "Cột trụ vững thì mới có nơi để ăn mừng."
+ },
+ {
+  "id": 26,
+  "ten": "Gậy Năm",
+  "nhom": "Gậy",
+  "so": 5,
+  "tuKhoa": [
+   "cạnh tranh",
+   "va chạm",
+   "rủi ro",
+   "năng lực"
+  ],
+  "thuan": "Năm người cầm gậy đấu tranh ẩn ý trên chiến trường. Gậy Năm là lá của cuộc cạnh tranh, của bất đồng mới sinh ra từ chính sự cạnh tranh.",
+  "nguoc": "Tranh chấp kéo dài, xung đột hỗn loạn, hoặc né tránh bằng cách đầu hàng chấp nhận thất bại.",
+  "yDien": "Đánh nhau không phải để thắng bạn mà là để chứng minh mình đúng."
+ },
+ {
+  "id": 27,
+  "ten": "Gậy Sáu",
+  "nhom": "Gậy",
+  "so": 6,
+  "tuKhoa": [
+   "chiến thắng",
+   "công nhận",
+   "may mắn",
+   "vinh dự"
+  ],
+  "thuan": "Gậy Sáu được đội lên đầu trong sự kiện vinh danh. Đây là lá của chiến thắng được công nhận, của sự khẳng định vị trí và niềm vui được ghi nhận.",
+  "nguoc": "Vinh dự không thành, công nhận bị trì hoãn, hoặc sự tự hào đến mức che lấp điểm yếu.",
+  "yDien": "Được công nhận cũng là một thứ cần giữ cho đúng cách."
+ },
+ {
+  "id": 28,
+  "ten": "Gậy Bảy",
+  "nhom": "Gậy",
+  "so": 7,
+  "tuKhoa": [
+   "bảo vệ",
+   "giữ vững",
+   "giữa đồng",
+   "thủ thắng"
+  ],
+  "thuan": "Đứng trên cao giữ đồng, tay cầm gậy chống trọn gió. Gậy Bảy là lá của vị trí đã đạt được và nhiệm vụ bảo vệ nó trước khi bị lấy mất.",
+  "nguoc": "Công sức đứng vững bị phản bội, tự phủ nhận công, hoặc giữ chỗ mà không làm được việc thật.",
+  "yDien": "Đứng cao cũng là một trách nhiệm."
+ },
+ {
+  "id": 29,
+  "ten": "Gậy Tám",
+  "nhom": "Gậy",
+  "so": 8,
+  "tuKhoa": [
+   "tốc độ",
+   "tin tức",
+   "tiến triển",
+   "cơ hội đến"
+  ],
+  "thuan": "Gậy đang bay trong không trung, mọi thứ chuyển động nhanh. Gậy Tám là lá của tin tức đến nhanh, của tốc độ và cơ hội không cần xin phép.",
+  "nguoc": "Tin tức đến trễ, hành động vội vàng thiếu chuẩn bị, hoặc mọi chuyển động nhưng không đi đâu.",
+  "yDien": "Cơ hội đến nhanh — nhưng đừng vấp."
+ },
+ {
+  "id": 30,
+  "ten": "Gậy Chín",
+  "nhom": "Gậy",
+  "so": 9,
+  "tuKhoa": [
+   "kiên cường",
+   "phòng thủ",
+   "cảnh giác",
+   "vết thương cũ"
+  ],
+  "thuan": "Người đàn ông đeo băng đỏ, mệt mỏi nhưng vẫn đứng vững. Gậy Chín là lá của sự bền bỉ trong thử thách, kèm theo sự cảnh giác và một vết thương cũ chưa lành.",
+  "nguoc": "Kiên cường đến mức kiệt sức, hoặc quá phòng thủ đến mức đẩy mọi người ra xa.",
+  "yDien": "Đứng vững được, nhưng cũng cần được nghỉ."
+ },
+ {
+  "id": 31,
+  "ten": "Gậy Mười",
+  "nhom": "Gậy",
+  "so": 10,
+  "tuKhoa": [
+   "gánh nặng",
+   "quá tải",
+   "trách nhiệm",
+   "sắp đến đích"
+  ],
+  "thuan": "Người ta ôm đầy gậy, bước đi gần tới nhà. Gậy Mười là lá của gánh nặng và trách nhiệm, khi gánh đủ nặng nhưng chưa gục — đôi khi đã gần đích hơn mình nghĩ.",
+  "nguoc": "Quá tải đến kiệt sức, gánh nặng không ai chia, hoặc đặt mục tiêu quá xa so với khả năng.",
+  "yDien": "Đừng ôm thêm; hãy nhìn xem đã đi được bao xa."
+ },
+ {
+  "id": 32,
+  "ten": "Gậy Bà",
+  "nhom": "Gậy",
+  "so": 11,
+  "tuKhoa": [
+   "tò mò",
+   "khám phá",
+   "viễn cảnh",
+   "nổi loạn"
+  ],
+  "thuan": "Người phụ nữ nhìn chăm chăm vào bầu trời, cây gậy vươn lên. Gậy Bà là lá của sự tò mò bừa bãi, của khám phá miền mới và bất chấp lời can.",
+  "nguoc": "Lang thang không điểm dừng, sự nổi loạn thiếu mục đích, hoặc tò mò sinh ra lời nói dại.",
+  "yDien": "Đôi khi phải vượt chỗ người ta bảo không có gì ở đó."
+ },
+ {
+  "id": 33,
+  "ten": "Gậy Hiệp Sĩ",
+  "nhom": "Gậy",
+  "so": 12,
+  "tuKhoa": [
+   "hành động",
+   "phiêu lưu",
+   "tốc độ",
+   "năng lượng"
+  ],
+  "thuan": "Người hiệp sĩ lao vào cuộc rượt đuổi không cần hỏi. Gậy Hiệp Sĩ là lá của hành động táo bạo, của năng lượng không biết chờ.",
+  "nguoc": "Hành động vội vàng thiếu chuẩn bị, cưỡi bạc không thành công, hoặc bỏ mặc người khác.",
+  "yDien": "Tốc độ không cứu được một kế hoạch vắng mặt."
+ },
+ {
+  "id": 34,
+  "ten": "Gậy Nữ Hoàng",
+  "nhom": "Gậy",
+  "so": 13,
+  "tuKhoa": [
+   "tự tin",
+   "quyến rũ",
+   "đam mê",
+   "thuyết phục"
+  ],
+  "thuan": "Người phụ nữ ngồi trên ngai, cười tự tin, cây gậy được nâng nhẹ. Gậy Nữ Hoàng là lá của sức hút và năng lượng nữ tính — niềm tin vào bản thân không cần xin phép ai.",
+  "nguoc": "Tự tin biến thành kiêu ngạo, năng lượng bị dùng để thao túng, hoặc sự kiêu dễ che giấu sự bất an.",
+  "yDien": "Sức mạnh mềm không cần xin phép."
+ },
+ {
+  "id": 35,
+  "ten": "Gậy Vua",
+  "nhom": "Gậy",
+  "so": 14,
+  "tuKhoa": [
+   "lãnh đạo",
+   "tầm nhìn",
+   "quyền lực",
+   "nhiệt huyết"
+  ],
+  "thuan": "Người đàn ông trên ngai, cây gậy đang lớn. Gậy Vua là lá của người lãnh đạo có tầm nhìn, biết đốt cháy tầm thấp để theo đuổi một viễn cảnh lớn.",
+  "nguoc": "Ý chí độc đoán, lãnh đạo bằng uy quyền, hoặc tầm nhìn lớn nhưng thiếu khả năng thực thi.",
+  "yDien": "Lãnh đạo giỏi là người biết lúc nào nên chỉ đường chứ không đi trước."
+ },
+ {
+  "id": 36,
+  "ten": "Chén Át",
+  "nhom": "Chén",
+  "so": 1,
+  "tuKhoa": [
+   "tình yêu mới",
+   "cảm xúc",
+   "trái tim",
+   "hy vọng"
+  ],
+  "thuan": "Chén đầy đầy nước, một tia rơi xuống còn thêm. Chén Át là lá của tình yêu mới, của trái tim mở ra và khả năng chữa lành bằng tình thương.",
+  "nguoc": "Tình cảm bị bịt kín, mất đi nguồn cảm xúc, hoặc một khởi đầu tình cảm bị trì hoãn vì sợ bị tổn thương.",
+  "yDien": "Chén đầy thì cứ để tràn, đừng giữ."
+ },
+ {
+  "id": 37,
+  "ten": "Chén Hai",
+  "nhom": "Chén",
+  "so": 2,
+  "tuKhoa": [
+   "thỏa thuận",
+   "tình bạn",
+   "hợp tác",
+   "kết nối"
+  ],
+  "thuan": "Hai người nâng chén chúc nhau. Chén Hai là lá của sự thỏa thuận, của tình bạn và kết nối bình đẳng — mối quan hệ mà hai bên đều đóng góp.",
+  "nguoc": "Mất cân đối trong quan hệ, hiểu lầm, hoặc một mối bận rộn khiến người ta quên nhau.",
+  "yDien": "Hợp tác cần hai bên cùng nâng chén."
+ },
+ {
+  "id": 38,
+  "ten": "Chén Ba",
+  "nhom": "Chén",
+  "so": 3,
+  "tuKhoa": [
+   "hợp bạn",
+   "kỷ niệm",
+   "vui vẻ",
+   "chỗ trú"
+  ],
+  "thuan": "Ba chén được nâng lên trong chúc mừng. Chén Ba là lá của tình bạn, kỷ niệm chung và sự chỗ trú — có những nơi ta tìm được sự vui vẻ thuần khiết.",
+  "nguoc": "Chỗ trú thành nơi trốn, tình bạn rạn nứt, hoặc quá nhiều thứ vui che lấp điều đáng lo.",
+  "yDien": "Đôi khi vui vẻ là đủ."
+ },
+ {
+  "id": 39,
+  "ten": "Chén Bốn",
+  "nhom": "Chén",
+  "so": 4,
+  "tuKhoa": [
+   "chán nản",
+   "không hài lòng",
+   "nhìn ra",
+   "cơ hội bị bỏ"
+  ],
+  "thuan": "Ba chén trước mặt, một chén bị bỏ qua. Chén Bốn là lá của sự chán nản, của việc thấy rõ điều mình đang thiếu và không biết xem có nên nhận lấy không.",
+  "nguoc": "Từ chán nản đến sự chấp nhận, mở lòng, hoặc cơ hội đã bị bỏ lỡ vì không chịu nhìn thẳng.",
+  "yDien": "Chán nản là lời báo trước, không phải lời kết thúc."
+ },
+ {
+  "id": 40,
+  "ten": "Chén Năm",
+  "nhom": "Chén",
+  "so": 5,
+  "tuKhoa": [
+   "mất mát",
+   "buồn bã",
+   "hối tiếc",
+   "phần thừa"
+  ],
+  "thuan": "Ba chén đổ, hai chén còn đứng. Chén Năm là lá của nỗi buồn vì những gì đã mất, sự hối tiếc về những gì còn sót lại phía sau.",
+  "nguoc": "Chấp nhận và chuyển tiếp, hoặc buồn bã kéo dài đến mức bỏ quên những gì vẫn còn đó.",
+  "yDien": "Hai chén vẫn còn đứng — nhìn kỹ đi."
+ },
+ {
+  "id": 41,
+  "ten": "Chén Sáu",
+  "nhom": "Chén",
+  "so": 6,
+  "tuKhoa": [
+   "ký ức",
+   "hoài niệm",
+   "thuở vui",
+   "trong lành"
+  ],
+  "thuan": "Người phụ nữ trao chén cho một đứa trẻ, mắt nhìn ra xa. Chén Sáu là lá của ký ức, của niềm vui hiếm hoi và bình yên được trao lại cho người khác.",
+  "nguoc": "Sống trong quá khứ, hoài niệm thành gánh nặng, hoặc sự hồi tộ mơ hồ về điều đã mất.",
+  "yDien": "Có những thứ chỉ đẹp khi được nhìn lại."
+ },
+ {
+  "id": 42,
+  "ten": "Chén Bảy",
+  "nhom": "Chén",
+  "so": 7,
+  "tuKhoa": [
+   "lựa chọn",
+   "cám dỗ",
+   "mơ hồ",
+   "tưởng tượng"
+  ],
+  "thuan": "Nhiều chén trong sương mù, mỗi chén chứa điều người ta muốn. Chén Bảy là lá của lựa chọn giữa nhiều khả năng, của cái tôi lấp lánh dưới ánh sáng của tưởng tượng.",
+  "nguoc": "Mơ hồ dẫn tới ảo giác, cám dỗ chiếm lĩnh, hoặc quá nhiều lựa chọn khiến người ta đứng yên.",
+  "yDien": "Giữa nhiều lựa chọn, hãy chọn điều thật."
+ },
+ {
+  "id": 43,
+  "ten": "Chén Tám",
+  "nhom": "Chén",
+  "so": 8,
+  "tuKhoa": [
+   "rời bỏ",
+   "tìm kiếm",
+   "thất vọng",
+   "thử lại"
+  ],
+  "thuan": "Tám chén xếp hàng, người ta bỏ đi tìm chén thứ chín không có trong bộ. Chén Tám là lá của sự rời bỏ để tìm thứ tốt hơn, đôi khi vượt quá tầm với của hiện tại.",
+  "nguoc": "Sự thất vọng, bỏ cuộc quá sớm, hoặc giờ đã hiểu rằng lựa chọn cũ không phải lúc nào cũng tệ.",
+  "yDien": "Chén thứ chín có thật — nhưng đôi khi nó không ở đây."
+ },
+ {
+  "id": 44,
+  "ten": "Chén Chín",
+  "nhom": "Chén",
+  "so": 9,
+  "tuKhoa": [
+   "hạnh phúc",
+   "mãn nguyện",
+   "ước mơ",
+   "thành tựu"
+  ],
+  "thuan": "Người ta ngồi lòng xòng trước chín chén đầy tràn, lưng thẳng và mắt sáng. Chén Chín là lá của niềm vui trọn vẹn, của điều ước đạt được và sự thỏa mãn không cần che giấu.",
+  "nguoc": "Hạnh phúc bị che, ước mơ chưa thành hiện thực, hoặc sự thoải mái khiến người ta ngủ quên.",
+  "yDien": "Hạnh phúc không cần giấu, nhưng cũng không cần khoe."
+ },
+ {
+  "id": 45,
+  "ten": "Chén Mười",
+  "nhom": "Chén",
+  "so": 10,
+  "tuKhoa": [
+   "hạnh phúc bền vững",
+   "gia đình",
+   "thỏa thuận",
+   "cộng hưởng"
+  ],
+  "thuan": "Mười chén xếp cung, cầu hôn giữa cộng đồng và gia đình. Chén Mười là lá của hạnh phúc lâu dài — tình yêu đã đi qua thử thách và vẫn còn đó.",
+  "nguoc": "Mô hình cảm xúc không đúng như kỳ vọng, hạnh phúc bị lý tưởng hoá, hoặc gia đình đặt ra kỳ vọng không thật.",
+  "yDien": "Tình yêu bền vững là tình yêu đã chọn ở lại."
+ },
+ {
+  "id": 46,
+  "ten": "Chén Bà",
+  "nhom": "Chén",
+  "so": 11,
+  "tuKhoa": [
+   "cảm xúc sâu",
+   "trực giác",
+   "nuôi dưỡng",
+   "thấu hiểu"
+  ],
+  "thuan": "Người phụ nữ nhìn xuống chén đang ngắm, mọi thứ chìm trong tĩnh lặng. Chén Bà là lá của trực giác cảm xúc sâu, của sự nuôi dưỡng và hiểu biết không cần lời giải thích.",
+  "nguoc": "Cảm xúc bị chôn vùi, tự chủ đè nén cảm xúc, hoặc trực giác bị lý trí cản trở.",
+  "yDien": "Cảm xúc đáng tin hơn lập luận."
+ },
+ {
+  "id": 47,
+  "ten": "Chén Hiệp Sĩ",
+  "nhom": "Chén",
+  "so": 12,
+  "tuKhoa": [
+   "lời mời",
+   "chân thành",
+   "theo đuổi",
+   "lời hứa"
+  ],
+  "thuan": "Hiệp sĩ đưa tay ra, chén được dâng lên như một lời mời. Chén Hiệp Sĩ là lá của sự chân thành, của lời mời thật lòng và việc theo đuổi điều khiến trái tim mình hướng tới.",
+  "nguoc": "Lời mời không thành, lời hứa lơ là, hoặc theo đuổi vụng về vì không hiểu đối phương.",
+  "yDien": "Chân thành là đề tài chứ không phải mẹo."
+ },
+ {
+  "id": 48,
+  "ten": "Chén Nữ Hoàng",
+  "nhom": "Chén",
+  "so": 13,
+  "tuKhoa": [
+   "tình yêu sâu",
+   "thấu hiểu",
+   "chăm sóc",
+   "trí tuệ cảm xúc"
+  ],
+  "thuan": "Người phụ nữ nhìn vào chén bên trong, xung quanh là những hình tượng của sự sống. Chén Nữ Hoàng là lá của tình yêu chín muồi, của sự thấu hiểu và chăm sóc không cần hỏi lý do.",
+  "nguoc": "Chăm sóc kiểm soát, tình yêu bị đặt điều kiện, hoặc cảm xúc bị chôn vùi dưới lớp vỏ bên ngoài.",
+  "yDien": "Yêu thương không cần lý do — nhưng cũng không cần làm mình nhỏ bé."
+ },
+ {
+  "id": 49,
+  "ten": "Chén Vua",
+  "nhom": "Chén",
+  "so": 14,
+  "tuKhoa": [
+   "cân bằng cảm xúc",
+   "sự trưởng thành",
+   "kiểm soát",
+   "nhân từ"
+  ],
+  "thuan": "Người đàn ông ngồi giữa hai chiếc vương miện, chén đặt trên đùi — không vui không buồn, chỉ là điều hòa khí. Chén Vua là lá của sự trưởng thành và khả năng chịu đựng mà không gãy.",
+  "nguoc": "Cảm xúc bị kìm nén đến mức cứng nhắc, hoặc kiểm soát bên ngoài che giấu sự rối loạn bên trong.",
+  "yDien": "Bình tĩnh là chọn lựa, không phải không cảm thấy."
+ },
+ {
+  "id": 50,
+  "ten": "Kiếm Át",
+  "nhom": "Kiếm",
+  "so": 1,
+  "tuKhoa": [
+   "sự thật",
+   "khởi đầu sắc bén",
+   "lòng dũng",
+   "minh bạch"
+  ],
+  "thuan": "Một lưỡi kiếm xuyên qua vầng mây đang tan, sắc và quyết đoán. Kiếm Át là lá của sự thật phá rõ giả dối, của một khởi đầu dứt khoát và tâm trí sắc bén.",
+  "nguoc": "Sự thật bị dùng như vũ khí, lời nói sắc bén đến mức tàn nhẫn, hoặc ý tưởng bị bóp méo bởi tư tưởng quá khắc khe.",
+  "yDien": "Sắc bén cũng có mặt lưng của nó."
+ },
+ {
+  "id": 51,
+  "ten": "Kiếm Hai",
+  "nhom": "Kiếm",
+  "so": 2,
+  "tuKhoa": [
+   "trì hoãn",
+   "cân bằng",
+   "lưỡng lự",
+   "hòa bình"
+  ],
+  "thuan": "Hai lưỡi kiếm đan vào nhau, mắt bị bịt bởi khăn. Kiếm Hai là lá của sự trì hoãn có chủ đích và của việc cân bằng hai lựa lượng đang kéo nhau — đôi khi chỉ là một thỏa hiệp tạm thời.",
+  "nguoc": "Bế tắc, phải chọn nhưng trì hoãn, hoặc mất cân bằng giữa hai bên.",
+  "yDien": "Một thỏa hiệp có thể là khởi đầu, không phải kết thúc."
+ },
+ {
+  "id": 52,
+  "ten": "Kiếm Ba",
+  "nhom": "Kiếm",
+  "so": 3,
+  "tuKhoa": [
+   "đau đớn",
+   "khó khăn",
+   "tổn thương",
+   "thực tế"
+  ],
+  "thuan": "Ba lưỡi kiếm đâm vào trái tim dưới mưa. Kiếm Ba là lá của nỗi đau không tránh khỏi — đôi khi không phải vì thế giới ác, mà vì thực tế đơn giản là đau.",
+  "nguoc": "Vết thương bắt đầu được chữa, hoặc đau đớn bị kéo dài và lặp lại vô tận.",
+  "yDien": "Có những đau đớn chỉ cần được gọi đúng tên."
+ },
+ {
+  "id": 53,
+  "ten": "Kiếm Bốn",
+  "nhom": "Kiếm",
+  "so": 4,
+  "tuKhoa": [
+   "nghỉ ngơi",
+   "hồi phục",
+   "trầm tĩnh",
+   "thu mình"
+  ],
+  "thuan": "Người quỳ trong nhà thờ, ba lưỡi kiếm treo trên tường và một lưỡi nằm dưới chân. Kiếm Bốn là lá của sự nghỉ ngơi cần thiết và hồi phục sau thời gian kiệt sức.",
+  "nguoc": "Buồn đau được nuôi dưỡng quá lâu, hoặc sự thu mình biến thành trì trệ khiến người ta không hồi phục được.",
+  "yDien": "Nghỉ ngơi cũng là một việc phải làm."
+ },
+ {
+  "id": 54,
+  "ten": "Kiếm Năm",
+  "nhom": "Kiếm",
+  "so": 5,
+  "tuKhoa": [
+   "cạnh tranh",
+   "xung đột",
+   "tự tôn",
+   "thất bại"
+  ],
+  "thuan": "Người ta cầm kiếm đấu nhau, một bên đã thua và bị bỏ lại. Kiếm Năm là lá của cuộc cạnh tranh dâng cảm xúc và cái giá của việc thắng bằng cách làm tổn thương đối phương.",
+  "nguoc": "Hòa giải, thừa nhận thất bại, hoặc tiếp tục tranh giành bất chấp hậu quả.",
+  "yDien": "Thắng bằng vũ khí không phải là thắng."
+ },
+ {
+  "id": 55,
+  "ten": "Kiếm Sáu",
+  "nhom": "Kiếm",
+  "so": 6,
+  "tuKhoa": [
+   "chuyển hướng",
+   "bình yên",
+   "rời bỏ",
+   "gọi tên"
+  ],
+  "thuan": "Người đưa đưa một đứa trẻ đi qua cầu, hai lưỡi kiếm đặt lại trên bàn. Kiếm Sáu là lá của sự chuyển hướng: bỏ một cuộc chiến cũ để đi về phía yên tĩnh.",
+  "nguoc": "Chuyển hướng bị trì hoãn, còn mắc kẹt trong cuộc xung đột cũ, hoặc bỏ đi quá sớm.",
+  "yDien": "Rời bỏ cũng là một lần ra quân."
+ },
+ {
+  "id": 56,
+  "ten": "Kiếm Bảy",
+  "nhom": "Kiếm",
+  "so": 7,
+  "tuKhoa": [
+   "mưu kế",
+   "lén lút",
+   "thủ thắng",
+   "chiến thuật"
+  ],
+  "thuan": "Người ta lấy kiếm từ lưng kẻ khác khi người kia không nhìn thấy. Kiếm Bảy là lá của thủ thắng bằng cách lách, của việc giành lấy thứ bằng mưu kế chứ không bằng sức mạnh.",
+  "nguoc": "Bị phát hiện, phản bội bị trả lại, hoặc thành thật bị xem là yếu đuối.",
+  "yDien": "Có những thứ lấy được nhưng cầm không nổi."
+ },
+ {
+  "id": 57,
+  "ten": "Kiếm Tám",
+  "nhom": "Kiếm",
+  "so": 8,
+  "tuKhoa": [
+   "bị ràng buộc",
+   "tự hại",
+   "ám ảnh",
+   "cảm thấy kẹt"
+  ],
+  "thuan": "Người ta bị trói, mắt bị bịt, kiếm đứng sát cổ mình. Kiếm Tám là lá của cảm giác bị kẹt trong hoàn cảnh không lối ra, tưởng chừng mình không có lựa chọn nào.",
+  "nguoc": "Bắt đầu thấy lối thoát, hoặc tự tạo ra sự ràng buộc không cần thiết bằng lo lắng.",
+  "yDien": "Kẹt thật hay kẹt trong đầu — hai thứ đó khác nhau."
+ },
+ {
+  "id": 58,
+  "ten": "Kiếm Chín",
+  "nhom": "Kiếm",
+  "so": 9,
+  "tuKhoa": [
+   "lo lắng",
+   "ám ảnh",
+   "nỗi sợ ban đêm",
+   "tự hại"
+  ],
+  "thuan": "Người ngồi trên giường, tay che mặt, kiếm treo trên tường nhưng vẫn không yên. Kiếm Chín là lá của lo lắng kéo dài — nỗi sợ trong đầu lớn hơn nhiều so với nguy hiểm thật.",
+  "nguoc": "Nỗi sợ được đặt tên và gọi tên trực tiếp, hoặc ám ảnh đang lên đến đỉnh.",
+  "yDien": "Phần lớn nỗi sợ sống ở trong đầu, không phải trong sự việc."
+ },
+ {
+  "id": 59,
+  "ten": "Kiếm Mười",
+  "nhom": "Kiếm",
+  "so": 10,
+  "tuKhoa": [
+   "kết thúc",
+   "tổn thương cuối cùng",
+   "sụp đổ",
+   "đáy"
+  ],
+  "thuan": "Người ta nằm sấp, mười lưỡi kiếm trên lưng, một tia sáng ở đường chân trời. Kiếm Mười là lá của đáy — kết thúc đau đớn, tổn thương trọn vẹn, nhưng cũng là nơi mọi thứ kết thúc thật sự.",
+  "nguoc": "Không còn khả năng chịu đựng thêm, cần được giúp đỡ, hoặc sự kết thúc bị trì hoãn quá lâu.",
+  "yDien": "Khi mọi kiếm đã hết, tự do mới đến."
+ },
+ {
+  "id": 60,
+  "ten": "Kiếm Bà",
+  "nhom": "Kiếm",
+  "so": 11,
+  "tuKhoa": [
+   "quan sát",
+   "sự thật",
+   "tò mò",
+   "lập trường"
+  ],
+  "thuan": "Người phụ nữ đứng dật gìn, nhìn thẳng vào cơn gió với con mắt sắc. Kiếm Bà là lá của sự thật trần trụi, của người nhìn thấy rõ và dám nói điều mình thấy.",
+  "nguoc": "Nói thẳng quá mức làm tổn thương, giữ lòng sự thật để im lặng, hoặc phê phán không cần thiết.",
+  "yDien": "Sự thật có lúc phải nói, và có lúc phải im."
+ },
+ {
+  "id": 61,
+  "ten": "Kiếm Hiệp Sĩ",
+  "nhom": "Kiếm",
+  "so": 12,
+  "tuKhoa": [
+   "hành động dứt khoát",
+   "tốc độ",
+   "trí tuệ",
+   "thẳng thắn"
+  ],
+  "thuan": "Hiệp sĩ lao tới trên lưng ngựa, kiếm chĩa thẳng ra trong gió. Kiếm Hiệp Sĩ là lá của sự dứt khoát, của tư duy nhanh và hành động không do dự.",
+  "nguoc": "Hành động vội vàng cắt ngang, lời nói sắc gây tổn thương, hoặc trí tuệ bị mù mà vẫn lao đi.",
+  "yDien": "Nhanh thì phải sắc — và sắc thì phải có mục đích."
+ },
+ {
+  "id": 62,
+  "ten": "Kiếm Nữ Hoàng",
+  "nhom": "Kiếm",
+  "so": 13,
+  "tuKhoa": [
+   "trí tuệ",
+   "sự thật",
+   "độc lập",
+   "kinh nghiệm"
+  ],
+  "thuan": "Người phụ nữ ngồi trên ngai, một kiếm đứng, một kiếm nằm, mắt nhìn ra xa. Kiếm Nữ Hoàng là lá của trí tuệ từng trải qua, của sự thật và sự độc lập không cần xin phép.",
+  "nguoc": "Lạnh lùng quá mức, dùng sự thật như vũ khí, hoặc sắc bén che giấu sự tổn thương bên trong.",
+  "yDien": "Sự thật đã đi qua sự sống thì không còn gây đau nữa."
+ },
+ {
+  "id": 63,
+  "ten": "Kiếm Vua",
+  "nhom": "Kiếm",
+  "so": 14,
+  "tuKhoa": [
+   "lý trí",
+   "quyền lực",
+   "công bằng",
+   "phán xét"
+  ],
+  "thuan": "Vua ngồi trên ngai, kiếm dựng thẳng — quyền lực dựa trên lý trí và công bằng. Kiếm Vua là lá của phán xét khách quan, của sự rõ ràng và nguyên tắc.",
+  "nguoc": "Phán xét độc đoán, quyền lực lạm dụng, hoặc lý trí lạnh lùng đến mức không còn lòng trắc ẩn.",
+  "yDien": "Công bằng không đòi hỏi sự dịu dàng, nhưng vẫn cần lòng trắc ẩn."
+ },
+ {
+  "id": 64,
+  "ten": "Đồng Tiền Át",
+  "nhom": "Đồng Tiền",
+  "so": 1,
+  "tuKhoa": [
+   "cơ hội vật chất",
+   "tiền bạc",
+   "khởi đầu",
+   "cơ hội"
+  ],
+  "thuan": "Một đồng tiền trong tay, mặt đất màu mỡ, cơ hội vật chất mở ra. Đồng Tiền Át là lá của cơ hội thực tế, của việc gieo xuống đất và gặt được thứ đầu tiên.",
+  "nguoc": "Cơ hội bị bỏ lỡ, tài chính chưa được chăm sóc, hoặc cơ hội đến nhưng bị xem là tầm thường.",
+  "yDien": "Cơ hội thực tế không ồn ào như trí tưởng."
+ },
+ {
+  "id": 65,
+  "ten": "Đồng Tiền Hai",
+  "nhom": "Đồng Tiền",
+  "so": 2,
+  "tuKhoa": [
+   "thích nghi",
+   "linh hoạt",
+   "cân bằng tài chính",
+   "đa nhiệm"
+  ],
+  "thuan": "Người ta nhảy múa trong vòng tròn vô tận, hai đồng tiền bị xoay. Đồng Tiền Hai là lá của sự thích nghi linh hoạt và quản lý nhiều việc cùng lúc như một con diều sợi.",
+  "nguoc": "Cân bằng bị đứt, nhảy múa quá nhiều đến mức mất định hướng, hoặc bị kẹt trong một nghề nghiệp cũ.",
+  "yDien": "Bám chặt một thứ là mất khả năng đáp ứng."
+ },
+ {
+  "id": 66,
+  "ten": "Đồng Tiền Ba",
+  "nhom": "Đồng Tiền",
+  "so": 3,
+  "tuKhoa": [
+   "hợp tác",
+   "kỹ năng",
+   "giá trị lao động",
+   "hòa nhập"
+  ],
+  "thuan": "Ba người cùng làm việc trong vườn với đồng tiền bằng nhau. Đồng Tiền Ba là lá của sự cộng tác và kỹ năng thực hành — thành công đến từ làm việc cùng người khác.",
+  "nguoc": "Làm việc một mình thiếu hiệu quả, kỹ năng bị đánh giá thấp, hoặc hợp tác tốt nhưng phân bổ công sức không công bằng.",
+  "yDien": "Giá trị lớn nhất khi chia ra."
+ },
+ {
+  "id": 67,
+  "ten": "Đồng Tiền Bốn",
+  "nhom": "Đồng Tiền",
+  "so": 4,
+  "tuKhoa": [
+   "giữ chặt",
+   "an toàn",
+   "tiết kiệm",
+   "sợ mất"
+  ],
+  "thuan": "Người ta ôm chặt bốn đồng tiền, chân quỳ trên thành thành trì. Đồng Tiền Bốn là lá của sự giữ chặt — an toàn vật chất, có trang, nhưng cũng là sự siết chặt.",
+  "nguoc": "Siết chặt quá đến mức bóc lột, hoặc buông tay vật chất để đi tìm thứ khác quan trọng hơn.",
+  "yDien": "Có thể giữ, hoặc có thể nắm — hai thứ khác nhau."
+ },
+ {
+  "id": 68,
+  "ten": "Đồng Tiền Năm",
+  "nhom": "Đồng Tiền",
+  "so": 5,
+  "tuKhoa": [
+   "khó khăn tài chính",
+   "thiếu thốn",
+   "bị loại trừ",
+   "trợ giúp"
+  ],
+  "thuan": "Người ta đứng giữa hai cửa trong tuyết, đôi đồng tiền đặt trên bàn. Đồng Tiền Năm là lá của thiếu thốn vật chất, của khoảng trống mà người ta cần được giúp.",
+  "nguoc": "Tình hình tài chính được cải thiện, sự giúp đỡ đến, hoặc từ chối nhận giúp vì mắc mó.",
+  "yDien": "Thiếu thốn không phải là thất bại — nó là một vấn đề cần giải quyết."
+ },
+ {
+  "id": 69,
+  "ten": "Đồng Tiền Sáu",
+  "nhom": "Đồng Tiền",
+  "so": 6,
+  "tuKhoa": [
+   "cho và nhận",
+   "công bằng",
+   "chia sẻ",
+   "cân đối"
+  ],
+  "thuan": "Cân đồng tiền giữa hai người, một người giúp một người đứng dậy. Đồng Tiền Sáu là lá của sự cho và nhận, của sự chia sẻ và cân bằng trong trao đổi.",
+  "nguoc": "Cho mà không có hồi đáp, nhận mà không có tôn trọng, hoặc món nợ không ai nhắc tới.",
+  "yDien": "Chia sẻ không cần tính toán."
+ },
+ {
+  "id": 70,
+  "ten": "Đồng Tiền Bảy",
+  "nhom": "Đồng Tiền",
+  "so": 7,
+  "tuKhoa": [
+   "đánh giá",
+   "kỳ vọng",
+   "cắt ngang",
+   "chờ đợi"
+  ],
+  "thuan": "Người ta dâng cây và nhặt đồng tiền từ vườn ngoài. Đồng Tiền Bảy là lá của việc cắt ngang để đánh giá kết quả — hoặc của sự cảnh giác trước một khoản đầu tư chưa sinh quả.",
+  "nguoc": "Chờ đợi và thu hoạch đã cho quả, đánh giá quá sớm, hoặc đầu tư vào cái không sinh quả.",
+  "yDien": "Có lúc phải dừng nhặt để xem cây đã ra gì."
+ },
+ {
+  "id": 71,
+  "ten": "Đồng Tiền Tám",
+  "nhom": "Đồng Tiền",
+  "so": 8,
+  "tuKhoa": [
+   "kỹ năng",
+   "tinh mẫn",
+   "cẩn thận",
+   "lặp lại"
+  ],
+  "thuan": "Người ta đẽo đồng tiền liên tục. Đồng Tiền Tám là lá của kỹ năng được mài giũa — sự cẩn thận, lặp lại và chăm chỉ tạo ra kết quả vật chất.",
+  "nguoc": "Làm việc cẩn thận nhưng không tiến, hoặc chuyên môn hóa quá mức vào một kỹ năng.",
+  "yDien": "Chăm chỉ là thứ tạo ra khác biệt."
+ },
+ {
+  "id": 72,
+  "ten": "Đồng Tiền Chín",
+  "nhom": "Đồng Tiền",
+  "so": 9,
+  "tuKhoa": [
+   "độc lập",
+   "xa hội",
+   "thành công",
+   "phẩm giá"
+  ],
+  "thuan": "Người phụ nữ đứng trong vườn nho, chú chim đậu trên tay. Đồng Tiền Chín là lá của sự độc lập đã thành hình — sự thành công do người ta tự xây, không mượn từ ai.",
+  "nguoc": "Phụ thuộc vào sự công nhận bên ngoài, cô đơi trong thành công, hoặc giữ hình ảnh mà mệt mỏi.",
+  "yDien": "Tự lập là thứ có thể mang theo mình."
+ },
+ {
+  "id": 73,
+  "ten": "Đồng Tiền Mười",
+  "nhom": "Đồng Tiền",
+  "so": 10,
+  "tuKhoa": [
+   "gia đình",
+   "thịnh vượng",
+   "di sản",
+   "bền vững"
+  ],
+  "thuan": "Ba người lớn tuổi ngồi trước ngôi nhà và con chó nằm dưới chân. Đồng Tiền Mười là lá của sự thịnh vượng bền vững — của gia đình, của của cải đi qua thế hệ.",
+  "nguoc": "Gia đình rạn nứt vì tiền, ổn định tài chính bị xem là thường, hoặc giá trị gia truyền bị phá bỏ.",
+  "yDien": "Cái giàu bền nhất là thứ còn lại sau mình."
+ },
+ {
+  "id": 74,
+  "ten": "Đồng Tiền Bà",
+  "nhom": "Đồng Tiền",
+  "so": 11,
+  "tuKhoa": [
+   "chăm sóc",
+   "tài nguyên",
+   "nuôi dưỡng",
+   "thực tế"
+  ],
+  "thuan": "Bà cầm đồng tiền với vẻ tự nhiên, bông hoa trong tay. Đồng Tiền Bà là lá của người biết chăm sóc tài nguyên và thực tế — biến tài nguyên thành giá trị thật.",
+  "nguoc": "Chăm sóc tài nguyên bị bỏ bê, sa vàng thành rác, hoặc lo lắng về tiền đến mức quên sống.",
+  "yDien": "Chăm sóc tài nguyên là việc của cả đời."
+ },
+ {
+  "id": 75,
+  "ten": "Đồng Tiền Hiệp Sĩ",
+  "nhom": "Đồng Tiền",
+  "so": 12,
+  "tuKhoa": [
+   "cẩn thận",
+   "đáng tin",
+   "tốc độ",
+   "hành động"
+  ],
+  "thuan": "Hiệp sĩ đứng vững trên mặt đất, đồng tiền chỉ đang được giữ chứ không đếm. Đồng Tiền Hiệp Sĩ là lá của sự cẩn thận có hành động — đáng tin cậy và không ồn ào.",
+  "nguoc": "Chậm chạp đến mức trễ hạn, cẩn thận biến thành sợ hãi, hoặc hành động thiếu cẩn trọng.",
+  "yDien": "Đáng tin cậy là dạng tốt nhất của nhanh nhẹn."
+ },
+ {
+  "id": 76,
+  "ten": "Đồng Tiền Nữ Hoàng",
+  "nhom": "Đồng Tiền",
+  "so": 13,
+  "tuKhoa": [
+   "chăm sóc",
+   "sự thịnh vượng",
+   "nuôi dưỡng",
+   "tài nguyên"
+  ],
+  "thuan": "Người phụ nữ ngồi trên ngai trong vườn, bàn tay chạm vào bồn nước. Đồng Tiền Nữ Hoàng là lá của sự chăm sóc thực tế và thịnh vượng nuôi dưỡng được — mọi thứ đều được chăm sóc tử tế.",
+  "nguoc": "Chăm sóc kiểm soát, sự thịnh vượng che giấu sự trống rỗng, hoặc giá trị bị đánh đổi quá nhiều cho sự thoải mái.",
+  "yDien": "Nuôi dưỡng tài nguyên cũng là nuôi dưỡng con người."
+ },
+ {
+  "id": 77,
+  "ten": "Đồng Tiền Vua",
+  "nhom": "Đồng Tiền",
+  "so": 14,
+  "tuKhoa": [
+   "thịnh vượng",
+   "ổn định",
+   "thành công",
+   "nền tảng"
+  ],
+  "thuan": "Vua ngồi trên ngai giữa vườn nho, đồng tiền và chén rượu trong tay. Đồng Tiền Vua là lá của sự thịnh vượng bền vững — của người đã xây được một nền tảng vững và giữ được nó.",
+  "nguoc": "Thành công tạo ra sự tự mãn, quyền lực về tiền bị lạm dụng, hoặc nền tảng bị xói mòn từ bên trong.",
+  "yDien": "Giữ được của cải là kỹ năng riêng, không tự đến."
+ }
+]

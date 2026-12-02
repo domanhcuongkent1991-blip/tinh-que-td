@@ -1,0 +1,483 @@
+{
+  "id": "rws_1910",
+  "ten": "Rider–Waite 1910",
+  "tacGia": "Pamela Colman Smith",
+  "nguon": "Wikimedia Commons",
+  "license": "Public domain",
+  "tieuLe": "RWS Tarot 1910 — 78 lá public domain (Pamela Colman Smith). Mặt lưng: Tarot nouveau Grimaud 1898.",
+  "anhLung": "back.webp",
+  "kichThuoc": {
+    "rong": 480,
+    "cao": 822
+  },
+  "la": [
+    {
+      "id": 0,
+      "ten": "Người Ngốc",
+      "nhom": "Trọng",
+      "file": "cards/00_the_fool.webp"
+    },
+    {
+      "id": 1,
+      "ten": "Nhà Ảo Ranh",
+      "nhom": "Trọng",
+      "file": "cards/01_the_magician.webp"
+    },
+    {
+      "id": 2,
+      "ten": "Nữ Thần Tốc Cao",
+      "nhom": "Trọng",
+      "file": "cards/02_the_high_priestess.webp"
+    },
+    {
+      "id": 3,
+      "ten": "Hoàng Hậu",
+      "nhom": "Trọng",
+      "file": "cards/03_the_empress.webp"
+    },
+    {
+      "id": 4,
+      "ten": "Hoàng Đế",
+      "nhom": "Trọng",
+      "file": "cards/04_the_emperor.webp"
+    },
+    {
+      "id": 5,
+      "ten": "Giáo Sư",
+      "nhom": "Trọng",
+      "file": "cards/05_the_hierophant.webp"
+    },
+    {
+      "id": 6,
+      "ten": "Tình Nhân",
+      "nhom": "Trọng",
+      "file": "cards/06_the_lovers.webp"
+    },
+    {
+      "id": 7,
+      "ten": "Xe Xa",
+      "nhom": "Trọng",
+      "file": "cards/07_the_chariot.webp"
+    },
+    {
+      "id": 8,
+      "ten": "Sức Mạnh",
+      "nhom": "Trọng",
+      "file": "cards/08_strength.webp"
+    },
+    {
+      "id": 9,
+      "ten": "Ẩn Sĩ",
+      "nhom": "Trọng",
+      "file": "cards/09_the_hermit.webp"
+    },
+    {
+      "id": 10,
+      "ten": "Bánh Xe Xa Số",
+      "nhom": "Trọng",
+      "file": "cards/10_wheel_of_fortune.webp"
+    },
+    {
+      "id": 11,
+      "ten": "Công Lý",
+      "nhom": "Trọng",
+      "file": "cards/11_justice.webp"
+    },
+    {
+      "id": 12,
+      "ten": "Kẻ Treo",
+      "nhom": "Trọng",
+      "file": "cards/12_the_hanged_man.webp"
+    },
+    {
+      "id": 13,
+      "ten": "Tử Thần",
+      "nhom": "Trọng",
+      "file": "cards/13_death.webp"
+    },
+    {
+      "id": 14,
+      "ten": "Kẻ Kiểm Hãn",
+      "nhom": "Trọng",
+      "file": "cards/14_temperance.webp"
+    },
+    {
+      "id": 15,
+      "ten": "Ma Quỷ",
+      "nhom": "Trọng",
+      "file": "cards/15_the_devil.webp"
+    },
+    {
+      "id": 16,
+      "ten": "Tháp",
+      "nhom": "Trọng",
+      "file": "cards/16_the_tower.webp"
+    },
+    {
+      "id": 17,
+      "ten": "Sao",
+      "nhom": "Trọng",
+      "file": "cards/17_the_star.webp"
+    },
+    {
+      "id": 18,
+      "ten": "Trăng",
+      "nhom": "Trọng",
+      "file": "cards/18_the_moon.webp"
+    },
+    {
+      "id": 19,
+      "ten": "Mặt Trời",
+      "nhom": "Trọng",
+      "file": "cards/19_the_sun.webp"
+    },
+    {
+      "id": 20,
+      "ten": "Tòa Xét",
+      "nhom": "Trọng",
+      "file": "cards/20_judgement.webp"
+    },
+    {
+      "id": 21,
+      "ten": "Thế Giới",
+      "nhom": "Trọng",
+      "file": "cards/21_the_world.webp"
+    },
+    {
+      "id": 22,
+      "ten": "Gậy Át",
+      "nhom": "gậy",
+      "file": "cards/22_wands_ace.webp"
+    },
+    {
+      "id": 23,
+      "ten": "Gậy Hai",
+      "nhom": "gậy",
+      "file": "cards/23_wands_hai.webp"
+    },
+    {
+      "id": 24,
+      "ten": "Gậy Ba",
+      "nhom": "gậy",
+      "file": "cards/24_wands_ba.webp"
+    },
+    {
+      "id": 25,
+      "ten": "Gậy Bốn",
+      "nhom": "gậy",
+      "file": "cards/25_wands_bon.webp"
+    },
+    {
+      "id": 26,
+      "ten": "Gậy Năm",
+      "nhom": "gậy",
+      "file": "cards/26_wands_nam.webp"
+    },
+    {
+      "id": 27,
+      "ten": "Gậy Sáu",
+      "nhom": "gậy",
+      "file": "cards/27_wands_sau.webp"
+    },
+    {
+      "id": 28,
+      "ten": "Gậy Bảy",
+      "nhom": "gậy",
+      "file": "cards/28_wands_bay.webp"
+    },
+    {
+      "id": 29,
+      "ten": "Gậy Tám",
+      "nhom": "gậy",
+      "file": "cards/29_wands_tam.webp"
+    },
+    {
+      "id": 30,
+      "ten": "Gậy Chín",
+      "nhom": "gậy",
+      "file": "cards/30_wands_chin.webp"
+    },
+    {
+      "id": 31,
+      "ten": "Gậy Mười",
+      "nhom": "gậy",
+      "file": "cards/31_wands_muoi.webp"
+    },
+    {
+      "id": 32,
+      "ten": "Gậy Bà",
+      "nhom": "gậy",
+      "file": "cards/32_wands_ba.webp"
+    },
+    {
+      "id": 33,
+      "ten": "Gậy Hiệp Sĩ",
+      "nhom": "gậy",
+      "file": "cards/33_wands_hiep_si.webp"
+    },
+    {
+      "id": 34,
+      "ten": "Gậy Nữ Hoàng",
+      "nhom": "gậy",
+      "file": "cards/34_wands_nu_hoang.webp"
+    },
+    {
+      "id": 35,
+      "ten": "Gậy Vua",
+      "nhom": "gậy",
+      "file": "cards/35_wands_vua.webp"
+    },
+    {
+      "id": 36,
+      "ten": "Chén Át",
+      "nhom": "chén",
+      "file": "cards/36_cups_ace.webp"
+    },
+    {
+      "id": 37,
+      "ten": "Chén Hai",
+      "nhom": "chén",
+      "file": "cards/37_cups_hai.webp"
+    },
+    {
+      "id": 38,
+      "ten": "Chén Ba",
+      "nhom": "chén",
+      "file": "cards/38_cups_ba.webp"
+    },
+    {
+      "id": 39,
+      "ten": "Chén Bốn",
+      "nhom": "chén",
+      "file": "cards/39_cups_bon.webp"
+    },
+    {
+      "id": 40,
+      "ten": "Chén Năm",
+      "nhom": "chén",
+      "file": "cards/40_cups_nam.webp"
+    },
+    {
+      "id": 41,
+      "ten": "Chén Sáu",
+      "nhom": "chén",
+      "file": "cards/41_cups_sau.webp"
+    },
+    {
+      "id": 42,
+      "ten": "Chén Bảy",
+      "nhom": "chén",
+      "file": "cards/42_cups_bay.webp"
+    },
+    {
+      "id": 43,
+      "ten": "Chén Tám",
+      "nhom": "chén",
+      "file": "cards/43_cups_tam.webp"
+    },
+    {
+      "id": 44,
+      "ten": "Chén Chín",
+      "nhom": "chén",
+      "file": "cards/44_cups_chin.webp"
+    },
+    {
+      "id": 45,
+      "ten": "Chén Mười",
+      "nhom": "chén",
+      "file": "cards/45_cups_muoi.webp"
+    },
+    {
+      "id": 46,
+      "ten": "Chén Bà",
+      "nhom": "chén",
+      "file": "cards/46_cups_ba.webp"
+    },
+    {
+      "id": 47,
+      "ten": "Chén Hiệp Sĩ",
+      "nhom": "chén",
+      "file": "cards/47_cups_hiep_si.webp"
+    },
+    {
+      "id": 48,
+      "ten": "Chén Nữ Hoàng",
+      "nhom": "chén",
+      "file": "cards/48_cups_nu_hoang.webp"
+    },
+    {
+      "id": 49,
+      "ten": "Chén Vua",
+      "nhom": "chén",
+      "file": "cards/49_cups_vua.webp"
+    },
+    {
+      "id": 50,
+      "ten": "Kiếm Át",
+      "nhom": "kiếm",
+      "file": "cards/50_swords_ace.webp"
+    },
+    {
+      "id": 51,
+      "ten": "Kiếm Hai",
+      "nhom": "kiếm",
+      "file": "cards/51_swords_hai.webp"
+    },
+    {
+      "id": 52,
+      "ten": "Kiếm Ba",
+      "nhom": "kiếm",
+      "file": "cards/52_swords_ba.webp"
+    },
+    {
+      "id": 53,
+      "ten": "Kiếm Bốn",
+      "nhom": "kiếm",
+      "file": "cards/53_swords_bon.webp"
+    },
+    {
+      "id": 54,
+      "ten": "Kiếm Năm",
+      "nhom": "kiếm",
+      "file": "cards/54_swords_nam.webp"
+    },
+    {
+      "id": 55,
+      "ten": "Kiếm Sáu",
+      "nhom": "kiếm",
+      "file": "cards/55_swords_sau.webp"
+    },
+    {
+      "id": 56,
+      "ten": "Kiếm Bảy",
+      "nhom": "kiếm",
+      "file": "cards/56_swords_bay.webp"
+    },
+    {
+      "id": 57,
+      "ten": "Kiếm Tám",
+      "nhom": "kiếm",
+      "file": "cards/57_swords_tam.webp"
+    },
+    {
+      "id": 58,
+      "ten": "Kiếm Chín",
+      "nhom": "kiếm",
+      "file": "cards/58_swords_chin.webp"
+    },
+    {
+      "id": 59,
+      "ten": "Kiếm Mười",
+      "nhom": "kiếm",
+      "file": "cards/59_swords_muoi.webp"
+    },
+    {
+      "id": 60,
+      "ten": "Kiếm Bà",
+      "nhom": "kiếm",
+      "file": "cards/60_swords_ba.webp"
+    },
+    {
+      "id": 61,
+      "ten": "Kiếm Hiệp Sĩ",
+      "nhom": "kiếm",
+      "file": "cards/61_swords_hiep_si.webp"
+    },
+    {
+      "id": 62,
+      "ten": "Kiếm Nữ Hoàng",
+      "nhom": "kiếm",
+      "file": "cards/62_swords_nu_hoang.webp"
+    },
+    {
+      "id": 63,
+      "ten": "Kiếm Vua",
+      "nhom": "kiếm",
+      "file": "cards/63_swords_vua.webp"
+    },
+    {
+      "id": 64,
+      "ten": "Đồng Tiền Át",
+      "nhom": "đồng tiền",
+      "file": "cards/64_pentacles_ace.webp"
+    },
+    {
+      "id": 65,
+      "ten": "Đồng Tiền Hai",
+      "nhom": "đồng tiền",
+      "file": "cards/65_pentacles_hai.webp"
+    },
+    {
+      "id": 66,
+      "ten": "Đồng Tiền Ba",
+      "nhom": "đồng tiền",
+      "file": "cards/66_pentacles_ba.webp"
+    },
+    {
+      "id": 67,
+      "ten": "Đồng Tiền Bốn",
+      "nhom": "đồng tiền",
+      "file": "cards/67_pentacles_bon.webp"
+    },
+    {
+      "id": 68,
+      "ten": "Đồng Tiền Năm",
+      "nhom": "đồng tiền",
+      "file": "cards/68_pentacles_nam.webp"
+    },
+    {
+      "id": 69,
+      "ten": "Đồng Tiền Sáu",
+      "nhom": "đồng tiền",
+      "file": "cards/69_pentacles_sau.webp"
+    },
+    {
+      "id": 70,
+      "ten": "Đồng Tiền Bảy",
+      "nhom": "đồng tiền",
+      "file": "cards/70_pentacles_bay.webp"
+    },
+    {
+      "id": 71,
+      "ten": "Đồng Tiền Tám",
+      "nhom": "đồng tiền",
+      "file": "cards/71_pentacles_tam.webp"
+    },
+    {
+      "id": 72,
+      "ten": "Đồng Tiền Chín",
+      "nhom": "đồng tiền",
+      "file": "cards/72_pentacles_chin.webp"
+    },
+    {
+      "id": 73,
+      "ten": "Đồng Tiền Mười",
+      "nhom": "đồng tiền",
+      "file": "cards/73_pentacles_muoi.webp"
+    },
+    {
+      "id": 74,
+      "ten": "Đồng Tiền Bà",
+      "nhom": "đồng tiền",
+      "file": "cards/74_pentacles_ba.webp"
+    },
+    {
+      "id": 75,
+      "ten": "Đồng Tiền Hiệp Sĩ",
+      "nhom": "đồng tiền",
+      "file": "cards/75_pentacles_hiep_si.webp"
+    },
+    {
+      "id": 76,
+      "ten": "Đồng Tiền Nữ Hoàng",
+      "nhom": "đồng tiền",
+      "file": "cards/76_pentacles_nu_hoang.webp"
+    },
+    {
+      "id": 77,
+      "ten": "Đồng Tiền Vua",
+      "nhom": "đồng tiền",
+      "file": "cards/77_pentacles_vua.webp"
+    }
+  ]
+}

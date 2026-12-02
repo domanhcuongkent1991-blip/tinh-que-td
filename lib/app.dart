@@ -8,6 +8,7 @@ import 'core/settings/settings_page.dart';
 import 'core/theme/app_theme.dart';
 import 'kinhdich/pages/home_page.dart';
 import 'kinhdich/pages/placeholder_page.dart';
+import 'tarot/pages/tarot_home_page.dart';
 
 /// Tạo router MỚI cho mỗi lần khởi tạo app.
 ///
@@ -34,7 +35,7 @@ GoRouter _taoRouter() {
             routes: [
               GoRoute(
                 path: '/tarot',
-                builder: (_, _) => const PlaceholderPage(tieuDe: 'Tarot'),
+                builder: (_, _) => const TarotHomePage(),
               ),
             ],
           ),

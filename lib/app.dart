@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/disclaimer/first_launch_gate.dart';
 import 'core/history/history_page.dart';
 import 'core/nav/main_shell.dart';
 import 'core/settings/settings_page.dart';
@@ -82,6 +83,11 @@ class _AppState extends State<App> {
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
       routerConfig: _router,
+      // Gate lần đầu nằm TRÊN router → khi chưa đồng ý thì không điều hướng
+      // được, không back được, không lọt vào app.
+      builder: (context, child) => FirstLaunchGate(
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
 import 'package:tinhque/kinhdich/model/ngtt_que.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
 import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
+import 'package:tinhque/kinhdich/pages/widgets/hien_thi_luan_giai_ai.dart';
 import 'package:tinhque/kinhdich/pages/widgets/ngtt_tab_loi_hao.dart';
 
 import 'que_chi_tiet_page.dart';
@@ -34,6 +35,9 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
   bool _aiDangChay = false;
   String? _luanGiaiAI;
 
+  /// Ô nhập câu hỏi cho AI — tuỳ chọn.
+  final TextEditingController _cauHoiCtrl = TextEditingController();
+
   late final Future<NgttQue?> _ngttGoc;
   late final Future<NgttQue?> _ngttBien;
 
@@ -41,8 +45,16 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
   void initState() {
     super.initState();
     _luanGiaiAI = ketQua.luanGiaiAI;
+    // Lịch sử: mở lại bản ghi cũ thì câu hỏi đã nhập vẫn còn.
+    _cauHoiCtrl.text = ketQua.cauHoi ?? '';
     _ngttGoc = NgttLoader.load(ketQua.queGoc.kingWen);
     _ngttBien = NgttLoader.load(ketQua.queBien.kingWen);
+  }
+
+  @override
+  void dispose() {
+    _cauHoiCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -162,11 +174,27 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
             Card(
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(_luanGiaiAI!, style: theme.textTheme.bodyMedium),
+                child: HienThiLuanGiaiAI(raw: _luanGiaiAI!),
               ),
             ),
             const SizedBox(height: 16),
           ],
+
+          // Ô nhập câu hỏi cho AI (tuỳ chọn)
+          Text('Câu hỏi của bạn (không bắt buộc)', style: theme.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _cauHoiCtrl,
+            maxLines: 3,
+            minLines: 1,
+            textInputAction: TextInputAction.newline,
+            decoration: InputDecoration(
+              hintText: 'Ví dụ: Tôi có nên chuyển công việc lúc này không?',
+              border: const OutlineInputBorder(),
+              isDense: true,
+            ),
+          ),
+          const SizedBox(height: 12),
 
           // Hành động
           Row(
@@ -231,7 +259,7 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
         apiKey: settings.aiApiKey,
         model: settings.aiModel,
       );
-      final raw = await svc.chat(KdPrompts.messages(ketQua, ''));
+      final raw = await svc.chat(KdPrompts.messages(ketQua, _cauHoiCtrl.text.trim()));
       svc.close();
 
       if (!mounted) return;
@@ -270,7 +298,8 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
       // Chỉ ghi đè khi bản ghi này cùng lượt gieo đang xem.
       if (e.ketQuaJson['kingWenGoc'] != ketQua.queGoc.kingWen) return;
       final json = Map<String, dynamic>.from(e.ketQuaJson)
-        ..['luanGiaiAI'] = noiDung;
+        ..['luanGiaiAI'] = noiDung
+        ..['cauHoi'] = _cauHoiCtrl.text.trim();
       await repo.updateKetQuaJson(e.id, json);
     } catch (_) {
       // Lỗi ghi lịch sử không chặn việc hiển thị kết quả.

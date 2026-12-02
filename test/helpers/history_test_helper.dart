@@ -2,6 +2,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:tinhque/core/disclaimer/first_launch_gate.dart';
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/core/history/history_repository.dart';
 
@@ -23,7 +24,14 @@ import 'package:tinhque/core/history/history_repository.dart';
 Future<HistoryRepository> moLichSuInMemory() async {
   sqfliteFfiInit();
   // Controller đọc setting khi gieo → cần mock shared_preferences.
-  SharedPreferences.setMockInitialValues({});
+  //
+  // Mặc định coi như ĐÃ đồng ý miễn trừ trách nhiệm lần đầu → gate mở, app
+  // hiện bình thường. Test riêng về gate dùng
+  // `SharedPreferences.setMockInitialValues({})` (không có cờ) để mô phỏng
+  // lần mở đầu tiên.
+  SharedPreferences.setMockInitialValues({
+    kDaDongYMienTruTrachNhiem: true,
+  });
   // Xoá cache asset của `rootBundle` (CachingAssetBundle) — BẮT BUỘC cho
   // test-isolation.
   //

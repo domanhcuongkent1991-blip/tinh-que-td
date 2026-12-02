@@ -9,6 +9,7 @@ class KetQuaGieo {
     required this.thoiDiem,
     required this.cheDo,
     this.luanGiaiAI,
+    this.cauHoi,
   });
 
   final Que queGoc;
@@ -18,6 +19,9 @@ class KetQuaGieo {
   final String cheDo; // 'maiHoa' | 'soNgauNhien'
   final String? luanGiaiAI; // output AI ghi qua updateKetQuaJson (Task 10)
 
+  /// Câu hỏi người dùng đã nhập kèm luận giải sâu (rỗng nếu không nhập).
+  final String? cauHoi;
+
   /// Lưu KHÔNG kèm text quẻ — tra lại từ all64 (nhẹ + dữ liệu 1 nguồn).
   Map<String, dynamic> toJson() => {
         'cheDo': cheDo,
@@ -26,6 +30,7 @@ class KetQuaGieo {
         'kingWenGoc': queGoc.kingWen, // không lưu text quẻ
         'kingWenBien': queBien.kingWen,
         'luanGiaiAI': luanGiaiAI,
+        'cauHoi': cauHoi,
       };
 
   /// Rehydrate từ lịch sử — cần all64 (64 quẻ đã nạp).
@@ -45,6 +50,7 @@ class KetQuaGieo {
       thoiDiem: DateTime.parse(j['thoiDiem'] as String),
       cheDo: j['cheDo'] as String,
       luanGiaiAI: j['luanGiaiAI'] as String?,
+      cauHoi: j['cauHoi'] as String?,
     );
   }
 }

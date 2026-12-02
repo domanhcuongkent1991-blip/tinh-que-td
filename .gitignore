@@ -59,3 +59,9 @@ data_sources/
 # Sinh lại asset: python -I tools/build_kinh_dich_data.py (cần data_sources/ có sẵn).
 assets/data/kinh_dich/que_64_vi.json
 translations/dich_xu_dien.md
+
+# ── Phase 2B: nội dung Ngô Tất Tố (sinh từ data_sources/, KHÔNG commit) ──
+# assets/data/kinh_dich/ngtt/que_01.json .. que_64.json — nội dung số hóa từ
+#   file nguồn của chủ nhân (data_sources/kinh_dich_ngo_tat_to.md, đã .gitignore).
+# Sinh lại asset: python -I tools/build_ngtt_data.py (cần data_sources/ có sẵn).
+assets/data/kinh_dich/ngtt/

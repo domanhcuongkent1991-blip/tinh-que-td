@@ -1,7 +1,8 @@
-# Design: App "Tinh Quẻ" (package nội bộ không dấu: tinhque) — Kinh Dịch + Tử Vi + Tarot (Android/Flutter)
+# Design: App "Tinh Quẻ" (package nội bộ không dấu: tinhque) — Kinh Dịch + Tử Vi + Tarot + Kỳ Môn Độn Giáp (Android/Flutter)
 
 Ngày: 2026-11-29
-Trạng thái: chờ chủ nhân duyệt
+Trạng thái: đã duyệt 2026-11-29 (mục 7.18); phần bổ sung 2026-12-05 (module Kỳ
+Môn Độn Giáp + quyết định Tử Vi mới) đã duyệt 2026-12-05.
 
 ## 1. Ý định và lý do
 
@@ -9,6 +10,11 @@ App Android cá nhân dùng cho chủ nhân và bạn bè, gồm 3 module chiêm
 chung một app: gieo quẻ Kinh Dịch (Mai Hoa Dịch Số), lập lá số Tử Vi Đẩu Số, và trải
 bài Tarot. Mục tiêu chính: dùng cho bản thân + bạn bè trước (không nhắm phát hành
 Play Store ngay), ưu tiên đúng tính năng và đúng dữ liệu tiếng Việt.
+
+Bổ sung 2026-12-05: module thứ tư **Kỳ Môn Độn Giáp** (lập bàn theo giờ + luận
+theo việc cần hỏi) và các quyết định mới cho Tử Vi (mục 7.24–31). Chi tiết thiệt
+hai module nằm trong spec riêng `2026-12-05-tuvi-design.md` và
+`2026-12-05-ky-mon-don-giap-design.md`; doc này chỉ cập nhật các chỗ liên quan.
 
 ## 2. Goals
 
@@ -20,6 +26,10 @@ Play Store ngay), ưu tiên đúng tính năng và đúng dữ liệu tiếng Vi
   12 cung, tứ hóa, đại vận/tiểu vận/lưu niên, hiển thị tên sao tiếng Việt.
   Diễn giải offline độ phủ SÂU NHẤT: nghĩa từng sao + từng cung + cặp chính tinh
   theo cung + text theo đại vận/lưu niên (tách nhiều đợt làm, xem mục 7.11).
+  Lập theo lối Việt (mục 7.25); nam và nữ lập khác nhau.
+- **Module Kỳ Môn Độn Giáp** (bổ sung 2026-12-05): nhập thời điểm + việc cần hỏi →
+  bàn 9 cung (Chuyển Bàn, bát thần/bát môn/cửu tinh/thiên can + địa bàn), giải nghĩa
+  từng thành phần, gợi ý phương hướng/khung giờ, AI luận sâu; lưu lịch sử.
 - **Module Tarot**: bộ 78 lá Rider-Waite (ảnh + nghĩa), trải bài rút N lá tùy chọn
   N ∈ {3, 6, 9, 12, 15}, rút ngẫu nhiên, có hỗ trợ úp ngược (reversed).
 - **Diễn giải KẾT HỢP**: data cứng tiếng Việt bundle offline cho phần cơ bản
@@ -64,13 +74,15 @@ Play Store ngay), ưu tiên đúng tính năng và đúng dữ liệu tiếng Vi
 
 | Phương án | Mô tả | Trade-off | Kết quả |
 |---|---|---|---|
-| **A. Flutter + dart_iztro** | Engine tử vi Dart có sẵn (an sao ~100+ sao, vi_VN, MIT) + âm lịch Dart + UI Material 3 | Phụ thuộc dart_iztro đóng băng ở iztro 2.5.3 (gốc JS đã 2.6.5); phụ thuộc GetX trong package | **ĐÃ CHỌN** — cân bằng tốt nhất, cross-platform sau này |
+| **A. Flutter + engine Tử Vi** | Flutter + engine Tử Vi Dart. Ban đầu chọn dart_iztro; từ 2026-12-05 thay bằng **ziwei_core + module quy tắc Việt tự viết** (mục 7.24) + UI Material 3 | dart_iztro: đóng băng ở iztro 2.5.3, kéo GetX, chạy thật có 4 lỗi (mục 7.24). ziwei_core: MPL-2.0, không có i18n, thiếu vài sao lối Việt → phải tự viết phần quy tắc | **ĐÃ CHỌN Flutter** — cân bằng tốt nhất, cross-platform sau này |
 | B. Kotlin + Jetpack Compose | Native Android chuẩn | Phải port toàn bộ thuật toán an sao Tử Vi sang Kotlin — khối lượng lớn, rủi ro sai thuật toán | Bỏ |
 | C. React Native + iztro JS gốc | Dùng engine TypeScript nguyên bản ít rủi ro lệch thuật toán nhất | Build Android trên Windows mệt hơn Flutter; hiệu năng animation kém | Bỏ |
 
-Lý do chọn A: phần nặng nhất về thuật toán (an sao Tử Vi) có sẵn engine MIT đã có
-bản dịch tiếng Việt; Flutter build Android ổn trên máy hiện tại; phần còn lại của
-dự án là data + UI, không phụ thuộc ngôn ngữ native.
+Lý do chọn A: phần nặng nhất về thuật toán (an sao Tử Vi) có engine Dart; Flutter
+build Android ổn trên máy hiện tại; phần còn lại của dự án là data + UI, không phụ
+thuộc ngôn ngữ native. (Cập nhật 2026-12-05: dart_iztro ban đầu được chọn vì có
+sẵn vi_VN, nhưng spike chạy thật 12 ca cho thấy 4 lỗi — mục 7.24 — nên engine được
+thay bằng ziwei_core + quy tắc Việt; cách chọn Flutter không đổi.)
 
 ## 7. Các quyết định đã chốt (từ phỏng vấn chủ nhân)
 
@@ -96,6 +108,7 @@ dự án là data + UI, không phụ thuộc ngôn ngữ native.
     text theo đại vận/lưu niên; tách nhiều đợt làm (chủ nhân chọn).
 12. **Khối text tiếng Việt**: AI chuyển ngữ từ nguồn mở (Anh/Hán) + chủ nhân
     duyệt GOM CUỐI phase 1 lần (không chặn giữa đường) (chủ nhân chọn).
+    (Riêng Tử Vi: thay bằng nền Nhat Nguyệt + tự viết thêm — mục 7.26.)
 13. **Lịch sử lưu cả output AI** trong `ket_qua_json` → xem lại offline, không
     tốn token (call của tôi, builder check gợi ý).
 14. **Giờ sinh nhập dạng giờ:phút** (vd 05:30), app tự quy đổi giờ chi + xử lý
@@ -122,6 +135,37 @@ dự án là data + UI, không phụ thuộc ngôn ngữ native.
 23. **Bảng binary→King Wen sinh từ nhatnguyet** (cột hao bottom→top có sẵn);
     binary wilhelm đọc TOP→BOTTOM — chỉ dùng tra text, không dùng map
     (sửa sau phản biện).
+
+Bổ sung 2026-12-05 (phỏng vấn + spike chọn engine, chủ nhân chốt):
+
+24. **Engine Tử Vi: `ziwei_core` 1.1.0 + module quy tắc Việt tự viết.** dart_iztro
+    2.5.3 bị loại — chạy thật 12 ca: ném `invalid earhlyBranchName String` khi
+    locale GetX là vi_VN/en_US/ja_JP; `bySolar('2008-8-8')` ném `FormatException`;
+    hàm `calculateChart()` tính mốc giờ `(hour / 2).floor()` → sai ở giờ lẻ và 23h;
+    đổi năm theo Lập xuân + đại vận theo chi năm (khác lối Việt). `nhatnguyet`
+    (Python) không nhúng được vào Flutter — chỉ làm dữ liệu mẫu đối chiếu.
+25. **Trường phái Tử Vi — lối Việt** (khớp lá số tuvivietnam.vn và nhatnguyet):
+    giờ Tý 23:00–24:00 KHÔNG đổi ngày; tháng nhuận tính là tháng trước; lịch âm
+    Việt Nam UTC+7; tứ hóa tuổi Canh: Thiên Đồng Hóa Khoa, Thái Âm Hóa Kỵ; Thiên
+    Khôi/Thiên Việt tuổi Canh tại Sửu/Mùi; Linh Tinh khởi Tỵ, Giải Thần tại Tuất;
+    có Thiên Quý, Đẩu Quân, Quốc Ấn, Thiên Giải, Địa Giải, Đường Phù, Thiên Y,
+    Thiên La, Lưu Hà; độ sáng 5 mức Miếu/Vượng/Đắc/Bình/Hãm. **Nam và nữ lập
+    khác nhau** (Dương Nam Âm Nữ đại vận thuận, ngược lại nghịch; một số sao an
+    theo giới tính) — giới tính là tham số bắt buộc.
+26. **Diễn giải Tử Vi**: lấy NỀN từ Nhat Nguyệt (`ziwei-knowledge`, **CC BY-NC
+    4.0** — không thương mại, ghi credit) + tự viết thêm.
+27. **Kỳ Môn Độn Giáp — phạm vi**: bàn THEO GIỜ (thời gia) + luận theo VIỆC CẦN
+    HỎI. Bàn năm/tháng/ngày và lựa chọn phù đầu để sau.
+28. **Kỳ Môn — chỉ làm "Chuyển Bàn"** (mặc định của trang mẫu), dùng trước;
+    "Phi Bàn", "Phi Toàn Bàn" để sau. Không có package Dart → tự viết engine, tách
+    phần "phương pháp lập bàn" để thêm sau.
+29. **Nguồn dữ liệu chuẩn**: lá Tử Vi và bàn Kỳ Môn lấy từ tuvivietnam.vn (chủ
+    nhân chỉ định); nhatnguyet làm dữ liệu đối chiếu cho Tử Vi.
+30. **Điều hướng**: 5 tab Kinh Dịch · Tarot · Tử Vi · Kỳ Môn · Lịch sử. Lịch sử
+    lưu/tách theo loại module (hiện chỉ lọc `kinhdich`).
+31. **Tham chiếu thuật toán Kỳ Môn**: bảng cục 24 tiết khí + khớp Giáp → 6 nghi
+    từ `arc119226/qimen_dunjia` (MIT); `perfhelf/bigfishmarquis-qimen` (MIT) tham
+    khảo. Bảng cục phải lấy nguyên văn từ engine, ghim bằng test.
 
 ## 8. Thuật toán Mai Hoa Dịch Số (đã tra cứu, thống nhất 3 nguồn)
 
@@ -171,13 +215,27 @@ hiện tại, setting "Tý mở ngày mới" đảo lại. Mốc năm chi: setti
   khi dịch; **có sẵn 2 dụng hào 用九/用六 trong `sources/zhouyi/01.md`, `02.md`**
   (phản biện vòng 2 đã xác minh — nguồn bù dụng hào, không còn "chưa xác minh").
 
-### Tử Vi
-- **dart_iztro** (pub.dev 2.5.3, MIT): engine an sao — 14 chính tinh + phụ + 38 tạp
-  diệu + 48 trang trí, 12 cung, tứ hóa, đại vận/tiểu vận/lưu niên, locale vi_VN có sẵn.
-  Input: ngày dương/âm + giờ chi + giới tính. Phụ thuộc GetX (translation) + lunar 6tail.
-- **iztro (JS gốc) 2.6.5** (MIT): tham chiếu đối chiếu kết quả khi dart_iztro đáng ngờ.
-- **Renhuai123/ziwei-doushu**: chỉ tham khảo cấu trúc/format dataset CC BY 4.0;
-  KHÔNG dùng phần Nghê Hải Hạ (CC BY-NC-SA). Diễn giải sao/cung tiếng Việt tự xây.
+### Tử Vi (cập nhật 2026-12-05)
+- **ziwei_core 1.1.0** (pub.dev, `RedSC1/ziwei_core`, MPL-2.0): engine tính lá số —
+  thuần Dart, hàm thuần, phụ thuộc duy nhất `ephemeris_lite`; 14 chính tinh + phụ
+  tinh + tạp tinh, tứ hóa tùy biến, đại vận. KHÔNG có i18n → tự map tên tiếng Việt.
+  Thiếu vài sao lối Việt và một số cách an khác → viết thêm module quy tắc Việt.
+- **nhatnguyet** (PyPI 0.4.0; code MIT, dữ liệu CC BY 4.0): chỉ chạy ngoài app để
+  sinh dữ liệu mẫu đối chiếu (đúng lối Việt) — không nhúng.
+- **tuvivietnam.vn/lasotuvi/ansaotuvi** (chủ nhân chỉ định): lá mẫu chuẩn, so từng
+  cung/sao/độ sáng.
+- **Nhat-Nguyet `ziwei-knowledge`** (CC BY-NC 4.0): nền diễn giải tiếng Việt
+  (12 cung, chính tinh + 55 phụ tinh, độ sáng, tứ hóa, cách cục có trích dẫn);
+  credit "Data: Nhat Nguyet (nhatnguyet.org)"; không thương mại.
+- **dart_iztro 2.5.3 / iztro JS**: KHÔNG dùng nữa (lý do ở mục 7.24).
+
+### Kỳ Môn Độn Giáp
+- **tuvivietnam.vn/kymon** (chủ nhân chỉ định): bàn mẫu "Chuyển Bàn - Sách Bổ";
+  cách trang điền bàn đã tái dựng và khớp 6 bàn thật (chi tiết + vector ở spec riêng).
+- **arc119226/qimen_dunjia** (JS, MIT): bảng cục 24 tiết khí, khớp Giáp → 6 nghi,
+  hệ thần âm cục (Bạch Hổ/Huyền Vũ) — lấy bảng, không nhúng.
+- **perfhelf/bigfishmarquis-qimen** (TypeScript, MIT): 81 cách cục + thập can khắc
+  ứng (tiếng Trung) — tham khảo, phải tự dịch.
 
 ### Tarot
 - **mixvlad/TarotCards** — deck Rider-Waite 1909: public domain; bundle ảnh 720px
@@ -194,8 +252,8 @@ hiện tại, setting "Tý mở ngày mới" đảo lại. Mốc năm chi: setti
 - **full_calender** (MIT): có can chi năm/tháng/ngày/giờ tiếng Việt + giờ hoàng đạo;
   thuật toán nền chưa xác minh có theo Hồ Ngọc Đức không — dùng có chọn lọc, đối chiếu
   với vnlunar; nếu lệch thì ưu tiên vnlunar + tự viết can chi (~20 dòng).
-- **lunar** (6tail, MIT): lịch TRUNG QUỐC — chỉ đi kèm dart_iztro nội bộ, không dùng
-  làm âm lịch Việt chính.
+- **lunar** (6tail, MIT): lịch TRUNG QUỐC — trước đây chỉ đi kèm dart_iztro; từ
+  2026-12-05 KHÔNG dùng (dart_iztro đã loại).
 
 ## 10. Kiến trúc
 
@@ -204,18 +262,19 @@ app_tinh_que/ (Flutter)
 ├── lib/
 │   ├── core/            # theme, constants, disclaimer, nguồn dữ liệu (credits)
 │   ├── data/
-│   │   ├── assets_json/ # build-time: 64 quẻ + 386 hào VI; 78 lá tarot VI; sao/cung TV
+│   │   ├── assets_json/ # build-time: 64 quẻ + 386 hào VI; 78 lá tarot VI; sao/cung TV; diễn giải TV; bàn Kỳ Môn
 │   │   ├── ai_service/  # OpenAI-compatible client (base URL + key + model từ settings)
 │   │   ├── lunar/       # vnlunar + can chi tự viết; giờ chi từ giờ cục bộ
 │   │   └── history/     # sqflite/drift: bảng phan_loai | ngay_gio | input_json | ket_qua_json (chứa CẢ output AI) | ghi_chu
 │   ├── kinhdich/        # màn gieo (mai hoa giờ / số ngẫu nhiên) + kết quả + chi tiết quẻ
 │   ├── tarot/           # màn chọn số lá + lật bài + diễn giải lá + tổng hợp
 │   ├── tuvi/            # form nhập sinh + lưới lá số 4x4 + chi tiết cung/sao + vận
+│   ├── kymon/           # (mới) nhập thời điểm + việc cần hỏi → bàn 9 cung + diễn giải
 │   └── settings/        # API key/base URL/model, toggle bài ngược, xóa lịch sử
 ```
 
-- State management: Riverpod hoặc Provider (chọn một, KHÔNG GetX toàn app);
-  phần translation của dart_iztro dùng GetX phải được bọc trong lớp riêng của module tuvi.
+- State management: Riverpod hoặc Provider (chọn một, KHÔNG GetX toàn app).
+  (Đang dùng `flutter_riverpod`. dart_iztro — nguồn GetX duy nhất — đã loại.)
 - AI prompts: template riêng cho từng loại (quẻ KD / lá số / tarot) — gửi JSON kết
   quả có cấu trúc + câu hỏi người dùng; hiển thị stream; không lưu key ngoài settings.
 - Diễn giải AI chạy kèm nút "Luận giải sâu (cần key)" ở mỗi kết quả.
@@ -245,7 +304,8 @@ fallback Cormorant Garamond). **KHÔNG dùng Outfit** (thiếu 9 glyph tổ hợ
 Playfair Display (đủ VI) là fallback display thay thế.
 
 **Quy tắc UX bắt buộc (từ ui-ux-pro-max):**
-- Bottom nav ≤ 5 mục: Kinh Dịch · Tarot · Tử Vi (+ Cài đặt qua appbar).
+- Bottom nav ≤ 5 mục: Kinh Dịch · Tarot · Tử Vi · Kỳ Môn · Lịch sử
+  (từ 2026-12-05; Cài đặt qua appbar).
 - Touch target ≥ 44px, spacing ≥ 8px; contrast chữ ≥ 4.5:1 trên mọi nền.
 - Icon SVG (Material Icons / Lucide), CẤM emoji làm icon.
 - Animation lật bài Tarot ~300ms, exit nhanh hơn enter, tôn trọng reduced-motion.
@@ -261,17 +321,24 @@ Playfair Display (đủ VI) là fallback display thay thế.
 - Map binary 6-bit quẻ ↔ số King Wen (bảng cố định).
 - UI từng màn hình (bố cục lưới lá số 4×4 chuẩn tử vi, animation lật bài).
 - Riverpod hay Provider (một trong hai).
-- Bộ test đơn vị thuật toán: ví dụ Thiên Sơn Độn hào 5 (mục 8), chéo với iztro JS
-  cho vài lá số mẫu.
+- Bộ test đơn vị thuật toán: ví dụ Thiên Sơn Độn hào 5 (mục 8); Tử Vi chéo với
+  nhatnguyet + lá mẫu tuvivietnam.vn; Kỳ Môn chéo với 6 bàn lấy từ tuvivietnam.vn
+  (vector ở spec riêng).
 - Quy trình build data: tải các dataset về `G:\_KIEMDINH\<ngày>\<gói>\` theo quy trình
   kiểm định của chủ nhân (xin phép + marker #DL + scan + seal) rồi mới xử lý vào assets.
 
 ## 13. Rủi ro đã biết
 
-- dart_iztro đóng băng 06/2025 (tụt sau iztro 2.6.5), uploader pub.dev chưa verify —
-  chấp nhận: pin 2.5.3, chuẩn bị fork nếu gặp bug; đối chiếu chéo iztro JS.
-- Giờ sinh VN: engine thiên lịch Trung Quốc — app tự chuẩn hóa ngày giờ +7 trước khi
-  đưa vào dart_iztro.
+- Tử Vi (cập nhật 2026-12-05): dart_iztro đã loại (mục 7.24). Rủi ro mới: ziwei_core
+  MPL-2.0 + `ephemeris_lite` (~1.35 MB Dart, chưa đo ảnh hưởng APK); phần quy tắc
+  Việt tự viết (Linh Tinh, Giải Thần, Thiên Quý, Khôi Việt tuổi Canh, độ sáng 5
+  mức…) phải kiểm trên nhiều lá thật, kể cả nam/nữ; diễn giải CC BY-NC → không
+  thương mại. Lịch Việt Nam UTC+7: đặt `CalendarOptions(mode: localAstronomical,
+  utcOffsetMinutes: 420)`.
+- Kỳ Môn: engine tự viết theo trang mẫu — khớp 6 bàn thật (5 âm cục, 1 dương cục)
+  ở 6 lớp; quy tắc vị trí trực sử đã tìm ra 2026-12-05 (khớp 6/6 bàn, chưa kiểm
+  trên bàn mới) → engine ghim 6 bàn rồi kiểm trên ≥ 3 bàn mới; chưa có vector giờ
+  Tý muộn, can giờ Giáp, trực sử rơi cung 5. Ghim bằng test.
 - Ranh giới năm chi Mai Hoa chưa có nguồn nói tường minh Tết vs Lập Xuân — mặc định
   Tết (mục 7.8), nêu rõ trong app tooltip.
 - Text hào tiếng Việt tự chuyển ngữ là khối lượng viết lớn nhất — chia đợt theo

@@ -1,5 +1,11 @@
-// Dump vị trí 119 sao ziwei_core trên 12 ca fixture, để đối chiếu tên.
-// Chạy: flutter test test/tuvi/dump_vi_tri_sao.dart (in ra JSON ra stdout).
+// Dump vị trí 119 sao ziwei_core trên 12 ca fixture, để đối chiếu tên sao.
+//
+// Script CHẨN ĐOÁN, không phải test — không nằm trong test/ vì nó ghi file ra
+// ngoài và sẽ lỗi trên máy khác.
+//
+// Chạy (từ thư mục gốc repo):
+//   flutter test tools/dev/dump_vi_tri_sao.dart
+// Ghi kết quả ra: tools/dev/vi_tri_ziwei_core.json
 import 'dart:convert';
 import 'dart:io';
 
@@ -31,7 +37,7 @@ void main() {
       }
       out[c['id']! as String] = pos;
     }
-    File('C:/tmp/ZCodeScratch/tinhque-docfix/vi_tri_ziwei_core.json')
+    File('tools/dev/vi_tri_ziwei_core.json')
         .writeAsStringSync(jsonEncode(out));
   });
 }

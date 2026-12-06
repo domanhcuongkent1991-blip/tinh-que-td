@@ -50,6 +50,9 @@ data_sources/
 .mimosa/
 .mimosa/
 
+# Script chẩn đoán trong tools/dev/ sinh file trung gian — không commit
+tools/dev/vi_tri_ziwei_core.json
+
 # ── Dữ liệu có bản quyền, KHÔNG commit (đã gỡ khỏi git history 2026-12-01) ──
 # assets/data/kinh_dich/que_64_vi.json — chứa `luanGiai` verbatim từ tinix-bazi-pro
 #   (KHÔNG có LICENSE) → chỉ dùng cho bản cá nhân, không phát hành.

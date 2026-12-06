@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tinhque/tuvi/logic/quy_tac_viet.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
+import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
 
 /// Fixture 12 ca nhatnguyet (CC BY 4.0).
@@ -51,6 +52,14 @@ void main() {
       // Tử Vi ở Tý = Bình, ở Dần = Miếu.
       expect(doSongChinhTinh[0][0], DoSong.binh);
       expect(doSongChinhTinh[0][2], DoSong.mieu);
+    });
+
+    test('vòng Tràng Sinh có đủ 12 key trần (không đuôi)', () {
+      // Vòng này dùng key không đuôi nên dễ rơi xuống `tapDieu` — phải ghim.
+      expect(vongTrangSinh.length, 12);
+      expect(vongTrangSinh, contains('changsheng')); // Tràng Sinh
+      expect(vongTrangSinh, contains('si')); // Tử
+      expect(vongTrangSinh, contains('yang')); // Dưỡng
     });
 
     test('nạp âm bản Mệnh: Giáp Tý = Hải Trung Kim, Giáp Thân = Tuyền Trung Thủy',
@@ -120,6 +129,46 @@ void main() {
             final sao = chart.cung[chi].sao.firstWhere((x) => x.ten == s['ten']);
             expect(tenDoSong(sao.doSong!), mieuVuong,
                 reason: '${c['id']}: độ sáng ${s['ten']} ở cung $chi');
+          }
+        }
+      }
+    });
+
+    test('loại sao khớp nhatnguyet: 3 vòng sao là `vong`, sao tự an là `phuTinh`',
+        () {
+      // nhatnguyet chia `loai` thành: chinh-tinh / phu-tinh / truong-sinh /
+      // thai-tue / bac-sy. App dùng 4 nhóm (chinhTinh, phuTinh, tapDieu, vong)
+      // nên ánh xạ: 3 vòng sao → `vong`, mọi sao còn lại → `phuTinh`/`tapDieu`.
+      // Trước đây vòng Tràng Sinh (key trần) rơi nhầm vào `tapDieu`.
+      const vongTheoFixture = {
+        'truong-sinh': 'vong',
+        'thai-tue': 'vong',
+        'bac-sy': 'vong',
+      };
+      for (final c in docCases()) {
+        final chart = TuViEngine.lap(_input(c));
+        for (final k in c['cung'] as List) {
+          final chi = k['viTri'] as int;
+          for (final s in k['sao'] as List) {
+            final loai = s['loai'] as String;
+            final sao = chart.cung[chi].sao.firstWhere((x) => x.ten == s['ten']);
+            final want = vongTheoFixture[loai];
+            if (want != null) {
+              expect(sao.loai, LoaiSao.vong,
+                  reason: '${c['id']}: ${s['ten']} (fixture $loai) phải là vong');
+            }
+          }
+        }
+      }
+      // 12 sao tự an: nhatnguyet xếp phu-tinh.
+      for (final c in docCases()) {
+        final chart = TuViEngine.lap(_input(c));
+        for (final cung in chart.cung) {
+          for (final sao in cung.sao) {
+            if (tenSaoTuAn.containsValue(sao.ten)) {
+              expect(sao.loai, LoaiSao.phuTinh,
+                  reason: '${c['id']}: ${sao.ten} phải là phuTinh');
+            }
           }
         }
       }

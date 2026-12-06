@@ -240,6 +240,9 @@ abstract final class TuViEngine {
       'tianma', 'qingyang', 'tuoluo', 'huoxing', 'lingxing', 'dikong', 'dijie',
     };
     if (phuTinh.contains(key)) return LoaiSao.phuTinh;
+    // Vòng Tràng Sinh 12: key KHÔNG có đuôi `_boshi12`/`_suijian12` (khác 2 vòng
+    // kia) — nên phải liệt kê tường minh, nếu không rơi xuống `tapDieu`.
+    if (vongTrangSinh.contains(key)) return LoaiSao.vong;
     if (key.endsWith('_boshi12') ||
         key.endsWith('_suijian12') ||
         key.endsWith('_jiangqian12')) {

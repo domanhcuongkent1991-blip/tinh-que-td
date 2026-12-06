@@ -120,7 +120,14 @@ test('nam và nữ cùng ngày giờ: đại vận ngược chiều', () {
   - `class TuViCung { final int chi, chiCung, can; final bool laThan, tuanTrung, trietLo; final int? tuoiBatDauDaiVan; final List<TuViSao> sao; }` — `chiCung`: 0 Mệnh, 1 Huynh Đệ, 2 Phu Thê, 3 Tử Tức, 4 Tài Bạch, 5 Tật Ách, 6 Thiên Di, 7 Nô Bộc, 8 Quan Lộc, 9 Điền Trạch, 10 Phúc Đức, 11 Phụ Mẫu.
   - `class DaiVan { final int chi, tuoiBatDau, tuoiKetThuc; }`
   - `class TuViChart` — `final TuViInput input; final int ngayAm, thangAm, namAm; final bool thangNhuanAm, duongNam; final int cuc; final String tenCuc, napAmBanMenh, chuMenh, chuThan; final int cungMenh, cungThan, namXem, tuoi; final CanChi truNam, truThang, truNgay, truGio; final List<TuViCung> cung; (12, index = chi) final List<DaiVan> daiVan; (12) final DaiVan? daiVanHienTai; final Map<String, TuHoa> tuHoaLuu;` + `toJson()` / `fromJson()`.
-  - `ten_tieng_viet.dart`: `const List<String> tenCan, tenChi, tenCung`; `String chuDoSong(DoSong)` → 'M','V','Đ','B','H'; `String tenCuc(int cuc)` → 'Thủy Nhị Cục','Mộc Tam Cục','Kim Tứ Cục','Thổ Ngũ Cục','Hỏa Lục Cục'; `String vietTatCan(String can)` → 'G','Ấ','B','Đ','M','K','C','T','N','Q'; `const Map<String, String> tenSao` (key pinyin của ziwei_core → tên tiếng Việt, đủ 115 mục của `chart.starCatalog` kể cả vòng `*_boshi12`, `*_suijian12`, `*_jiangqian12`); `const List<String> tenTuHoa = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ']`.
+  - `ten_tieng_viet.dart`: `const List<String> tenCan, tenChi, tenCung`; `String chuDoSong(DoSong)` → 'M','V','Đ','B','H'; `String tenCuc(int cuc)` → 'Thủy Nhị Cục','Mộc Tam Cục','Kim Tứ Cục','Thổ Ngũ Cục','Hỏa Lục Cục'; `String vietTatCan(String can)` → 'G','Ấ','B','Đ','M','K','C','T','N','Q'; `const Map<String, String> tenSao` (key pinyin của ziwei_core → tên tiếng Việt, đủ **115 sao natal** của `chart.starCatalog` kể cả vòng `*_boshi12`, `*_suijian12`, `*_jiangqian12`); `const List<String> tenTuHoa = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ']`.
+    > **ĐÍNH CHÍNH 2026-12-06 (đã đếm bằng `chart.starCatalog` thật):** `starCatalog`
+    > của `ziwei_core` 1.1.0 có **159 mục** = **115 natal** + **44 `flow_*`**
+    > (sao lưu hành, không an trên lá số). Bản plan cũ ghi "115 mục của
+    > `chart.starCatalog`" — con số 115 là **số sao natal**, không phải tổng
+    > catalog. App map 123 key trong `tenSao` (115 natal + 8 `flow_*` có tên
+    > tiếng Việt sẵn) + 12 key trong `tenSaoTuAn` (12 sao tự an, không có
+    > trong catalog). 36 `flow_*` còn lại không cần tên — không an trên lá.
 
 - [ ] **Step 1: Viết test fail** — `test/tuvi/tuvi_input_test.dart`:
   - `dương lịch` — `TuViInput(ngay: 8, thang: 8, nam: 2008, gio: 10, phut: 30, gioiTinh: GioiTinh.nam, namXem: 2026).thoiDiemDuong == DateTime(2008, 8, 8, 10, 30)`.

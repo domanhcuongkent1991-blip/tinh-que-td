@@ -93,6 +93,28 @@ const Set<String> keyTuan = {'xunkong', 'fuxun'};
 /// Các key đánh dấu cung Triệt (không hiện thành sao).
 const Set<String> keyTriet = {'jiekong', 'fujie'};
 
+/// 12 sao vòng Tràng Sinh của `ziwei_core`.
+///
+/// Khác với vòng Bác Sỹ (`*_boshi12`) và Thái Tuế (`*_suijian12`), vòng này
+/// dùng key trần không đuôi — nên phải liệt kê tường minh, nếu không sẽ rơi
+/// xuống nhóm `tapDieu` (đã sửa 2026-12-06).
+///
+/// Nguồn tên: nhatnguyet `TEN_VONG_TRUONG_SINH` (`tu_vi_du_lieu.py`).
+const Set<String> vongTrangSinh = {
+  'changsheng', // Tràng Sinh
+  'muyu', // Mộc Dục
+  'guandai', // Quan Đới
+  'linguan', // Lâm Quan
+  'diwang', // Đế Vượng
+  'shuai', // Suy
+  'bing', // Bệnh
+  'si', // Tử
+  'mu', // Mộ
+  'jue', // Tuyệt
+  'tai', // Thai
+  'yang', // Dưỡng
+};
+
 /// Tách giá trị gộp `can << 4 | chi` thành cặp can chi.
 CanChi tru(int giaTri) => (can: giaTri >> 4, chi: giaTri & 0xF);
 

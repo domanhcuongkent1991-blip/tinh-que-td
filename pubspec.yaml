@@ -43,6 +43,8 @@ dependencies:
   material_ui: ^1.11.1
   # Thư mục lưu trữ của app — dùng cho bộ bài tarot người dùng tự thêm
   path_provider: ^2.1.6
+  # Engine Tử Vi — thuần Dart, MPL-2.0 (kéo ephemeris_lite); lý do chọn: spec 2026-12-05-tuvi-design.md
+  ziwei_core: ^1.1.0
 
 dev_dependencies:
   flutter_test:

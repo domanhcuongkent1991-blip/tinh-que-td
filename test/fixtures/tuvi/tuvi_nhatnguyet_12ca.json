@@ -1,0 +1,7866 @@
+{
+ "_credit": "Vector kiểm thử sinh bởi nhatnguyet 0.4.0 — Data: Nhat Nguyet (nhatnguyet.org), test vectors CC BY 4.0. Lối Việt mặc định (schools=vietnamese).",
+ "_ghiChu": "Sinh 2026-12-05 trong spike; mỗi ca: input dương lịch + giờ:phút; cung theo chi 0=Tý..11=Hợi; mieuVuong M/V/Đ/B/H. Ca gioa-nam-1985 có ngày âm TQ khác VN.",
+ "cases": [
+  {
+   "id": "anh-mau-nu",
+   "input": {
+    "y": 2008,
+    "m": 8,
+    "d": 8,
+    "h": 10,
+    "min": 30,
+    "gender": "female"
+   },
+   "thongTin": {
+    "gioiTinh": "Nữ",
+    "ngaySinhDuong": {
+     "ngay": 8,
+     "thang": 8,
+     "nam": 2008
+    },
+    "ngaySinhAm": {
+     "day": 8,
+     "month": 7,
+     "year": 2008,
+     "leap": false
+    },
+    "gioSinh": "Tỵ",
+    "canChiNam": "Mậu Tý",
+    "amDuongMenh": "Dương Nữ",
+    "cuc": 2,
+    "tenCuc": "Thủy Nhị Cục",
+    "banMenhNapAm": "Tích Lịch Hỏa",
+    "cungMenh": 3,
+    "cungThan": 1
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Tử Tức",
+     "canChi": "Giáp Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Phu Thê",
+     "canChi": "Ất Sửu",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Giáp Dần",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Mệnh",
+     "canChi": "Ất Mão",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Bính Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Phúc Đức",
+     "canChi": "Đinh Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Điền Trạch",
+     "canChi": "Mậu Ngọ",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Quan Lộc",
+     "canChi": "Kỷ Mùi",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Nô Bộc",
+     "canChi": "Canh Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Thiên Di",
+     "canChi": "Tân Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Tật Ách",
+     "canChi": "Nhâm Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Tài Bạch",
+     "canChi": "Quý Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Mão",
+     "tu": 2,
+     "den": 11
+    },
+    {
+     "chi": "Dần",
+     "tu": 12,
+     "den": 21
+    },
+    {
+     "chi": "Sửu",
+     "tu": 22,
+     "den": 31
+    },
+    {
+     "chi": "Tý",
+     "tu": 32,
+     "den": 41
+    },
+    {
+     "chi": "Hợi",
+     "tu": 42,
+     "den": 51
+    },
+    {
+     "chi": "Tuất",
+     "tu": 52,
+     "den": 61
+    },
+    {
+     "chi": "Dậu",
+     "tu": 62,
+     "den": 71
+    },
+    {
+     "chi": "Thân",
+     "tu": 72,
+     "den": 81
+    },
+    {
+     "chi": "Mùi",
+     "tu": 82,
+     "den": 91
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 92,
+     "den": 101
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 102,
+     "den": 111
+    },
+    {
+     "chi": "Thìn",
+     "tu": 112,
+     "den": 121
+    }
+   ]
+  },
+  {
+   "id": "anh-mau-nam",
+   "input": {
+    "y": 2008,
+    "m": 8,
+    "d": 8,
+    "h": 10,
+    "min": 30,
+    "gender": "male"
+   },
+   "thongTin": {
+    "gioiTinh": "Nam",
+    "ngaySinhDuong": {
+     "ngay": 8,
+     "thang": 8,
+     "nam": 2008
+    },
+    "ngaySinhAm": {
+     "day": 8,
+     "month": 7,
+     "year": 2008,
+     "leap": false
+    },
+    "gioSinh": "Tỵ",
+    "canChiNam": "Mậu Tý",
+    "amDuongMenh": "Dương Nam",
+    "cuc": 2,
+    "tenCuc": "Thủy Nhị Cục",
+    "banMenhNapAm": "Tích Lịch Hỏa",
+    "cungMenh": 3,
+    "cungThan": 1
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Tử Tức",
+     "canChi": "Giáp Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Phu Thê",
+     "canChi": "Ất Sửu",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Giáp Dần",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Mệnh",
+     "canChi": "Ất Mão",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Bính Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Phúc Đức",
+     "canChi": "Đinh Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Điền Trạch",
+     "canChi": "Mậu Ngọ",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Quan Lộc",
+     "canChi": "Kỷ Mùi",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Nô Bộc",
+     "canChi": "Canh Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Thiên Di",
+     "canChi": "Tân Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Tật Ách",
+     "canChi": "Nhâm Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Tài Bạch",
+     "canChi": "Quý Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Mão",
+     "tu": 2,
+     "den": 11
+    },
+    {
+     "chi": "Thìn",
+     "tu": 12,
+     "den": 21
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 22,
+     "den": 31
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 32,
+     "den": 41
+    },
+    {
+     "chi": "Mùi",
+     "tu": 42,
+     "den": 51
+    },
+    {
+     "chi": "Thân",
+     "tu": 52,
+     "den": 61
+    },
+    {
+     "chi": "Dậu",
+     "tu": 62,
+     "den": 71
+    },
+    {
+     "chi": "Tuất",
+     "tu": 72,
+     "den": 81
+    },
+    {
+     "chi": "Hợi",
+     "tu": 82,
+     "den": 91
+    },
+    {
+     "chi": "Tý",
+     "tu": 92,
+     "den": 101
+    },
+    {
+     "chi": "Sửu",
+     "tu": 102,
+     "den": 111
+    },
+    {
+     "chi": "Dần",
+     "tu": 112,
+     "den": 121
+    }
+   ]
+  },
+  {
+   "id": "doc-nhatnguyet",
+   "input": {
+    "y": 1990,
+    "m": 9,
+    "d": 19,
+    "h": 20,
+    "min": 0,
+    "gender": "male"
+   },
+   "thongTin": {
+    "gioiTinh": "Nam",
+    "ngaySinhDuong": {
+     "ngay": 19,
+     "thang": 9,
+     "nam": 1990
+    },
+    "ngaySinhAm": {
+     "day": 1,
+     "month": 8,
+     "year": 1990,
+     "leap": false
+    },
+    "gioSinh": "Tuất",
+    "canChiNam": "Canh Ngọ",
+    "amDuongMenh": "Dương Nam",
+    "cuc": 5,
+    "tenCuc": "Thổ Ngũ Cục",
+    "banMenhNapAm": "Lộ Bàng Thổ",
+    "cungMenh": 11,
+    "cungThan": 7
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Mậu Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Phúc Đức",
+     "canChi": "Kỷ Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Điền Trạch",
+     "canChi": "Mậu Dần",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Quan Lộc",
+     "canChi": "Kỷ Mão",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Nô Bộc",
+     "canChi": "Canh Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Thiên Di",
+     "canChi": "Tân Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Tật Ách",
+     "canChi": "Nhâm Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Tài Bạch",
+     "canChi": "Quý Mùi",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Tử Tức",
+     "canChi": "Giáp Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phu Thê",
+     "canChi": "Ất Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Bính Tuất",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Mệnh",
+     "canChi": "Đinh Hợi",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Hợi",
+     "tu": 5,
+     "den": 14
+    },
+    {
+     "chi": "Tý",
+     "tu": 15,
+     "den": 24
+    },
+    {
+     "chi": "Sửu",
+     "tu": 25,
+     "den": 34
+    },
+    {
+     "chi": "Dần",
+     "tu": 35,
+     "den": 44
+    },
+    {
+     "chi": "Mão",
+     "tu": 45,
+     "den": 54
+    },
+    {
+     "chi": "Thìn",
+     "tu": 55,
+     "den": 64
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 65,
+     "den": 74
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 75,
+     "den": 84
+    },
+    {
+     "chi": "Mùi",
+     "tu": 85,
+     "den": 94
+    },
+    {
+     "chi": "Thân",
+     "tu": 95,
+     "den": 104
+    },
+    {
+     "chi": "Dậu",
+     "tu": 105,
+     "den": 114
+    },
+    {
+     "chi": "Tuất",
+     "tu": 115,
+     "den": 124
+    }
+   ]
+  },
+  {
+   "id": "ty-khuya-2330",
+   "input": {
+    "y": 2026,
+    "m": 12,
+    "d": 5,
+    "h": 23,
+    "min": 30,
+    "gender": "male"
+   },
+   "thongTin": {
+    "gioiTinh": "Nam",
+    "ngaySinhDuong": {
+     "ngay": 5,
+     "thang": 12,
+     "nam": 2026
+    },
+    "ngaySinhAm": {
+     "day": 27,
+     "month": 10,
+     "year": 2026,
+     "leap": false
+    },
+    "gioSinh": "Tý",
+    "canChiNam": "Bính Ngọ",
+    "amDuongMenh": "Dương Nam",
+    "cuc": 3,
+    "tenCuc": "Mộc Tam Cục",
+    "banMenhNapAm": "Thiên Hà Thủy",
+    "cungMenh": 11,
+    "cungThan": 11
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Canh Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Phúc Đức",
+     "canChi": "Tân Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Điền Trạch",
+     "canChi": "Canh Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Quan Lộc",
+     "canChi": "Tân Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Nô Bộc",
+     "canChi": "Nhâm Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Thiên Di",
+     "canChi": "Quý Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Tật Ách",
+     "canChi": "Giáp Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Tài Bạch",
+     "canChi": "Ất Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Tử Tức",
+     "canChi": "Bính Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phu Thê",
+     "canChi": "Đinh Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Mậu Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Mệnh",
+     "canChi": "Kỷ Hợi",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Hợi",
+     "tu": 3,
+     "den": 12
+    },
+    {
+     "chi": "Tý",
+     "tu": 13,
+     "den": 22
+    },
+    {
+     "chi": "Sửu",
+     "tu": 23,
+     "den": 32
+    },
+    {
+     "chi": "Dần",
+     "tu": 33,
+     "den": 42
+    },
+    {
+     "chi": "Mão",
+     "tu": 43,
+     "den": 52
+    },
+    {
+     "chi": "Thìn",
+     "tu": 53,
+     "den": 62
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 63,
+     "den": 72
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 73,
+     "den": 82
+    },
+    {
+     "chi": "Mùi",
+     "tu": 83,
+     "den": 92
+    },
+    {
+     "chi": "Thân",
+     "tu": 93,
+     "den": 102
+    },
+    {
+     "chi": "Dậu",
+     "tu": 103,
+     "den": 112
+    },
+    {
+     "chi": "Tuất",
+     "tu": 113,
+     "den": 122
+    }
+   ]
+  },
+  {
+   "id": "ty-som-0030",
+   "input": {
+    "y": 2026,
+    "m": 12,
+    "d": 6,
+    "h": 0,
+    "min": 30,
+    "gender": "male"
+   },
+   "thongTin": {
+    "gioiTinh": "Nam",
+    "ngaySinhDuong": {
+     "ngay": 6,
+     "thang": 12,
+     "nam": 2026
+    },
+    "ngaySinhAm": {
+     "day": 28,
+     "month": 10,
+     "year": 2026,
+     "leap": false
+    },
+    "gioSinh": "Tý",
+    "canChiNam": "Bính Ngọ",
+    "amDuongMenh": "Dương Nam",
+    "cuc": 3,
+    "tenCuc": "Mộc Tam Cục",
+    "banMenhNapAm": "Thiên Hà Thủy",
+    "cungMenh": 11,
+    "cungThan": 11
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Canh Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Phúc Đức",
+     "canChi": "Tân Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Điền Trạch",
+     "canChi": "Canh Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Quan Lộc",
+     "canChi": "Tân Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Bình"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Nô Bộc",
+     "canChi": "Nhâm Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Thiên Di",
+     "canChi": "Quý Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Tật Ách",
+     "canChi": "Giáp Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Tài Bạch",
+     "canChi": "Ất Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Tử Tức",
+     "canChi": "Bính Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phu Thê",
+     "canChi": "Đinh Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Mậu Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Mệnh",
+     "canChi": "Kỷ Hợi",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Hợi",
+     "tu": 3,
+     "den": 12
+    },
+    {
+     "chi": "Tý",
+     "tu": 13,
+     "den": 22
+    },
+    {
+     "chi": "Sửu",
+     "tu": 23,
+     "den": 32
+    },
+    {
+     "chi": "Dần",
+     "tu": 33,
+     "den": 42
+    },
+    {
+     "chi": "Mão",
+     "tu": 43,
+     "den": 52
+    },
+    {
+     "chi": "Thìn",
+     "tu": 53,
+     "den": 62
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 63,
+     "den": 72
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 73,
+     "den": 82
+    },
+    {
+     "chi": "Mùi",
+     "tu": 83,
+     "den": 92
+    },
+    {
+     "chi": "Thân",
+     "tu": 93,
+     "den": 102
+    },
+    {
+     "chi": "Dậu",
+     "tu": 103,
+     "den": 112
+    },
+    {
+     "chi": "Tuất",
+     "tu": 113,
+     "den": 122
+    }
+   ]
+  },
+  {
+   "id": "nhuan-truoc-15",
+   "input": {
+    "y": 2025,
+    "m": 7,
+    "d": 28,
+    "h": 6,
+    "min": 0,
+    "gender": "female"
+   },
+   "thongTin": {
+    "gioiTinh": "Nữ",
+    "ngaySinhDuong": {
+     "ngay": 28,
+     "thang": 7,
+     "nam": 2025
+    },
+    "ngaySinhAm": {
+     "day": 4,
+     "month": 6,
+     "year": 2025,
+     "leap": true
+    },
+    "gioSinh": "Mão",
+    "canChiNam": "Ất Tỵ",
+    "amDuongMenh": "Âm Nữ",
+    "cuc": 4,
+    "tenCuc": "Kim Tứ Cục",
+    "banMenhNapAm": "Phú Đăng Hỏa",
+    "cungMenh": 4,
+    "cungThan": 10
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Tài Bạch",
+     "canChi": "Mậu Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Tử Tức",
+     "canChi": "Kỷ Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Phu Thê",
+     "canChi": "Mậu Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Kỷ Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Mệnh",
+     "canChi": "Canh Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Tân Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Phúc Đức",
+     "canChi": "Nhâm Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Điền Trạch",
+     "canChi": "Quý Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Quan Lộc",
+     "canChi": "Giáp Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Nô Bộc",
+     "canChi": "Ất Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Thiên Di",
+     "canChi": "Bính Tuất",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Tật Ách",
+     "canChi": "Đinh Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Thìn",
+     "tu": 4,
+     "den": 13
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 14,
+     "den": 23
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 24,
+     "den": 33
+    },
+    {
+     "chi": "Mùi",
+     "tu": 34,
+     "den": 43
+    },
+    {
+     "chi": "Thân",
+     "tu": 44,
+     "den": 53
+    },
+    {
+     "chi": "Dậu",
+     "tu": 54,
+     "den": 63
+    },
+    {
+     "chi": "Tuất",
+     "tu": 64,
+     "den": 73
+    },
+    {
+     "chi": "Hợi",
+     "tu": 74,
+     "den": 83
+    },
+    {
+     "chi": "Tý",
+     "tu": 84,
+     "den": 93
+    },
+    {
+     "chi": "Sửu",
+     "tu": 94,
+     "den": 103
+    },
+    {
+     "chi": "Dần",
+     "tu": 104,
+     "den": 113
+    },
+    {
+     "chi": "Mão",
+     "tu": 114,
+     "den": 123
+    }
+   ]
+  },
+  {
+   "id": "nhuan-sau-15",
+   "input": {
+    "y": 2025,
+    "m": 8,
+    "d": 16,
+    "h": 6,
+    "min": 0,
+    "gender": "female"
+   },
+   "thongTin": {
+    "gioiTinh": "Nữ",
+    "ngaySinhDuong": {
+     "ngay": 16,
+     "thang": 8,
+     "nam": 2025
+    },
+    "ngaySinhAm": {
+     "day": 23,
+     "month": 6,
+     "year": 2025,
+     "leap": true
+    },
+    "gioSinh": "Mão",
+    "canChiNam": "Ất Tỵ",
+    "amDuongMenh": "Âm Nữ",
+    "cuc": 4,
+    "tenCuc": "Kim Tứ Cục",
+    "banMenhNapAm": "Phú Đăng Hỏa",
+    "cungMenh": 4,
+    "cungThan": 10
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Tài Bạch",
+     "canChi": "Mậu Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Tử Tức",
+     "canChi": "Kỷ Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Phu Thê",
+     "canChi": "Mậu Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Kỷ Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Mệnh",
+     "canChi": "Canh Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Tân Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Phúc Đức",
+     "canChi": "Nhâm Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Điền Trạch",
+     "canChi": "Quý Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Quan Lộc",
+     "canChi": "Giáp Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Nô Bộc",
+     "canChi": "Ất Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Thiên Di",
+     "canChi": "Bính Tuất",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Tật Ách",
+     "canChi": "Đinh Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Thìn",
+     "tu": 4,
+     "den": 13
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 14,
+     "den": 23
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 24,
+     "den": 33
+    },
+    {
+     "chi": "Mùi",
+     "tu": 34,
+     "den": 43
+    },
+    {
+     "chi": "Thân",
+     "tu": 44,
+     "den": 53
+    },
+    {
+     "chi": "Dậu",
+     "tu": 54,
+     "den": 63
+    },
+    {
+     "chi": "Tuất",
+     "tu": 64,
+     "den": 73
+    },
+    {
+     "chi": "Hợi",
+     "tu": 74,
+     "den": 83
+    },
+    {
+     "chi": "Tý",
+     "tu": 84,
+     "den": 93
+    },
+    {
+     "chi": "Sửu",
+     "tu": 94,
+     "den": 103
+    },
+    {
+     "chi": "Dần",
+     "tu": 104,
+     "den": 113
+    },
+    {
+     "chi": "Mão",
+     "tu": 114,
+     "den": 123
+    }
+   ]
+  },
+  {
+   "id": "tet-truoc-30",
+   "input": {
+    "y": 2026,
+    "m": 2,
+    "d": 16,
+    "h": 12,
+    "min": 0,
+    "gender": "male"
+   },
+   "thongTin": {
+    "gioiTinh": "Nam",
+    "ngaySinhDuong": {
+     "ngay": 16,
+     "thang": 2,
+     "nam": 2026
+    },
+    "ngaySinhAm": {
+     "day": 29,
+     "month": 12,
+     "year": 2025,
+     "leap": false
+    },
+    "gioSinh": "Ngọ",
+    "canChiNam": "Ất Tỵ",
+    "amDuongMenh": "Âm Nam",
+    "cuc": 3,
+    "tenCuc": "Mộc Tam Cục",
+    "banMenhNapAm": "Phú Đăng Hỏa",
+    "cungMenh": 7,
+    "cungThan": 7
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Nô Bộc",
+     "canChi": "Mậu Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Thiên Di",
+     "canChi": "Kỷ Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Tật Ách",
+     "canChi": "Mậu Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Tài Bạch",
+     "canChi": "Kỷ Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Tử Tức",
+     "canChi": "Canh Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Phu Thê",
+     "canChi": "Tân Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Nhâm Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Mệnh",
+     "canChi": "Quý Mùi",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Giáp Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phúc Đức",
+     "canChi": "Ất Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Điền Trạch",
+     "canChi": "Bính Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Quan Lộc",
+     "canChi": "Đinh Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Mùi",
+     "tu": 3,
+     "den": 12
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 13,
+     "den": 22
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 23,
+     "den": 32
+    },
+    {
+     "chi": "Thìn",
+     "tu": 33,
+     "den": 42
+    },
+    {
+     "chi": "Mão",
+     "tu": 43,
+     "den": 52
+    },
+    {
+     "chi": "Dần",
+     "tu": 53,
+     "den": 62
+    },
+    {
+     "chi": "Sửu",
+     "tu": 63,
+     "den": 72
+    },
+    {
+     "chi": "Tý",
+     "tu": 73,
+     "den": 82
+    },
+    {
+     "chi": "Hợi",
+     "tu": 83,
+     "den": 92
+    },
+    {
+     "chi": "Tuất",
+     "tu": 93,
+     "den": 102
+    },
+    {
+     "chi": "Dậu",
+     "tu": 103,
+     "den": 112
+    },
+    {
+     "chi": "Thân",
+     "tu": 113,
+     "den": 122
+    }
+   ]
+  },
+  {
+   "id": "tet-mung-1",
+   "input": {
+    "y": 2026,
+    "m": 2,
+    "d": 17,
+    "h": 12,
+    "min": 0,
+    "gender": "male"
+   },
+   "thongTin": {
+    "gioiTinh": "Nam",
+    "ngaySinhDuong": {
+     "ngay": 17,
+     "thang": 2,
+     "nam": 2026
+    },
+    "ngaySinhAm": {
+     "day": 1,
+     "month": 1,
+     "year": 2026,
+     "leap": false
+    },
+    "gioSinh": "Ngọ",
+    "canChiNam": "Bính Ngọ",
+    "amDuongMenh": "Dương Nam",
+    "cuc": 6,
+    "tenCuc": "Hỏa Lục Cục",
+    "banMenhNapAm": "Thiên Hà Thủy",
+    "cungMenh": 8,
+    "cungThan": 8
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Quan Lộc",
+     "canChi": "Canh Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Nô Bộc",
+     "canChi": "Tân Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Thiên Di",
+     "canChi": "Canh Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Tật Ách",
+     "canChi": "Tân Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Tài Bạch",
+     "canChi": "Nhâm Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Tử Tức",
+     "canChi": "Quý Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Phu Thê",
+     "canChi": "Giáp Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Ất Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Mệnh",
+     "canChi": "Bính Thân",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Đinh Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Bình"
+      },
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Phúc Đức",
+     "canChi": "Mậu Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Điền Trạch",
+     "canChi": "Kỷ Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Thân",
+     "tu": 6,
+     "den": 15
+    },
+    {
+     "chi": "Dậu",
+     "tu": 16,
+     "den": 25
+    },
+    {
+     "chi": "Tuất",
+     "tu": 26,
+     "den": 35
+    },
+    {
+     "chi": "Hợi",
+     "tu": 36,
+     "den": 45
+    },
+    {
+     "chi": "Tý",
+     "tu": 46,
+     "den": 55
+    },
+    {
+     "chi": "Sửu",
+     "tu": 56,
+     "den": 65
+    },
+    {
+     "chi": "Dần",
+     "tu": 66,
+     "den": 75
+    },
+    {
+     "chi": "Mão",
+     "tu": 76,
+     "den": 85
+    },
+    {
+     "chi": "Thìn",
+     "tu": 86,
+     "den": 95
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 96,
+     "den": 105
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 106,
+     "den": 115
+    },
+    {
+     "chi": "Mùi",
+     "tu": 116,
+     "den": 125
+    }
+   ]
+  },
+  {
+   "id": "lap-xuan-truoc",
+   "input": {
+    "y": 2026,
+    "m": 2,
+    "d": 3,
+    "h": 10,
+    "min": 0,
+    "gender": "female"
+   },
+   "thongTin": {
+    "gioiTinh": "Nữ",
+    "ngaySinhDuong": {
+     "ngay": 3,
+     "thang": 2,
+     "nam": 2026
+    },
+    "ngaySinhAm": {
+     "day": 16,
+     "month": 12,
+     "year": 2025,
+     "leap": false
+    },
+    "gioSinh": "Tỵ",
+    "canChiNam": "Ất Tỵ",
+    "amDuongMenh": "Âm Nữ",
+    "cuc": 2,
+    "tenCuc": "Thủy Nhị Cục",
+    "banMenhNapAm": "Phú Đăng Hỏa",
+    "cungMenh": 8,
+    "cungThan": 6
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Quan Lộc",
+     "canChi": "Mậu Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Nô Bộc",
+     "canChi": "Kỷ Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Thiên Di",
+     "canChi": "Mậu Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Tật Ách",
+     "canChi": "Kỷ Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Tài Bạch",
+     "canChi": "Canh Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Tử Tức",
+     "canChi": "Tân Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Phu Thê",
+     "canChi": "Nhâm Ngọ",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Quý Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Mệnh",
+     "canChi": "Giáp Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Ất Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Bình",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Phúc Đức",
+     "canChi": "Bính Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Điền Trạch",
+     "canChi": "Đinh Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Thân",
+     "tu": 2,
+     "den": 11
+    },
+    {
+     "chi": "Dậu",
+     "tu": 12,
+     "den": 21
+    },
+    {
+     "chi": "Tuất",
+     "tu": 22,
+     "den": 31
+    },
+    {
+     "chi": "Hợi",
+     "tu": 32,
+     "den": 41
+    },
+    {
+     "chi": "Tý",
+     "tu": 42,
+     "den": 51
+    },
+    {
+     "chi": "Sửu",
+     "tu": 52,
+     "den": 61
+    },
+    {
+     "chi": "Dần",
+     "tu": 62,
+     "den": 71
+    },
+    {
+     "chi": "Mão",
+     "tu": 72,
+     "den": 81
+    },
+    {
+     "chi": "Thìn",
+     "tu": 82,
+     "den": 91
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 92,
+     "den": 101
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 102,
+     "den": 111
+    },
+    {
+     "chi": "Mùi",
+     "tu": 112,
+     "den": 121
+    }
+   ]
+  },
+  {
+   "id": "lap-xuan-sau",
+   "input": {
+    "y": 2026,
+    "m": 2,
+    "d": 5,
+    "h": 10,
+    "min": 0,
+    "gender": "female"
+   },
+   "thongTin": {
+    "gioiTinh": "Nữ",
+    "ngaySinhDuong": {
+     "ngay": 5,
+     "thang": 2,
+     "nam": 2026
+    },
+    "ngaySinhAm": {
+     "day": 18,
+     "month": 12,
+     "year": 2025,
+     "leap": false
+    },
+    "gioSinh": "Tỵ",
+    "canChiNam": "Ất Tỵ",
+    "amDuongMenh": "Âm Nữ",
+    "cuc": 2,
+    "tenCuc": "Thủy Nhị Cục",
+    "banMenhNapAm": "Phú Đăng Hỏa",
+    "cungMenh": 8,
+    "cungThan": 6
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Quan Lộc",
+     "canChi": "Mậu Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Nô Bộc",
+     "canChi": "Kỷ Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Thiên Di",
+     "canChi": "Mậu Dần",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Tật Ách",
+     "canChi": "Kỷ Mão",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Tài Bạch",
+     "canChi": "Canh Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Tử Tức",
+     "canChi": "Tân Tỵ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Phu Thê",
+     "canChi": "Nhâm Ngọ",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Quý Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Mệnh",
+     "canChi": "Giáp Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Ất Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Phúc Đức",
+     "canChi": "Bính Tuất",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Điền Trạch",
+     "canChi": "Đinh Hợi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Thân",
+     "tu": 2,
+     "den": 11
+    },
+    {
+     "chi": "Dậu",
+     "tu": 12,
+     "den": 21
+    },
+    {
+     "chi": "Tuất",
+     "tu": 22,
+     "den": 31
+    },
+    {
+     "chi": "Hợi",
+     "tu": 32,
+     "den": 41
+    },
+    {
+     "chi": "Tý",
+     "tu": 42,
+     "den": 51
+    },
+    {
+     "chi": "Sửu",
+     "tu": 52,
+     "den": 61
+    },
+    {
+     "chi": "Dần",
+     "tu": 62,
+     "den": 71
+    },
+    {
+     "chi": "Mão",
+     "tu": 72,
+     "den": 81
+    },
+    {
+     "chi": "Thìn",
+     "tu": 82,
+     "den": 91
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 92,
+     "den": 101
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 102,
+     "den": 111
+    },
+    {
+     "chi": "Mùi",
+     "tu": 112,
+     "den": 121
+    }
+   ]
+  },
+  {
+   "id": "gioa-nam-1985",
+   "input": {
+    "y": 1985,
+    "m": 2,
+    "d": 19,
+    "h": 5,
+    "min": 0,
+    "gender": "male"
+   },
+   "thongTin": {
+    "gioiTinh": "Nam",
+    "ngaySinhDuong": {
+     "ngay": 19,
+     "thang": 2,
+     "nam": 1985
+    },
+    "ngaySinhAm": {
+     "day": 30,
+     "month": 1,
+     "year": 1985,
+     "leap": false
+    },
+    "gioSinh": "Mão",
+    "canChiNam": "Ất Sửu",
+    "amDuongMenh": "Âm Nam",
+    "cuc": 5,
+    "tenCuc": "Thổ Ngũ Cục",
+    "banMenhNapAm": "Hải Trung Kim",
+    "cungMenh": 11,
+    "cungThan": 5
+   },
+   "cung": [
+    {
+     "viTri": 0,
+     "tenCung": "Phụ Mẫu",
+     "canChi": "Mậu Tý",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Cự Môn",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Thiên Khôi",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Tài",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hỏa Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộ",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Trực Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tiểu Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 1,
+     "tenCung": "Phúc Đức",
+     "canChi": "Kỷ Sửu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Tướng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Linh Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Diêu",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Y",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phá Toái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hoa Cái",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tử",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thái Tuế",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Thanh Long",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 2,
+     "tenCung": "Điền Trạch",
+     "canChi": "Mậu Dần",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Đồng",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu"
+      },
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Đà La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Kiếp",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Hồng Loan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Cô Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Kiếp Sát",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Bệnh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Dương",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Lực Sĩ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 3,
+     "tenCung": "Quan Lộc",
+     "canChi": "Kỷ Mão",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Vũ Khúc",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Thất Sát",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Lộc Tồn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Suy",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tang Môn",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bác Sỹ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 4,
+     "tenCung": "Nô Bộc",
+     "canChi": "Canh Thìn",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Dương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Kình Dương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tả Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Quan",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đẩu Quân",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên La",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đế Vượng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Thiếu Âm",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Quan Phủ",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 5,
+     "tenCung": "Thiên Di",
+     "canChi": "Tân Tỵ",
+     "laThan": true,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Khốc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Long Trì",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phong Cáo",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lâm Quan",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Quan Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phục Binh",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 6,
+     "tenCung": "Tật Ách",
+     "canChi": "Nhâm Ngọ",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Thiên Cơ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Đào Hoa",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Thọ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Nguyệt Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Sứ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Trù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Niên Văn Tinh",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quan Đới",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tử Phù",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Đại Hao",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 7,
+     "tenCung": "Tài Bạch",
+     "canChi": "Quý Mùi",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": true,
+     "sao": [
+      {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
+       "ten": "Văn Xương",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hư",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Mộc Dục",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Tuế Phá",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Bệnh Phù",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 8,
+     "tenCung": "Tử Tức",
+     "canChi": "Giáp Thân",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Việt",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Không",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Phúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hỷ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Đường Phù",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Giải",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tràng Sinh",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Long Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Hỷ Thần",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 9,
+     "tenCung": "Phu Thê",
+     "canChi": "Ất Dậu",
+     "laThan": false,
+     "tuanTrung": false,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Bình"
+      },
+      {
+       "ten": "Tam Thai",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Phượng Các",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Hình",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Giải Thần",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai Phụ",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Dưỡng",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Bạch Hổ",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Phi Liêm",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 10,
+     "tenCung": "Huynh Đệ",
+     "canChi": "Bính Tuất",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Thái Âm",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Hữu Bật",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thiên Đức",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Địa Võng",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quả Tú",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Lưu Hà",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Thai",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Phúc Đức",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tấu Thư",
+       "loai": "bac-sy"
+      }
+     ]
+    },
+    {
+     "viTri": 11,
+     "tenCung": "Mệnh",
+     "canChi": "Đinh Hợi",
+     "laThan": false,
+     "tuanTrung": true,
+     "trietLo": false,
+     "sao": [
+      {
+       "ten": "Liêm Trinh",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
+      },
+      {
+       "ten": "Thiên Mã",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Quốc Ấn",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tuyệt",
+       "loai": "truong-sinh"
+      },
+      {
+       "ten": "Điếu Khách",
+       "loai": "thai-tue"
+      },
+      {
+       "ten": "Tướng Quân",
+       "loai": "bac-sy"
+      }
+     ]
+    }
+   ],
+   "daiVan": [
+    {
+     "chi": "Hợi",
+     "tu": 5,
+     "den": 14
+    },
+    {
+     "chi": "Tuất",
+     "tu": 15,
+     "den": 24
+    },
+    {
+     "chi": "Dậu",
+     "tu": 25,
+     "den": 34
+    },
+    {
+     "chi": "Thân",
+     "tu": 35,
+     "den": 44
+    },
+    {
+     "chi": "Mùi",
+     "tu": 45,
+     "den": 54
+    },
+    {
+     "chi": "Ngọ",
+     "tu": 55,
+     "den": 64
+    },
+    {
+     "chi": "Tỵ",
+     "tu": 65,
+     "den": 74
+    },
+    {
+     "chi": "Thìn",
+     "tu": 75,
+     "den": 84
+    },
+    {
+     "chi": "Mão",
+     "tu": 85,
+     "den": 94
+    },
+    {
+     "chi": "Dần",
+     "tu": 95,
+     "den": 104
+    },
+    {
+     "chi": "Sửu",
+     "tu": 105,
+     "den": 114
+    },
+    {
+     "chi": "Tý",
+     "tu": 115,
+     "den": 124
+    }
+   ]
+  }
+ ]
+}

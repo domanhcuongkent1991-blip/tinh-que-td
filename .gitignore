@@ -52,6 +52,7 @@ data_sources/
 
 # Script chẩn đoán trong tools/dev/ sinh file trung gian — không commit
 tools/dev/vi_tri_ziwei_core.json
+tools/dev/diff_la_sao.json
 
 # ── Dữ liệu có bản quyền, KHÔNG commit (đã gỡ khỏi git history 2026-12-01) ──
 # assets/data/kinh_dich/que_64_vi.json — chứa `luanGiai` verbatim từ tinix-bazi-pro

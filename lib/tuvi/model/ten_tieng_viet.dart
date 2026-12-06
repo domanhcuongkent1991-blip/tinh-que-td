@@ -254,3 +254,28 @@ const Map<String, String> tenSao = {
   'flow_tuoluo': 'Đà La',
   'flow_tianma': 'Thiên Mã',
 };
+
+/// Tên tiếng Việt của 12 sao mà `ziwei_core` **không có** — app tự an theo
+/// công thức nhatnguyet 0.4.0 (MIT).
+///
+/// Nguồn: `tu_vi_sao_phu_them.py` (`vi_tri_sao_phu_them`) và `tu_vi_lap_so.py`
+/// (`vi_tri_thien_quy`, `vi_tri_dau_quan`). Công thức đã kiểm 144/144 ô khớp
+/// fixture 12 ca.
+///
+/// Key ở đây KHÔNG phải key catalog của `ziwei_core` — đừng nhầm với
+/// [tenSao]. Riêng `huagai`/`jiesha` là sao đứng riêng, khác vòng Tướng Quân
+/// `huagai_jiangqian12`/`jiesha_jiangqian12` (vòng này app không an).
+const Map<String, String> tenSaoTuAn = {
+  'luuha': 'Lưu Hà',
+  'quocan': 'Quốc Ấn',
+  'duongphu': 'Đường Phù',
+  'tiengiai': 'Thiên Giải',
+  'diagiai': 'Địa Giải',
+  'tieny': 'Thiên Y',
+  'tienla': 'Thiên La',
+  'luunienvantinh': 'Lưu Niên Văn Tinh',
+  'dauquan': 'Đẩu Quân',
+  'huagai': 'Hoa Cái',
+  'jiesha': 'Kiếp Sát',
+  'diavong': 'Địa Võng',
+};

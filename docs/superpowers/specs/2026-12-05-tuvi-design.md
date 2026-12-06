@@ -110,15 +110,20 @@ ghim bằng vector:
 | Giải Thần | tại Tuất (ziwei_core: Dần) |
 | Thiên Khôi / Thiên Việt tuổi Canh | Khôi tại Sửu, Việt tại Mùi |
 | Hỏa Tinh với nữ | khởi Dậu (khác nam) |
-| Sao ziwei_core không có | Thiên Quý, Đẩu Quân, Quốc Ấn, Thiên Giải, Địa Giải, Đường Phù, Thiên Y, Thiên La, Lưu Niên Văn Tinh |
+| Sao ziwei_core không có | Thiên Quý, Đẩu Quân, Quốc Ấn, Thiên Giải, Địa Giải, Đường Phù, Thiên Y, Thiên La, Lưu Niên Văn Tinh, Lưu Hà, Hoa Cái, Kiếp Sát, Địa Võng |
 | Độ sáng | 5 mức Miếu/Vượng/Đắc/Bình/Hãm (ziwei_core 7 mức) |
 
 *(Đính chính sau duyệt, 2026-12-05 — đọc lại ảnh mẫu + chạy cấu hình kết hợp:)*
-app **không an Lưu Hà** — trang chỉ an sao này khi tick tùy chọn "An sao LƯU HÀ",
-lá mẫu không có (cung Thìn); trang có an Lưu Niên Văn Tinh ("LN Văn Tinh" ở cung
-Thân). Cấu hình ziwei_core kết hợp cả 4 lựa chọn đã chạy 12/12 ca, khớp
+Cấu hình ziwei_core kết hợp cả 4 lựa chọn đã chạy 12/12 ca, khớp
 nhatnguyet ở ngày âm, 4 trụ (trừ trụ ngày/giờ hiển thị lúc 23:xx), Mệnh/Thân/
 Cục, 14 chính tinh, 12 phụ tinh chính, tứ hóa, Tuần/Triệt, 3 vòng, đại vận.
+
+*(ĐÍNH CHÍNH 2026-12-06 — mục "app không an Lưu Hà" ở đây là SAI, do đọc nhầm
+ô trong ảnh mẫu.)* Ảnh lá mẫu 08/08/2008 10:30 in rõ dòng **"Lưu Hà"** ở
+cung **Tỵ** (cùng ô Lộc Tồn), không phải "không có ở cung Thìn"; nhatnguyet
+cũng có Lưu Hà ở **12/12** ca fixture, khớp bảng `LUU_HA_VI_TRI`
+(9,10,7,4,5,6,8,3,11,2) theo can năm. ⇒ **App an Lưu Hà** (theo nhatnguyet +
+trang mẫu). Trang có an Lưu Niên Văn Tinh ("LN Văn Tinh" ở cung Thân).
 
 (Tứ hóa các can khác Canh: giữ mặc định của ziwei_core — đã khớp nhatnguyet ở
 12 ca.)

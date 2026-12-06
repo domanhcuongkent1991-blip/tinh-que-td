@@ -1,6 +1,11 @@
 import 'package:ziwei_core/ziwei_core.dart';
 
-/// Engine Tử Vi — bọc `ziwei_core` (thuần Dart, MPL-2.0) bằng cấu hình lối
+import '../model/ten_tieng_viet.dart';
+import '../model/tuvi_chart.dart';
+import '../model/tuvi_input.dart';
+import 'quy_tac_viet.dart';
+
+/// Engine Tử Vi — bọc `ziwei_core` (thuần Dart, MPL-2.0) bằng lớp quy tắc
 /// Việt đã kiểm trên 12 ca fixture của nhatnguyet (2026-12-05):
 /// - giờ Tý (23:00–23:59) KHÔNG đổi sang ngày hôm sau  → `RatHourMode.currentDay`
 /// - tháng nhuận tính như tháng trước                    → `LeapMonthStrategy.asPrevious`
@@ -10,10 +15,7 @@ import 'package:ziwei_core/ziwei_core.dart';
 /// Múi giờ cố định GMT+7 cho toàn app.
 const int kMuiGioVi = 420; // phút
 
-/// Tạo lá số từ `ziwei_core` theo lối Việt.
-///
-/// Tạm public tới Task 3, sau đó đổi thành private khi `QuyTacViet` và
-/// `TuViEngine.lap` đã thay thế.
+/// Tạo lá số từ `ziwei_core` theo lối Việt (phần lõi, chưa áp quy tắc Việt).
 ZiweiChart lapZiweiCore(DateTime duong, {required bool nam}) {
   final zoned = ZonedTime(
     year: duong.year,
@@ -35,4 +37,217 @@ ZiweiChart lapZiweiCore(DateTime duong, {required bool nam}) {
     rules: ZiweiRuleSelection(sihua: const {'geng': 'option2'}),
   );
   return ZiweiChart.fromZonedTime(zoned, options);
+}
+
+/// Bộ lập lá số Tử Vi lối Việt.
+abstract final class TuViEngine {
+  /// Lập lá số Tử Vi từ [input].
+  ///
+  /// Ném `ArgumentError` khi [input] không hợp lệ (xem `TuViInput`).
+  static TuViChart lap(TuViInput input) {
+    final zc = lapZiweiCore(
+      input.thoiDiemDuong,
+      nam: input.gioiTinh == GioiTinh.nam,
+    );
+
+    final facts = zc.facts;
+    final lunar = facts.lunarDate;
+    final ngayAm = lunar.day;
+    final thangAm = lunar.month;
+    final namAm = lunar.year;
+    final thangNhuanAm = lunar.isLeap;
+
+    // Can/chi năm âm (bát tự năm).
+    final canNam = (namAm - 4) % 10;
+    final chiNam = (namAm - 4) % 12;
+    final duongNam = canNam % 2 == 0;
+
+    // Âm/dương nam nữ: +1 = Dương Nam, Âm Nữ (đếm thuận); −1 = Âm Nam, Dương Nữ.
+    final gioiSign = input.gioiTinh == GioiTinh.nam ? 1 : -1;
+    final amDuongNamNu = gioiSign * (canNam % 2 != 0 ? -1 : 1);
+
+    // Chỉ số chi giờ sinh.
+    final gio = zc.placementInput.hourZhiIndex;
+
+    final cuc = [2, 3, 4, 5, 6][zc.anchors.bureau.index];
+    final cungMenh = zc.anchors.palacePositions[0];
+    final cungThan = zc.bodyPalace;
+
+    // Vị trí sao theo chi, từ ziwei_core.
+    final viTriSao = <String, int>{};
+    final tuanChis = <int>{};
+    final trietChis = <int>{};
+    for (final p in zc.palaces) {
+      for (final s in zc.getStarsAtBranch(p.branch)) {
+        if (keyTuan.contains(s.key)) {
+          tuanChis.add(p.branch);
+        } else if (keyTriet.contains(s.key)) {
+          trietChis.add(p.branch);
+        } else {
+          viTriSao[s.key] = p.branch;
+        }
+      }
+    }
+
+    // ── Ghi đè vị trí theo lối Việt ───────────────────────────────────
+    // Hỏa Tinh / Linh Tinh (nhatnguyet `vi_tri_hoa_linh`).
+    final (hoa, linh) =
+        QuyTacViet.viTriHoaLinh(chiNam, gio, amDuongNamNu);
+    viTriSao['huoxing'] = hoa;
+    viTriSao['lingxing'] = linh;
+
+    // Giải Thần = (10 − chi năm) % 12 (nhatnguyet `vi_tri_giai_than`).
+    viTriSao['jieshen'] = (10 - chiNam) % 12;
+
+    // Thiên Khôi / Thiên Việt.
+    viTriSao['tiankui'] = QuyTacViet.thienKhoiViTri[canNam];
+    viTriSao['tianyue'] = QuyTacViet.viTriThienViet(canNam);
+
+    // ── Tự an 12 sao mà ziwei_core không có ────────────────────────────
+    // (công thức theo nhatnguyet 0.4.0 — `tu_vi_sao_phu_them.py`,
+    //  `tu_vi_lap_so.py`; đã kiểm 144/144 ô khớp fixture 12 ca)
+    final locTon = QuyTacViet.locTonViTri[canNam];
+    viTriSao['tiangui'] = (4 + gio - (ngayAm - 1) + 1) % 12;
+    viTriSao['dauquan'] = (chiNam - (thangAm - 1) + gio) % 12;
+    viTriSao['quocan'] = (locTon + 8) % 12;
+    viTriSao['duongphu'] = (locTon - 7) % 12;
+    viTriSao['tiengiai'] = (8 + thangAm - 1) % 12;
+    viTriSao['diagiai'] = (7 + thangAm - 1) % 12;
+    viTriSao['tieny'] = (1 + thangAm - 1) % 12;
+    viTriSao['tienla'] = 4; // Thiên La luôn ở Thìn
+    viTriSao['luunienvantinh'] = QuyTacViet.luuNienVanTinh[canNam];
+    viTriSao['luuha'] = QuyTacViet.luuHa[canNam];
+    viTriSao['huagai'] = QuyTacViet.hoaCai[chiNam % 4];
+    viTriSao['jiesha'] = QuyTacViet.kiepSat[chiNam % 4];
+    viTriSao['diavong'] = QuyTacViet.viTriDiaVong;
+
+    // ── Đại vận ────────────────────────────────────────────────────────
+    final decades = zc.timeline().getDecades();
+    final daiVan = <DaiVan>[];
+    for (final d in decades) {
+      daiVan.add(DaiVan(
+        chi: d.branch,
+        tuoiBatDau: d.startAge,
+        tuoiKetThuc: d.endAge,
+      ));
+    }
+    final tuoi = input.namXem - namAm + 1;
+    DaiVan? daiVanHienTai;
+    for (final d in daiVan) {
+      if (d.tuoiBatDau <= tuoi && tuoi <= d.tuoiKetThuc) {
+        daiVanHienTai = d;
+        break;
+      }
+    }
+
+    // ── Tứ hóa của từng sao (theo can năm sinh) ───────────────────────
+    final tuHoaNgan = tuHoaTheoCan[canNam];
+    final tuHoaCuaSao = <String, Set<TuHoa>>{};
+    void ganTuHoa(String tenSao, TuHoa loai) {
+      tuHoaCuaSao.putIfAbsent(tenSao, () => <TuHoa>{}).add(loai);
+    }
+
+    ganTuHoa(tuHoaNgan.$1, TuHoa.loc);
+    ganTuHoa(tuHoaNgan.$2, TuHoa.quyen);
+    ganTuHoa(tuHoaNgan.$3, TuHoa.khoa);
+    ganTuHoa(tuHoaNgan.$4, TuHoa.ky);
+
+    // ── Dựng 12 cung ──────────────────────────────────────────────────
+    // Cung chức năng: đếm nghịch từ cung Mệnh.
+    final cung = List<TuViCung>.generate(12, (chi) {
+      final chiCung = (cungMenh - chi + 12) % 12;
+      final sao = <TuViSao>[];
+      for (final entry in viTriSao.entries) {
+        if (entry.value != chi) continue;
+        if (keyKhongDung.contains(entry.key)) continue;
+        if (entry.key.endsWith('_jiangqian12')) continue;
+        final ten = tenSao[entry.key] ?? tenSaoTuAn[entry.key];
+        if (ten == null) continue;
+        final doSong = QuyTacViet.doSong(entry.key, chi);
+        sao.add(TuViSao(
+          ten: ten,
+          loai: _loaiSao(entry.key),
+          doSong: doSong,
+          tuHoa: tuHoaCuaSao[ten] ?? const {},
+        ));
+      }
+      return TuViCung(
+        chi: chi,
+        chiCung: chiCung,
+        can: zc.palaceStems[chi],
+        laThan: chi == cungThan,
+        tuanTrung: tuanChis.contains(chi),
+        trietLo: trietChis.contains(chi),
+        tuoiBatDauDaiVan: _tuoiBatDau(daiVan, chi),
+        sao: sao,
+      );
+    });
+
+    // ── Tứ hóa lưu năm ────────────────────────────────────────────────
+    final tuHoaLuu = <String, TuHoa>{};
+    if (input.namXem != namAm) {
+      final canXem = (input.namXem + 6) % 10;
+      final hang = tuHoaTheoCan[canXem];
+      tuHoaLuu[hang.$1] = TuHoa.loc;
+      tuHoaLuu[hang.$2] = TuHoa.quyen;
+      tuHoaLuu[hang.$3] = TuHoa.khoa;
+      tuHoaLuu[hang.$4] = TuHoa.ky;
+    }
+
+    // ── 4 trụ ─────────────────────────────────────────────────────────
+    final lunarPillars = facts.lunarPillars;
+    CanChi canChiOf(int gz) => (can: gz >> 4, chi: gz & 0xF);
+
+    return TuViChart(
+      input: input,
+      ngayAm: ngayAm,
+      thangAm: thangAm,
+      namAm: namAm,
+      thangNhuanAm: thangNhuanAm,
+      duongNam: duongNam,
+      cuc: cuc,
+      tenCuc: tenCuc(cuc),
+      napAmBanMenh: napAmBanMenh(canNam, chiNam),
+      chuMenh: tenSao[zc.starCatalog[zc.lifeMaster].key] ?? '',
+      chuThan: tenSao[zc.starCatalog[zc.bodyMaster].key] ?? '',
+      cungMenh: cungMenh,
+      cungThan: cungThan,
+      namXem: input.namXem,
+      tuoi: tuoi,
+      truNam: canChiOf(lunarPillars.year),
+      truThang: canChiOf(lunarPillars.month),
+      truNgay: canChiOf(lunarPillars.day),
+      truGio: canChiOf(lunarPillars.hour),
+      cung: cung,
+      daiVan: daiVan,
+      daiVanHienTai: daiVanHienTai,
+      tuHoaLuu: tuHoaLuu,
+    );
+  }
+
+  static int? _tuoiBatDau(List<DaiVan> daiVan, int chi) {
+    for (final d in daiVan) {
+      if (d.chi == chi) return d.tuoiBatDau;
+    }
+    return null;
+  }
+
+  /// Xếp loại sao theo nhóm trong catalog `ziwei_core`.
+  static LoaiSao _loaiSao(String key) {
+    if (keyChinhTinh.contains(key)) return LoaiSao.chinhTinh;
+    const phuTinh = {
+      'zuofu', 'youbi', 'wenchang', 'wenqu', 'tiankui', 'tianyue', 'lucun',
+      'tianma', 'qingyang', 'tuoluo', 'huoxing', 'lingxing', 'dikong', 'dijie',
+    };
+    if (phuTinh.contains(key)) return LoaiSao.phuTinh;
+    if (key.endsWith('_boshi12') ||
+        key.endsWith('_suijian12') ||
+        key.endsWith('_jiangqian12')) {
+      return LoaiSao.vong;
+    }
+    // 12 sao tự an: nhatnguyet xếp tất cả là "phu-tinh" (kể cả Hoa Cái,
+    // Kiếp Sát, Lưu Hà, Địa Võng — nguồn `nhom_cua_phu_tinh`).
+    if (tenSaoTuAn.containsKey(key)) return LoaiSao.phuTinh;
+    return LoaiSao.tapDieu;
+  }
 }

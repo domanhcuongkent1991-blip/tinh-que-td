@@ -185,12 +185,17 @@ test('lá chuẩn: Tử Vi(M) và Thất Sát(V) ở Tỵ; Hữu Bật Hóa Khoa
   expect(chart.truNgay.can, 6); expect(chart.truNgay.chi, 4);   // Canh Thìn
   expect(chart.truGio.can, 7); expect(chart.truGio.chi, 5);     // Tân Tỵ
 });
-test('app KHÔNG an Lưu Hà (trang mẫu không tick tùy chọn) và an Lưu Niên Văn Tinh', () {
+test('app an Lưu Hà (Tỵ) và Lưu Niên Văn Tinh (Thân)', () {
   final chart = TuViEngine.lap(TuViInput(ngay: 8, thang: 8, nam: 2008, gio: 10, phut: 30, gioiTinh: GioiTinh.nam, namXem: 2026));
-  expect(chart.cung.expand((c) => c.sao).map((s) => s.ten), isNot(contains('Lưu Hà')));
+  expect(chart.cung[5].sao.map((s) => s.ten), contains('Lưu Hà')); // năm Mậu (can 4) → Tỵ
   expect(chart.cung[8].sao.map((s) => s.ten), contains('Lưu Niên Văn Tinh')); // năm Mậu Tý → Thân
 });
 ```
+> **ĐÍNH CHÍNH 2026-12-06:** bản gốc của test này ghi "app **KHÔNG** an Lưu Hà …
+> (trang mẫu không tick tùy chọn)" — **SAI**, do đọc nhầm ô trong ảnh mẫu.
+> Ảnh `web/crop3-ty.png` in rõ dòng "Lưu Hà" ở cung **Tỵ** (cùng ô Lộc Tồn),
+> và nhatnguyet có Lưu Hà ở 12/12 ca fixture (bảng `LUU_HA_VI_TRI` theo can
+> năm). ⇒ App **có** an Lưu Hà.
 Fixture không ghi `mieuVuong` cho phụ tinh → chỉ so khi fixture có.
 
 - [ ] **Step 2: Chạy** → FAIL.
@@ -209,12 +214,32 @@ Fixture không ghi `mieuVuong` cho phụ tinh → chỉ so khi fixture có.
 - Thiên La: luôn ở Thìn (chi 4)
 - Lưu Niên Văn Tinh: bảng theo can `(5, 6, 8, 9, 8, 9, 11, 0, 2, 3)`
 
+> **BỔ SUNG 2026-12-06 (đã kiểm 144/144 ô khớp fixture):** 4 sao tự an thêm,
+> theo `tu_vi_sao_phu_them.py` (nhatnguyet):
+> - Lưu Hà: bảng theo can `(9, 10, 7, 4, 5, 6, 8, 3, 11, 2)`
+> - Hoa Cái: `(4, 1, 10, 7)[chi % 4]`
+> - Kiếp Sát: `(5, 2, 11, 8)[chi % 4]`
+> - Địa Võng: luôn ở Tuất (chi 10)
+>
+> 12 sao này **không có** trong catalog `ziwei_core` ⇒ tên tiếng Việt đặt ở
+> bảng riêng `tenSaoTuAn` (`ten_tieng_viet.dart`), KHÔNG nhét vào `tenSao`
+> (đó là map theo key catalog).
+
 *Ghi đè vị trí các sao ziwei_core đặt theo lối Trung*:
 - Hỏa Tinh / Linh Tinh: `r = chi % 4`; (khởi Hỏa, khởi Linh) = `r == 2 ? (1, 3) : r == 0 ? (2, 10) : r == 1 ? (3, 10) : (9, 10)`; `s = (nam và can dương) hoặc (nữ và can âm) ? +1 : -1`; Hỏa = `(khoiHoa + s * gio) % 12`; Linh = `(khoiLinh - s * gio) % 12`.
 - Giải Thần: `(10 - chi) % 12`
 - Thiên Khôi: bảng theo can `(1, 0, 11, 11, 1, 0, 6, 6, 3, 3)`; Thiên Việt = `(8 - khoi) % 12`
 
-*Bỏ* (`keyKhongDung`, không đưa vào lá): `yinsha`, `tianyue_minor`, `feilian`, `nianjie`, `tianwu`, mọi key kết thúc bằng `_jiangqian12` (vòng Tướng Tinh). `xunkong`/`fuxun` → cờ `tuanTrung`; `jiekong`/`fujie` → cờ `trietLo`. **Không an Lưu Hà** (trang mẫu không an khi không tick tùy chọn — đã đọc ảnh cung Thìn).
+*Bỏ* (`keyKhongDung`, không đưa vào lá): `yinsha`, `tianyue_minor`, `feilian`, `nianjie`, `tianwu`, `dahao`, mọi key kết thúc bằng `_jiangqian12` (vòng Tướng Tinh). `xunkong`/`fuxun` → cờ `tuanTrung`; `jiekong`/`fujie` → cờ `trietLo`.
+> **`dahao` bị bỏ vì nguồn SAI:** nhatnguyet đặt Đại Hao ở **vòng Bác Sỹ**
+> (`dahao_boshi12`) — đúng vị trí fixture; `dahao` đứng riêng của `ziwei_core`
+> là sao khác, không có trên lá số.
+>
+> **ĐÍNH CHÍNH 2026-12-06:** bản gốc của plan ghi "**Không an Lưu Hà** (trang mẫu
+> không an khi không tick tùy chọn — đã đọc ảnh cung Thìn)" — **SAI**, do đọc
+> nhầm ô trong ảnh mẫu. Ảnh `web/crop3-ty.png` in rõ dòng "Lưu Hà" ở cung
+> **Tỵ** (cùng ô Lộc Tồn), và nhatnguyet có Lưu Hà ở 12/12 ca fixture ⇒
+> **app an Lưu Hà**.
 
 *Đổ vào `TuViChart`*: `ngayAm/thangAm/namAm/thangNhuanAm` từ `chart.facts.lunarDate`; `duongNam = can % 2 == 0`; trụ từ `chart.anchors.lunar` (`ganzhiStem`, `ganzhiBranch`); `cuc = [2,3,4,5,6][anchors.bureau.index]`; `chuMenh/chuThan` = `tenSao[starCatalog[lifeMaster].key]` (tương tự `bodyMaster`); `cungMenh = anchors.palacePositions[0]`; `cung[chi].chiCung = palaces[chi].palaceId`; `cung[chi].can = palaceStems[chi]`; `tuoiBatDauDaiVan` từ `timeline().getDecades()` (node có `branch == chi` → `startAge`); `tuoi = namXem - namAm + 1`; `daiVanHienTai` = chặng có `tuoiBatDau <= tuoi <= tuoiKetThuc`; `tuHoaLuu` = `{}` khi `namXem == namAm`, ngược lại map 4 sao của `tuHoaTheoCan[(namXem + 6) % 10]`.
 

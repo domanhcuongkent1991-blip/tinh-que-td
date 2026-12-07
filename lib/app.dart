@@ -7,8 +7,8 @@ import 'core/nav/main_shell.dart';
 import 'core/settings/settings_page.dart';
 import 'core/theme/app_theme.dart';
 import 'kinhdich/pages/home_page.dart';
-import 'kinhdich/pages/placeholder_page.dart';
 import 'tarot/pages/tarot_home_page.dart';
+import 'tuvi/pages/la_so_page.dart';
 
 /// Tạo router MỚI cho mỗi lần khởi tạo app.
 ///
@@ -43,7 +43,7 @@ GoRouter _taoRouter() {
             routes: [
               GoRoute(
                 path: '/tuvi',
-                builder: (_, _) => const PlaceholderPage(tieuDe: 'Tử Vi'),
+                builder: (_, _) => const LaSoPage(),
               ),
             ],
           ),

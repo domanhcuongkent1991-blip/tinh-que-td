@@ -37,7 +37,7 @@ void main() {
           ];
           if (flags.length >= 2) {
             ketQua.add(
-              'nhuận: $d/3/2023 ${h}:30 ${nam ? 'nam' : 'nữ'} → '
+              'nhuận: $d/3/2023 $h:30 ${nam ? 'nam' : 'nữ'} → '
               'cục $cuc $tenCuc, Mệnh ${chiTen[c.cungMenh]}, '
               'Thân ${chiTen[c.cungThan]}, âm ${c.ngayAm}/${c.thangAm}'
               '${c.thangNhuanAm ? ' (NHUẬN)' : ''} [${flags.join(',')}]',

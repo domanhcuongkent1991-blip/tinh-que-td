@@ -1,6 +1,5 @@
 // In JSON TuViChart của 3 lá tuvivietnam để đối chiếu fixture/ảnh.
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';

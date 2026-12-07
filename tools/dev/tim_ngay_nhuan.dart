@@ -11,7 +11,7 @@ void main() {
       final r = convertLunar2Solar(d, 2, 2023, true, 7);
       if (r[0] == 0) continue;
       // ignore: avoid_print
-      print('NHUAN: âm ${d}/2 nhuận 2023 -> dương ${r[0]}/${r[1]}/${r[2]}');
+      print('NHUAN: âm $d/2 nhuận 2023 -> dương ${r[0]}/${r[1]}/${r[2]}');
     }
   });
 }

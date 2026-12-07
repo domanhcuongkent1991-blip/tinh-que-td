@@ -6,7 +6,6 @@
 // Ghi ra: C:\tmp\ZCodeScratch\tinhque-tuvi-2026-12-06\du-doan-3la.txt
 //
 // KHÔNG commit file này.
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -82,7 +81,7 @@ void main() {
           final ds = s.doSong == null ? '' : '(${tenDoSongTiengViet[s.doSong!.name]})';
           final th = s.tuHoa.isEmpty
               ? ''
-              : ' ' + s.tuHoa.map((h) => h.name).join(',');
+              : ' ${s.tuHoa.map((h) => h.name).join(',')}';
           sb.writeln('        ${s.ten}$ds$th');
         }
       }

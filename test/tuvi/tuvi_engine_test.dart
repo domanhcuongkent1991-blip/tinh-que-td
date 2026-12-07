@@ -19,7 +19,7 @@ List<Map<String, dynamic>> docCases() =>
         .cast<Map<String, dynamic>>();
 
 void main() {
-  test('lapZiweiCore khớp nhatnguyet: Mệnh, Thân, Cục, Tuần, Triệt (12 ca)', () {
+  test('lapZiweiCore khớp nhatnguyet: Mệnh, Thân, Cục, Tuần, Triệt (14 ca)', () {
     for (final c in docCases()) {
       final i = c['input']! as Map<String, dynamic>;
       final t = c['thongTin']! as Map<String, dynamic>;

@@ -8,7 +8,7 @@ import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
 
-/// Fixture 12 ca nhatnguyet (CC BY 4.0).
+/// Fixture 14 ca nhatnguyet (CC BY 4.0).
 List<Map<String, dynamic>> docCases() =>
     ((jsonDecode(
               File('test/fixtures/tuvi/tuvi_nhatnguyet_12ca.json')
@@ -71,7 +71,7 @@ void main() {
     });
   });
 
-  group('TuViEngine.lap khớp nhatnguyet (12 ca)', () {
+  group('TuViEngine.lap khớp nhatnguyet (14 ca)', () {
     test('Mệnh / Thân / Cục', () {
       for (final c in docCases()) {
         final chart = TuViEngine.lap(_input(c));
@@ -207,8 +207,9 @@ void main() {
 
     test('đại vận: 12 chặng, chi + tuổi khớp fixture', () {
       for (final c in docCases()) {
-        final chart = TuViEngine.lap(_input(c));
         final fixture = (c['daiVan'] as List).cast<Map<String, dynamic>>();
+        if (fixture.isEmpty) continue; // ca B3 mới: nhatnguyet 0.4.0 không bộc lộ API đại vận
+        final chart = TuViEngine.lap(_input(c));
         expect(chart.daiVan.length, 12, reason: '${c['id']}');
         for (var i = 0; i < 12; i++) {
           expect(chart.daiVan[i].chi, _chiIndex(fixture[i]['chi'] as String),

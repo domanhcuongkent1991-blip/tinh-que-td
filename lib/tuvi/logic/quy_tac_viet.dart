@@ -202,6 +202,11 @@ abstract final class QuyTacViet {
   /// Vị trí Lưu Niên Văn Tinh theo can năm (nhatnguyet — bảng riêng).
   static const List<int> luuNienVanTinh = [5, 6, 8, 9, 8, 9, 11, 0, 2, 3];
 
+  /// Vị trí Thiên Trù theo can năm (nhatnguyet `THIEN_TRU_VI_TRI`,
+  /// Tân Biên 8.28 — can Quý ở Tuất; ziwei_core dùng dị bản "Trung Hoa",
+  /// can Quý ở Hợi).
+  static const List<int> thienTruViTri = [5, 6, 0, 5, 6, 8, 2, 6, 9, 10];
+
   /// Vị trí Lưu Hà theo can năm (nhatnguyet `LUU_HA_VI_TRI`).
   ///
   /// Trang mẫu CÓ an Lưu Hà (ảnh lá mẫu 08/08/2008: Lưu Hà ở cung Tỵ, cùng

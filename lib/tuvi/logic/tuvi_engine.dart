@@ -121,6 +121,10 @@ abstract final class TuViEngine {
     viTriSao['tiankui'] = QuyTacViet.thienKhoiViTri[canNam];
     viTriSao['tianyue'] = QuyTacViet.viTriThienViet(canNam);
 
+    // Thiên Trù: dị bản can Quý — nhatnguyet/Tân Biên 8.28 an Tuất,
+    // ziwei_core an Hợi ("sách Trung Hoa"); theo nguồn vector chính (nhatnguyet).
+    viTriSao['tianchu'] = QuyTacViet.thienTruViTri[canNam];
+
     // ── Tự an 12 sao mà ziwei_core không có ────────────────────────────
     // (công thức theo nhatnguyet 0.4.0 — `tu_vi_sao_phu_them.py`,
     //  `tu_vi_lap_so.py`; đã kiểm 144/144 ô khớp fixture 12 ca)

@@ -71,6 +71,27 @@ Bổ sung quy ước mới phải theo đúng khuôn này (lý do + hậu quả 
   vector theo tên chuẩn app (kiểm chuỗi vòng 12 nếu nghi).
 
 ---
+## Q6. Lưu Hà can Canh: app theo nhatnguyet/Tân Biên (Thân), site an Thìn
+
+- **Quy ước**: Lưu Hà theo bảng nhatnguyet `LUU_HA_VI_TRI` (Tân Biên
+  8.31–8.33): can Canh → Thân. tuvivietnam.vn lá B5 (Canh Tý) an Thìn.
+- **Lý do**: lá B4 (Quý) hai nguồn cùng an Dần; lá B5 (Canh) là bằng chứng
+  phủ nhánh đầu tiên tách hai dị bản — app giữ nguồn vector chính
+  (nhatnguyet 0.4.0, `tu_vi_sao_phu_them.py`), không đổi theo site.
+- **Hậu quả**: nếu thêm lá can Canh mới mà site vẫn an Thìn thì ghi nhận
+  lệch, không sửa app.
+
+## Q7. Thiên Trù can Quý: hợp nhất theo nhatnguyet/Tân Biên (Tuất)
+
+- **Quy ước**: `QuyTacViet.thienTruViTri` (can Quý → Tuất) ghi đè
+  `tianchu` của ziwei_core (an Hợi theo "sách Trung Hoa").
+- **Lý do**: nhatnguyet 0.4.0 là nguồn vector chính (14/14 ca khớp engine);
+  lá B4 (Quý Mão) tách dị bản: nhatnguyet an Tuất, ziwei_core an Hợi,
+  ảnh site không an Thiên Trù ở cả hai cung (site thiếu sao phụ này).
+- **Hậu quả**: sửa phải qua lớp phủ QuyTacViet, không sửa bảng rule
+  generated của ziwei_core; khi nâng cấp ziwei_core cần giữ lớp phủ.
+
+---
 
 Chốt ngày 2026-12-07 — đối chiếu 3 lá tuvivietnam.vn + 12 ca nhatnguyet.
-Kiểm chứng cuối: `flutter test test/tuvi` 66/66.
+Kiểm chứng cuối: `flutter test` 269/269, `flutter analyze` sạch (2026-12-07).

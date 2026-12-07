@@ -1985,7 +1985,7 @@
      "nam": 2026
     },
     "ngaySinhAm": {
-     "day": 27,
+     "day": 28,
      "month": 10,
      "year": 2026,
      "leap": false
@@ -2009,9 +2009,14 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Thất Sát",
+       "ten": "Thiên Cơ",
        "loai": "chinh-tinh",
-       "mieuVuong": "Miếu"
+       "mieuVuong": "Đắc",
+       "tuHoa": "Hóa Quyền"
+      },
+      {
+       "ten": "Ân Quang",
+       "loai": "phu-tinh"
       },
       {
        "ten": "Thiên Phúc",
@@ -2052,6 +2057,16 @@
      "trietLo": false,
      "sao": [
       {
+       "ten": "Tử Vi",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Đắc"
+      },
+      {
+       "ten": "Phá Quân",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
+      },
+      {
        "ten": "Tả Phù",
        "loai": "phu-tinh"
       },
@@ -2090,10 +2105,8 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Liêm Trinh",
-       "loai": "chinh-tinh",
-       "mieuVuong": "Vượng",
-       "tuHoa": "Hóa Kỵ"
+       "ten": "Thiên Quý",
+       "loai": "phu-tinh"
       },
       {
        "ten": "Phong Cáo",
@@ -2122,15 +2135,12 @@
      "trietLo": false,
      "sao": [
       {
+       "ten": "Thiên Phủ",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Bình"
+      },
+      {
        "ten": "Đào Hoa",
-       "loai": "phu-tinh"
-      },
-      {
-       "ten": "Tam Thai",
-       "loai": "phu-tinh"
-      },
-      {
-       "ten": "Thiên Quý",
        "loai": "phu-tinh"
       },
       {
@@ -2168,9 +2178,9 @@
      "trietLo": true,
      "sao": [
       {
-       "ten": "Phá Quân",
+       "ten": "Thái Âm",
        "loai": "chinh-tinh",
-       "mieuVuong": "Đắc"
+       "mieuVuong": "Hãm"
       },
       {
        "ten": "Đà La",
@@ -2178,6 +2188,10 @@
       },
       {
        "ten": "Văn Khúc",
+       "loai": "phu-tinh"
+      },
+      {
+       "ten": "Tam Thai",
        "loai": "phu-tinh"
       },
       {
@@ -2227,10 +2241,15 @@
      "trietLo": true,
      "sao": [
       {
-       "ten": "Thiên Đồng",
+       "ten": "Liêm Trinh",
        "loai": "chinh-tinh",
-       "mieuVuong": "Đắc",
-       "tuHoa": "Hóa Lộc"
+       "mieuVuong": "Hãm",
+       "tuHoa": "Hóa Kỵ"
+      },
+      {
+       "ten": "Tham Lang",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Hãm"
       },
       {
        "ten": "Lộc Tồn",
@@ -2279,14 +2298,9 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Vũ Khúc",
+       "ten": "Cự Môn",
        "loai": "chinh-tinh",
        "mieuVuong": "Vượng"
-      },
-      {
-       "ten": "Thiên Phủ",
-       "loai": "chinh-tinh",
-       "mieuVuong": "Miếu"
       },
       {
        "ten": "Kình Dương",
@@ -2327,12 +2341,7 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Thái Dương",
-       "loai": "chinh-tinh",
-       "mieuVuong": "Đắc"
-      },
-      {
-       "ten": "Thái Âm",
+       "ten": "Thiên Tướng",
        "loai": "chinh-tinh",
        "mieuVuong": "Đắc"
       },
@@ -2367,9 +2376,15 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Tham Lang",
+       "ten": "Thiên Đồng",
        "loai": "chinh-tinh",
-       "mieuVuong": "Đắc"
+       "mieuVuong": "Miếu",
+       "tuHoa": "Hóa Lộc"
+      },
+      {
+       "ten": "Thiên Lương",
+       "loai": "chinh-tinh",
+       "mieuVuong": "Vượng"
       },
       {
        "ten": "Thiên Mã",
@@ -2406,15 +2421,14 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Thiên Cơ",
+       "ten": "Vũ Khúc",
        "loai": "chinh-tinh",
-       "mieuVuong": "Miếu",
-       "tuHoa": "Hóa Quyền"
+       "mieuVuong": "Đắc"
       },
       {
-       "ten": "Cự Môn",
+       "ten": "Thất Sát",
        "loai": "chinh-tinh",
-       "mieuVuong": "Miếu"
+       "mieuVuong": "Hãm"
       },
       {
        "ten": "Thiên Việt",
@@ -2451,19 +2465,18 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Tử Vi",
+       "ten": "Thái Dương",
        "loai": "chinh-tinh",
-       "mieuVuong": "Vượng"
-      },
-      {
-       "ten": "Thiên Tướng",
-       "loai": "chinh-tinh",
-       "mieuVuong": "Vượng"
+       "mieuVuong": "Hãm"
       },
       {
        "ten": "Văn Xương",
        "loai": "phu-tinh",
        "tuHoa": "Hóa Khoa"
+      },
+      {
+       "ten": "Bát Tọa",
+       "loai": "phu-tinh"
       },
       {
        "ten": "Long Trì",
@@ -2512,11 +2525,6 @@
      "trietLo": false,
      "sao": [
       {
-       "ten": "Thiên Lương",
-       "loai": "chinh-tinh",
-       "mieuVuong": "Hãm"
-      },
-      {
        "ten": "Thiên Khôi",
        "loai": "phu-tinh"
       },
@@ -2526,14 +2534,6 @@
       },
       {
        "ten": "Địa Kiếp",
-       "loai": "phu-tinh"
-      },
-      {
-       "ten": "Bát Tọa",
-       "loai": "phu-tinh"
-      },
-      {
-       "ten": "Ân Quang",
        "loai": "phu-tinh"
       },
       {

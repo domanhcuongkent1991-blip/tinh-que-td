@@ -7,7 +7,8 @@ import 'quy_tac_viet.dart';
 
 /// Engine Tử Vi — bọc `ziwei_core` (thuần Dart, MPL-2.0) bằng lớp quy tắc
 /// Việt đã kiểm trên 12 ca fixture của nhatnguyet (2026-12-05):
-/// - giờ Tý (23:00–23:59) KHÔNG đổi sang ngày hôm sau  → `RatHourMode.currentDay`
+/// - giờ Tý (23:00–23:59) đổi sang ngày hôm sau (lối của tuvivietnam.vn) →
+///   `RatHourMode.nextDay`; tắt → `RatHourMode.currentDay` (lối nhatnguyet)
 /// - tháng nhuận tính như tháng trước                    → `LeapMonthStrategy.asPrevious`
 /// - lịch Việt Nam, UTC+7                                 → `CalendarOptions(mode: localAstronomical, utcOffsetMinutes: 420)`
 /// - tứ hóa theo lối Việt cho can Canh                   → `ZiweiRuleSelection(sihua: {'geng': 'option2'})`
@@ -16,7 +17,18 @@ import 'quy_tac_viet.dart';
 const int kMuiGioVi = 420; // phút
 
 /// Tạo lá số từ `ziwei_core` theo lối Việt (phần lõi, chưa áp quy tắc Việt).
-ZiweiChart lapZiweiCore(DateTime duong, {required bool nam}) {
+///
+/// [tyMoNgayMoi] = true → giờ Tý 23:00–23:59 đổi sang ngày hôm sau
+/// (chuẩn tuvivietnam.vn — nguồn lá số chính thức của app, và cũng là
+/// mặc định của `ephemeris_lite`). false → giữ ngày hiện tại (lối nhatnguyet).
+///
+/// Đã kiểm chứng: `nextDay(05/12/2026 23:30)` cho ra đúng lá số giống
+/// `currentDay(06/12/2026 23:30)` — xem `test/tuvi/tuvi_trang_test.dart`.
+ZiweiChart lapZiweiCore(
+  DateTime duong, {
+  required bool nam,
+  bool tyMoNgayMoi = true,
+}) {
   final zoned = ZonedTime(
     year: duong.year,
     month: duong.month,
@@ -28,7 +40,8 @@ ZiweiChart lapZiweiCore(DateTime duong, {required bool nam}) {
   );
   final options = ZiweiOptions(
     gender: nam ? ZiweiGender.male : ZiweiGender.female,
-    ratHourMode: RatHourMode.currentDay,
+    ratHourMode:
+        tyMoNgayMoi ? RatHourMode.nextDay : RatHourMode.currentDay,
     leapMonthStrategy: LeapMonthStrategy.asPrevious,
     calendarOptions: CalendarOptions(
       mode: CalendarMode.localAstronomical,
@@ -43,11 +56,16 @@ ZiweiChart lapZiweiCore(DateTime duong, {required bool nam}) {
 abstract final class TuViEngine {
   /// Lập lá số Tử Vi từ [input].
   ///
+  /// [tyMoNgayMoi] = true (mặc định) → giờ Tý 23:00–23:59 đổi sang ngày hôm
+  /// sau, khớp lá số của tuvivietnam.vn. false → giữ ngày hiện tại (lối
+  /// nhatnguyet).
+  ///
   /// Ném `ArgumentError` khi [input] không hợp lệ (xem `TuViInput`).
-  static TuViChart lap(TuViInput input) {
+  static TuViChart lap(TuViInput input, {bool tyMoNgayMoi = true}) {
     final zc = lapZiweiCore(
       input.thoiDiemDuong,
       nam: input.gioiTinh == GioiTinh.nam,
+      tyMoNgayMoi: tyMoNgayMoi,
     );
 
     final facts = zc.facts;

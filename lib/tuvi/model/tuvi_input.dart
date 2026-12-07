@@ -56,8 +56,10 @@ class TuViInput {
   /// Năm sinh dương lịch (dùng để tính tuổi).
   int get namSinhDuong => laAmLich ? _amToDuong().year : nam;
 
-  /// Thời điểm sinh theo **dương lịch**, giờ giữ nguyên (kể cả 23:xx —
-  /// lối Việt: giờ Tý muộn KHÔNG đổi sang ngày hôm sau).
+  /// Thời điểm sinh theo **dương lịch**, giờ giữ nguyên (kể cả 23:xx).
+  /// Việc đổi ngày cho giờ Tý khuya do [TuViEngine.lap] xử lý qua
+  /// cờ `tyMoNgayMoi` (mặc định BẬT: ngày Tý mở ngày mới, khớp
+  /// tuvivietnam.vn; can-chi trụ ngày/giờ vẫn theo dương lịch sinh).
   late final DateTime thoiDiemDuong = laAmLich
       ? _amToDuong()
       : DateTime(nam, thang, ngay, gio, phut);

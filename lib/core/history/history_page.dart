@@ -5,9 +5,19 @@ import 'package:tinhque/kinhdich/kinhdich_controller.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
 import 'package:tinhque/kinhdich/pages/ket_qua_page.dart';
+import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
+import 'package:tinhque/tuvi/model/tuvi_chart.dart';
+import 'package:tinhque/tuvi/model/tuvi_input.dart';
+import 'package:tinhque/tuvi/pages/la_so_page.dart';
 
 import 'history_provider.dart';
 import 'history_repository.dart';
+
+const _loaiLichSu = <String, String>{
+  'kinhdich': 'Kinh Dịch',
+  'tarot': 'Tarot',
+  'tuvi': 'Tử Vi',
+};
 
 /// Tab Lịch sử — danh sách lượt gieo đã lưu, mới nhất trước.
 class HistoryPage extends ConsumerWidget {
@@ -16,7 +26,8 @@ class HistoryPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final listAsync = ref.watch(historyListProvider);
+    final phanLoai = ref.watch(historyFilterProvider);
+    final listAsync = ref.watch(historyListFamily(phanLoai));
 
     return Scaffold(
       appBar: AppBar(
@@ -29,38 +40,67 @@ class HistoryPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: listAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'Không đọc được lịch sử:\n$e',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.error),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final entry in _loaiLichSu.entries)
+                  ChoiceChip(
+                    label: Text(entry.value),
+                    selected: phanLoai == entry.key,
+                    onSelected: (_) => ref
+                        .read(historyFilterProvider.notifier)
+                        .chon(entry.key),
+                  ),
+              ],
             ),
           ),
-        ),
-        data: (entries) => entries.isEmpty
-            ? Center(
+          Expanded(
+            child: listAsync.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Chưa có lượt gieo nào.\nGieo quẻ xong sẽ tự lưu ở đây.',
+                    'Không đọc được lịch sử:\n$e',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        ?.copyWith(color: theme.colorScheme.error),
                   ),
                 ),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: entries.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 8),
-                itemBuilder: (context, i) =>
-                    _HistoryCard(entry: entries[i]),
               ),
+              data: (entries) => entries.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          phanLoai == 'kinhdich'
+                              ? 'Chưa có lượt gieo nào.\nGieo quẻ xong sẽ tự lưu ở đây.'
+                              : 'Chưa có bản ghi nào ở mục này.',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      itemCount: entries.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (context, i) {
+                        final entry = entries[i];
+                        return switch (entry.phanLoai) {
+                          'tuvi' => _TuViCard(entry: entry),
+                          _ => _HistoryCard(entry: entry),
+                        };
+                      },
+                    ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -87,7 +127,7 @@ class HistoryPage extends ConsumerWidget {
     if (xacNhan != true) return;
     final repo = await ref.read(historyRepositoryProvider.future);
     await repo.deleteAll();
-    ref.invalidate(historyListProvider);
+    ref.invalidate(historyListFamily);
   }
 }
 
@@ -185,6 +225,89 @@ class _HistoryCard extends ConsumerWidget {
   KetQuaGieo? _rehydrate(HistoryEntry entry, List<Que> all64) {
     try {
       return KetQuaGieo.fromJson(entry.ketQuaJson, all64);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _dinhDang(DateTime d) =>
+      '${d.day}/${d.month}/${d.year} ${d.hour.toString().padLeft(2, '0')}:'
+      '${d.minute.toString().padLeft(2, '0')}';
+}
+
+/// 1 dòng lịch sử Tử Vi — mở lại lá số đã lưu.
+class _TuViCard extends StatelessWidget {
+  const _TuViCard({required this.entry});
+
+  final HistoryEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tuVi = _rehydrate();
+    if (tuVi == null) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            'Bản ghi không đọc được (lạ dữ liệu lá số).',
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.error),
+          ),
+        ),
+      );
+    }
+    final input = tuVi.$1;
+    final chart = tuVi.$2;
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => LaSoPage(initialInput: input)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      input.hoTen.isEmpty ? 'Lá số Tử Vi' : input.hoTen,
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(color: theme.colorScheme.primary),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Mệnh ${chart.napAmBanMenh} • ${chart.tenCuc}',
+                      style: theme.textTheme.bodyMedium,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${_dinhDang(entry.ngayGio)} • '
+                      'Năm xem ${input.namXem}',
+                      style: theme.textTheme.bodySmall
+                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right,
+                  color: theme.colorScheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Rehydrate input + lập lại lá — trả null nếu bản ghi hỏng.
+  (TuViInput, TuViChart)? _rehydrate() {
+    try {
+      final input = TuViInput.fromJson(entry.inputJson);
+      return (input, TuViEngine.lap(input));
     } catch (_) {
       return null;
     }

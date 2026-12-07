@@ -1,19 +1,26 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
 
 /// Màn hình Tử Vi: form nhập → lá số 4×4, bấm ô cung xem chi tiết.
-class LaSoPage extends StatefulWidget {
-  const LaSoPage({super.key});
+class LaSoPage extends ConsumerStatefulWidget {
+  const LaSoPage({super.key, this.initialInput});
+
+  /// Điền sẵn form từ bản ghi lịch sử và lập lá ngay (không lưu thêm lịch sử).
+  final TuViInput? initialInput;
 
   @override
-  State<LaSoPage> createState() => _LaSoPageState();
+  ConsumerState<LaSoPage> createState() => _LaSoPageState();
 }
 
-class _LaSoPageState extends State<LaSoPage> {
+class _LaSoPageState extends ConsumerState<LaSoPage> {
   final _hoTen = TextEditingController();
   final _ngay = TextEditingController();
   final _thang = TextEditingController();
@@ -32,6 +39,24 @@ class _LaSoPageState extends State<LaSoPage> {
   void initState() {
     super.initState();
     _namXem.text = '${DateTime.now().year}';
+    final input = widget.initialInput;
+    if (input != null) {
+      _hoTen.text = input.hoTen;
+      _ngay.text = '${input.ngay}';
+      _thang.text = '${input.thang}';
+      _nam.text = '${input.nam}';
+      _gio.text = '${input.gio}';
+      _phut.text = '${input.phut}';
+      _amLich = input.laAmLich;
+      _thangNhuan = input.thangNhuan;
+      _gioiTinh = input.gioiTinh;
+      _namXem.text = '${input.namXem}';
+      try {
+        _chart = TuViEngine.lap(input);
+      } catch (_) {
+        // Lỗi hiện khi người dùng bấm "Lập lá số" lại.
+      }
+    }
   }
 
   @override
@@ -89,13 +114,36 @@ class _LaSoPageState extends State<LaSoPage> {
         thangNhuan: _thangNhuan,
         namXem: namXem,
       );
+      final chart = TuViEngine.lap(input);
       setState(() {
         _loi = null;
-        _chart = TuViEngine.lap(input);
+        _chart = chart;
       });
+      _luuLichSu(input, chart);
     } catch (e) {
       setState(() => _loi = 'Không lập được lá số: $e');
     }
+  }
+
+  /// Lưu lượt lập vào lịch sử (loại 'tuvi') — không chặn UI khi lưu chậm.
+  void _luuLichSu(TuViInput input, TuViChart chart) {
+    unawaited(() async {
+      final repo = await ref.read(historyRepositoryProvider.future);
+      await repo.add(
+        phanLoai: 'tuvi',
+        ngayGio: DateTime.now(),
+        inputJson: input.toJson(),
+        ketQuaJson: {
+          'hoTen': input.hoTen,
+          'namXem': input.namXem,
+          'tenCuc': chart.tenCuc,
+          'napAmBanMenh': chart.napAmBanMenh,
+          'chuMenh': chart.chuMenh,
+          'chuThan': chart.chuThan,
+        },
+      );
+      ref.invalidate(historyListFamily('tuvi'));
+    }());
   }
 
   @override

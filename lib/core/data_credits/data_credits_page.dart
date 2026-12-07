@@ -22,7 +22,7 @@ class DataCredit {
   final String url;
 }
 
-/// Màn "Nguồn dữ liệu" — liệt kê đúng 7 nguồn app thực sự dùng.
+/// Màn "Nguồn dữ liệu" — liệt kê đúng 9 nguồn app thực sự dùng.
 ///
 /// Khai báo ở đây (không đọc file runtime) để test ghim được số mục và
 /// license; nguồn gốc chi tiết nằm ở `data_sources/CREDITS.md` (ngoài git).
@@ -81,6 +81,20 @@ class DataCreditsPage extends StatelessWidget {
       dungCho: 'Lời quẻ, lời hào, tượng hào, thoán truyện, văn ngôn và các tầng '
           'giải nghĩa cho 64 quẻ.',
       url: 'https://vi.wikisource.org/wiki/Kinh_Dịch',
+    ),
+    DataCredit(
+      ten: 'nhatnguyet/ziwei-knowledge (Hugging Face)',
+      license: 'CC BY-NC 4.0 (phi thương mại)',
+      dungCho: 'Dữ liệu nghĩa sao, độ sáng, tính chất các chính tinh Tử Vi — '
+          'nền đối chiếu khi viết TuViEngine.',
+      url: 'https://huggingface.co/datasets/nhatnguyet',
+    ),
+    DataCredit(
+      ten: 'nhatnguyet 0.4.0 (Python package)',
+      license: 'MIT (phần mã); dữ liệu nghĩa sao bên trong CC BY-NC 4.0',
+      dungCho: 'Quy tắc an sao, Đẩu Quân, độ sáng — dùng tạo 12 ca fixture '
+          'đối chiếu cho TuViEngine.',
+      url: 'https://huggingface.co/datasets/nhatnguyet',
     ),
   ];
 

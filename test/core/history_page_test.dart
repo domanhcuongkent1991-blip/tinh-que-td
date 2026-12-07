@@ -7,6 +7,8 @@ import 'package:tinhque/core/history/history_repository.dart';
 import 'package:tinhque/kinhdich/data/que_data_loader.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
+import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
+import 'package:tinhque/tuvi/model/tuvi_input.dart';
 
 import '../helpers/history_test_helper.dart';
 
@@ -151,5 +153,52 @@ void main() {
 
     expect(find.text(don.ten), findsOneWidget);
     expect((await db.getAll()).length, 1);
+  });
+
+  testWidgets('lọc theo loại: mặc định Kinh Dịch, chọn Tử Vi hiện bản ghi Tử Vi, tap mở lại lá số',
+      (tester) async {
+    await db.add(
+      phanLoai: 'kinhdich',
+      ngayGio: DateTime(2025, 1, 28, 23, 30),
+      inputJson: {'cheDo': 'maiHoa'},
+      ketQuaJson: ketQua().toJson(),
+    );
+    final input = TuViInput(
+      ngay: 12,
+      thang: 5,
+      nam: 1990,
+      gio: 8,
+      phut: 30,
+      gioiTinh: GioiTinh.nam,
+      hoTen: 'Trần Tử Vi',
+      namXem: 2025,
+    );
+    final chart = TuViEngine.lap(input);
+    await db.add(
+      phanLoai: 'tuvi',
+      ngayGio: DateTime(2025, 6, 1, 9),
+      inputJson: input.toJson(),
+      ketQuaJson: const {},
+    );
+
+    await tester.pumpWidget(wrap());
+    await tester.pumpAndSettle();
+
+    // Mặc định chip Kinh Dịch → chỉ thấy bản ghi kinh dịch.
+    expect(find.text(don.ten), findsOneWidget);
+    expect(find.text('Trần Tử Vi'), findsNothing);
+
+    await tester.tap(find.text('Tử Vi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trần Tử Vi'), findsOneWidget);
+    expect(find.text(don.ten), findsNothing);
+
+    // Tap bản ghi Tử Vi → mở lại lá số đã lập.
+    await tester.tap(find.text('Trần Tử Vi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lá số — Trần Tử Vi'), findsOneWidget);
+    expect(chart.tenCuc, isNotEmpty);
   });
 }

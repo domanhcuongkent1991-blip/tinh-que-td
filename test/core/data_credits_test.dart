@@ -136,7 +136,7 @@ void main() {
 
     final credit = DataCreditsPage.credits;
 
-    expect(credit.length, 7, reason: 'phải đúng 7 mục');
+    expect(credit.length, 9, reason: 'phải đúng 9 mục');
 
     // CC BY 4.0
     expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,
@@ -150,6 +150,15 @@ void main() {
     // vnlunar BSD-3
     expect(credit.firstWhere((c) => c.ten.contains('vnlunar')).license,
         contains('BSD-3'));
+    // Dữ liệu nghĩa sao Tử Vi — CC BY-NC (chốt phương án A: NC làm nền)
+    expect(
+        credit
+            .firstWhere((c) => c.ten.contains('ziwei-knowledge'))
+            .license,
+        contains('CC BY-NC'));
+    // Quy tắc lập lá số gốc từ package nhatnguyet — MIT cho phần mã
+    expect(credit.firstWhere((c) => c.ten.contains('nhatnguyet 0.4.0')).license,
+        contains('MIT'));
   });
 
   testWidgets('Disclaimer hiện ở trang kết quả gieo', (WidgetTester tester) async {

@@ -1,0 +1,45 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
+import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
+import 'package:tinhque/tuvi/model/tuvi_input.dart';
+import 'package:tinhque/tuvi/pages/la_so_page.dart';
+
+void main() {
+  testWidgets('chi tiết cung: mở tile sao → hiện nghĩa diễn giải offline',
+      (tester) async {
+    final input = TuViInput(
+      ngay: 12, thang: 5, nam: 1990, gio: 8, phut: 30,
+      gioiTinh: GioiTinh.nam, hoTen: 'Trần Tử Vi',
+    );
+    final chart = TuViEngine.lap(input);
+    final chiTV = chart.cung
+        .indexWhere((c) => c.sao.any((s) => s.ten == 'Tử Vi'));
+    final c = chart.cung[chiTV];
+    final tenO = '${tenCung[c.chiCung]} — ${tenCan[c.can]} ${tenChi[c.chi]}';
+
+    await tester.pumpWidget(ProviderScope(
+      child: MaterialApp(home: LaSoPage(initialInput: input)),
+    ));
+    await tester.pumpAndSettle();
+
+    // Tap ô cung có Tử Vi → sheet mở sau khi nền diễn giải tải xong
+    // (rootBundle là async thật trong test — poll bằng runAsync).
+    await tester.tap(find.textContaining('Tử Vi').first);
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100; i++) {
+        if (find.text(tenO).evaluate().isNotEmpty) return;
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    await tester.pumpAndSettle();
+    expect(find.text(tenO), findsOneWidget);
+
+    // Tap tile sao Tử Vi trong sheet → nghĩa hiện.
+    await tester.tap(find.textContaining('Tử Vi').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('đế vương'), findsOneWidget);
+  });
+}

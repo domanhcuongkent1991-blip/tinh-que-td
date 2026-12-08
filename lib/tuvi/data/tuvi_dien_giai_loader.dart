@@ -19,7 +19,7 @@ class TuViDienGiaiLoader {
   /// life/siblings/spouse/children/wealth/health/travel/friends/career/property/
   /// fortune/parents).
   String? taiCung(String saoKey, String branch, String palace) =>
-      (_data['m'] as Map<String, dynamic>)[saoKey + '|' + branch + '|' + palace]
+      (_data['m'] as Map<String, dynamic>)['$saoKey|$branch|$palace']
           as String?;
 
   /// Nghĩa nền của sao (đợt 1 thường rỗng).

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/tuvi/data/tuvi_dien_giai_loader.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
@@ -351,7 +352,7 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     final dv = c.tuoiBatDauDaiVan;
     final luu = chart.tuHoaLuu;
     return InkWell(
-      onTap: () => _hienChiTietCung(context, chart, chi),
+      onTap: () => unawaited(_hienChiTietCung(context, chart, chi)),
       child: Container(
         margin: const EdgeInsets.all(1),
         decoration: BoxDecoration(
@@ -524,10 +525,14 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
 
   // ── Chi tiết cung ─────────────────────────────────────────────────
 
-  void _hienChiTietCung(BuildContext context, TuViChart chart, int chi) {
+  Future<void> _hienChiTietCung(
+      BuildContext context, TuViChart chart, int chi) async {
     final c = chart.cung[chi];
+    // Nền diễn giải tải một lần cho cả sheet (asset ~0.7MB, đọc nhanh).
+    final loader = await TuViDienGiaiLoader.tai();
+    if (!mounted) return;
     showModalBottomSheet<void>(
-      context: context,
+      context: this.context,
       builder: (ctx) => SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -544,20 +549,33 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
               Text('Đại vận bắt đầu ${c.tuoiBatDauDaiVan} tuổi.'),
             const Divider(height: 16),
             for (final s in c.sao)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  s.ten +
-                      (s.doSong == null ? '' : ' — ${tenDoSong(s.doSong!)}'),
-                ),
-                subtitle: s.tuHoa.isEmpty
-                    ? null
-                    : Text(s.tuHoa.map((t) => tenTuHoa[t.index]).join(', ')),
-              ),
+              _oSaoChiTiet(loader, c, s),
           ],
         ),
       ),
+    );
+  }
+
+  /// Một sao trong chi tiết cung: mở ra xem nghĩa diễn giải offline (đợt 1).
+  Widget _oSaoChiTiet(TuViDienGiaiLoader? loader, TuViCung c, TuViSao s) {
+    final nghia = loader?.giaiCho(s.ten, c.chi, tenCung[c.chiCung]);
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(bottom: 8),
+      title: Text(
+        s.ten + (s.doSong == null ? '' : ' — ${tenDoSong(s.doSong!)}'),
+      ),
+      subtitle: s.tuHoa.isEmpty
+          ? null
+          : Text(s.tuHoa.map((t) => tenTuHoa[t.index]).join(', ')),
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Text(
+            nghia ?? 'Chưa có diễn giải cho sao này (đợt 1).',
+          ),
+        ),
+      ],
     );
   }
 }

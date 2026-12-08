@@ -54,6 +54,15 @@ def main() -> int:
         return 2
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    # Chống path traversal: đích ghi phải nằm trong repo root.
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        nam_ngoai = os.path.commonpath([repo, os.path.realpath(OUT)]) != repo
+    except ValueError:  # khác ổ đĩa
+        nam_ngoai = True
+    if nam_ngoai:
+        print("Dich ghi nam ngoai repo, tu choi: %s" % OUT, file=sys.stderr)
+        return 2
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(dict(sorted(result.items())), f, ensure_ascii=False, indent=1)
         f.write("\n")

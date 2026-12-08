@@ -13,6 +13,19 @@ OUT_MAP = 'lib/kinhdich/data/king_wen_map.dart'
 # script KHÔNG làm mất bản dịch.
 TRANS_VI = 'translations/que_64_giai_thuong_vi.json'
 
+
+def _khoa_dich(duong_dan):
+    """Chống path traversal: đích ghi phải nằm trong repo root."""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    real = os.path.realpath(duong_dan)
+    try:
+        nam_ngoai = os.path.commonpath([repo, real]) != repo
+    except ValueError:  # khác ổ đĩa
+        nam_ngoai = True
+    if nam_ngoai:
+        raise SystemExit(f'Đích ghi nằm ngoài repo, từ chối: {duong_dan}')
+    return duong_dan
+
 # ── nhatnguyet 64 quẻ ─────────────────────────────────────────────
 rows = list(csv.DictReader(open(f'{DS}/nhatnguyet_64que.csv', encoding='utf-8-sig')))
 assert len(rows) == 64, f'64 quẻ — thấy {len(rows)}'
@@ -98,7 +111,7 @@ assert len({x['binary'] for x in out}) == 64, 'binary phải unique 64'
 
 import os
 os.makedirs(os.path.dirname(OUT_JSON), exist_ok=True)
-with open(OUT_JSON, 'w', encoding='utf-8', newline='\n') as f:
+with open(_khoa_dich(OUT_JSON), 'w', encoding='utf-8', newline='\n') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 print(f'OK {OUT_JSON}: 64 quẻ')
 if thiếu_vi:
@@ -112,5 +125,5 @@ lines = [f"  '{x['binary']}': {x['kingWen']}," for x in out]
 src = ('// SINH TỰ ĐỘNG từ data_sources/nhatnguyet_64que.csv (cột hao, bottom→top)\n'
        '// bởi tools/build_kinh_dich_data.py — CẤM sửa tay.\n'
        'const kingWenByBinary = <String, int>{\n' + '\n'.join(lines) + '\n};\n')
-open(OUT_MAP, 'w', encoding='utf-8', newline='\n').write(src)
+open(_khoa_dich(OUT_MAP), 'w', encoding='utf-8', newline='\n').write(src)
 print(f'OK {OUT_MAP}: 64 dòng')

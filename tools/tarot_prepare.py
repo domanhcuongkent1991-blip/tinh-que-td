@@ -248,7 +248,10 @@ def main() -> int:
     total = 0
     for root, _dirs, files in os.walk(out_dir_real):
         for fn in files:
-            total += os.path.getsize(os.path.join(root, fn))
+            p = os.path.join(root, fn)
+            if os.path.islink(p):
+                continue  # symlink có thể trỏ ra ngoài out_dir — bỏ qua
+            total += os.path.getsize(p)
 
     print("Bo bai: %s" % args.deck_id)
     print("  la:      %d / 78" % len(entries))

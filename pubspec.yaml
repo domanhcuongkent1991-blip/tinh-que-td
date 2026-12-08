@@ -77,6 +77,8 @@ flutter:
     # Tarot — nghĩa 78 lá (tự viết) + bộ bài RWS 1910 public domain
     - assets/data/tarot/laconthe_78_vi.json
     - assets/tarot/decks/rws_1910/
+    # Diễn giải offline Tử Vi đợt 1 — sinh bởi tools/build_tuvi_dien_giai.py
+    - assets/data/tuvi/dien_giai.json
     - assets/tarot/decks/rws_1910/cards/
     # Bộ Thái Dương — 78 lá + nghĩa riêng theo bộ (sinh bởi tools/tarot_import.py)
     - assets/tarot/decks/thai_duong/

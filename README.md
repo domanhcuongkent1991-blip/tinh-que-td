@@ -8,7 +8,8 @@
 - **Tarot** — bộ bài RWS 1910 (public domain) + bộ người dùng tự thêm; nghĩa 78 lá
   tiếng Việt, hỗ trợ lá ngược; AI luận giải tùy chọn.
 - **Tử Vi** — lập lá số 12 cung (tứ hóa, lưu hóa theo năm xem), xem chi tiết
-  từng cung, lịch sử mở lại lá số đã lập; diễn giải offline đang phát triển.
+  từng cung với diễn giải offline đợt 1 (2016 nghĩa sao×chi×cung, tiếng Việt —
+  nhatnguyet/ziwei-knowledge CC BY-NC 4.0), lịch sử mở lại lá số đã lập.
 - **Lịch sử** — lưu kết quả gieo/rút trong SQLite.
 - **AI** — client OpenAI-compatible; người dùng tự nhập Base URL + API key
   (không nhúng key vào app, bắt buộc HTTPS trừ localhost).

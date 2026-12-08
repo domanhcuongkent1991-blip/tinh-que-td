@@ -9,6 +9,15 @@ import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
 
+/// Ký hiệu rút gọn lưu hóa năm xem: L = Hóa Lộc, Q = Hóa Quyền, K = Hóa Khoa,
+/// Kỵ = Hóa Kỵ.
+const Map<TuHoa, String> _chuLuu = {
+  TuHoa.loc: 'L',
+  TuHoa.quyen: 'Q',
+  TuHoa.khoa: 'K',
+  TuHoa.ky: 'Kỵ',
+};
+
 /// Màn hình Tử Vi: form nhập → lá số 4×4, bấm ô cung xem chi tiết.
 class LaSoPage extends ConsumerStatefulWidget {
   const LaSoPage({super.key, this.initialInput});
@@ -340,6 +349,7 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     final chinh = c.sao.where((s) => s.loai == LoaiSao.chinhTinh);
     final khac = c.sao.where((s) => s.loai != LoaiSao.chinhTinh);
     final dv = c.tuoiBatDauDaiVan;
+    final luu = chart.tuHoaLuu;
     return InkWell(
       onTap: () => _hienChiTietCung(context, chart, chi),
       child: Container(
@@ -378,8 +388,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                 [
                   for (final s in chinh)
                     '${s.ten}${s.doSong == null ? '' : ' (${chuDoSong(s.doSong!)})'}'
-                    '${s.tuHoa.isEmpty ? '' : ' ${s.tuHoa.map((t) => tenTuHoa[t.index]).join()}'}',
-                  for (final s in khac) s.ten,
+                    '${s.tuHoa.isEmpty ? '' : ' ${s.tuHoa.map((t) => tenTuHoa[t.index]).join()}'}'
+                    '${luu[s.ten] == null ? '' : ' [${_chuLuu[luu[s.ten]!]}]'}',
+                  for (final s in khac)
+                    '${s.ten}${luu[s.ten] == null ? '' : ' [${_chuLuu[luu[s.ten]!]}]'}',
                 ].join('\n'),
                 maxLines: 16,
                 softWrap: false,

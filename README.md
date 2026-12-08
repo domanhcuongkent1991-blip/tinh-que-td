@@ -7,7 +7,8 @@
 - **Kinh Dịch** — gieo quẻ 6 hào, quẻ biến, luận giải; nội dung Ngô Tất Tố (4 tab).
 - **Tarot** — bộ bài RWS 1910 (public domain) + bộ người dùng tự thêm; nghĩa 78 lá
   tiếng Việt, hỗ trợ lá ngược; AI luận giải tùy chọn.
-- **Tử Vi** — đang phát triển (placeholder).
+- **Tử Vi** — lập lá số 12 cung (tứ hóa, lưu hóa theo năm xem), xem chi tiết
+  từng cung, lịch sử mở lại lá số đã lập; diễn giải offline đang phát triển.
 - **Lịch sử** — lưu kết quả gieo/rút trong SQLite.
 - **AI** — client OpenAI-compatible; người dùng tự nhập Base URL + API key
   (không nhúng key vào app, bắt buộc HTTPS trừ localhost).

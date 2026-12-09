@@ -40,7 +40,8 @@ class TarotCardWidget extends StatelessWidget {
     final h = w * ratio;
 
     return Semantics(
-      label: '${cardInDeck.card.ten}'
+      label:
+          '${cardInDeck.card.ten}'
           '${nguocLa ? ', ngược' : ''}',
       button: onTap != null,
       child: GestureDetector(

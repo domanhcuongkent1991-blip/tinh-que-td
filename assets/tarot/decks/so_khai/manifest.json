@@ -1,10 +1,10 @@
 {
-  "id": "thai_duong",
-  "ten": "Thái Dương",
+  "id": "so_khai",
+  "ten": "Sơ Khai",
   "tacGia": "Tự thiết kế",
   "nguon": "Bộ bài tự thiết kế của chủ nhân",
   "license": "Tự thiết kế",
-  "tieuLe": "Thái Dương — bộ Tarot Việt 78 lá, thiết kế riêng. Nghĩa lá kèm theo bộ, độc lập với bộ Rider–Waite.",
+  "tieuLe": "Sơ Khai — bộ Tarot Việt 78 lá, thiết kế riêng. Nghĩa lá kèm theo bộ, độc lập với bộ Rider–Waite.",
   "anhLung": "back.webp",
   "kichThuoc": {
     "rong": 640,

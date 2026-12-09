@@ -105,12 +105,42 @@ void main() {
     testWidgets('hiện mục hướng dẫn thêm bộ', (tester) async {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
+      // 3 bộ đóng gói + bộ user đẩy mục hướng dẫn xuống dưới màn hình.
+      await tester.scrollUntilVisible(find.text('Thêm bộ bài của bạn'), 200);
+      await tester.pumpAndSettle();
 
       expect(find.text('Thêm bộ bài của bạn'), findsOneWidget);
+      // Hướng dẫn hiện đường dẫn THẬT code đọc (thư mục tạm trong test).
       expect(
-        find.textContaining('Android/data/<package>/files/tarot/decks/'),
+        find.textContaining('${tempRoot.path}/tarot/decks/<ten-bo>/'),
         findsOneWidget,
       );
+      expect(find.textContaining('<package>'), findsNothing);
+    });
+
+    testWidgets('bộ vừa chép vào sau khi đã nạp cache → mở màn là thấy ngay',
+        (tester) async {
+      // Cache đã nạp trong setUp (chưa có bo_moi). Chép thêm bộ mới.
+      final dir = Directory('${tempRoot.path}/tarot/decks/bo_moi');
+      dir.createSync(recursive: true);
+      final f = File('${dir.path}/cards/0.webp');
+      f.parent.createSync(recursive: true);
+      File('assets/tarot/decks/rws_1910/cards/00_the_fool.webp')
+          .copySync(f.path);
+      File('assets/tarot/decks/rws_1910/back.webp')
+          .copySync('${dir.path}/back.webp');
+      File('${dir.path}/manifest.json').writeAsStringSync(
+        '{"id":"bo_moi","ten":"Bo moi chep",'
+        '"anhLung":"back.webp",'
+        '"la":[{"id":0,"file":"cards/0.webp"}]}',
+      );
+
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Bo moi chep'), 200);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bo moi chep'), findsOneWidget);
     });
 
     testWidgets('mỗi bộ có nhãn "Có sẵn trong app" + giấy phép',
@@ -118,10 +148,10 @@ void main() {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      // Hiện có 2 bộ đóng gói sẵn: RWS 1910 + Thái Dương.
-      expect(find.text('Có sẵn trong app'), findsNWidgets(2));
+      // Hiện có 3 bộ đóng gói sẵn: RWS 1910 + Sơ Khai + Hàng Trống Thăng Long.
+      expect(find.text('Có sẵn trong app'), findsNWidgets(3));
       expect(find.text('Public domain'), findsOneWidget);
-      // "Tự thiết kế" xuất hiện ở cả dòng tác giả lẫn license của Thái Dương.
+      // "Tự thiết kế" xuất hiện ở cả dòng tác giả lẫn license của 2 bộ Việt.
       expect(find.text('Tự thiết kế'), findsWidgets);
     });
 

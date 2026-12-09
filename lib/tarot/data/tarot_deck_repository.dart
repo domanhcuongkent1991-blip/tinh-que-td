@@ -1,8 +1,10 @@
 /// Nạp danh sách bộ bài tarot.
 ///
 /// - Bộ đóng gói sẵn trong APK: đọc manifest từ `assets/tarot/decks/<id>/manifest.json`.
-/// - Bộ người dùng thêm: đọc manifest từ thư mục app storage
-///   (`<app docs>/tarot/decks/<id>/manifest.json`).
+/// - Bộ người dùng thêm: đọc manifest từ thư mục external files của app
+///   (`Android/data/<package>/files/tarot/decks/<id>/manifest.json`,
+///   người dùng chép vào được bằng trình quản lý file); không có external
+///   thì rơi về app documents.
 ///
 /// Nghĩa lá:
 /// - Mặc định lấy từ [TarotCardRepository] (nghĩa chung).
@@ -25,22 +27,28 @@ class TarotDeckRepository {
 
   List<TarotDeck>? _cache;
 
+  /// Bộ đóng gói sẵn không bao giờ đổi trong một phiên app — cache riêng
+  /// để nạp lại chỉ phải đọc bộ người dùng thêm.
+  List<TarotDeck>? _bundledCache;
+
   /// Danh sách bộ bài, bộ mặc định luôn ở đầu.
   Future<List<TarotDeck>> load({bool force = false}) async {
     if (!force && _cache != null) return _cache!;
     final cards = await TarotCardRepository.instance.loadIndexed();
 
-    final decks = <TarotDeck>[];
-
-    // 1) Bộ đóng gói sẵn.
-    final bundled = await _readBundled(kDeckMacDinh, cards);
-    if (bundled != null) decks.add(bundled);
-
-    // 2) Bộ đóng gói bổ sung (khai báo trong pubspec) — hiện là Thái Dương.
-    for (final deckId in kDeckDongGoiBosung) {
-      final extra = await _readBundled(deckId, cards);
-      if (extra != null) decks.add(extra);
+    // 1+2) Bộ đóng gói sẵn + bổ sung (Sơ Khai, Hàng Trống Thăng Long) — đọc 1 lần.
+    var bundled = _bundledCache;
+    if (bundled == null) {
+      bundled = <TarotDeck>[];
+      final macDinh = await _readBundled(kDeckMacDinh, cards);
+      if (macDinh != null) bundled.add(macDinh);
+      for (final deckId in kDeckDongGoiBosung) {
+        final extra = await _readBundled(deckId, cards);
+        if (extra != null) bundled.add(extra);
+      }
+      _bundledCache = bundled;
     }
+    final decks = <TarotDeck>[...bundled];
 
     // 3) Các bộ người dùng thêm trong app storage.
     try {
@@ -54,7 +62,10 @@ class TarotDeckRepository {
     return decks;
   }
 
-  Future<TarotDeck?> _readBundled(String deckId, Map<int, TarotCard> cards) async {
+  Future<TarotDeck?> _readBundled(
+    String deckId,
+    Map<int, TarotCard> cards,
+  ) async {
     final path = 'assets/tarot/decks/$deckId/manifest.json';
     try {
       final raw = await rootBundle.loadString(path);
@@ -72,15 +83,15 @@ class TarotDeckRepository {
 
   Future<List<TarotDeck>> _readUserDecks(Map<int, TarotCard> cards) async {
     final root = await _userDeckRoot();
-    if (root == null || !await root.exists()) return const [];
+    if (root == null || !root.existsSync()) return const [];
 
     final out = <TarotDeck>[];
     for (final entry in root.listSync()) {
       if (entry is! Directory) continue;
       final manifest = File('${entry.path}/manifest.json');
-      if (!await manifest.exists()) continue;
+      if (!manifest.existsSync()) continue;
       try {
-        final raw = await manifest.readAsString();
+        final raw = manifest.readAsStringSync();
         final deck = await _parse(
           raw,
           entry.path.split(Platform.pathSeparator).last,
@@ -99,15 +110,25 @@ class TarotDeckRepository {
 
   /// Thư mục chứa bộ bài do người dùng thêm.
   Future<Directory?> _userDeckRoot() async {
+    Directory? base;
     try {
-      final docs = await getApplicationDocumentsDirectory();
-      final dir = Directory('${docs.path}/tarot/decks');
-      if (!await dir.exists()) await dir.create(recursive: true);
+      base = await getExternalStorageDirectory();
+    } catch (_) {
+      base = null; // nền tảng không có external storage
+    }
+    try {
+      base ??= await getApplicationDocumentsDirectory();
+      final dir = Directory('${base.path}/tarot/decks');
+      if (!dir.existsSync()) dir.createSync(recursive: true);
       return dir;
     } catch (_) {
       return null;
     }
   }
+
+  /// Đường dẫn thật của thư mục bộ bài tự thêm — để hướng dẫn hiển thị
+  /// đúng chỗ code đọc (null nếu không xác định được).
+  Future<String?> userDeckRootPath() async => (await _userDeckRoot())?.path;
 
   /// Đọc file nghĩa riêng của bộ; trả map id → dữ liệu nghĩa.
   ///
@@ -124,8 +145,8 @@ class TarotDeckRepository {
         raw = await rootBundle.loadString('$nghiaAssetPrefix$nghiaFile');
       } else if (thuMucGoc != null) {
         final f = File('$thuMucGoc/$nghiaFile');
-        if (!await f.exists()) return const {};
-        raw = await f.readAsString();
+        if (!f.existsSync()) return const {};
+        raw = f.readAsStringSync();
       } else {
         return const {};
       }

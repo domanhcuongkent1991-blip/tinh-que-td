@@ -1,16 +1,35 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/tarot_deck_repository.dart';
 import '../model/tarot_card.dart';
 import '../tarot_controller.dart';
 import 'widgets/tarot_card_widget.dart';
 
 /// Chọn bộ bài — bộ mặc định đóng gói sẵn + các bộ người dùng tự thêm.
-class DeckPickerPage extends ConsumerWidget {
+class DeckPickerPage extends ConsumerStatefulWidget {
   const DeckPickerPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DeckPickerPage> createState() => _DeckPickerPageState();
+}
+
+class _DeckPickerPageState extends ConsumerState<DeckPickerPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Vào màn này là nạp lại danh sách: bộ người dùng vừa chép vào phải
+    // hiện ngay, không dùng cache cũ.
+    TarotDeckRepository.instance.invalidate();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.invalidate(tarotDecksProvider);
+      ref.invalidate(tarotDeckProvider);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final decksAsync = ref.watch(tarotDecksProvider);
     final current = ref.watch(tarotDeckProvider);
 
@@ -42,9 +61,7 @@ class DeckPickerPage extends ConsumerWidget {
                 deck: deck,
                 isCurrent: isCurrent,
                 onTap: () async {
-                  await ref
-                      .read(tarotDeckProvider.notifier)
-                      .select(deck.id);
+                  await ref.read(tarotDeckProvider.notifier).select(deck.id);
                   if (context.mounted) Navigator.of(context).pop();
                 },
               );
@@ -105,8 +122,9 @@ class _DeckTile extends StatelessWidget {
                     if (deck.tacGia.isNotEmpty)
                       Text(
                         deck.tacGia,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     const SizedBox(height: 4),
                     Wrap(
@@ -125,8 +143,9 @@ class _DeckTile extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         deck.tieuLe,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ],
@@ -158,8 +177,9 @@ class _Nhan extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: theme.textTheme.labelSmall
-            ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        style: theme.textTheme.labelSmall?.copyWith(
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }
@@ -177,14 +197,21 @@ class _HuongDanThemBo extends StatelessWidget {
           children: [
             Text('Thêm bộ bài của bạn', style: theme.textTheme.titleSmall),
             const SizedBox(height: 8),
-            Text(
-              'Chép thư mục bộ bài (có manifest.json + thư mục cards/) vào:\n'
-              'Android/data/<package>/files/tarot/decks/<ten-bo>/\n\n'
-              'Sau đó mở lại màn này, bộ sẽ hiện trong danh sách. '
-              'Xem docs/superpowers/specs/2026-12-02-tarot-deck-spec.md '
-              'để biết định dạng.',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            FutureBuilder<String?>(
+              future: TarotDeckRepository.instance.userDeckRootPath(),
+              builder: (context, snap) {
+                final duongDan = snap.data ?? '…/tarot/decks';
+                return Text(
+                  'Chép thư mục bộ bài (có manifest.json + thư mục cards/) '
+                  'vào:\n$duongDan/<ten-bo>/\n\n'
+                  'Sau đó mở lại màn này, bộ sẽ hiện trong danh sách. '
+                  'Xem docs/superpowers/specs/2026-12-02-tarot-deck-spec.md '
+                  'để biết định dạng.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                );
+              },
             ),
           ],
         ),

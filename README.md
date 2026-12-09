@@ -5,13 +5,15 @@
 ## Tính năng
 
 - **Kinh Dịch** — gieo quẻ 6 hào, quẻ biến, luận giải; nội dung Ngô Tất Tố (4 tab).
-- **Tarot** — bộ bài RWS 1910 (public domain) + bộ người dùng tự thêm; nghĩa 78 lá
-  tiếng Việt, hỗ trợ lá ngược; AI luận giải tùy chọn.
+- **Tarot** — bộ bài RWS 1910 (public domain), Sơ Khai, Hàng Trống Thăng Long + bộ người dùng tự
+  thêm; nghĩa 78 lá tiếng Việt. Lá ngược hiện đang tắt theo quyết định
+  02/12/2026 (nghĩa ngược đã có sẵn, chưa có cài đặt bật). Tarot chưa có
+  lịch sử/AI luận giải.
 - **Tử Vi** — lập lá số 12 cung (tứ hóa, lưu hóa theo năm xem), xem chi tiết
   từng cung với diễn giải offline đợt 1 (2016 nghĩa sao×chi×cung, tiếng Việt —
   nhatnguyet/ziwei-knowledge CC BY-NC 4.0), lịch sử mở lại lá số đã lập.
-- **Lịch sử** — lưu kết quả gieo/rút trong SQLite.
-- **AI** — client OpenAI-compatible; người dùng tự nhập Base URL + API key
+- **Lịch sử** — lưu kết quả gieo Kinh Dịch và lá số Tử Vi trong SQLite.
+- **AI** — luận giải sâu cho Kinh Dịch; client OpenAI-compatible; người dùng tự nhập Base URL + API key
   (không nhúng key vào app, bắt buộc HTTPS trừ localhost).
 
 ## Yêu cầu
@@ -35,7 +37,7 @@ Clone mới cần `data_sources/` đầy đủ thì mới build được. Thiế
 
 ```bash
 flutter analyze          # phải 0 issue
-flutter test             # 123 test
+flutter test             # 284 test (1 golden glyph đang chờ quyết cập nhật ảnh chuẩn)
 flutter test --coverage  # báo cáo coverage/lcov.info
 ```
 

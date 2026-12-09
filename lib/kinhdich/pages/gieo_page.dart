@@ -76,9 +76,11 @@ class _GieoPageState extends ConsumerState<GieoPage> {
     try {
       final container =
           ProviderScope.containerOf(context, listen: false);
-      final kq = await container.read(kinhdichControllerProvider.notifier).gieoMaiHoa();
+      final ctrl = container.read(kinhdichControllerProvider.notifier);
+      final kq = await ctrl.gieoMaiHoa();
       if (mounted) {
-        await Navigator.push(context, KetQuaPage.route(kq));
+        await Navigator.push(
+            context, KetQuaPage.route(kq, historyId: ctrl.lastHistoryId));
       }
     } finally {
       if (mounted) setState(() => _dangGieo = false);
@@ -98,11 +100,11 @@ class _GieoPageState extends ConsumerState<GieoPage> {
     try {
       final container =
           ProviderScope.containerOf(context, listen: false);
-      final kq = await container
-          .read(kinhdichControllerProvider.notifier)
-          .gieoSo(so1, so2);
+      final ctrl = container.read(kinhdichControllerProvider.notifier);
+      final kq = await ctrl.gieoSo(so1, so2);
       if (mounted) {
-        await Navigator.push(context, KetQuaPage.route(kq));
+        await Navigator.push(
+            context, KetQuaPage.route(kq, historyId: ctrl.lastHistoryId));
       }
     } finally {
       if (mounted) setState(() => _dangGieo = false);

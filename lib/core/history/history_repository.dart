@@ -20,6 +20,8 @@ class HistoryEntry {
     required this.inputJson,
     required this.ketQuaJson,
     this.ghiChu,
+    this.phienBan = HistoryDatabase.phienBanDuLieu,
+    this.loiDoc,
   });
 
   final int id;
@@ -31,6 +33,15 @@ class HistoryEntry {
   final Map<String, dynamic> inputJson;
   final Map<String, dynamic> ketQuaJson;
   final String? ghiChu;
+
+  /// Phiên bản định dạng dữ liệu của bản ghi.
+  final int phienBan;
+
+  /// Lỗi đọc bản ghi (JSON hỏng/sai kiểu) — null nếu đọc được.
+  /// Bản ghi hỏng vẫn hiện thẻ lỗi để người dùng xem/xóa, không sập danh sách.
+  final String? loiDoc;
+
+  bool get hong => loiDoc != null;
 }
 
 /// Lưu lịch sử gieo quẻ — SQLite.
@@ -46,8 +57,9 @@ class HistoryRepository {
   static Future<HistoryRepository> open({String? path}) async {
     final db = await openDatabase(
       path ?? '${await getDatabasesPath()}/tinhque.db',
-      version: 1,
+      version: HistoryDatabase.dbVersion,
       onCreate: (db, _) => HistoryDatabase.createSchema(db),
+      onUpgrade: HistoryDatabase.migrate,
     );
     return HistoryRepository._(db);
   }
@@ -59,11 +71,20 @@ class HistoryRepository {
   static Future<HistoryRepository> openInMemory({
     required DatabaseFactory factory,
   }) async {
+    return openWithFactory(path: inMemoryDatabasePath, factory: factory);
+  }
+
+  /// Mở DB tại [path] bằng [factory] cho sẵn — test nâng cấp DB cũ.
+  static Future<HistoryRepository> openWithFactory({
+    required String path,
+    required DatabaseFactory factory,
+  }) async {
     final db = await factory.openDatabase(
-      inMemoryDatabasePath,
+      path,
       options: OpenDatabaseOptions(
-        version: 1,
+        version: HistoryDatabase.dbVersion,
         onCreate: (db, _) => HistoryDatabase.createSchema(db),
+        onUpgrade: HistoryDatabase.migrate,
       ),
     );
     return HistoryRepository._(db);
@@ -85,6 +106,7 @@ class HistoryRepository {
       'input_json': jsonEncode(inputJson),
       'ket_qua_json': jsonEncode(ketQuaJson),
       'ghi_chu': ghiChu,
+      'phien_ban': HistoryDatabase.phienBanDuLieu,
     });
   }
 
@@ -123,20 +145,47 @@ class HistoryRepository {
         where: 'id = ?', whereArgs: [id]);
   }
 
-  /// Xóa toàn bộ lịch sử.
-  Future<void> deleteAll() => _db.delete('lich_su');
+  /// Xóa lịch sử — chỉ đúng [phanLoai] nếu có, toàn bộ nếu null.
+  Future<void> deleteAll({String? phanLoai}) => _db.delete(
+        'lich_su',
+        where: phanLoai == null ? null : 'phan_loai = ?',
+        whereArgs: phanLoai == null ? null : [phanLoai],
+      );
 
   /// Xóa 1 bản ghi.
   Future<void> delete(int id) =>
       _db.delete('lich_su', where: 'id = ?', whereArgs: [id]);
 
-  HistoryEntry _fromRow(Map<String, Object?> r) => HistoryEntry(
-        id: r['id']! as int,
-        phanLoai: r['phan_loai']! as String,
-        ngayGio: DateTime.parse(r['ngay_gio']! as String),
-        inputJson: jsonDecode(r['input_json']! as String) as Map<String, dynamic>,
-        ketQuaJson:
-            jsonDecode(r['ket_qua_json']! as String) as Map<String, dynamic>,
-        ghiChu: r['ghi_chu'] as String?,
-      );
+  HistoryEntry _fromRow(Map<String, Object?> r) {
+    final loi = <String>[];
+    Map<String, dynamic> docJson(String cot) {
+      try {
+        final v = jsonDecode(r[cot]! as String);
+        if (v is Map<String, dynamic>) return v;
+        loi.add('$cot không phải đối tượng JSON');
+      } catch (e) {
+        loi.add('$cot hỏng: $e');
+      }
+      return const {};
+    }
+
+    DateTime ngayGio;
+    try {
+      ngayGio = DateTime.parse(r['ngay_gio']! as String);
+    } catch (e) {
+      loi.add('ngay_gio hỏng: $e');
+      ngayGio = DateTime.fromMillisecondsSinceEpoch(0);
+    }
+    return HistoryEntry(
+      id: (r['id'] as num?)?.toInt() ?? 0,
+      phanLoai: r['phan_loai'] as String? ?? '',
+      ngayGio: ngayGio,
+      inputJson: docJson('input_json'),
+      ketQuaJson: docJson('ket_qua_json'),
+      ghiChu: r['ghi_chu'] as String?,
+      phienBan: (r['phien_ban'] as num?)?.toInt() ??
+          HistoryDatabase.phienBanDuLieu,
+      loiDoc: loi.isEmpty ? null : loi.join('; '),
+    );
+  }
 }

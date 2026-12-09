@@ -84,7 +84,7 @@ void main() {
   // Nội dung Ngô Tất Tố phải nạp ngoài fake-async zone (xem helpers/ngtt_preload.dart).
   setUpAll(preloadNgtt);
 
-  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 7 mục', (WidgetTester tester) async {
+  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 8 mục', (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
     await tester.pumpWidget(ProviderScope(
@@ -102,16 +102,14 @@ void main() {
 
     expect(find.byType(DataCreditsPage), findsOneWidget);
 
-    // 7 nguồn dữ liệu — cuộn hết trang rồi kiểm tên từng nguồn.
     final toanBoText = await thuThapToanBoText(tester);
     for (final tenNguon in const [
       'Nhat Nguyệt',
-      'tinix-bazi-pro',
-      'iching-wilhelm-dataset',
       'opencosmos-ai/iching',
       'vnlunar',
       'Cormorant',
       'Ngô Tất Tố',
+      'ziwei_core',
     ]) {
       expect(toanBoText, contains(tenNguon),
           reason: 'thiếu nguồn "$tenNguon"');
@@ -136,14 +134,16 @@ void main() {
 
     final credit = DataCreditsPage.credits;
 
-    expect(credit.length, 9, reason: 'phải đúng 9 mục');
+    expect(credit.length, 8, reason: 'phải đúng 8 mục');
 
     // CC BY 4.0
     expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,
         contains('CC BY 4.0'));
-    // tinix KHÔNG có LICENSE — phải ghi rõ
-    expect(credit.firstWhere((c) => c.ten.contains('tinix')).license,
-        contains('không LICENSE'));
+    // tinix/Wilhelm không còn trong asset → không khai nữa
+    expect(credit.any((c) => c.ten.contains('tinix')), isFalse);
+    expect(credit.any((c) => c.ten.contains('wilhelm')), isFalse);
+    expect(credit.firstWhere((c) => c.ten.contains('ziwei_core')).license,
+        contains('MPL-2.0'));
     // opencosmos CC0
     expect(credit.firstWhere((c) => c.ten.contains('opencosmos')).license,
         contains('CC0'));
@@ -161,7 +161,7 @@ void main() {
         contains('MIT'));
   });
 
-  testWidgets('Disclaimer hiện ở trang kết quả gieo', (WidgetTester tester) async {
+  testWidgets('Không còn banner cảnh báo ở trang kết quả gieo', (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
     await tester.pumpWidget(ProviderScope(
@@ -179,13 +179,13 @@ void main() {
     await tester.tap(find.text('Gieo theo số'));
     await tester.pumpAndSettle();
 
-    // Banner disclaimer nằm dưới fold → cuộn hết trang rồi thu text.
+    // Cuộn hết trang rồi thu text để chắc banner không còn ở dưới fold.
     final toanBoText = await thuThapToanBoText(tester);
-    expect(toanBoText, contains('tham khảo tinh thần'));
-    expect(toanBoText, contains('không phải lời khuyên'));
+    expect(toanBoText, isNot(contains('tham khảo tinh thần')));
+    expect(toanBoText, isNot(contains('không phải lời khuyên')));
   });
 
-  testWidgets('Disclaimer hiện ở màn chi tiết quẻ', (WidgetTester tester) async {
+  testWidgets('Không còn banner cảnh báo ở màn chi tiết quẻ', (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
     await tester.pumpWidget(ProviderScope(
@@ -207,8 +207,8 @@ void main() {
     await tester.tap(find.text('Xem chi tiết'));
     await tester.pumpAndSettle();
 
-    // Banner disclaimer nằm dưới fold → cuộn hết trang rồi thu text.
+    // Cuộn hết trang rồi thu text để chắc banner không còn ở dưới fold.
     final toanBoText = await thuThapToanBoText(tester);
-    expect(toanBoText, contains('tham khảo tinh thần'));
+    expect(toanBoText, isNot(contains('tham khảo tinh thần')));
   });
 }

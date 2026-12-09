@@ -22,14 +22,17 @@ class NgttTabGiaiNghia extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (que != null) ...[
-          Text('Đoán giải (bản Việt tạm)', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(
-            que!.luanGiai,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 16),
+          if (!que!.luanGiaiLaPlaceholder) ...[
+            Text('Đoán giải (bản Việt tạm)',
+                style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              que!.luanGiai,
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 16),
+          ],
           Text(
             'Ý nghĩa quẻ (bản Việt tạm)',
             style: theme.textTheme.titleMedium,

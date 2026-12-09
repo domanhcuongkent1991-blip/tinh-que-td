@@ -1,23 +1,19 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/tuvi/data/tuvi_dien_giai_loader.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
+import 'package:tinhque/tuvi/model/ngu_hanh_sao.dart';
 import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
-
-/// Ký hiệu rút gọn lưu hóa năm xem: L = Hóa Lộc, Q = Hóa Quyền, K = Hóa Khoa,
-/// Kỵ = Hóa Kỵ.
-const Map<TuHoa, String> _chuLuu = {
-  TuHoa.loc: 'L',
-  TuHoa.quyen: 'Q',
-  TuHoa.khoa: 'K',
-  TuHoa.ky: 'Kỵ',
-};
 
 /// Màn hình Tử Vi: form nhập → lá số 4×4, bấm ô cung xem chi tiết.
 class LaSoPage extends ConsumerStatefulWidget {
@@ -44,6 +40,9 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   GioiTinh? _gioiTinh;
   TuViChart? _chart;
   String? _loi;
+  final _bienAnh = GlobalKey();
+  final _zoomCtrl = TransformationController();
+  double _zoom = 1;
 
   @override
   void initState() {
@@ -71,17 +70,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
 
   @override
   void dispose() {
-    for (final c in [
-      _hoTen,
-      _ngay,
-      _thang,
-      _nam,
-      _gio,
-      _phut,
-      _namXem,
-    ]) {
+    for (final c in [_hoTen, _ngay, _thang, _nam, _gio, _phut, _namXem]) {
       c.dispose();
     }
+    _zoomCtrl.dispose();
     super.dispose();
   }
 
@@ -103,12 +95,18 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     final gio = int.tryParse(_gio.text.trim());
     final phut = int.tryParse(_phut.text.trim());
     final namXem = int.tryParse(_namXem.text.trim());
-    if (ngay == null || thang == null || nam == null || gio == null || phut == null) {
+    if (ngay == null ||
+        thang == null ||
+        nam == null ||
+        gio == null ||
+        phut == null) {
       setState(() => _loi = 'Ngày, tháng, năm, giờ, phút phải là số.');
       return;
     }
     if (_gioiTinh == null) {
-      setState(() => _loi = 'Hãy chọn giới tính — lá số nam và nữ lập khác nhau.');
+      setState(
+        () => _loi = 'Hãy chọn giới tính — lá số nam và nữ lập khác nhau.',
+      );
       return;
     }
     try {
@@ -285,14 +283,70 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   }
 
   // ── Lá số ─────────────────────────────────────────────────────────
+  // Thiết kế theo mẫu 4 đã duyệt 09/12/2026 (skill uxui_pro_max,
+  // docs/nghien-cuu/mau-la-so/mau-la-so-4.png + phan-tich-la-mau.md):
+  // nền vàng nhạt mọi ô, âm dương chìm ô giữa, MỘT cỡ chữ cố định
+  // từng tầng cho mọi ô (không co theo số sao), màu sao theo ngũ
+  // hành (ngu_hanh_sao.dart), tứ hóa hiện như sao riêng in đậm, cột
+  // phải căn trái tại x cố định chừa rãnh giữa, Thân ghi trong tên
+  // cung, chân ô chi cung | Tràng Sinh | Tháng (chi chân ô lá mẫu
+  // không phải chi cung và chưa rõ nghĩa nên giữ chi cung, không
+  // chép mù), Tuần/Triệt nhãn đen nhỏ, ô giữa nhãn đen/giá trị xanh.
+  // Cỡ chữ quy đổi từ mẫu 1080px: điện thoại 360dp chia 3.
+  // Tháng tiểu vận theo Tân Biên cách 1, khớp lá mẫu
+  // (docs/nghien-cuu/tieu-van.md); tháng nhuận như tháng trước.
+  // Chạm ô xem chi tiết; chạm giữ / nút ảnh chụp PNG lá số;
+  // nút +/−/đặt lại và chụm hai ngón để phóng to/thu nhỏ.
+
+  static const _giay = Color(0xFFFEF8DC);
+  static const _oGiuaNen = Color(0xFFFFFBE8);
+  static const _vien = Color(0xFF785A28);
+  static const _muc = Color(0xFF111827);
+  static const _do = Color(0xFFC81E1E);
+  static const _luu = Color(0xFF9CA3AF);
+  static const _xanhGiaTri = Color(0xFF1D4ED8);
+
+  /// Màu theo ngũ hành như lá mẫu (mẫu 4).
+  static const _mauHanh = {
+    NguHanh.moc: Color(0xFF15803D),
+    NguHanh.hoa: _do,
+    NguHanh.tho: Color(0xFFC26900),
+    NguHanh.kim: Color(0xFF6B7280),
+    NguHanh.thuy: _muc,
+  };
+
+  Color _mauSao(String ten) =>
+      _mauHanh[nguHanhSao[ten]] ?? _muc; // chưa rõ hành: mực đen
 
   Widget _laSo(BuildContext context, TuViChart chart) {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          chart.input.hoTen.isEmpty ? 'Lá số Tử Vi' : 'Lá số — ${chart.input.hoTen}',
+          chart.input.hoTen.isEmpty
+              ? 'Lá số Tử Vi'
+              : 'Lá số — ${chart.input.hoTen}',
         ),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.zoom_out),
+            tooltip: 'Thu nhỏ lá số',
+            onPressed: () => _datZoom(_zoom / 1.25),
+          ),
+          IconButton(
+            icon: const Icon(Icons.zoom_in),
+            tooltip: 'Phóng to lá số',
+            onPressed: () => _datZoom(_zoom * 1.25),
+          ),
+          IconButton(
+            icon: const Icon(Icons.fit_screen),
+            tooltip: 'Đặt lại kích thước lá số',
+            onPressed: () => _datZoom(1),
+          ),
+          IconButton(
+            icon: const Icon(Icons.photo_camera_outlined),
+            tooltip: 'Chụp ảnh lá số',
+            onPressed: () => unawaited(_chupAnhLaSo()),
+          ),
           IconButton(
             icon: const Icon(Icons.edit),
             tooltip: 'Nhập lá số khác',
@@ -301,103 +355,366 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         ],
       ),
       body: SafeArea(
-        // Cuộn + thu phóng hai chiều.
-        child: InteractiveViewer(
-          maxScale: 4,
-          child: FittedBox(
-            child: SizedBox(
-              width: 720,
-              height: 720,
-              child: _bang(context, chart),
-            ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final w = constraints.maxWidth;
+            return InteractiveViewer(
+              transformationController: _zoomCtrl,
+              minScale: 0.8,
+              maxScale: 4,
+              constrained: false,
+              child: RepaintBoundary(
+                key: _bienAnh,
+                child: Container(
+                  width: w,
+                  height: w * 1.55,
+                  color: _giay,
+                  child: _bang(context, chart, w),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _datZoom(double z) {
+    _zoom = z.clamp(0.8, 4.0);
+    _zoomCtrl.value = Matrix4.identity()..scaleByDouble(_zoom, _zoom, 1, 1);
+    setState(() {});
+  }
+
+  /// Chụp lá số thành PNG, lưu vào thư mục tài liệu của app và hiện ảnh
+  /// xem trước phóng to/thu nhỏ được. Sao chép ảnh vào bộ nhớ tạm cần
+  /// thư viện/native riêng — chưa cài, xem báo cáo bàn giao.
+  Future<void> _chupAnhLaSo() async {
+    final ctx = _bienAnh.currentContext;
+    if (ctx == null) return;
+    final boundary = ctx.findRenderObject() as RenderRepaintBoundary?;
+    if (boundary == null) return;
+    final image = await boundary.toImage(pixelRatio: 3);
+    final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    if (byteData == null || !mounted) return;
+    final bytes = byteData.buffer.asUint8List();
+    String? duongDan;
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final thuMuc = Directory('${dir.path}/la-so-tuvi');
+      await thuMuc.create(recursive: true);
+      final file = File(
+        '${thuMuc.path}/la-so-${DateTime.now().millisecondsSinceEpoch}.png',
+      );
+      await file.writeAsBytes(bytes);
+      duongDan = file.path;
+    } catch (_) {
+      duongDan = null;
+    }
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Ảnh lá số'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: InteractiveViewer(
+                  minScale: 0.8,
+                  maxScale: 4,
+                  child: Image.memory(bytes),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                duongDan == null
+                    ? 'Chưa lưu được ảnh vào máy.'
+                    : 'Đã lưu ảnh tại: $duongDan',
+                style: Theme.of(ctx).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Đóng'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _bang(BuildContext context, TuViChart chart, double w) {
+    // Lưới chuẩn: hàng trên Tỵ Ngọ Mùi Thân; ô giữa gộp 2×2 thông tin lá.
+    Widget hang(List<int> chis) => Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final chi in chis)
+            Expanded(child: _oCung(context, chart, chi, w)),
+        ],
+      ),
+    );
+    return Column(
+      children: [
+        hang(const [5, 6, 7, 8]),
+        Expanded(
+          flex: 2,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(child: _oCung(context, chart, 4, w)),
+                    Expanded(child: _oCung(context, chart, 3, w)),
+                  ],
+                ),
+              ),
+              Expanded(flex: 2, child: _oGiua(context, chart, w)),
+              Expanded(
+                child: Column(
+                  children: [
+                    Expanded(child: _oCung(context, chart, 9, w)),
+                    Expanded(child: _oCung(context, chart, 10, w)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        hang(const [2, 1, 0, 11]),
+      ],
+    );
+  }
+
+  static const _tenTrangSinh = {
+    'Tràng Sinh',
+    'Mộc Dục',
+    'Quan Đới',
+    'Lâm Quan',
+    'Đế Vượng',
+    'Suy',
+    'Bệnh',
+    'Tử',
+    'Mộ',
+    'Tuyệt',
+    'Thai',
+    'Dưỡng',
+  };
+
+  String _dongSao(TuViSao s) =>
+      '${s.ten}${s.doSong == null ? '' : ' (${chuDoSong(s.doSong!)})'}';
+
+  /// Chữ một tầng cố định; chỉ co ngang khi tên quá dài so với nửa ô
+  /// (font app không hẹp như font mẫu), không co theo số sao trong ô.
+  Widget _chuSao(
+    String chu,
+    Color mau,
+    double coChu, {
+    bool dam = false,
+    Alignment can = Alignment.centerLeft,
+  }) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: can,
+      child: Transform.scale(
+        scaleX: 0.85,
+        alignment: can,
+        child: Text(
+          chu,
+          maxLines: 1,
+          softWrap: false,
+          style: TextStyle(
+            fontSize: coChu,
+            height: 1.15,
+            color: mau,
+            fontWeight: dam ? FontWeight.bold : FontWeight.normal,
           ),
         ),
       ),
     );
   }
 
-  Widget _bang(BuildContext context, TuViChart chart) {
-    // Lưới theo lá số chuẩn: hàng trên Tỵ Ngọ Mùi Thân, ô giữa 2×2 là
-    // thông tin lá (cell âm).
-    const rows = [
-      [5, 6, 7, 8],
-      [4, -1, -2, 9],
-      [3, -3, -4, 10],
-      [2, 1, 0, 11],
-    ];
-    return Column(
-      children: [
-        for (final row in rows)
-          Expanded(
-            child: Row(
-              children: [
-                for (final cell in row)
-                  Expanded(
-                    child: cell >= 0
-                        ? _oCung(context, chart, cell)
-                        : _oGiua(context, chart, cell),
-                  ),
-              ],
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _oCung(BuildContext context, TuViChart chart, int chi) {
+  Widget _oCung(BuildContext context, TuViChart chart, int chi, double w) {
     final c = chart.cung[chi];
-    final cs = Theme.of(context).colorScheme;
-    final chinh = c.sao.where((s) => s.loai == LoaiSao.chinhTinh);
-    final khac = c.sao.where((s) => s.loai != LoaiSao.chinhTinh);
-    final dv = c.tuoiBatDauDaiVan;
-    final luu = chart.tuHoaLuu;
+    final chinh = c.sao.where((s) => s.loai == LoaiSao.chinhTinh).toList();
+    final khac = c.sao
+        .where(
+          (s) => s.loai != LoaiSao.chinhTinh && !_tenTrangSinh.contains(s.ten),
+        )
+        .toList();
+    final trangSinh = c.sao
+        .where((s) => _tenTrangSinh.contains(s.ten))
+        .firstOrNull;
+    // Tỉ lệ quy đổi từ mẫu 4 (canvas 1080px) về bề ngang màn hình:
+    // chính tinh 29, tên cung 22, sao phụ/lưu 21 (hàng 24),
+    // đầu/chân ô 19-20, nhãn Tuần/Triệt 18.
+    final t = w / 1080;
+    final coDauChan = 19.5 * t;
+    final coCung = 22 * t;
+    final coChinh = 29 * t;
+    final coPhu = 21 * t;
+    // Mục sao phụ: tứ hóa hiện như sao riêng in đậm (kèm độ sáng của
+    // sao gốc như lá mẫu, vd "Hóa Lộc (Đ)"), lưu hóa "L.Hóa..." xám,
+    // sao lưu xám nhạt chữ thường không nghiêng.
+    final mucSao = <(String, Color, bool)>[
+      for (final s in c.sao)
+        for (final h in s.tuHoa)
+          (
+            '${tenTuHoa[h.index]}'
+                '${s.doSong == null ? '' : ' (${chuDoSong(s.doSong!)})'}',
+            _mauSao(tenTuHoa[h.index]),
+            true,
+          ),
+      for (final s in khac)
+        (_dongSao(s), _mauSao(s.ten), saoPhuInDam.contains(s.ten)),
+      for (final s in c.sao)
+        if (chart.tuHoaLuu[s.ten] != null)
+          ('L.${tenTuHoa[chart.tuHoaLuu[s.ten]!.index]}', _luu, false),
+      for (final ten in c.saoLuu) ('L.$ten', _luu, false),
+    ];
+    final nua = (mucSao.length + 1) ~/ 2;
+    final cotTrai = mucSao.sublist(0, nua);
+    final cotPhai = mucSao.sublist(nua);
+    final soHang = cotTrai.length > cotPhai.length
+        ? cotTrai.length
+        : cotPhai.length;
+    final tenCungHien =
+        tenCung[c.chiCung].toUpperCase() + (c.laThan ? ' <THÂN>' : '');
     return InkWell(
       onTap: () => unawaited(_hienChiTietCung(context, chart, chi)),
+      onLongPress: () => unawaited(_chupAnhLaSo()),
       child: Container(
-        margin: const EdgeInsets.all(1),
         decoration: BoxDecoration(
-          border: Border.all(color: cs.outlineVariant),
-          borderRadius: BorderRadius.circular(4),
-          color: c.laThan ? cs.secondaryContainer : null,
+          border: Border.all(color: _vien, width: 0.7),
+          color: _giay, // mọi ô cùng nền như lá mẫu
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+        padding: EdgeInsets.symmetric(horizontal: 6 * t, vertical: 4 * t),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Text(
-                  '${vietTatCan(tenCan[c.can])}.${tenChi[c.chi]}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: cs.primary,
+            // Đầu ô một hàng: can.chi trái, tên cung giữa, tuổi phải.
+            SizedBox(
+              height: 26 * t,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _chuSao(
+                      '${vietTatCan(tenCan[c.can])}.${tenChi[c.chi]}',
+                      _do,
+                      coDauChan,
+                      dam: true,
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: _chuSao(
+                      tenCungHien,
+                      _muc,
+                      coCung,
+                      dam: true,
+                      can: Alignment.center,
+                    ),
+                  ),
+                  Expanded(
+                    child: _chuSao(
+                      c.tuoiBatDauDaiVan == null ? '' : '${c.tuoiBatDauDaiVan}',
+                      _muc,
+                      coDauChan,
+                      can: Alignment.centerRight,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            for (final s in chinh)
+              SizedBox(
+                height: 34 * t,
+                child: _chuSao(
+                  _dongSao(s),
+                  _mauSao(s.ten),
+                  coChinh,
+                  dam: true,
+                  can: Alignment.center,
+                ),
+              ),
+            for (var i = 0; i < soHang; i++)
+              SizedBox(
+                height: 24 * t,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: i < cotTrai.length
+                          ? _chuSao(
+                              cotTrai[i].$1,
+                              cotTrai[i].$2,
+                              coPhu,
+                              dam: cotTrai[i].$3,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    SizedBox(width: 6 * t),
+                    // Cột phải căn trái tại x cố định (nửa ô + rãnh),
+                    // không căn phải như bản trước.
+                    Expanded(
+                      child: i < cotPhai.length
+                          ? _chuSao(
+                              cotPhai[i].$1,
+                              cotPhai[i].$2,
+                              coPhu,
+                              dam: cotPhai[i].$3,
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+            const Spacer(),
+            // Tuần/Triệt nhãn đen nhỏ giữa ô, ngay trên chân ô.
+            if (c.tuanTrung || c.trietLo)
+              SizedBox(
+                height: 22 * t,
+                child: Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (c.tuanTrung) _nhan('Tuần', t),
+                      if (c.trietLo) _nhan('Triệt', t),
+                    ],
                   ),
                 ),
-                const Spacer(),
-                if (c.tuanTrung) _nhan(cs.surfaceContainerHighest, 'Tuần'),
-                if (c.trietLo) _nhan(cs.surfaceContainerHighest, 'Triệt'),
-                if (c.laThan) _nhan(cs.primaryContainer, 'Thân'),
-              ],
-            ),
-            Text(
-              tenCung[c.chiCung] + (dv == null ? '' : ' · $dv tuổi'),
-              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
-            ),
-            Expanded(
-              child: Text(
-                [
-                  for (final s in chinh)
-                    '${s.ten}${s.doSong == null ? '' : ' (${chuDoSong(s.doSong!)})'}'
-                    '${s.tuHoa.isEmpty ? '' : ' ${s.tuHoa.map((t) => tenTuHoa[t.index]).join()}'}'
-                    '${luu[s.ten] == null ? '' : ' [${_chuLuu[luu[s.ten]!]}]'}',
-                  for (final s in khac)
-                    '${s.ten}${luu[s.ten] == null ? '' : ' [${_chuLuu[luu[s.ten]!]}]'}',
-                ].join('\n'),
-                maxLines: 16,
-                softWrap: false,
-                overflow: TextOverflow.fade,
-                style: const TextStyle(fontSize: 9, height: 1.15),
+              ),
+            // Chân ô: chi cung trái | vòng Tràng Sinh giữa đậm |
+            // Tháng phải. Chi chân ô lá mẫu không phải chi cung và
+            // chưa rõ nghĩa nên giữ chi cung của app, không chép mù.
+            SizedBox(
+              height: 24 * t,
+              child: Row(
+                children: [
+                  Expanded(child: _chuSao(tenChi[c.chi], _muc, coDauChan)),
+                  Expanded(
+                    flex: 2,
+                    child: _chuSao(
+                      trangSinh?.ten ?? '',
+                      _muc,
+                      coDauChan,
+                      dam: true,
+                      can: Alignment.center,
+                    ),
+                  ),
+                  Expanded(
+                    child: _chuSao(
+                      c.thangTieuVan == null ? '' : 'Tháng ${c.thangTieuVan}',
+                      _muc,
+                      coDauChan,
+                      can: Alignment.centerRight,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -406,130 +723,193 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     );
   }
 
-  Widget _nhan(Color nen, String chu) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        margin: const EdgeInsets.only(left: 2),
-        decoration: BoxDecoration(
-          color: nen,
-          borderRadius: BorderRadius.circular(3),
-        ),
-        child: Text(chu, style: const TextStyle(fontSize: 8)),
-      );
+  Widget _nhan(String chu, double t) => Container(
+    padding: EdgeInsets.symmetric(horizontal: 8 * t, vertical: 1 * t),
+    margin: EdgeInsets.symmetric(horizontal: 2 * t),
+    decoration: BoxDecoration(
+      color: Colors.black,
+      borderRadius: BorderRadius.circular(4 * t),
+    ),
+    child: Text(
+      chu,
+      style: TextStyle(
+        fontSize: 18 * t,
+        height: 1.15,
+        fontWeight: FontWeight.bold,
+        color: Colors.white,
+      ),
+    ),
+  );
 
-  /// cell = -1…-4: 4 ô giữa hiển thị thông tin lá.
-  Widget _oGiua(BuildContext context, TuViChart chart, int cell) {
-    final cs = Theme.of(context).colorScheme;
+  /// Ô giữa gộp 2×2: âm dương chìm sau chữ, nhãn đen đậm căn trái,
+  /// giá trị xanh dương ở cột riêng như lá mẫu.
+  Widget _oGiua(BuildContext context, TuViChart chart, double w) {
     final i = chart.input;
+    final t = w / 1080;
     final amDuong = chart.duongNam ? 'Dương' : 'Âm';
     final gioi = i.gioiTinh == GioiTinh.nam ? 'Nam' : 'Nữ';
-    final thongTin = Border.all(color: cs.outlineVariant);
-    switch (cell) {
-      case -1:
-        return Container(
-          margin: const EdgeInsets.all(1),
-          decoration: BoxDecoration(
-            border: thongTin,
-            borderRadius: BorderRadius.circular(4),
+    final thuanLy = chart.duongNam == (i.gioiTinh == GioiTinh.nam);
+    final canChiXem =
+        '${tenCan[(chart.namXem + 6) % 10]} ${tenChi[(chart.namXem - 4) % 12]}';
+    final nhan = TextStyle(
+      fontSize: 27 * t,
+      color: _muc,
+      fontWeight: FontWeight.bold,
+      height: 1.45,
+    );
+    final giaTri = TextStyle(
+      fontSize: 27 * t,
+      color: _xanhGiaTri,
+      height: 1.45,
+    );
+    final ketLuan = TextStyle(
+      fontSize: 28 * t,
+      color: _xanhGiaTri,
+      fontWeight: FontWeight.bold,
+      height: 1.45,
+    );
+    Widget hang(String n, String v, [String v2 = '']) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 190 * t,
+          child: Text(n, style: nhan),
+        ),
+        Expanded(child: Text(v, style: giaTri)),
+        if (v2.isNotEmpty)
+          SizedBox(
+            width: 190 * t,
+            child: Text(v2, style: giaTri),
           ),
-          padding: const EdgeInsets.all(4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                i.hoTen.isEmpty ? 'Lá số' : i.hoTen,
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-              ),
-              Text('Dương ${i.ngay}/${i.thang}/${i.nam}',
-                  style: const TextStyle(fontSize: 9)),
-              Text(
-                'Âm ${chart.ngayAm}/${chart.thangAm}'
-                '${chart.thangNhuanAm ? ' nhuận' : ''} — '
-                '${tenCan[chart.truNgay.can]} ${tenChi[chart.truNgay.chi]} '
-                '${tenCan[chart.truGio.can]} ${tenChi[chart.truGio.chi]}',
-                style: const TextStyle(fontSize: 9),
-              ),
-              Text(
-                '${tenCan[chart.truNam.can]} ${tenChi[chart.truNam.chi]} · '
-                '${tenCan[chart.truThang.can]} ${tenChi[chart.truThang.chi]}',
-                style: const TextStyle(fontSize: 9),
-              ),
-            ],
-          ),
-        );
-      case -2:
-        return Container(
-          margin: const EdgeInsets.all(1),
-          decoration: BoxDecoration(
-            border: thongTin,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          padding: const EdgeInsets.all(4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Năm xem ${chart.namXem} — ${chart.tuoi} tuổi',
-                  style: const TextStyle(fontSize: 10)),
-              Text('$amDuong $gioi', style: const TextStyle(fontSize: 10)),
-              if (chart.daiVanHienTai != null)
-                Text(
-                  'Đại vận hiện tại: ${tenChi[chart.daiVanHienTai!.chi]} '
-                  '(${chart.daiVanHienTai!.tuoiBatDau}–${chart.daiVanHienTai!.tuoiKetThuc})',
-                  style: const TextStyle(fontSize: 9),
-                ),
-            ],
-          ),
-        );
-      case -3:
-        return Container(
-          margin: const EdgeInsets.all(1),
-          decoration: BoxDecoration(
-            border: thongTin,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          padding: const EdgeInsets.all(4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Mệnh: ${tenChi[chart.cungMenh]} — ${chart.napAmBanMenh}',
-                style: const TextStyle(fontSize: 10),
-              ),
-              Text('${chart.tenCuc} (cục ${chart.cuc})',
-                  style: const TextStyle(fontSize: 10)),
-              Text('Chủ Mệnh: ${chart.chuMenh} · Chủ Thân: ${chart.chuThan}',
-                  style: const TextStyle(fontSize: 9)),
-            ],
-          ),
-        );
-      default: // -4
-        return Container(
-          margin: const EdgeInsets.all(1),
-          decoration: BoxDecoration(
-            border: thongTin,
-            borderRadius: BorderRadius.circular(4),
-          ),
-          padding: const EdgeInsets.all(4),
-          child: Center(
-            child: Text(
-              'Tử Vi Đẩu Số',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: cs.primary,
+      ],
+    );
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.all(color: _vien, width: 0.7),
+        color: _oGiuaNen,
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Center(
+              child: SizedBox(
+                width: w * 0.42,
+                height: w * 0.42,
+                child: const CustomPaint(painter: _AmDuongChim()),
               ),
             ),
           ),
-        );
-    }
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.all(18 * t),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: SizedBox(
+                  width: 500 * t,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'LÁ SỐ TỬ VI',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 36 * t,
+                          fontWeight: FontWeight.bold,
+                          color: _xanhGiaTri,
+                        ),
+                      ),
+                      SizedBox(height: 14 * t),
+                      if (i.hoTen.isNotEmpty) hang('Họ tên:', i.hoTen),
+                      hang(
+                        'Năm:',
+                        '${chart.namAm}',
+                        '${tenCan[chart.truNam.can]} ${tenChi[chart.truNam.chi]}',
+                      ),
+                      hang(
+                        'Tháng:',
+                        '${chart.thangAm}${chart.thangNhuanAm ? ' nhuận' : ''}',
+                        '${tenCan[chart.truThang.can]} ${tenChi[chart.truThang.chi]}',
+                      ),
+                      hang(
+                        'Ngày:',
+                        '${chart.ngayAm}',
+                        '${tenCan[chart.truNgay.can]} ${tenChi[chart.truNgay.chi]}',
+                      ),
+                      hang(
+                        'Giờ:',
+                        '${i.gio.toString().padLeft(2, '0')} giờ '
+                            '${i.phut.toString().padLeft(2, '0')}',
+                        '${tenCan[chart.truGio.can]} ${tenChi[chart.truGio.chi]}',
+                      ),
+                      hang('Năm xem:', '${chart.namXem}', canChiXem),
+                      hang('', '${chart.tuoi} tuổi'),
+                      SizedBox(height: 18 * t),
+                      hang('Âm Dương:', '$amDuong $gioi'),
+                      hang('Mệnh:', chart.napAmBanMenh),
+                      hang('Cục:', chart.tenCuc),
+                      hang('Chủ Mệnh:', chart.chuMenh),
+                      hang('Chủ Thân:', chart.chuThan),
+                      SizedBox(height: 18 * t),
+                      Text(
+                        'Âm Dương ${thuanLy ? 'thuận' : 'nghịch'} lý',
+                        textAlign: TextAlign.center,
+                        style: ketLuan,
+                      ),
+                      if (_quanHeCucMenh(chart) != null)
+                        Text(
+                          _quanHeCucMenh(chart)!,
+                          textAlign: TextAlign.center,
+                          style: ketLuan,
+                        ),
+                      Text(
+                        'Thân cư ${tenCung[chart.cung[chart.cungThan].chiCung]}',
+                        textAlign: TextAlign.center,
+                        style: ketLuan,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Quan hệ ngũ hành Cục – Mệnh (nạp âm), vd "Cục sinh Mệnh".
+  String? _quanHeCucMenh(TuViChart chart) {
+    const hanh = ['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'];
+    final cuc = hanh.where(chart.tenCuc.startsWith).firstOrNull;
+    final menh = hanh.where(chart.napAmBanMenh.endsWith).firstOrNull;
+    if (cuc == null || menh == null) return null;
+    final d = (hanh.indexOf(menh) - hanh.indexOf(cuc)) % 5;
+    return switch (d) {
+      0 => 'Cục Mệnh bình hòa',
+      1 => 'Cục sinh Mệnh',
+      2 => 'Cục khắc Mệnh',
+      3 => 'Mệnh khắc Cục',
+      _ => 'Mệnh sinh Cục',
+    };
   }
 
   // ── Chi tiết cung ─────────────────────────────────────────────────
 
   Future<void> _hienChiTietCung(
-      BuildContext context, TuViChart chart, int chi) async {
+    BuildContext context,
+    TuViChart chart,
+    int chi,
+  ) async {
     final c = chart.cung[chi];
-    // Nền diễn giải tải một lần cho cả sheet (asset ~0.7MB, đọc nhanh).
-    final loader = await TuViDienGiaiLoader.tai();
+    // Nền diễn giải nạp một lần rồi cache (asset ~0.7MB).
+    TuViDienGiaiLoader? loader;
+    var loiDienGiai = false;
+    try {
+      loader = await TuViDienGiaiLoader.tai();
+    } catch (_) {
+      loiDienGiai = true;
+    }
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: this.context,
@@ -543,39 +923,116 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
               style: Theme.of(ctx).textTheme.titleMedium,
             ),
             const SizedBox(height: 8),
-            if (c.tuanTrung) const Text('Cung này có Tuần.'),
-            if (c.trietLo) const Text('Cung này có Triệt.'),
             if (c.tuoiBatDauDaiVan != null)
               Text('Đại vận bắt đầu ${c.tuoiBatDauDaiVan} tuổi.'),
+            if (c.saoLuu.isNotEmpty)
+              Text(
+                'Sao lưu năm xem: ${c.saoLuu.map((t) => 'L.$t').join(', ')}.',
+              ),
             const Divider(height: 16),
-            for (final s in c.sao)
-              _oSaoChiTiet(loader, c, s),
+            if (loiDienGiai)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Chưa nạp được dữ liệu diễn giải. Lá số vẫn xem được, '
+                  'chỉ thiếu phần nghĩa sao.',
+                ),
+              ),
+            if (c.tuanTrung) _oTuanTrietChiTiet(loader, c, 'Tuần'),
+            if (c.trietLo) _oTuanTrietChiTiet(loader, c, 'Triệt'),
+            for (final s in c.sao) _oSaoChiTiet(loader, c, s),
           ],
         ),
       ),
     );
   }
 
-  /// Một sao trong chi tiết cung: mở ra xem nghĩa diễn giải offline (đợt 1).
+  /// Tuần/Triệt trong chi tiết cung: mở ra xem diễn giải tự biên soạn
+  /// (loader tra theo tên 'Tuần'/'Triệt' như sao phụ).
+  Widget _oTuanTrietChiTiet(
+    TuViDienGiaiLoader? loader,
+    TuViCung c,
+    String ten,
+  ) {
+    final nghia = loader?.giaiCho(ten, c.chi, tenCung[c.chiCung]);
+    return _oMucChiTiet(
+      ten,
+      nghia ??
+          (loader == null
+              ? 'Chưa nạp được dữ liệu diễn giải.'
+              : 'Chưa có diễn giải cho mục này.'),
+    );
+  }
+
+  /// Một sao trong chi tiết cung: mở ra xem nghĩa diễn giải offline.
   Widget _oSaoChiTiet(TuViDienGiaiLoader? loader, TuViCung c, TuViSao s) {
     final nghia = loader?.giaiCho(s.ten, c.chi, tenCung[c.chiCung]);
+    final cachAn = nghia == null ? loader?.cachAnSao(s.ten) : null;
+    return _oMucChiTiet(
+      s.ten + (s.doSong == null ? '' : ' — ${tenDoSong(s.doSong!)}'),
+      nghia ??
+          (cachAn == null
+              ? 'Chưa có diễn giải cho sao này (đợt 2 chưa có nguồn).'
+              : 'Chưa có diễn giải cho sao này (đợt 2 chưa có nguồn). '
+                    'Cách an sao: $cachAn'),
+      subtitle: s.tuHoa.isEmpty
+          ? null
+          : s.tuHoa.map((t) => tenTuHoa[t.index]).join(', '),
+    );
+  }
+
+  Widget _oMucChiTiet(String tieuDe, String noiDung, {String? subtitle}) {
     return ExpansionTile(
       tilePadding: EdgeInsets.zero,
       childrenPadding: const EdgeInsets.only(bottom: 8),
-      title: Text(
-        s.ten + (s.doSong == null ? '' : ' — ${tenDoSong(s.doSong!)}'),
-      ),
-      subtitle: s.tuHoa.isEmpty
-          ? null
-          : Text(s.tuHoa.map((t) => tenTuHoa[t.index]).join(', ')),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Text(
-            nghia ?? 'Chưa có diễn giải cho sao này (đợt 1).',
-          ),
-        ),
-      ],
+      title: Text(tieuDe),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      children: [Align(alignment: Alignment.centerLeft, child: Text(noiDung))],
     );
   }
+}
+
+/// Hình âm dương chìm mờ ở ô giữa lá số (theo mẫu đã duyệt).
+class _AmDuongChim extends CustomPainter {
+  const _AmDuongChim();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = size.width / 2;
+    final tam = Offset(r, size.height / 2);
+    final trang = Paint()..color = Colors.white.withValues(alpha: 0.35);
+    final nau = Paint()
+      ..color = const Color(0xFF3C280A).withValues(alpha: 0.10);
+    final vien = Paint()
+      ..color = const Color(0xFF785A28).withValues(alpha: 0.35)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    canvas.drawCircle(tam, r, trang);
+    // Nửa phải màu nâu chìm.
+    canvas.drawArc(
+      Rect.fromCircle(center: tam, radius: r),
+      -3.141592653589793 / 2,
+      3.141592653589793,
+      true,
+      nau,
+    );
+    // Hai nửa vòng nhỏ trên/dưới tạo đường cong chữ S.
+    canvas.drawCircle(Offset(r, tam.dy - r / 2), r / 2, trang);
+    canvas.drawCircle(Offset(r, tam.dy + r / 2), r / 2, nau);
+    // Hai chấm mắt.
+    canvas.drawCircle(
+      Offset(r, tam.dy - r / 2),
+      r / 8,
+      Paint()..color = const Color(0xFF3C280A).withValues(alpha: 0.16),
+    );
+    canvas.drawCircle(
+      Offset(r, tam.dy + r / 2),
+      r / 8,
+      Paint()..color = Colors.white.withValues(alpha: 0.45),
+    );
+    canvas.drawCircle(tam, r, vien);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

@@ -174,6 +174,47 @@ abstract final class TuViEngine {
     ganTuHoa(tuHoaNgan.$3, TuHoa.khoa);
     ganTuHoa(tuHoaNgan.$4, TuHoa.ky);
 
+    // ── Sao lưu năm xem ───────────────────────────────────────────────
+    // 9 sao lưu trang mẫu an (đối chiếu lá 10/9/1991 xem 2026, Bính Ngọ):
+    // Thái Tuế/Tang Môn/Bạch Hổ theo chi năm xem; Lộc Tồn/Kình/Đà theo
+    // can năm xem; Thiên Mã theo tam hợp chi năm xem; Thiên Khốc/Thiên Hư
+    // theo chi năm xem. Không an lưu Khôi/Việt/Xương/Khúc (trang mẫu
+    // không có). Năm xem = năm sinh thì để trống như tứ hóa lưu.
+    final saoLuuTheoChi = <int, List<String>>{};
+    if (input.namXem != namAm) {
+      final canXem = (input.namXem + 6) % 10;
+      final chiXem = (input.namXem - 4) % 12;
+      final locLuu = QuyTacViet.locTonViTri[canXem];
+      final viTriLuu = <String, int>{
+        'Thái Tuế': chiXem,
+        'Tang Môn': (chiXem + 2) % 12,
+        'Bạch Hổ': (chiXem + 8) % 12,
+        'Lộc Tồn': locLuu,
+        'Kình Dương': (locLuu + 1) % 12,
+        'Đà La': (locLuu - 1) % 12,
+        'Thiên Mã': const [2, 11, 8, 5][chiXem % 4],
+        'Thiên Khốc': (6 - chiXem) % 12,
+        'Thiên Hư': (6 + chiXem) % 12,
+      };
+      viTriLuu.forEach((ten, chi) =>
+          saoLuuTheoChi.putIfAbsent(chi, () => []).add(ten));
+    }
+
+    // ── Tháng tiểu vận (lưu nguyệt hạn) ─────────────────────────────
+    // Tân Biên cách 1 (docs/nghien-cuu/tieu-van.md): cung tiểu hạn theo
+    // tam hợp chi năm sinh, nam thuận/nữ nghịch theo tuổi âm; coi cung
+    // tiểu hạn là tháng Giêng đếm nghịch tới tháng sinh âm (tháng nhuận
+    // như tháng trước — thangAm đã theo quy ước đó), coi cung dừng là
+    // giờ Tý đếm thuận tới giờ sinh → Tháng 1; tháng sau đi thuận.
+    final cungKhoiTieuHan = const [10, 7, 4, 1][chiNam % 4];
+    final chieuTieuHan = input.gioiTinh == GioiTinh.nam ? 1 : -1;
+    final cungTieuHan =
+        (cungKhoiTieuHan + chieuTieuHan * (tuoi - 1)) % 12;
+    final chiThang1 = (cungTieuHan - (thangAm - 1) + gio) % 12;
+    final thangTieuVanTheoChi = <int, int>{
+      for (var k = 1; k <= 12; k++) (chiThang1 + k - 1) % 12: k,
+    };
+
     // ── Dựng 12 cung ──────────────────────────────────────────────────
     // Cung chức năng: đếm nghịch từ cung Mệnh.
     final cung = List<TuViCung>.generate(12, (chi) {
@@ -202,6 +243,8 @@ abstract final class TuViEngine {
         trietLo: trietChis.contains(chi),
         tuoiBatDauDaiVan: _tuoiBatDau(daiVan, chi),
         sao: sao,
+        saoLuu: saoLuuTheoChi[chi] ?? const [],
+        thangTieuVan: thangTieuVanTheoChi[chi],
       );
     });
 

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:tinhque/core/data_credits/data_credits_page.dart';
 import 'package:tinhque/kinhdich/data/ngtt_loader.dart';
 import 'package:tinhque/kinhdich/model/ngtt_que.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
@@ -12,13 +11,49 @@ import 'package:tinhque/kinhdich/pages/widgets/ngtt_tab_tuong.dart';
 
 /// Màn chi tiết 1 quẻ — 4 tab nội dung Ngô Tất Tố:
 /// Lời quẻ / Lời hào / Tượng / Giải nghĩa.
+///
+/// Khi mở từ màn kết quả gieo, [vaiTro] ('Quẻ gốc'/'Quẻ biến'),
+/// [haoDong] và [queConLai] giữ ngữ cảnh lượt gieo: hào động được
+/// đánh dấu trên sơ đồ + tab Lời hào, và có nút chuyển sang chi tiết
+/// quẻ còn lại mà không mất hào động.
 class QueChiTietPage extends StatefulWidget {
-  const QueChiTietPage({super.key, required this.que});
+  const QueChiTietPage({
+    super.key,
+    required this.que,
+    this.vaiTro,
+    this.haoDong,
+    this.queConLai,
+    this.vaiTroConLai,
+  });
 
-  static Route<QueChiTietPage> route(Que que) =>
-      MaterialPageRoute(builder: (_) => QueChiTietPage(que: que));
+  static Route<QueChiTietPage> route(
+    Que que, {
+    String? vaiTro,
+    int? haoDong,
+    Que? queConLai,
+    String? vaiTroConLai,
+  }) =>
+      MaterialPageRoute(
+        builder: (_) => QueChiTietPage(
+          que: que,
+          vaiTro: vaiTro,
+          haoDong: haoDong,
+          queConLai: queConLai,
+          vaiTroConLai: vaiTroConLai,
+        ),
+      );
 
   final Que que;
+
+  /// Vai trò trong lượt gieo: 'Quẻ gốc' hoặc 'Quẻ biến' (null nếu tra cứu thường).
+  final String? vaiTro;
+
+  /// Hào động của lượt gieo (1–6), giữ nguyên khi chuyển gốc ↔ biến.
+  final int? haoDong;
+
+  /// Quẻ còn lại của lượt gieo để chuyển qua lại.
+  final Que? queConLai;
+  final String? vaiTroConLai;
 
   @override
   State<QueChiTietPage> createState() => _QueChiTietPageState();
@@ -45,7 +80,11 @@ class _QueChiTietPageState extends State<QueChiTietPage> {
     final que = widget.que;
 
     return Scaffold(
-      appBar: AppBar(title: Text(que.ten)),
+      appBar: AppBar(
+        title: Text(
+          widget.vaiTro == null ? que.ten : '${widget.vaiTro}: ${que.ten}',
+        ),
+      ),
       body: DefaultTabController(
         length: 4,
         child: Column(
@@ -67,7 +106,8 @@ class _QueChiTietPageState extends State<QueChiTietPage> {
                 ],
               ),
             ),
-            // Sơ đồ hào tĩnh — luôn thấy, nằm trên TabBar.
+            // Sơ đồ hào — luôn thấy, nằm trên TabBar.
+            // Hào động của lượt gieo được đánh dấu ở cả quẻ gốc lẫn quẻ biến.
             Align(
               child: Column(
                 children: [
@@ -76,12 +116,46 @@ class _QueChiTietPageState extends State<QueChiTietPage> {
                   for (var n = 6; n >= 1; n--)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 3),
-                      child:
-                          HaoGlyph(yang: que.binary[n - 1] == '1', dong: false),
+                      child: HaoGlyph(
+                        yang: que.binary[n - 1] == '1',
+                        dong: widget.haoDong == n,
+                      ),
                     ),
                 ],
               ),
             ),
+            if (widget.vaiTro != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                widget.haoDong == null
+                    ? widget.vaiTro!
+                    : '${widget.vaiTro} • Hào ${widget.haoDong} động',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            if (widget.queConLai != null && widget.vaiTroConLai != null) ...[
+              const SizedBox(height: 4),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.pushReplacement(
+                  context,
+                  QueChiTietPage.route(
+                    widget.queConLai!,
+                    vaiTro: widget.vaiTroConLai,
+                    haoDong: widget.haoDong,
+                    queConLai: que,
+                    vaiTroConLai: widget.vaiTro,
+                  ),
+                ),
+                icon: const Icon(Icons.swap_horiz),
+                label: Text(
+                  'Xem chi tiết ${widget.vaiTroConLai!.toLowerCase()}: '
+                  '${widget.queConLai!.ten}',
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             const TabBar(
               tabs: [
@@ -110,7 +184,11 @@ class _QueChiTietPageState extends State<QueChiTietPage> {
                   return TabBarView(
                     children: [
                       _scroll(NgttTabLoiQue(ngtt: ngtt)),
-                      _scroll(NgttTabLoiHao(ngtt: ngtt, que: que)),
+                      _scroll(NgttTabLoiHao(
+                        ngtt: ngtt,
+                        que: que,
+                        haoDong: widget.haoDong,
+                      )),
                       _scroll(NgttTabTuong(ngtt: ngtt, que: que)),
                       _scroll(NgttTabGiaiNghia(ngtt: ngtt, que: que)),
                     ],
@@ -118,8 +196,6 @@ class _QueChiTietPageState extends State<QueChiTietPage> {
                 },
               ),
             ),
-            // Miễn trừ trách nhiệm — hiện ở MỌI trang kết quả (spec mục 4)
-            const DisclaimerBanner(),
           ],
         ),
       ),

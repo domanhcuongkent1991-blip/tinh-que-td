@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tinhque/core/ai/ai_service.dart';
 import 'package:tinhque/core/ai/prompts.dart';
-import 'package:tinhque/core/data_credits/data_credits_page.dart';
 import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/core/history/history_repository.dart';
 import 'package:tinhque/core/settings/settings_repository.dart';
 import 'package:tinhque/kinhdich/data/ngtt_loader.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
@@ -17,13 +17,40 @@ import 'package:tinhque/kinhdich/pages/widgets/ngtt_tab_loi_hao.dart';
 import 'que_chi_tiet_page.dart';
 
 /// Màn kết quả gieo: quẻ gốc + hào động + quẻ biến (doc mục 11).
-class KetQuaPage extends ConsumerStatefulWidget {
-  const KetQuaPage({super.key, required this.ketQua});
+/// Ghi luận giải AI vào ĐÚNG bản ghi lịch sử [historyId].
+///
+/// Ném [StateError] nếu không có id hoặc bản ghi không còn tồn tại —
+/// không đoán bản ghi theo quẻ và không nuốt lỗi im lặng.
+Future<void> luuLuanGiaiAITheoId(
+  HistoryRepository repo, {
+  required int? historyId,
+  required String noiDung,
+  required String cauHoi,
+}) async {
+  if (historyId == null) {
+    throw StateError('Lượt gieo này chưa có bản ghi lịch sử để lưu AI.');
+  }
+  final e = await repo.getById(historyId);
+  if (e == null) {
+    throw StateError('Bản ghi lịch sử #$historyId không còn tồn tại.');
+  }
+  final json = Map<String, dynamic>.from(e.ketQuaJson)
+    ..['luanGiaiAI'] = noiDung
+    ..['cauHoi'] = cauHoi;
+  await repo.updateKetQuaJson(historyId, json);
+}
 
-  static Route<KetQuaPage> route(KetQuaGieo ketQua) =>
-      MaterialPageRoute(builder: (_) => KetQuaPage(ketQua: ketQua));
+class KetQuaPage extends ConsumerStatefulWidget {
+  const KetQuaPage({super.key, required this.ketQua, this.historyId});
+
+  static Route<KetQuaPage> route(KetQuaGieo ketQua, {int? historyId}) =>
+      MaterialPageRoute(
+          builder: (_) => KetQuaPage(ketQua: ketQua, historyId: historyId));
 
   final KetQuaGieo ketQua;
+
+  /// Id bản ghi lịch sử của đúng lượt gieo đang xem (null nếu chưa lưu được).
+  final int? historyId;
 
   @override
   ConsumerState<KetQuaPage> createState() => _KetQuaPageState();
@@ -106,21 +133,65 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           ),
           const SizedBox(height: 12),
 
-          // Sơ đồ hào: quẻ gốc (hào động highlight) | mũi tên | quẻ biến
+          // Sơ đồ hào: quẻ gốc (hào động highlight) | mũi tên | quẻ biến.
+          // Bấm vào từng cột để xem chi tiết đúng quẻ đó.
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              _QueColumn(que: goc, haoDong: ketQua.haoDong, label: 'Hào ${ketQua.haoDong} động'),
+              _QueColumn(
+                que: goc,
+                haoDong: ketQua.haoDong,
+                label: 'Hào ${ketQua.haoDong} động',
+                onTap: () => _xemChiTiet(goc, 'Quẻ gốc', bien, 'Quẻ biến'),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Icon(Icons.arrow_forward,
                     size: 28, color: theme.colorScheme.primary),
               ),
-              _QueColumn(que: bien, haoDong: null, label: 'Quẻ biến'),
+              _QueColumn(
+                que: bien,
+                haoDong: ketQua.haoDong,
+                label: 'Quẻ biến',
+                onTap: () => _xemChiTiet(bien, 'Quẻ biến', goc, 'Quẻ gốc'),
+              ),
             ],
           ),
           const SizedBox(height: 20),
+
+          // Phần đọc chính lên đầu: thoán từ + lời hào động (Ngô Tất Tố).
+          FutureBuilder<NgttQue?>(
+            future: _ngttGoc,
+            builder: (context, snap) {
+              final ngtt = snap.data;
+              if (ngtt == null) return const SizedBox.shrink();
+              NgttHao? haoDong;
+              for (final h in ngtt.hao) {
+                if (h.n == ketQua.haoDong) haoDong = h;
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (ngtt.thoanTu.trim().isNotEmpty) ...[
+                    Text('Thoán từ', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(ngtt.thoanTu, style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: 16),
+                  ],
+                  if (haoDong != null &&
+                      haoDong.dichNghia.trim().isNotEmpty) ...[
+                    Text('Lời hào ${ketQua.haoDong} động',
+                        style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(haoDong.dichNghia,
+                        style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: 16),
+                  ],
+                ],
+              );
+            },
+          ),
 
           // Lời hào Ngô Tất Tố — quẻ gốc (hào động highlight) + quẻ biến.
           // 2 ExpansionTile riêng, đóng mặc định để trang không quá dài.
@@ -161,11 +232,13 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           Text(goc.giaiImage, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
 
-          // Đoán giải (tinix VI)
-          Text('Đoán giải', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(goc.luanGiai, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 16),
+          // Đoán giải — ẩn khi còn là placeholder chờ nguồn nội dung.
+          if (!goc.luanGiaiLaPlaceholder) ...[
+            Text('Đoán giải', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(goc.luanGiai, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 16),
+          ],
 
           // Kết quả AI (nếu đã có)
           if (_luanGiaiAI != null && _luanGiaiAI!.isNotEmpty) ...[
@@ -196,18 +269,31 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           ),
           const SizedBox(height: 12),
 
-          // Hành động
+          // Hành động: chi tiết quẻ gốc + quẻ biến, rồi luận giải AI.
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => Navigator.push(
-                      context, QueChiTietPage.route(goc)),
+                  onPressed: () =>
+                      _xemChiTiet(goc, 'Quẻ gốc', bien, 'Quẻ biến'),
                   icon: const Icon(Icons.book),
                   label: const Text('Xem chi tiết'),
                 ),
               ),
               const SizedBox(width: 12),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      _xemChiTiet(bien, 'Quẻ biến', goc, 'Quẻ gốc'),
+                  icon: const Icon(Icons.menu_book),
+                  label: const Text('Chi tiết quẻ biến'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
               Expanded(
                 child: FilledButton.icon(
                   onPressed: _aiDangChay ? null : _goiAI,
@@ -225,10 +311,6 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
               ),
             ],
           ),
-          const SizedBox(height: 24),
-
-          // Miễn trừ trách nhiệm — hiện ở MỌI trang kết quả (spec mục 4)
-          const DisclaimerBanner(),
         ],
       ),
     );
@@ -267,7 +349,17 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
         _luanGiaiAI = raw;
         _aiDangChay = false;
       });
-      await _luuLuanGiaiAI(raw);
+      try {
+        await _luuLuanGiaiAI(raw);
+      } catch (e) {
+        if (!mounted) return;
+        await _dialog(
+          tieuDe: 'Chưa lưu được luận giải AI',
+          noiDung: 'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
+              'vào lịch sử: $e',
+          nutChinh: null,
+        );
+      }
     } on AiException catch (e) {
       if (!mounted) return;
       setState(() => _aiDangChay = false);
@@ -288,22 +380,16 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
     }
   }
 
-  /// Ghi output AI vào bản ghi lịch sử (bản ghi gần nhất của module này).
+  /// Ghi output AI vào đúng bản ghi của lượt gieo đang xem.
   Future<void> _luuLuanGiaiAI(String noiDung) async {
-    try {
-      final repo = await ref.read(historyRepositoryProvider.future);
-      final all = await repo.getAll(phanLoai: 'kinhdich');
-      if (all.isEmpty) return;
-      final e = all.first;
-      // Chỉ ghi đè khi bản ghi này cùng lượt gieo đang xem.
-      if (e.ketQuaJson['kingWenGoc'] != ketQua.queGoc.kingWen) return;
-      final json = Map<String, dynamic>.from(e.ketQuaJson)
-        ..['luanGiaiAI'] = noiDung
-        ..['cauHoi'] = _cauHoiCtrl.text.trim();
-      await repo.updateKetQuaJson(e.id, json);
-    } catch (_) {
-      // Lỗi ghi lịch sử không chặn việc hiển thị kết quả.
-    }
+    final repo = await ref.read(historyRepositoryProvider.future);
+    await luuLuanGiaiAITheoId(
+      repo,
+      historyId: widget.historyId,
+      noiDung: noiDung,
+      cauHoi: _cauHoiCtrl.text.trim(),
+    );
+    ref.invalidate(historyListProvider);
   }
 
   /// Dialog kết quả / lỗi.
@@ -336,21 +422,42 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
     );
   }
 
+  /// Mở chi tiết [que] kèm ngữ cảnh lượt gieo (vai trò, hào động,
+  /// quẻ còn lại để chuyển qua lại trong trang chi tiết).
+  void _xemChiTiet(Que que, String vaiTro, Que queConLai, String vaiTroConLai) {
+    Navigator.push(
+      context,
+      QueChiTietPage.route(
+        que,
+        vaiTro: vaiTro,
+        haoDong: ketQua.haoDong,
+        queConLai: queConLai,
+        vaiTroConLai: vaiTroConLai,
+      ),
+    );
+  }
+
   String _phut(int m) => m.toString().padLeft(2, '0');
 }
 
 /// Cột hào của 1 quẻ — vẽ từ hào 6 xuống hào 1 (trên xuống dưới).
 class _QueColumn extends StatelessWidget {
-  const _QueColumn({required this.que, required this.haoDong, required this.label});
+  const _QueColumn({
+    required this.que,
+    required this.haoDong,
+    required this.label,
+    this.onTap,
+  });
 
   final Que que;
   final int? haoDong;
   final String label;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
+    final column = Column(
       children: [
         // `binary` lưu bottom→top: index 0 = hào 1 (dưới), index 5 = hào 6 (trên).
         // Vẽ từ hào 6 xuống hào 1 → hào n ứng với index (n - 1).
@@ -368,6 +475,19 @@ class _QueColumn extends StatelessWidget {
                 ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
         Text(que.ten, style: theme.textTheme.bodyMedium),
       ],
+    );
+    if (onTap == null) return column;
+    return Semantics(
+      button: true,
+      label: 'Xem chi tiết $label: ${que.ten}',
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          child: column,
+        ),
+      ),
     );
   }
 }

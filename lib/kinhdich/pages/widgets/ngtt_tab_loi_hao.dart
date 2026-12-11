@@ -6,6 +6,8 @@ import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
 import 'package:tinhque/kinhdich/pages/widgets/ngtt_tang_block.dart';
 
 /// Tab "Lời hào": mỗi hào là 1 [ExpansionTile] (gọn mặc định).
+/// Thứ tự hào 6 → hào 1 từ trên xuống, khớp chiều sơ đồ quẻ;
+/// dụng hào (7/8) xếp cuối.
 ///
 /// Nhãn: hào 1..6 → "Hào N"; hào 7/8 (Dụng cửu / Dụng lục) → "Dụng hào".
 /// [HaoGlyph] chỉ vẽ cho 6 hào của quẻ — dụng hào không thuộc 6 hào đó.
@@ -26,11 +28,15 @@ class NgttTabLoiHao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final haoXep = [...ngtt.hao]..sort((a, b) {
+        int khoa(NgttHao h) => h.n <= 6 ? h.n : 0;
+        return khoa(b).compareTo(khoa(a));
+      });
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final h in ngtt.hao)
+        for (final h in haoXep)
           ExpansionTile(
             title: Row(
               children: [

@@ -22,7 +22,7 @@ class DataCredit {
   final String url;
 }
 
-/// Màn "Nguồn dữ liệu" — liệt kê đúng 9 nguồn app thực sự dùng.
+/// Màn "Nguồn dữ liệu" — liệt kê đúng 8 nguồn app thực sự dùng.
 ///
 /// Khai báo ở đây (không đọc file runtime) để test ghim được số mục và
 /// license; nguồn gốc chi tiết nằm ở `data_sources/CREDITS.md` (ngoài git).
@@ -32,7 +32,7 @@ class DataCreditsPage extends StatelessWidget {
   static Route<DataCreditsPage> route() =>
       MaterialPageRoute(builder: (_) => const DataCreditsPage());
 
-  /// Đúng 7 mục — thứ tự cố định để test ghim được.
+  /// Đúng 8 mục — thứ tự cố định để test ghim được.
   static const List<DataCredit> credits = [
     DataCredit(
       ten: 'Nhat Nguyệt (HuggingFace)',
@@ -40,21 +40,6 @@ class DataCreditsPage extends StatelessWidget {
       dungCho: 'Tên quẻ, tên Hán, nhị phân bottom→top, quái trên/hạ, tượng quẻ, '
           'lịch âm lịch 1900–2100, mốc Lập Xuân, giờ hoàng đạo.',
       url: 'https://huggingface.co/datasets/nhatnguyet',
-    ),
-    DataCredit(
-      ten: 'tinix-bazi-pro (GitHub)',
-      license: 'không LICENSE — chỉ dùng cho bản cá nhân, không phát hành công khai',
-      dungCho: 'Luận giải tiếng Việt theo quẻ (tổng quan, công việc, tài chính, '
-          'tình cảm, tinh thần, lời khuyên).',
-      url: 'https://github.com/sadboid4/tinix-bazi-pro',
-    ),
-    DataCredit(
-      ten: 'iching-wilhelm-dataset (GitHub)',
-      license: 'MIT cho phần đóng gói; text Wilhelm–Baynes 1950 còn bản quyền — '
-          'chỉ dùng cho bản cá nhân',
-      dungCho: 'Nền dịch cho phần giải thuông của 64 quẻ (đã dịch tiếng Việt '
-          'trong app).',
-      url: 'https://github.com/adamblvck/iching-wilhelm-dataset',
     ),
     DataCredit(
       ten: 'opencosmos-ai/iching (GitHub)',
@@ -96,6 +81,12 @@ class DataCreditsPage extends StatelessWidget {
           'đối chiếu cho TuViEngine.',
       url: 'https://huggingface.co/datasets/nhatnguyet',
     ),
+    DataCredit(
+      ten: 'ziwei_core + ephemeris_lite (pub.dev)',
+      license: 'MPL-2.0',
+      dungCho: 'Engine lập lá số Tử Vi và tính lịch thiên văn đi kèm.',
+      url: 'https://pub.dev/packages/ziwei_core',
+    ),
   ];
 
   @override
@@ -114,8 +105,6 @@ class DataCreditsPage extends StatelessWidget {
             _CreditCard(credit: c),
             const SizedBox(height: 12),
           ],
-          const SizedBox(height: 8),
-          const DisclaimerBanner(),
         ],
       ),
     );
@@ -164,40 +153,3 @@ class _CreditCard extends StatelessWidget {
   }
 }
 
-/// Banner miễn trừ trách nhiệm — dùng ở mọi trang kết quả và ở trang credits.
-class DisclaimerBanner extends StatelessWidget {
-  const DisclaimerBanner({super.key});
-
-  /// Lời miễn trừ đầy đủ (dùng cho test + hiển thị).
-  static const String message =
-      'Chỉ mang tính tham khảo tinh thần — không phải lời khuyên y tế hay tài chính.';
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline,
-              size: 18, color: theme.colorScheme.onSurfaceVariant),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

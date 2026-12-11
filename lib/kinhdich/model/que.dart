@@ -29,10 +29,14 @@ class Que {
   final String binary; // 6 ký tự '0'/'1' bottom→top (khớp cột hao nhatnguyet)
   final int quaiThuong; // Tiên Thiên số 1..8
   final int quaiHa;
-  final String giaiThuong; // placeholder EN Baynes — Task 11 dịch VI
-  final String giaiImage; // VI tạm từ nhatnguyet tuong — Task 11 soát
-  final String luanGiai; // VI từ tinix — Task 11 soát
+  final String giaiThuong; // giải thuông tiếng Việt
+  final String giaiImage; // Dịch nghĩa Tượng truyện (Ngô Tất Tố)
+  final String luanGiai; // luận giải tổng hợp — hiện là placeholder chờ nguồn
   final List<Hao> hao;
+
+  /// Đoán giải hiện là placeholder chờ nguồn — UI ẩn mục này.
+  bool get luanGiaiLaPlaceholder =>
+      luanGiai.trim().startsWith('(Chưa có đoạn luận giải');
 
   factory Que.fromJson(Map<String, dynamic> j) => Que(
         kingWen: j['kingWen'] as int,

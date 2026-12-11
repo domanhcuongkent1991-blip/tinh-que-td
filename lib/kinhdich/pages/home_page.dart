@@ -40,7 +40,7 @@ class KinhdichHomePage extends ConsumerWidget {
                 child: _ModuleCard(
                   icon: Icons.style,
                   tieuDe: 'Tarot',
-                  moTa: 'Đang phát triển',
+                  moTa: 'Rút bài, đọc nghĩa',
                   onTap: () => context.go('/tarot'),
                 ),
               ),
@@ -49,7 +49,7 @@ class KinhdichHomePage extends ConsumerWidget {
                 child: _ModuleCard(
                   icon: Icons.auto_awesome,
                   tieuDe: 'Tử Vi',
-                  moTa: 'Đang phát triển',
+                  moTa: 'Lập lá số 12 cung',
                   onTap: () => context.go('/tuvi'),
                 ),
               ),

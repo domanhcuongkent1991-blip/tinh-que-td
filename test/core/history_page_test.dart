@@ -124,9 +124,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(don.ten), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Xóa toàn bộ lịch sử'));
+    await tester.tap(find.byTooltip('Xóa lịch sử mục đang xem'));
     await tester.pumpAndSettle();
-    expect(find.text('Xóa toàn bộ lịch sử?'), findsOneWidget);
+    expect(find.text('Xóa lịch sử Kinh Dịch?'), findsOneWidget);
 
     await tester.tap(find.text('Xóa'));
     await tester.pumpAndSettle();
@@ -146,7 +146,7 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Xóa toàn bộ lịch sử'));
+    await tester.tap(find.byTooltip('Xóa lịch sử mục đang xem'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Huỷ'));
     await tester.pumpAndSettle();

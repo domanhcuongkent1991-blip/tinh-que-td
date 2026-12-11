@@ -19,6 +19,9 @@ void main() {
     expect(find.text('GIEO QUẺ'), findsOneWidget);
     expect(find.text('Tarot'), findsWidgets); // card + tab
     expect(find.text('Tử Vi'), findsWidgets); // card + tab
+    expect(find.text('Rút bài, đọc nghĩa'), findsOneWidget);
+    expect(find.text('Lập lá số 12 cung'), findsOneWidget);
+    expect(find.text('Đang phát triển'), findsNothing);
     expect(find.text('Quẻ gần nhất'), findsOneWidget);
     expect(find.text('Chưa có dữ liệu'), findsOneWidget);
   });
@@ -110,8 +113,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Xem chi tiết'), findsOneWidget);
     expect(find.text('Luận giải sâu'), findsOneWidget);
-    // Tượng + Đoán giải có mặt
+    // Tượng có mặt; Đoán giải placeholder bị ẩn
     expect(find.text('Tượng'), findsOneWidget);
-    expect(find.text('Đoán giải'), findsOneWidget);
+    expect(find.text('Đoán giải'), findsNothing);
   });
 }

@@ -29,11 +29,11 @@ import 'package:tinhque/tarot/tarot_controller.dart';
 /// Không quét `Text` toàn trang: phần "Nghĩa các lá" cũng là `Text` và đổi
 /// theo chiều lá (thuận/ngược) → không so sánh được giữa 2 lần trộn.
 Set<int> _idLaHienThi(WidgetTester tester) => {
-      for (final w in tester.widgetList<TarotCardWidget>(
-        find.byType(TarotCardWidget),
-      ))
-        w.cardInDeck.card.id,
-    };
+  for (final w in tester.widgetList<TarotCardWidget>(
+    find.byType(TarotCardWidget),
+  ))
+    w.cardInDeck.card.id,
+};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -52,9 +52,8 @@ void main() {
     await TarotDeckRepository.instance.load();
   });
 
-  Widget wrap() => ProviderScope(
-        child: const MaterialApp(home: TarotHomePage()),
-      );
+  Widget wrap() =>
+      ProviderScope(child: const MaterialApp(home: TarotHomePage()));
 
   /// Bấm nút theo nhãn hiển thị rồi chờ ổn định.
   Future<void> bamNut(WidgetTester tester, String nhan) async {
@@ -126,8 +125,9 @@ void main() {
   });
 
   group('Lật lá', () {
-    testWidgets('bấm "Lật lá" → hiện tên lá thật + mục "Nghĩa các lá"',
-        (tester) async {
+    testWidgets('bấm "Lật lá" → hiện tên lá thật + mục "Nghĩa các lá"', (
+      tester,
+    ) async {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
@@ -183,8 +183,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
     }
 
-    testWidgets('bấm vào lá đã lật → mở trang chi tiết có nghĩa lá',
-        (tester) async {
+    testWidgets('bấm vào lá đã lật → mở trang chi tiết có nghĩa lá', (
+      tester,
+    ) async {
       setManHinhDienThoai(tester);
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
@@ -203,6 +204,7 @@ void main() {
     });
 
     testWidgets('bấm tên lá cũng mở được trang chi tiết', (tester) async {
+      setManHinhDienThoai(tester);
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
@@ -256,8 +258,9 @@ void main() {
   });
 
   group('Chặn số lá quá lớn', () {
-    testWidgets('nhập 999 → SnackBar "Mỗi lần chỉ rút tối đa 10 lá."',
-        (tester) async {
+    testWidgets('nhập 999 → SnackBar "Mỗi lần chỉ rút tối đa 10 lá."', (
+      tester,
+    ) async {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
@@ -265,10 +268,7 @@ void main() {
       await tester.pumpAndSettle();
       await bamNut(tester, 'Rút bài');
 
-      expect(
-        find.text('Mỗi lần chỉ rút tối đa 10 lá.'),
-        findsOneWidget,
-      );
+      expect(find.text('Mỗi lần chỉ rút tối đa 10 lá.'), findsOneWidget);
       // Vẫn rút được (bị kẹp về 10), không crash.
       expect(find.text('Lá đã rút (10)'), findsOneWidget);
     });
@@ -304,9 +304,91 @@ void main() {
     });
   });
 
+  group('Trải bài có vị trí', () {
+    void setManHinhDienThoai(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+    }
+
+    testWidgets(
+      'chọn Ba lá hành động → rút 3 lá có nhãn vị trí + nghĩa theo vị trí',
+      (tester) async {
+        setManHinhDienThoai(tester);
+        await tester.pumpWidget(wrap());
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byTooltip('Mở cách trải bài'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Ba lá hành động (3 lá)'));
+        await tester.tap(find.text('Ba lá hành động (3 lá)'));
+        await tester.pumpAndSettle();
+        // Trải cố định số lá → ẩn ô nhập số lá.
+        expect(find.byType(TextField), findsNothing);
+
+        await bamNut(tester, 'Rút bài');
+        expect(find.text('Lá đã rút (3)'), findsOneWidget);
+        expect(find.text('Trải bài: Ba lá hành động'), findsOneWidget);
+        expect(find.text('1. Tình huống'), findsOneWidget);
+        expect(find.text('2. Trở ngại'), findsOneWidget);
+        expect(find.text('3. Lời khuyên'), findsOneWidget);
+
+        await bamNut(tester, 'Lật lá');
+        expect(find.byType(TarotCardWidget), findsNWidgets(3));
+        // Thẻ nghĩa gắn vị trí + câu hỏi của vị trí.
+        expect(find.textContaining('1. Tình huống —'), findsOneWidget);
+        expect(
+          find.text('Điều gì đang cản hoặc làm khó việc này?'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('chọn Celtic Cross → rút đúng 10 lá không trùng vị trí', (
+      tester,
+    ) async {
+      setManHinhDienThoai(tester);
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip('Mở cách trải bài'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Celtic Cross (10 lá)'));
+      await tester.tap(find.text('Celtic Cross (10 lá)'));
+      await tester.pumpAndSettle();
+
+      await bamNut(tester, 'Rút bài');
+      expect(find.text('Lá đã rút (10)'), findsOneWidget);
+      expect(find.text('1. Hiện tại'), findsOneWidget);
+      expect(find.text('10. Kết quả hướng tới'), findsOneWidget);
+    });
+
+    testWidgets('mặc định vẫn rút tự do có ô số lá, chọn trải thu gọn', (
+      tester,
+    ) async {
+      await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+      // Thu gọn: chỉ hiện hàng tóm tắt, chưa hiện các chip lựa chọn.
+      expect(find.text('Cách trải bài: Rút tự do'), findsOneWidget);
+      expect(find.text('Ba lá hành động (3 lá)'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      // Bấm nút mở → hiện lựa chọn; chọn xong tự thu gọn lại.
+      await tester.tap(find.byTooltip('Mở cách trải bài'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ba lá hành động (3 lá)'), findsOneWidget);
+      await tester.tap(find.text('Ba lá hành động (3 lá)'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Cách trải bài: Ba lá hành động (3 lá)'),
+        findsOneWidget,
+      );
+      expect(find.text('Celtic Cross (10 lá)'), findsNothing);
+    });
+  });
+
   group('Trạng thái lỗi', () {
-    testWidgets('lỗi nạp bộ bài → hiện thông báo, không crash',
-        (tester) async {
+    testWidgets('lỗi nạp bộ bài → hiện thông báo, không crash', (tester) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -319,22 +401,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('Không nạp được bộ bài:'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Không nạp được bộ bài:'), findsOneWidget);
       expect(find.textContaining('LỖI MÔ PHỎNG'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('không có bộ bài nào → hiện "Chưa có bộ bài nào."',
-        (tester) async {
+    testWidgets('không có bộ bài nào → hiện "Chưa có bộ bài nào."', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            tarotDeckProvider.overrideWithBuild(
-              (ref, notifier) => null,
-            ),
+            tarotDeckProvider.overrideWithBuild((ref, notifier) => null),
           ],
           child: const MaterialApp(home: TarotHomePage()),
         ),

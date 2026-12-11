@@ -50,27 +50,27 @@ class TarotCard {
   /// Gợi ý ngắn gọn một dòng.
   final String yDien;
 
-  /// Góc nhìn tình yêu — chỉ có ở bộ có nghĩa riêng đầy đủ (Thái Dương).
+  /// Góc nhìn tình yêu — chỉ có ở bộ có nghĩa riêng đầy đủ (Sơ Khai, Hàng Trống Thăng Long).
   final String? tinhYeu;
 
-  /// Góc nhìn sự nghiệp — chỉ có ở bộ có nghĩa riêng đầy đủ (Thái Dương).
+  /// Góc nhìn sự nghiệp — chỉ có ở bộ có nghĩa riêng đầy đủ (Sơ Khai, Hàng Trống Thăng Long).
   final String? suNghiep;
 
   /// Nghĩa theo chiều lá.
   String nghia(bool nguocLa) => nguocLa ? nguoc : thuan;
 
   factory TarotCard.fromJson(Map<String, dynamic> j) => TarotCard(
-        id: j['id'] as int,
-        ten: j['ten'] as String,
-        nhom: j['nhom'] as String,
-        so: j['so'] as int,
-        tuKhoa: [for (final k in (j['tuKhoa'] as List? ?? const [])) k as String],
-        thuan: j['thuan'] as String,
-        nguoc: j['nguoc'] as String,
-        yDien: j['yDien'] as String? ?? '',
-        tinhYeu: j['tinhYeu'] as String?,
-        suNghiep: j['suNghiep'] as String?,
-      );
+    id: j['id'] as int,
+    ten: j['ten'] as String,
+    nhom: j['nhom'] as String,
+    so: j['so'] as int,
+    tuKhoa: [for (final k in (j['tuKhoa'] as List? ?? const [])) k as String],
+    thuan: j['thuan'] as String,
+    nguoc: j['nguoc'] as String,
+    yDien: j['yDien'] as String? ?? '',
+    tinhYeu: j['tinhYeu'] as String?,
+    suNghiep: j['suNghiep'] as String?,
+  );
 }
 
 /// Một lá bài trong bộ: nghĩa (từ [TarotCard]) + đường dẫn ảnh (theo bộ).
@@ -150,7 +150,7 @@ const String kDeckMacDinh = 'rws_1910';
 
 /// Các bộ đóng gói bổ sung (ngoài bộ mặc định) — mỗi id phải có
 /// `assets/tarot/decks/<id>/manifest.json` và được khai báo trong pubspec.
-const List<String> kDeckDongGoiBosung = ['thai_duong'];
+const List<String> kDeckDongGoiBosung = ['so_khai', 'hang_trong_thang_long'];
 
 /// Nạp nghĩa 78 lá (tự viết) — nạp 1 lần, cache lại.
 class TarotCardRepository {
@@ -163,12 +163,15 @@ class TarotCardRepository {
   Future<List<TarotCard>> load() async {
     final cached = _cache;
     if (cached != null) return cached;
-    final raw = await rootBundle.loadString('assets/data/tarot/laconthe_78_vi.json');
-    final list = (jsonDecode(raw) as List)
-        .cast<Map<String, dynamic>>()
-        .map(TarotCard.fromJson)
-        .toList(growable: false)
-      ..sort((a, b) => a.id.compareTo(b.id));
+    final raw = await rootBundle.loadString(
+      'assets/data/tarot/laconthe_78_vi.json',
+    );
+    final list =
+        (jsonDecode(raw) as List)
+            .cast<Map<String, dynamic>>()
+            .map(TarotCard.fromJson)
+            .toList(growable: false)
+          ..sort((a, b) => a.id.compareTo(b.id));
     _cache = list;
     return list;
   }

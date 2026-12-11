@@ -67,8 +67,7 @@ class LaChiTietPage extends StatelessWidget {
                     Chip(
                       label: Text(k),
                       visualDensity: VisualDensity.compact,
-                      materialTapTargetSize:
-                          MaterialTapTargetSize.shrinkWrap,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                 ],
               ),
@@ -76,10 +75,7 @@ class LaChiTietPage extends StatelessWidget {
             const SizedBox(height: 20),
             Text('Nghĩa lá', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
-            Text(
-              card.nghia(la.nguocLa),
-              style: theme.textTheme.bodyLarge,
-            ),
+            Text(card.nghia(la.nguocLa), style: theme.textTheme.bodyLarge),
             if (card.tinhYeu != null && card.tinhYeu!.isNotEmpty) ...[
               const SizedBox(height: 16),
               _Muc(
@@ -101,15 +97,19 @@ class LaChiTietPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest
-                      .withValues(alpha: 0.5),
+                  color: theme.colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.5,
+                  ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.lightbulb_outline,
-                        size: 18, color: theme.colorScheme.onSurfaceVariant),
+                    Icon(
+                      Icons.lightbulb_outline,
+                      size: 18,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -128,8 +128,9 @@ class LaChiTietPage extends StatelessWidget {
             Text(
               'Nghĩa trên là cách diễn giải truyền thống, mang tính tham khảo '
               'chứ không phải dự đoán chắc chắn.',
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
           ],

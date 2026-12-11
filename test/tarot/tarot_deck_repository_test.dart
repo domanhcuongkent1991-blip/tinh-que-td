@@ -215,8 +215,8 @@ void main() {
       TarotDeckRepository.instance.invalidate();
 
       final decks = await TarotDeckRepository.instance.load();
-      // 2 bộ đóng gói (RWS + Thái Dương) + 1 bộ user.
-      expect(decks.length, 3);
+      // 3 bộ đóng gói (RWS + Sơ Khai + Hàng Trống Thăng Long) + 1 bộ user.
+      expect(decks.length, 4);
       expect(decks.first.id, kDeckMacDinh);
       expect(decks.first.isBundled, isTrue);
       expect(decks.last.id, 'bo_user_a');
@@ -292,7 +292,7 @@ void main() {
 
     test('không có bộ user nào → chỉ các bộ đóng gói sẵn', () async {
       final decks = await TarotDeckRepository.instance.load();
-      expect(decks.length, 2);
+      expect(decks.length, 3);
       expect(decks.first.id, kDeckMacDinh);
       expect(decks.every((d) => d.isBundled), isTrue);
     });

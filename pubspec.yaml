@@ -80,9 +80,11 @@ flutter:
     # Diễn giải offline Tử Vi đợt 1 — sinh bởi tools/build_tuvi_dien_giai.py
     - assets/data/tuvi/dien_giai.json
     - assets/tarot/decks/rws_1910/cards/
-    # Bộ Thái Dương — 78 lá + nghĩa riêng theo bộ (sinh bởi tools/tarot_import.py)
-    - assets/tarot/decks/thai_duong/
-    - assets/tarot/decks/thai_duong/cards/
+    # Bộ Sơ Khai + Hàng Trống Thăng Long — 78 lá + nghĩa riêng theo bộ
+    - assets/tarot/decks/so_khai/
+    - assets/tarot/decks/so_khai/cards/
+    - assets/tarot/decks/hang_trong_thang_long/
+    - assets/tarot/decks/hang_trong_thang_long/cards/
 
   # Fonts bundle — design doc mục 11: Cormorant (display, đủ glyph VI
   # đã xác minh) + Inter (body). Variable font từ google/fonts, seal ở

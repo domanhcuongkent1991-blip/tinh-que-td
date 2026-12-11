@@ -5,9 +5,12 @@ import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/history/history_provider.dart';
 import 'data/tarot_deck_preference.dart';
 import 'data/tarot_deck_repository.dart';
 import 'model/tarot_card.dart';
+import 'model/tarot_history.dart';
+import 'model/tarot_spread.dart';
 
 /// Nguồn ngẫu nhiên dùng chung cho việc rút bài.
 final _random = Random();
@@ -27,19 +30,25 @@ const bool kRutLaNguoc = false;
 List<LaDaRut> rutBai(
   List<TarotCardInDeck> pool, {
   required int soLa,
+  required String deckId,
   Random? random,
+  TraiBai? traiBai,
 }) {
   if (pool.isEmpty) return const [];
   final rnd = random ?? _random;
   final shuffled = List<TarotCardInDeck>.from(pool)..shuffle(rnd);
   final toiDa = kSoLaToiDa < shuffled.length ? kSoLaToiDa : shuffled.length;
-  final take = soLa.clamp(1, toiDa);
+  final take = (traiBai?.soLa ?? soLa).clamp(1, toiDa);
+  final daRut = shuffled.take(take).toList();
   return [
-    for (final c in shuffled.take(take))
+    for (var i = 0; i < daRut.length; i++)
       LaDaRut(
-        card: c.card,
-        file: c.file,
+        card: daRut[i].card,
+        file: daRut[i].file,
+        deckId: deckId,
         nguocLa: kRutLaNguoc && rnd.nextBool(),
+        spreadId: traiBai?.id,
+        viTriIndex: traiBai == null ? null : i,
       ),
   ];
 }
@@ -48,12 +57,17 @@ List<LaDaRut> rutBai(
 List<LaDaRut> tronLai(List<LaDaRut> hienTai, {Random? random}) {
   final rnd = random ?? _random;
   final next = [...hienTai]..shuffle(rnd);
+  // Vị trí thuộc về ô trong trải, không thuộc lá: trộn lại thì lá nào
+  // rơi vào ô nào mang vị trí của ô đó.
   return [
-    for (final l in next)
+    for (var i = 0; i < next.length; i++)
       LaDaRut(
-        card: l.card,
-        file: l.file,
+        card: next[i].card,
+        file: next[i].file,
+        deckId: next[i].deckId,
         nguocLa: kRutLaNguoc && rnd.nextBool(),
+        spreadId: next[i].spreadId,
+        viTriIndex: next[i].spreadId == null ? null : i,
       ),
   ];
 }
@@ -63,7 +77,7 @@ final tarotDecksProvider = FutureProvider<List<TarotDeck>>((ref) async {
   return TarotDeckRepository.instance.load();
 });
 
-/// Bộ bài đang chọn. Đổi bộ chỉ đổi hình, không đổi nghĩa lá.
+/// Bộ bài đang chọn. Đổi bộ không đổi ảnh/nghĩa của lá đã rút (xem [LaDaRut.deckId]).
 class TarotDeckController extends AsyncNotifier<TarotDeck?> {
   @override
   Future<TarotDeck?> build() async {
@@ -98,20 +112,51 @@ class TarotDeckController extends AsyncNotifier<TarotDeck?> {
 
 final tarotDeckProvider =
     AsyncNotifierProvider<TarotDeckController, TarotDeck?>(
-  TarotDeckController.new,
-);
+      TarotDeckController.new,
+    );
 
 /// Một lá đã rút (kèm chiều ngược hay không).
 class LaDaRut {
-  const LaDaRut({required this.card, required this.file, required this.nguocLa});
+  const LaDaRut({
+    required this.card,
+    required this.file,
+    required this.deckId,
+    required this.nguocLa,
+    this.spreadId,
+    this.viTriIndex,
+  });
 
   final TarotCard card;
   final String file;
+
+  /// Bộ bài gốc lúc rút — ảnh/nghĩa luôn vẽ theo bộ này, kể cả khi
+  /// người dùng đổi bộ đang chọn sau khi rút.
+  final String deckId;
   final bool nguocLa;
+
+  /// Trải bài của lần rút này; null = rút tự do không vị trí.
+  final String? spreadId;
+
+  /// Chỉ số vị trí trong trải (0-based); null khi rút tự do.
+  final int? viTriIndex;
+
+  /// Vị trí trải bài của lá này, nếu có.
+  ViTriTraiBai? get viTri {
+    final trai = traiBaiTheoId(spreadId);
+    final i = viTriIndex;
+    if (trai == null || i == null || i < 0 || i >= trai.viTri.length) {
+      return null;
+    }
+    return trai.viTri[i];
+  }
 }
 
 /// State rút bài.
 class TarotDrawController extends Notifier<List<LaDaRut>> {
+  /// Id bản ghi lịch sử của lượt rút hiện tại (null = chưa lưu).
+  int? _lastHistoryId;
+  int? get lastHistoryId => _lastHistoryId;
+
   @override
   List<LaDaRut> build() => const [];
 
@@ -119,16 +164,88 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
   Future<void> draw(int soLa) async {
     final deck = await ref.read(tarotDeckProvider.future);
     if (deck == null || deck.cards.isEmpty) return;
-    state = rutBai(deck.cards, soLa: soLa);
+    _lastHistoryId = null;
+    state = rutBai(deck.cards, soLa: soLa, deckId: deck.id);
+  }
+
+  /// Rút theo một trải bài có vị trí từ bộ đang chọn, không trùng lặp.
+  Future<void> drawSpread(TraiBai traiBai) async {
+    final deck = await ref.read(tarotDeckProvider.future);
+    if (deck == null || deck.cards.isEmpty) return;
+    _lastHistoryId = null;
+    state = rutBai(
+      deck.cards,
+      soLa: traiBai.soLa,
+      deckId: deck.id,
+      traiBai: traiBai,
+    );
   }
 
   /// Trộn lại (giữ nguyên tập lá, chỉ đổi chiều + thứ tự).
-  void shuffle() => state = tronLai(state);
+  void shuffle() {
+    // Trộn lại đổi thứ tự lá → lượt rút mới, chưa lưu lịch sử.
+    _lastHistoryId = null;
+    state = tronLai(state);
+  }
 
-  void clear() => state = const [];
+  void clear() {
+    _lastHistoryId = null;
+    state = const [];
+  }
+
+  /// Lưu lượt rút hiện tại vào lịch sử (gọi khi lật lá).
+  ///
+  /// Lưu một lần cho mỗi lượt rút — gọi lại trả id cũ, không nhân bản.
+  /// Ném lỗi nếu ghi DB hỏng để UI hiện rõ, không nuốt im lặng.
+  Future<int?> luuLichSu({String? cauHoi}) async {
+    if (state.isEmpty) return null;
+    if (_lastHistoryId != null) return _lastHistoryId;
+    final decks = await ref.read(tarotDecksProvider.future);
+    var deckTen = state.first.deckId;
+    for (final d in decks) {
+      if (d.id == state.first.deckId) deckTen = d.ten;
+    }
+    final luot = LuotRutTarot.tuLaDaRut(
+      deckTen: deckTen,
+      thoiDiem: DateTime.now(),
+      las: state,
+      cauHoi: cauHoi,
+    );
+    final repo = await ref.read(historyRepositoryProvider.future);
+    _lastHistoryId = await repo.add(
+      phanLoai: 'tarot',
+      ngayGio: luot.thoiDiem,
+      inputJson: luot.inputJson(),
+      ketQuaJson: luot.ketQuaJson(),
+    );
+    ref.invalidate(historyListFamily('tarot'));
+    return _lastHistoryId;
+  }
+
+  /// Ghi diễn giải AI vào đúng bản ghi của lượt rút hiện tại.
+  ///
+  /// Ném [StateError] nếu chưa có bản ghi hoặc bản ghi đã bị xóa —
+  /// không đoán bản ghi khác và không nuốt lỗi.
+  Future<void> luuLuanGiaiAI(String noiDung, {String? cauHoi}) async {
+    final id = _lastHistoryId;
+    if (id == null) {
+      throw StateError('Lượt rút này chưa có bản ghi lịch sử để lưu AI.');
+    }
+    final repo = await ref.read(historyRepositoryProvider.future);
+    final e = await repo.getById(id);
+    if (e == null) {
+      throw StateError('Bản ghi lịch sử #$id không còn tồn tại.');
+    }
+    final json = Map<String, dynamic>.from(e.ketQuaJson)
+      ..['luanGiaiAI'] = noiDung
+      ..['cauHoi'] = (cauHoi == null || cauHoi.trim().isEmpty)
+          ? e.ketQuaJson['cauHoi']
+          : cauHoi.trim();
+    await repo.updateKetQuaJson(id, json);
+    ref.invalidate(historyListFamily('tarot'));
+  }
 }
 
-final tarotDrawProvider =
-    NotifierProvider<TarotDrawController, List<LaDaRut>>(
+final tarotDrawProvider = NotifierProvider<TarotDrawController, List<LaDaRut>>(
   TarotDrawController.new,
 );

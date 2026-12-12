@@ -41,6 +41,10 @@ object LichBaoNative {
     const val PREFS_WIDGET = "tinhque_lich_widget"
     const val KEY_ANH_CHUP_JSON = "anh_chup_json"
 
+    /** Ngày widget đang xem (yyyy-MM-dd) + ngày gốc lúc bấm ‹ ›. */
+    const val KEY_NGAY_DANG_XEM = "ngay_dang_xem"
+    const val KEY_NGAY_GOC = "ngay_goc"
+
     /** Extra ngày mở app ('yyyy-MM-dd') đi kèm thông báo/widget. */
     const val EXTRA_NGAY = "lich_ngay"
 
@@ -196,8 +200,14 @@ object LichBaoNative {
      * đặt trên màn hình chính. Trả false nếu không ghi được.
      */
     fun ghiAnhChupWidget(context: Context, json: String): Boolean {
+        // Ảnh chụp mới (mở app đồng bộ) = cập nhật mới: widget về
+        // hôm nay, bỏ ngày đang xem dở bằng nút ‹ ›.
         val ok = context.getSharedPreferences(PREFS_WIDGET, Context.MODE_PRIVATE)
-            .edit().putString(KEY_ANH_CHUP_JSON, json).commit()
+            .edit()
+            .putString(KEY_ANH_CHUP_JSON, json)
+            .remove(KEY_NGAY_DANG_XEM)
+            .remove(KEY_NGAY_GOC)
+            .commit()
         if (!ok) return false
         return try {
             LichWidget.capNhatMoiWidget(context)

@@ -52,6 +52,8 @@ của Tinh Quẻ; chuyến nhỏ một module được rút gọn làn nhưng kh
    (skill `android_offline_build`), tăng cả `versionName` theo mã bản
    (vd `1.0.0-2005`) lẫn `versionCode`, vì versionCode không hiện trên
    điện thoại. Kiểm APK bằng aapt2 + apksigner, đối chiếu mã băm.
+   **Tên file APK bàn giao theo quy tắc cứng dưới đây** — kiểm tra
+   trước khi gửi, `tools/build_release.py` tự từ chối tên sai quy tắc.
 10. **Checklist bàn giao cố định** (mục dưới) + **log đo mỗi chuyến**:
     một dòng thời gian từng công đoạn + skill đã kích hoạt, ghi vào
     `~/workspace/skill-log/`. Không có log thì không đánh giá được hiệu
@@ -60,6 +62,9 @@ của Tinh Quẻ; chuyến nhỏ một module được rút gọn làn nhưng kh
 ## Checklist bàn giao
 
 - [ ] versionName + versionCode + ngày giờ build
+- [ ] Tên file APK bàn giao đúng quy tắc cứng: đúng đuôi `.apk`, chỉ
+      đúng một dấu chấm ngay trước `apk` ở cuối tên (vd
+      `TinhQue-v2-08.apk`) — kiểm tra tên file trước khi gửi
 - [ ] Dung lượng byte + SHA-256 của APK, đã kiểm aapt2/apksigner
 - [ ] Bảng đối chiếu web sau sửa (khớp/lệch từng module)
 - [ ] Báo cáo soát bug: bug chặn còn mở (kỳ vọng 0), bug nên sửa/nhỏ
@@ -68,6 +73,21 @@ của Tinh Quẻ; chuyến nhỏ một module được rút gọn làn nhưng kh
       NOTICE trong cùng chuyến thêm tài sản
 - [ ] Mục chưa kiểm trên điện thoại thật ghi rõ CHƯA KIỂM
 - [ ] Log đo thời gian + skill của chuyến đã ghi
+
+## Quy tắc cứng: tên file APK gửi chủ nhân (chốt 12/12/2026)
+
+Lỗi lặp nhiều lần: file tên có dấu chấm thừa (`TinhQue-Test-1.0.0-2006.apk`,
+`TinhQue-v2.07.apk`) tải về điện thoại bị cắt mất đuôi `.apk`, chủ nhân
+không cài được app. Quy tắc cứng, không ngoại lệ:
+
+- Tên file APK bàn giao **bắt buộc kết thúc đúng đuôi `.apk`**.
+- Tên file **chỉ có đúng một dấu chấm**, nằm ngay trước `apk` ở cuối
+  tên; mọi dấu chấm khác trong số bản thay bằng gạch ngang.
+- Mẫu chuẩn: `TinhQue-v2-08.apk` cho bản 1.0.0-2008 (bản sau tăng
+  tương ứng); phiên bản đầy đủ ghi trong tin nhắn kèm theo.
+- **Kiểm tra tên file trước khi gửi** (kết thúc `.apk` + đúng một dấu
+  chấm). `tools/build_release.py` kiểm tra tự động và từ chối tên
+  bàn giao sai quy tắc; không gửi file chưa qua kiểm tra này.
 
 ## Quy tắc kèm theo
 

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màu widget lịch tờ bloc giấy dó (sáng). Bản tối ở values-night:
+     launcher nạp RemoteViews theo uiMode hệ thống nên widget tự đổi
+     sáng/tối theo chế độ tối của máy. Token khớp theme app/skill
+     tinh-que-giay-do; tương phản chữ/nền đều >= 4,5:1 (đo 12/12/2026). -->
+<resources>
+    <color name="widget_nen">#FBF6E9</color>
+    <color name="widget_vien">#D8C49A</color>
+    <color name="widget_chu">#3B2A1A</color>
+    <color name="widget_chu_phu">#6B5636</color>
+    <color name="widget_do_son">#B33A2B</color>
+    <color name="widget_tren_do_son">#FFFFFF</color>
+    <color name="widget_ke">#E3D3AC</color>
+    <color name="widget_vien_thuoc_hoang_nen">#DCE8D2</color>
+    <color name="widget_vien_thuoc_hoang_chu">#2F5D3A</color>
+    <color name="widget_vien_thuoc_hac_nen">#EADFC6</color>
+    <color name="widget_vien_thuoc_hac_chu">#6B5636</color>
+    <color name="widget_dai_gio_nen">#F1E4C6</color>
+    <color name="widget_nut_nen">#FBF6E9</color>
+    <color name="widget_nut_vien">#D8C49A</color>
+    <!-- Triện đỏ son giữ nguyên hai chế độ (một điểm nhấn như mẫu). -->
+    <color name="widget_trien_nen">#B33A2B</color>
+    <color name="widget_trien_chu">#FFFFFF</color>
+</resources>

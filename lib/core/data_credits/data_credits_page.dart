@@ -61,7 +61,8 @@ class DataCreditsPage extends StatelessWidget {
       license: 'SIL Open Font License 1.1',
       dungCho:
           'Phông tiêu đề (Noto Serif) và phông nội dung (Noto Sans) của '
-          'giao diện giấy dó, bản tĩnh Regular/SemiBold/Bold đóng gói kèm app.',
+          'giao diện giấy dó và widget lịch màn hình chính (bản rút gọn '
+          'Latin + tiếng Việt), bản tĩnh Regular/SemiBold/Bold đóng gói kèm app.',
       url: 'https://fonts.google.com/noto',
     ),
     DataCredit(

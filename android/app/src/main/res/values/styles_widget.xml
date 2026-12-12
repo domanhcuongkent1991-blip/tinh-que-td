@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phông widget lịch: bản gốc dùng phông hệ thống gần nhất
+     (serif/sans-serif); values-v26 thay bằng Noto đóng gói
+     (res/font, rút gọn Latin + tiếng Việt) vì font resource chỉ có
+     từ API 26. Launcher không hỗ trợ sẽ tự rơi về phông hệ thống. -->
+<resources>
+    <style name="WidgetLichSerifDam">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="WidgetLichSans">
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="WidgetLichSansDam">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút Hôm nay bản 2x2: vùng chạm 48dp cao ở góc trên, viên thuốc
+     nhìn thấy ở đầu vùng chạm (inset dưới 20dp). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="2dp"
+        android:top="2dp"
+        android:right="2dp"
+        android:bottom="20dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="@color/widget_trien_nen" />
+        </shape>
+    </item>
+</layer-list>

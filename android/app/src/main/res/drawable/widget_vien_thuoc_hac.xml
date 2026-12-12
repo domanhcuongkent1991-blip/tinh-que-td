@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viên thuốc hắc đạo (nâu kem trầm) — phân biệt bằng cả chữ
+     "hắc đạo", không dựa màu đơn độc. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="999dp" />
+    <solid android:color="@color/widget_vien_thuoc_hac_nen" />
+</shape>

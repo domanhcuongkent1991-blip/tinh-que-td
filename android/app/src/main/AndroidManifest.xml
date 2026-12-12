@@ -47,6 +47,9 @@
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.DATE_CHANGED"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
             </intent-filter>
         </receiver>
         <!-- Widget lịch màn hình chính: lớn 4x2 và nhỏ 2x2. -->
@@ -56,6 +59,10 @@
             android:label="@string/widget_lich_lon_ten">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <!-- Nút ‹ › / Hôm nay trên widget (PendingIntent explicit). -->
+                <action android:name="com.tinhque.tinhque.widget.NGAY_TRUOC"/>
+                <action android:name="com.tinhque.tinhque.widget.NGAY_SAU"/>
+                <action android:name="com.tinhque.tinhque.widget.VE_HOM_NAY"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -67,6 +74,10 @@
             android:label="@string/widget_lich_nho_ten">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <!-- Nút ‹ › / Hôm nay trên widget (PendingIntent explicit). -->
+                <action android:name="com.tinhque.tinhque.widget.NGAY_TRUOC"/>
+                <action android:name="com.tinhque.tinhque.widget.NGAY_SAU"/>
+                <action android:name="com.tinhque.tinhque.widget.VE_HOM_NAY"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

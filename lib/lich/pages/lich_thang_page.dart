@@ -11,8 +11,9 @@ import 'doi_ngay_dialog.dart';
 
 /// Màn Lịch tháng — màn mở đầu của app, gánh vai trò trang chủ
 /// (không có trang chủ riêng, quyết C1 phản biện): thẻ Hôm nay trên
-/// đầu, lưới tháng tuần thứ Hai, thẻ tóm tắt ngày chọn dính dưới lưới
-/// để chạm ngày là thấy ngay kể cả khi lưới 6 tuần phải cuộn.
+/// đầu, lưới tháng tuần thứ Hai, thẻ gọn ngày chọn dính dưới lưới
+/// khi chọn ngày khác hôm nay (chọn hôm nay thì thẻ Hôm nay đã đủ,
+/// không lặp thẻ dưới — chủ nhân chốt 12/12/2026 sau ảnh chụp thật).
 ///
 /// Ô tháng: cao cố định, số dương/âm kẹp textScaler tối đa 1,15 +
 /// FittedBox co chữ (bài học ô lưới 320dp + 1,3×), tối đa 2 dấu/ô
@@ -168,10 +169,13 @@ class _LichThangPageState extends State<LichThangPage> {
               ],
             ),
           ),
-          _TheTomTatDinh(
-            ngay: ngayChon,
-            onXemChiTiet: () => _moChiTiet(_ngayChon),
-          ),
+          // Ngày chọn là hôm nay: thẻ Hôm nay bên trên đã đủ dữ
+          // liệu, bỏ thẻ dưới kẻo thừa/lặp (ảnh chụp thật 12/12/2026).
+          if (_ngayChon != _homNay)
+            _TheTomTatDinh(
+              ngay: ngayChon,
+              onXemChiTiet: () => _moChiTiet(_ngayChon),
+            ),
         ],
       ),
     );
@@ -321,12 +325,18 @@ class _ThanhThang extends StatelessWidget {
               onPressed: luiDuoc ? onLui : null,
             ),
             Expanded(
-              child: Text(
-                'Tháng $thang năm $nam',
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleLarge,
+              // Co chữ vừa một dòng để hiện đủ năm ("Tháng 12 năm
+              // 2026"), không cắt "năm 20…" như ảnh chụp thật
+              // 12/12/2026 ở màn hẹp + cỡ chữ hệ thống lớn.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Tháng $thang năm $nam',
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: theme.textTheme.titleLarge,
+                ),
               ),
             ),
             IconButton(
@@ -545,7 +555,10 @@ class _ONgay extends StatelessWidget {
   }
 }
 
-/// Thẻ tóm tắt ngày chọn dính dưới lưới — luôn trong tầm nhìn.
+/// Thẻ gọn ngày chọn dính dưới lưới — chỉ hiện khi chọn ngày khác
+/// hôm nay. Một dòng duy nhất (thứ + dương + âm + lễ nếu có) kèm nút
+/// Xem chi tiết; không lặp viên thuốc hoàng/hắc đạo và chip Tốt/Bình
+/// đã có ở thẻ Hôm nay/lưới (chủ nhân chốt 12/12/2026).
 class _TheTomTatDinh extends StatelessWidget {
   const _TheTomTatDinh({required this.ngay, required this.onXemChiTiet});
 
@@ -556,6 +569,11 @@ class _TheTomTatDinh extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = context.giayDo;
     final theme = Theme.of(context);
+    final dong = [
+      '${tenThu(ngay.duong)} ${ngayDuongNgan(ngay.duong)}',
+      ngay.nhanAm,
+      if (ngay.le.isNotEmpty) '★ ${ngay.le.map((l) => l.ten).join(', ')}',
+    ].join(' · ');
     return Container(
       decoration: BoxDecoration(
         color: g.the,
@@ -570,42 +588,11 @@ class _TheTomTatDinh extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '${tenThu(ngay.duong)} ${ngayDuongNgan(ngay.duong)}'
-                  ' · ${ngay.nhanAm}',
-                  style: theme.textTheme.titleMedium,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 4,
-                  children: [
-                    if (ngay.hoangDao != null)
-                      ChipHoangHacDao(
-                        hoangDao: ngay.hoangDao!,
-                        thanNgay: ngay.thanNgay,
-                      ),
-                    if (ngay.mucDanhGia != null)
-                      ChipDanhGiaNgay(muc: ngay.mucDanhGia!),
-                    if (ngay.le.isNotEmpty)
-                      Text(
-                        '★ ${ngay.le.map((l) => l.ten).join(', ')}',
-                        style: TextStyle(
-                          fontFamily: AppTheme.bodyFont,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: g.doSon,
-                        ),
-                      ),
-                  ],
-                ),
-              ],
+            child: Text(
+              dong,
+              style: theme.textTheme.titleMedium,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           const SizedBox(width: 12),

@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_lich_lon_ten">Lịch Tinh Quẻ (lớn)</string>
-    <string name="widget_lich_lon_mo_ta">Ngày dương, âm lịch, can chi, hoàng/hắc đạo và giờ tốt hôm nay</string>
+    <string name="widget_lich_lon_mo_ta">Tờ lịch bloc: ngày dương, âm lịch, can chi, hoàng/hắc đạo, giờ tốt; bấm ‹ › xem ±30 ngày</string>
     <string name="widget_lich_nho_ten">Lịch Tinh Quẻ (nhỏ)</string>
-    <string name="widget_lich_nho_mo_ta">Ngày dương, âm lịch và hoàng/hắc đạo hôm nay</string>
+    <string name="widget_lich_nho_mo_ta">Tờ lịch bloc nhỏ: ngày dương, âm lịch, hoàng/hắc đạo; bấm ‹ › xem ±30 ngày</string>
+    <string name="widget_nut_ngay_truoc">Xem ngày trước</string>
+    <string name="widget_nut_ngay_sau">Xem ngày sau</string>
+    <string name="widget_nut_hom_nay">Về hôm nay</string>
 </resources>

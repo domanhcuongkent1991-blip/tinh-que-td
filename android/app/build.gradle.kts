@@ -123,3 +123,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Test JVM thuần cho logic widget (LichWidgetLogicTest); junit có
+    // sẵn trong local-maven nên build offline không cần tải thêm.
+    testImplementation("junit:junit:4.13.2")
+}

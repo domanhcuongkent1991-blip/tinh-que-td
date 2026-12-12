@@ -2,7 +2,7 @@
 ///
 /// Không đụng Flutter/native: đầu vào là sự kiện + cấu hình + thời
 /// điểm hiện tại, đầu ra là danh sách [MocBao] (3 năm tới) và JSON
-/// ảnh chụp widget 90 ngày. Quy tắc đã chốt:
+/// ảnh chụp widget ±30 ngày. Quy tắc đã chốt:
 /// - Giỗ âm qua [LichEngine.ngayGioTrongNam]: 30 tháng thiếu → 29,
 ///   chỉ tháng chính (nhuận không lặp).
 /// - Hằng tháng âm: kẹp 30→29 khi tháng thiếu, bỏ tháng nhuận.
@@ -31,8 +31,11 @@ const int tranMocBao = 400;
 /// Báo bù sau thời điểm người dùng vừa tạo/bật nhắc bao lâu.
 const Duration treBaoBu = Duration(minutes: 1);
 
-/// Số ngày của ảnh chụp widget (từ hôm nay).
-const int soNgayAnhChupWidget = 90;
+/// Ảnh chụp widget phủ ±[soNgayMoiChieuAnhChupWidget] ngày quanh hôm
+/// nay (tổng 61 ngày) để nút ‹ › trên widget chuyển ngày không cần mở
+/// app (mẫu tờ lịch bloc duyệt 12/12/2026). Phía native kẹp ngày đang
+/// xem trong đúng khoảng này.
+const int soNgayMoiChieuAnhChupWidget = 30;
 
 DateTime _chiNgay(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -353,46 +356,63 @@ List<MocBao> tinhMocBao({
   return ketQua;
 }
 
-/// Ảnh chụp widget: [soNgay] ngày từ hôm nay cho widget 4×2 + 2×2.
+/// Ảnh chụp widget: ±[soNgayMoiChieu] ngày quanh hôm nay (mặc định
+/// ±30, tổng 61 ngày) cho widget tờ lịch bloc 4×2 + 2×2 và nút ‹ ›
+/// chuyển ngày trên widget.
 ///
 /// Định dạng JSON (hợp đồng với làn native):
-/// `{"capNhat": "ISO 8601", "ngay": [{ngay, thu, duong, duongNgan, am,
-/// canChi, hoangDao, than, cham, gioTot, suKien}]}` trong đó `ngay`
-/// là `yyyy-MM-dd`, `thu` vd "Thứ Bảy", `duong` vd "12/12/2026",
-/// `duongNgan` vd "12/12" cho widget nhỏ (bỏ năm kẻo tràn 110dp),
-/// `am` vd "4/11" ("1/6 nhuận" nếu tháng nhuận), `canChi` là can chi
-/// ngày vd "Canh Thân", `than` vd "Thanh Long", `cham` là nhãn chấm
-/// ngày ("Tốt"/"Bình thường"/"Xấu, nên kỵ"), `gioTot` nối đủ 6 giờ
-/// hoàng đạo dạng ngắn bằng " · " vd "Tý 23–1 · Thìn 7–9" (không
-/// đuôi "giờ" để widget lớn hiện đủ), `suKien` là tên các sự kiện
-/// đang bật rơi vào ngày đó nối bằng " · " hoặc rỗng.
+/// `{"capNhat": "ISO 8601", "ngay": [{ngay, thu, soNgay, thangNam,
+/// duong, duongNgan, am, amDayDu, canChi, hoangDao, than, cham,
+/// gioTot, gioTotNgan, suKien}]}` trong đó `ngay` là `yyyy-MM-dd`,
+/// `thu` vd "Thứ Bảy", `soNgay` là số ngày dương trong tháng (số rất
+/// lớn trên tờ lịch bloc), `thangNam` vd "THÁNG 12 • 2026" (dòng đầu
+/// tờ lịch), `duong` vd "12/12/2026", `duongNgan` vd "12/12",
+/// `am` vd "4/11" ("1/6 nhuận" nếu tháng nhuận), `amDayDu` vd
+/// "Âm lịch 4 tháng 11" ("Âm lịch 1 tháng 6 nhuận" nếu tháng nhuận),
+/// `canChi` là can chi ngày vd "Canh Thân", `than` vd "Thanh Long",
+/// `cham` là nhãn chấm ngày ("Tốt"/"Bình thường"/"Xấu, nên kỵ"),
+/// `gioTot` nối đủ 6 giờ hoàng đạo dạng ngắn bằng " · " vd
+/// "Tý 23–1 · Thìn 7–9", `gioTotNgan` chỉ tên chi vd
+/// "Tý · Sửu · Thìn · Tỵ · Mùi · Tuất" cho dải giờ đáy 4×2,
+/// `suKien` là tên các sự kiện đang bật rơi vào ngày đó nối bằng
+/// " · " hoặc rỗng.
+///
+/// Ngày ngoài phạm vi engine 1900–2100 bị bỏ khỏi ảnh chụp (chỉ xảy
+/// ra sát hai đầu phạm vi); phía native thiếu mục nào thì hiện
+/// "Mở Tinh Quẻ để cập nhật" cho ngày đó.
 Map<String, dynamic> anhChupWidget({
   required List<SuKienLich> suKien,
   required DateTime bayGio,
-  int soNgay = soNgayAnhChupWidget,
+  int soNgayMoiChieu = soNgayMoiChieuAnhChupWidget,
 }) {
   final homNay = _chiNgay(bayGio);
-  final denNgay = homNay.add(Duration(days: soNgay - 1));
+  final tuNgay = homNay.subtract(Duration(days: soNgayMoiChieu));
+  final denNgay = homNay.add(Duration(days: soNgayMoiChieu));
 
   final suKienTheoNgay = <String, List<String>>{};
   for (final sk in suKien) {
     if (!sk.bat) continue;
-    for (final d in cacNgaySuKien(sk, tuNgay: homNay, denNgay: denNgay)) {
+    for (final d in cacNgaySuKien(sk, tuNgay: tuNgay, denNgay: denNgay)) {
       suKienTheoNgay.putIfAbsent(maNgay(d), () => []).add(sk.ten);
     }
   }
 
   final dsNgay = <Map<String, dynamic>>[];
-  for (var i = 0; i < soNgay; i++) {
+  for (var i = -soNgayMoiChieu; i <= soNgayMoiChieu; i++) {
     final d = homNay.add(Duration(days: i));
-    if (d.year > LichEngine.namMax) break;
+    if (d.year < LichEngine.namMin || d.year > LichEngine.namMax) continue;
     final n = LichEngine.ngay(d);
     dsNgay.add({
       'ngay': maNgay(d),
       'thu': tenThu(d),
+      'soNgay': d.day,
+      'thangNam': 'THÁNG ${d.month} • ${d.year}',
       'duong': ngayDuongNgan(d),
       'duongNgan': '${d.day}/${d.month}',
       'am': n.am.tenNgan,
+      'amDayDu':
+          'Âm lịch ${n.am.ngay} tháng ${n.am.thang}'
+          '${n.am.nhuan ? ' nhuận' : ''}',
       'canChi': n.canChiNgay.ten,
       'hoangDao': n.hoangDao,
       'than': n.than.ten,
@@ -401,6 +421,8 @@ Map<String, dynamic> anhChupWidget({
         for (final gio in n.gioHoangDao)
           '${gio.canChi.tenChi} ${gio.tuGio}–${gio.denGio}',
       ].join(' · '),
+      'gioTotNgan': [for (final gio in n.gioHoangDao) gio.canChi.tenChi]
+          .join(' · '),
       'suKien': (suKienTheoNgay[maNgay(d)] ?? const []).join(' · '),
     });
   }
@@ -411,5 +433,7 @@ Map<String, dynamic> anhChupWidget({
 String anhChupWidgetJson({
   required List<SuKienLich> suKien,
   required DateTime bayGio,
-  int soNgay = soNgayAnhChupWidget,
-}) => jsonEncode(anhChupWidget(suKien: suKien, bayGio: bayGio, soNgay: soNgay));
+  int soNgayMoiChieu = soNgayMoiChieuAnhChupWidget,
+}) => jsonEncode(
+  anhChupWidget(suKien: suKien, bayGio: bayGio, soNgayMoiChieu: soNgayMoiChieu),
+);

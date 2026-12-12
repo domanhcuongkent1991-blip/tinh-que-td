@@ -108,7 +108,7 @@ void main() {
   }
 
   testWidgets(
-    'Lịch tháng 320dp + 1,3× + tháng 6 tuần: không tràn, thẻ Hôm nay + tóm tắt dính',
+    'Lịch tháng 320dp + 1,3× + tháng 6 tuần: không tràn, thẻ Hôm nay, chọn hôm nay không thẻ dưới',
     (tester) async {
       // 15/3/2026: tháng 3/2026 bắt đầu Chủ Nhật → lưới 6 tuần.
       await bomMan(
@@ -138,10 +138,9 @@ void main() {
       expect(find.text('CN'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      // Thẻ tóm tắt dính + nút chi tiết luôn thấy dù lưới 6 tuần cuộn.
-      expect(find.text('Xem chi tiết'), findsOneWidget);
-      final nut = tester.getRect(find.text('Xem chi tiết'));
-      expect(nut.bottom, lessThanOrEqualTo(640));
+      // Ngày chọn mặc định là hôm nay: thẻ Hôm nay đã đủ, KHÔNG có
+      // thẻ dưới/nút Xem chi tiết lặp lại (hồi quy ảnh chụp 12/12/2026).
+      expect(find.text('Xem chi tiết'), findsNothing);
 
       // Cuộn xuống cuối lưới: ô 31/3 + dòng quy ước hiện, vẫn không tràn.
       await tester.drag(find.byType(ListView), const Offset(0, -500));
@@ -151,11 +150,7 @@ void main() {
         find.textContaining('Hoàng/hắc đạo tính theo tháng âm'),
         findsOneWidget,
       );
-      expect(
-        find.text('Xem chi tiết'),
-        findsOneWidget,
-        reason: 'thẻ tóm tắt dính không bị cuộn mất',
-      );
+      expect(find.text('Xem chi tiết'), findsNothing);
     },
   );
 
@@ -185,17 +180,68 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('Chạm ô chọn ngày cập nhật thẻ tóm tắt dính', (tester) async {
-    await bomMan(
-      tester,
-      LichThangPage(engine: const _EngineGia(), homNay: DateTime(2026, 3, 15)),
-      size: const Size(320, 900),
-      tiLeChu: 1.0,
-    );
-    await tester.tap(find.bySemanticsLabel(RegExp('10 tháng 3 năm 2026')));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('10/03/2026'), findsOneWidget);
-  });
+  testWidgets(
+    'Chọn ngày khác: thẻ gọn một dòng + Xem chi tiết, không lặp chip; '
+    'chọn lại hôm nay thì thẻ dưới biến mất',
+    (tester) async {
+      await bomMan(
+        tester,
+        LichThangPage(
+          engine: const _EngineGia(),
+          homNay: DateTime(2026, 3, 15),
+        ),
+        size: const Size(320, 900),
+        tiLeChu: 1.0,
+      );
+      // Mặc định chọn hôm nay → không thẻ dưới.
+      expect(find.text('Xem chi tiết'), findsNothing);
+
+      await tester.tap(find.bySemanticsLabel(RegExp('10 tháng 3 năm 2026')));
+      await tester.pumpAndSettle();
+      // Thẻ gọn một dòng: thứ + dương + âm, kèm nút Xem chi tiết.
+      expect(find.textContaining('10/03/2026'), findsOneWidget);
+      expect(find.text('Xem chi tiết'), findsOneWidget);
+      final dongThe = tester.widget<Text>(
+        find.textContaining('10/03/2026'),
+      );
+      expect(dongThe.maxLines, 1, reason: 'thẻ ngày chọn gọn một dòng');
+      // Không lặp viên thuốc hoàng/hắc đạo + chip Tốt/Bình trong thẻ
+      // dưới: chỉ còn đúng một bộ chip của thẻ Hôm nay (15/3 lẻ →
+      // hoàng đạo Thanh Long + Tốt).
+      expect(find.textContaining('Hoàng đạo'), findsOneWidget);
+      expect(find.textContaining('Tốt'), findsOneWidget);
+      expect(find.textContaining('Hắc đạo'), findsNothing);
+      expect(find.textContaining('Bình'), findsNothing);
+
+      // Chọn lại hôm nay → thẻ dưới biến mất.
+      await tester.tap(find.bySemanticsLabel(RegExp('15 tháng 3 năm 2026')));
+      await tester.pumpAndSettle();
+      expect(find.text('Xem chi tiết'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Tiêu đề tháng co chữ vừa một dòng, hiện đủ năm ở 320dp + 1,3×',
+    (tester) async {
+      await bomMan(
+        tester,
+        LichThangPage(
+          engine: const _EngineGia(),
+          homNay: DateTime(2026, 12, 12),
+        ),
+        size: const Size(320, 900),
+        tiLeChu: 1.3,
+      );
+      final tieuDe = find.text('Tháng 12 năm 2026');
+      expect(tieuDe, findsOneWidget);
+      // Chữ không bị cắt: bề rộng vẽ ra nằm trong vùng giữa hai nút
+      // ‹ › (320 - lề 32 - 2 nút 48 = 192dp) và một dòng duy nhất.
+      final rect = tester.getRect(tieuDe);
+      expect(rect.width, lessThanOrEqualTo(192));
+      expect(tester.widget<Text>(tieuDe).maxLines, 1);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'Chi tiết ngày 320dp + 1,3×: số âm to, chip 3 mức + lý do, đủ trường, không nút lịch báo',

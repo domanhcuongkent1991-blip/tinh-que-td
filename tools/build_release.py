@@ -10,7 +10,9 @@ Một lệnh đầy đủ:
       -> GradleMain trực tiếp (javaagent, không script launcher
          chèn -Xmx64m) assembleRelease offline, split-per-abi
       -> kiểm APK arm64: aapt2 (package/version), apksigner,
-         dung lượng + SHA-256, mtime mới (không giao nhầm APK cũ/fat).
+         dung lượng + SHA-256, mtime mới (không giao nhầm APK cũ/fat),
+         tên file bàn giao đúng quy tắc cứng (đuôi .apk, đúng một dấu
+         chấm — xem ten_file_ban_giao).
 
 Chạy khô / chỉ kiểm tra (KHÔNG sửa file, KHÔNG build):
     python3 tools/build_release.py --check
@@ -116,6 +118,41 @@ def ten_version_moi(ver: tuple[str, int], ma_moi: int) -> str:
     if "-" in ver[0]:
         return f"{ver[0].split('-', 1)[0]}-{ma_moi}"
     return ver[0]
+
+
+def ten_file_ban_giao(ma: int) -> str:
+    """Tên file APK gửi chủ nhân theo quy tắc cứng 12/12/2026.
+
+    Bắt buộc đúng đuôi ``.apk`` và chỉ đúng một dấu chấm ngay trước
+    ``apk`` ở cuối tên (dấu chấm thừa làm điện thoại cắt mất đuôi
+    .apk khi tải về, lỗi lặp nhiều lần). Mẫu: mã 2008 ->
+    ``TinhQue-v2-08.apk``, mã 2010 -> ``TinhQue-v2-10.apk``.
+    """
+    return f"TinhQue-v{ma // 1000}-{ma % 100:02d}.apk"
+
+
+def kiem_ten_file_ban_giao(ten: str) -> str:
+    """Từ chối tên file bàn giao sai quy tắc cứng; trả tên nếu đạt.
+
+    Đạt khi: kết thúc đúng ``.apk`` (chữ thường), toàn tên chỉ có
+    đúng một dấu chấm (ngay trước ``apk``), không khoảng trắng,
+    phần tên trước dấu chấm không rỗng.
+    """
+    if (
+        not ten.endswith(".apk")
+        or ten.count(".") != 1
+        or len(ten) <= len(".apk")
+        or any(c.isspace() for c in ten)
+        or "/" in ten
+        or "\\" in ten
+    ):
+        raise SystemExit(
+            f"LỖI: tên file bàn giao {ten!r} sai quy tắc cứng — bắt buộc "
+            "đúng đuôi .apk, chỉ đúng một dấu chấm ngay trước apk ở cuối "
+            "tên (vd TinhQue-v2-08.apk). Dấu chấm thừa làm điện thoại "
+            "cắt mất đuôi .apk, không cài được. Không gửi file này."
+        )
+    return ten
 
 
 def doc_local_properties() -> dict[str, str]:
@@ -466,8 +503,10 @@ def kiem_apk(ver: tuple[str, int], ma: int, bat_dau: float, flavor: str) -> None
             )
         print(f"  Vân tay chứng chỉ prod khớp khóa phát hành: "
               f"{VAN_TAY_CHUNG_CHI_PROD}")
+    ten_ban_giao = kiem_ten_file_ban_giao(ten_file_ban_giao(ma))
     print(f"OK: APK arm64 flavor {flavor} {ten} (versionCode {ma}), "
           f"{len(du_lieu):,} byte, SHA-256 {sha}")
+    print(f"Tên file bàn giao (đã qua kiểm tra quy tắc cứng): {ten_ban_giao}")
 
 
 def main() -> int:

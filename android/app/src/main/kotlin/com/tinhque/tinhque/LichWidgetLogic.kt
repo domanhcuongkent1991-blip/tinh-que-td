@@ -1,0 +1,115 @@
+package com.tinhque.tinhque
+
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+
+/**
+ * Logic thuần của widget tờ lịch bloc: ngày đang xem, nút ‹ › kẹp
+ * ±[SO_NGAY_TOI_DA] ngày quanh hôm nay, tự về hôm nay khi sang ngày
+ * mới. Không đụng Android để test JVM (LichWidgetLogicTest) chạy
+ * được; LichWidget.kt lo phần RemoteViews + SharedPreferences.
+ *
+ * Ngày dạng chuỗi `yyyy-MM-dd` (giờ địa phương của máy). Mọi phép
+ * cộng/trừ ngày làm trên Calendar UTC để không lệch vì đổi giờ mùa
+ * (DST) — chuỗi ngày không mang múi giờ.
+ */
+object LichWidgetLogic {
+
+    /** Nút ‹ › chỉ xem được trong ±30 ngày quanh hôm nay. */
+    const val SO_NGAY_TOI_DA = 30
+
+    private val UTC: TimeZone = TimeZone.getTimeZone("UTC")
+
+    /** Hôm nay theo giờ địa phương, dạng `yyyy-MM-dd`. */
+    fun ngayHomNay(): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
+
+    /**
+     * Ngày đang xem có hiệu lực từ trạng thái đã lưu.
+     *
+     * - [ngayGocDaLuu] là "hôm nay" tại thời điểm người dùng bấm
+     *   ‹ › lần gần nhất. Nếu khác [homNay] (đã qua nửa đêm, đổi múi
+     *   giờ, hoặc chưa từng lưu) → tự về hôm nay.
+     * - Ngày lưu hỏng/không đọc được → hôm nay.
+     * - Ngày lưu ngoài ±[SO_NGAY_TOI_DA] quanh hôm nay (vd ảnh chụp
+     *   cũ, đồng hồ máy bị chỉnh) → kẹp về biên gần nhất.
+     */
+    fun ngayDangXemHieuLuc(
+        ngayDangXemDaLuu: String?,
+        ngayGocDaLuu: String?,
+        homNay: String,
+    ): String {
+        if (ngayDangXemDaLuu.isNullOrEmpty() || ngayGocDaLuu != homNay) {
+            return homNay
+        }
+        if (lichUtc(ngayDangXemDaLuu) == null) return homNay
+        return kepTrongKhoang(ngayDangXemDaLuu, homNay)
+    }
+
+    /**
+     * Bấm ‹ (delta -1) / › (delta +1) từ [ngayDangXem]: cộng delta
+     * rồi kẹp trong ±[SO_NGAY_TOI_DA] quanh [homNay]. Ngày đang xem
+     * hỏng → coi như hôm nay rồi mới cộng.
+     */
+    fun chuyenNgay(ngayDangXem: String, delta: Int, homNay: String): String {
+        val goc = if (lichUtc(ngayDangXem) == null) homNay else ngayDangXem
+        val dich = congNgay(goc, delta) ?: homNay
+        return kepTrongKhoang(dich, homNay)
+    }
+
+    /** Kẹp [ngay] trong [homNay] ± [SO_NGAY_TOI_DA] ngày. */
+    fun kepTrongKhoang(ngay: String, homNay: String): String {
+        val lech = hieuSoNgay(ngay, homNay) ?: return homNay
+        return when {
+            lech < -SO_NGAY_TOI_DA -> congNgay(homNay, -SO_NGAY_TOI_DA) ?: homNay
+            lech > SO_NGAY_TOI_DA -> congNgay(homNay, SO_NGAY_TOI_DA) ?: homNay
+            else -> ngay
+        }
+    }
+
+    /** [ngay] cộng [delta] ngày; null nếu [ngay] không đọc được. */
+    fun congNgay(ngay: String, delta: Int): String? {
+        val cal = lichUtc(ngay) ?: return null
+        cal.add(Calendar.DAY_OF_MONTH, delta)
+        return SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            .apply { timeZone = UTC }
+            .format(cal.time)
+    }
+
+    /** Số ngày từ [tuNgay] tới [denNgay] (dương nếu denNgay sau). */
+    fun hieuSoNgay(denNgay: String, tuNgay: String): Int? {
+        val den = lichUtc(denNgay) ?: return null
+        val tu = lichUtc(tuNgay) ?: return null
+        val ms = den.timeInMillis - tu.timeInMillis
+        return (ms / 86_400_000L).toInt()
+    }
+
+    /** Có bấm ‹ tiếp được không (chưa chạm biên -30). */
+    fun conNgayTruoc(ngayDangXem: String, homNay: String): Boolean =
+        (hieuSoNgay(ngayDangXem, homNay) ?: 0) > -SO_NGAY_TOI_DA
+
+    /** Có bấm › tiếp được không (chưa chạm biên +30). */
+    fun conNgaySau(ngayDangXem: String, homNay: String): Boolean =
+        (hieuSoNgay(ngayDangXem, homNay) ?: 0) < SO_NGAY_TOI_DA
+
+    /**
+     * Đọc `yyyy-MM-dd` thành Calendar UTC lúc 0:00. Kiểm chặt: chuỗi
+     * phải khớp đúng định dạng và ngày phải có thật (31/02 bị loại
+     * nhờ so lại chuỗi sau khi định dạng).
+     */
+    fun lichUtc(ngay: String): Calendar? {
+        val dinhDang = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = UTC
+            isLenient = false
+        }
+        val date = try {
+            dinhDang.parse(ngay)
+        } catch (e: Exception) {
+            null
+        } ?: return null
+        if (dinhDang.format(date) != ngay) return null
+        return Calendar.getInstance(UTC).apply { time = date }
+    }
+}

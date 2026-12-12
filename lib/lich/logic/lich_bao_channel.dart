@@ -68,7 +68,7 @@ class LichBaoChannel {
 }
 
 /// Đồng bộ toàn bộ: đọc store → tính mốc (cắt trần 400 gần nhất) →
-/// đặt xuống native → ghi ảnh chụp widget 90 ngày. Trả true khi cả
+/// đặt xuống native → ghi ảnh chụp widget ±30 ngày. Trả true khi cả
 /// hai bước thành công; false thì nơi gọi (UI) phải báo người dùng
 /// lịch báo chưa đặt được. Không bao giờ ném lỗi (gọi lúc khởi động
 /// app, sau mỗi thay đổi). [baoBuChoSuKienId]/[baoBuTuDong] chỉ

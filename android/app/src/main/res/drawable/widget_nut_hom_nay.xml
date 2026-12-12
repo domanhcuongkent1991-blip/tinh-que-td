@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nút Hôm nay: vùng chạm 48dp cao, viên thuốc nhìn thấy ở đáy
+     vùng chạm (inset trên 20dp) để chồng lên dải giờ/góc widget. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="2dp"
+        android:top="20dp"
+        android:right="2dp"
+        android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <corners android:radius="999dp" />
+            <solid android:color="@color/widget_trien_nen" />
+        </shape>
+    </item>
+</layer-list>

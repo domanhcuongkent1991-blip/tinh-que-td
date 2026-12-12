@@ -1,106 +1,247 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Widget lịch lớn 4x2, giấy dó. Nội dung điền từ LichWidget.kt;
-     chữ mẫu dưới đây chỉ hiện ở previewLayout lúc chọn widget. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Widget lịch lớn 4x2 "tờ lịch bloc giấy dó" (mẫu duyệt 12/12/2026):
+     thứ + tháng/năm trên đầu, số dương rất lớn, âm lịch + can chi,
+     viên thuốc hoàng/hắc đạo, triện đỏ son một điểm, dải giờ hoàng
+     đạo ở đáy, nút ‹ › hai bên + nút Hôm nay (chỉ hiện khi đang xem
+     ngày khác hôm nay). Nội dung điền từ LichWidget.kt; chữ mẫu chỉ
+     hiện ở previewLayout lúc chọn widget. Nút chồng lớp (FrameLayout)
+     vùng chạm 48x48dp, vòng tròn nhìn thấy 26dp như mẫu. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_goc"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_lich_nen"
-    android:orientation="vertical"
-    android:padding="10dp">
+    android:background="@drawable/widget_lich_nen">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="8dp">
 
         <TextView
-            android:id="@+id/tv_thu"
-            android:layout_width="wrap_content"
+            android:id="@+id/tv_dau_to"
+            style="@style/WidgetLichSansDam"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:autoSizeMaxTextSize="13.5sp"
+            android:autoSizeMinTextSize="11sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
             android:ellipsize="end"
+            android:gravity="center"
+            android:letterSpacing="0.08"
             android:maxLines="1"
-            android:text="Thứ Bảy"
-            android:textColor="#B33A2B"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            android:text="THỨ BẢY • THÁNG 12 • 2026"
+            android:textColor="@color/widget_do_son"
+            android:textSize="13.5sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="5dp"
+            android:background="@color/widget_ke" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="2dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="30dp"
+            android:paddingEnd="30dp">
+
+            <TextView
+                android:id="@+id/tv_so_ngay"
+                style="@style/WidgetLichSerifDam"
+                android:layout_width="66dp"
+                android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="56sp"
+                android:autoSizeMinTextSize="34sp"
+                android:autoSizeStepGranularity="2sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="12"
+                android:textColor="@color/widget_chu"
+                android:textSize="56sp" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_am_lich"
+                    style="@style/WidgetLichSerifDam"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autoSizeMaxTextSize="17sp"
+                    android:autoSizeMinTextSize="12.5sp"
+                    android:autoSizeStepGranularity="0.5sp"
+                    android:autoSizeTextType="uniform"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Âm lịch 4 tháng 11"
+                    android:textColor="@color/widget_chu"
+                    android:textSize="17sp" />
+
+                <TextView
+                    android:id="@+id/tv_can_chi"
+                    style="@style/WidgetLichSans"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Ngày Canh Thân"
+                    android:textColor="@color/widget_chu_phu"
+                    android:textSize="13.5sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/tv_vien_thuoc"
+                        style="@style/WidgetLichSansDam"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/widget_vien_thuoc_hoang"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:paddingStart="10dp"
+                        android:paddingTop="3dp"
+                        android:paddingEnd="10dp"
+                        android:paddingBottom="3dp"
+                        android:text="Thanh Long hoàng đạo"
+                        android:textColor="@color/widget_vien_thuoc_hoang_chu"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tv_su_kien"
+                        style="@style/WidgetLichSansDam"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text=""
+                        android:textColor="@color/widget_do_son"
+                        android:textSize="12.5sp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_trien"
+                style="@style/WidgetLichSerifDam"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top"
+                android:layout_marginStart="6dp"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/widget_trien"
+                android:maxLines="1"
+                android:paddingStart="7dp"
+                android:paddingTop="4dp"
+                android:paddingEnd="7dp"
+                android:paddingBottom="4dp"
+                android:text="Quẻ"
+                android:textColor="@color/widget_trien_chu"
+                android:textSize="13sp" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/tv_ngay_duong"
-            android:layout_width="wrap_content"
+            android:id="@+id/tv_gio_tot"
+            style="@style/WidgetLichSans"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:autoSizeMaxTextSize="12.5sp"
+            android:autoSizeMinTextSize="10.5sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
+            android:background="@drawable/widget_dai_gio"
             android:ellipsize="end"
+            android:gravity="center"
             android:maxLines="1"
-            android:text="12/12/2026"
-            android:textColor="#3B2A1A"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:paddingStart="10dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="4dp"
+            android:text="Giờ tốt: Tý · Sửu · Thìn · Tỵ · Mùi · Tuất"
+            android:textColor="@color/widget_chu"
+            android:textSize="12.5sp" />
+
+        <TextView
+            android:id="@+id/tv_cap_nhat"
+            style="@style/WidgetLichSans"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Mở Tinh Quẻ để cập nhật"
+            android:textColor="@color/widget_chu_phu"
+            android:textSize="12.5sp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/tv_am_lich"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:ellipsize="end"
+        android:id="@+id/btn_ngay_truoc"
+        style="@style/WidgetLichSansDam"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="start|center_vertical"
+        android:background="@drawable/widget_nut_tron"
+        android:contentDescription="@string/widget_nut_ngay_truoc"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="‹"
+        android:textColor="@color/widget_chu"
+        android:textSize="20sp" />
+
+    <TextView
+        android:id="@+id/btn_ngay_sau"
+        style="@style/WidgetLichSansDam"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="end|center_vertical"
+        android:background="@drawable/widget_nut_tron"
+        android:contentDescription="@string/widget_nut_ngay_sau"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:text="›"
+        android:textColor="@color/widget_chu"
+        android:textSize="20sp" />
+
+    <!-- Chỉ hiện khi đang xem ngày khác hôm nay; chồng lên góc phải
+         dải giờ, vùng chạm 48dp cao, viên thuốc ở đáy vùng chạm. -->
+    <TextView
+        android:id="@+id/btn_hom_nay"
+        style="@style/WidgetLichSansDam"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_gravity="end|bottom"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/widget_nut_hom_nay"
+        android:contentDescription="@string/widget_nut_hom_nay"
+        android:gravity="center"
         android:maxLines="1"
-        android:text="Âm lịch: 24/10 Ất Tỵ"
-        android:textColor="#6B5636"
-        android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/tv_can_chi"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="Ngày Bính Tý, tháng Mậu Tý, năm Ất Tỵ"
-        android:textColor="#6B5636"
-        android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/tv_hoang_hac"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="● Hoàng đạo · Thanh Long"
-        android:textColor="#256B4C"
-        android:textSize="14sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/tv_gio_tot"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:text="Giờ tốt: Tý 23–1 · Thìn 7–9"
-        android:textColor="#3B2A1A"
-        android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/tv_su_kien"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text=""
-        android:textColor="#B33A2B"
-        android:textSize="13sp" />
-
-    <TextView
-        android:id="@+id/tv_cap_nhat"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:ellipsize="end"
-        android:maxLines="2"
-        android:text="Mở Tinh Quẻ để cập nhật"
-        android:textColor="#6B5636"
-        android:textSize="13sp"
+        android:paddingStart="12dp"
+        android:paddingTop="18dp"
+        android:paddingEnd="12dp"
+        android:text="Hôm nay"
+        android:textColor="@color/widget_trien_chu"
+        android:textSize="12.5sp"
         android:visibility="gone" />
-</LinearLayout>
+</FrameLayout>

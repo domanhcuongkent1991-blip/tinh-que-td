@@ -7,43 +7,43 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
 /**
- * Widget lịch màn hình chính (module Lịch, đợt 3): bản lớn 4×2 và bản
- * nhỏ 2×2, phong cách giấy dó.
+ * Widget lịch màn hình chính "tờ lịch bloc giấy dó" (mẫu chủ nhân
+ * duyệt 12/12/2026): bản lớn 4×2 và bản nhỏ 2×2.
  *
- * Dữ liệu: phía Dart ghi "ảnh chụp" JSON qua method ghiAnhChupWidget
- * (SharedPreferences 'tinhque_lich_widget' / 'anh_chup_json'). Widget
- * chọn mục có ngay == hôm nay (yyyy-MM-dd giờ địa phương); không có mục
- * hôm nay (chưa ghi, ảnh chụp hết hạn, JSON hỏng) thì hiện
- * "Mở Tinh Quẻ để cập nhật" kèm ngày dương hôm nay suy tại chỗ.
+ * Bố cục 4×2: thứ • tháng • năm trên đầu, số dương rất lớn, âm lịch
+ * + can chi, viên thuốc hoàng/hắc đạo, triện đỏ son "Quẻ" một điểm,
+ * dải giờ hoàng đạo ở đáy. 2×2 rút còn thứ, số lớn, âm + can chi,
+ * viên thuốc. Cả hai có nút ‹ › chuyển ngày trong ±30 ngày quanh hôm
+ * nay và nút "Hôm nay" (chỉ hiện khi đang xem ngày khác); bấm thân
+ * widget mở chi tiết ngày đang xem.
  *
- * Schema phía Dart ghi (anhChupWidget trong lich_bao_logic.dart):
- * {
- *   "capNhat":"2026-12-12T16:40:00.000",
- *   "ngay": [
- *     {"ngay":"2026-12-12","thu":"Thứ Bảy","duong":"12/12/2026",
- *      "duongNgan":"12/12","am":"24/10","canChi":"Canh Thân",
- *      "hoangDao":true,"than":"Thanh Long","cham":"Tốt",
- *      "gioTot":"Tý 23–1 · Thìn 7–9 · ...","suKien":"..."}
- * Widget nhỏ hiện duongNgan (bỏ năm, tránh tràn 110dp ở 24sp);
- * gioTot dạng ngắn đủ 6 giờ, widget lớn cho xuống 2 dòng.
- *   ]
- * }
- * Bộ đọc dưới đây khoan dung thêm vài tên khóa thay thế (ngayDuong,
- * amLich, hoangHac, suKien dạng mảng...) để hai làn không kẹt nhau khi
- * schema đổi, nhưng khóa chuẩn là như trên.
+ * Dữ liệu: phía Dart ghi "ảnh chụp" JSON ±30 ngày qua method
+ * ghiAnhChupWidget (SharedPreferences 'tinhque_lich_widget' /
+ * 'anh_chup_json', schema trong anhChupWidget ở lich_bao_logic.dart).
+ * Ngày đang xem lưu bền cùng prefs (ngay_dang_xem + ngay_goc);
+ * LichWidgetLogic quyết định hiệu lực: qua nửa đêm (ngay_goc khác hôm
+ * nay) tự về hôm nay, ghi ảnh chụp mới (mở app đồng bộ) và cập nhật
+ * app cũng xóa trạng thái về hôm nay. Thiếu mục của ngày đang xem thì
+ * hiện số/thứ suy tại chỗ + "Mở Tinh Quẻ để cập nhật", nút ‹ › vẫn
+ * chuyển được.
  *
- * Bấm widget mở MainActivity kèm extra 'lich_ngay' = hôm nay.
- * updatePeriodMillis 30 phút trong res/xml chỉ là nhịp dự phòng — nguồn
- * cập nhật chính là ghiAnhChupWidget + boot receiver.
+ * Sáng/tối: màu qua res/values + res/values-night, launcher nạp
+ * RemoteViews theo uiMode hệ thống nên widget tự đổi theo chế độ tối
+ * của máy. Phông Noto đóng gói qua style values-v26 (API 26+), máy
+ * cũ/launcher không hỗ trợ rơi về serif/sans-serif hệ thống.
+ *
+ * updatePeriodMillis 30 phút trong res/xml là nhịp dự phòng; cập
+ * nhật chính qua ghiAnhChupWidget, boot/đổi ngày/đổi múi giờ
+ * (LichBaoBootReceiver) và nút bấm trên widget.
  */
 class LichWidgetProviderLon : AppWidgetProvider() {
     override fun onUpdate(
@@ -61,6 +61,10 @@ class LichWidgetProviderLon : AppWidgetProvider() {
         newOptions: Bundle,
     ) {
         LichWidget.capNhatMot(context, appWidgetManager, appWidgetId, lon = true)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (!LichWidget.xuLyNutBam(context, intent)) super.onReceive(context, intent)
     }
 }
 
@@ -81,15 +85,74 @@ class LichWidgetProviderNho : AppWidgetProvider() {
     ) {
         LichWidget.capNhatMot(context, appWidgetManager, appWidgetId, lon = false)
     }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (!LichWidget.xuLyNutBam(context, intent)) super.onReceive(context, intent)
+    }
 }
 
 object LichWidget {
 
-    // Màu giấy dó (đồng bộ theme app; layout XML ghi hex trực tiếp).
-    private const val MAU_CHU_PHU = 0xFF6B5636.toInt()
-    private const val MAU_XANH_TOT = 0xFF256B4C.toInt()
+    /** Bấm ‹ trên widget (broadcast explicit về provider). */
+    const val ACTION_NGAY_TRUOC = "com.tinhque.tinhque.widget.NGAY_TRUOC"
 
-    /** Cập nhật mọi widget lớn + nhỏ đang đặt (gọi sau ghi ảnh chụp/boot). */
+    /** Bấm › trên widget. */
+    const val ACTION_NGAY_SAU = "com.tinhque.tinhque.widget.NGAY_SAU"
+
+    /** Bấm "Hôm nay" trên widget. */
+    const val ACTION_VE_HOM_NAY = "com.tinhque.tinhque.widget.VE_HOM_NAY"
+
+    /**
+     * Xử lý nút bấm trên widget; trả true nếu intent là nút của
+     * widget (provider không chuyển tiếp cho AppWidgetProvider nữa).
+     * Trạng thái ngày đang xem dùng chung cho mọi widget 4×2 + 2×2
+     * nên bấm ở một widget thì vẽ lại tất cả.
+     */
+    fun xuLyNutBam(context: Context, intent: Intent): Boolean {
+        val delta = when (intent.action) {
+            ACTION_NGAY_TRUOC -> -1
+            ACTION_NGAY_SAU -> 1
+            ACTION_VE_HOM_NAY -> 0
+            else -> return false
+        }
+        try {
+            val homNay = LichWidgetLogic.ngayHomNay()
+            val prefs = context.getSharedPreferences(
+                LichBaoNative.PREFS_WIDGET,
+                Context.MODE_PRIVATE,
+            )
+            val dangXem = LichWidgetLogic.ngayDangXemHieuLuc(
+                prefs.getString(LichBaoNative.KEY_NGAY_DANG_XEM, null),
+                prefs.getString(LichBaoNative.KEY_NGAY_GOC, null),
+                homNay,
+            )
+            val moi = if (delta == 0) {
+                homNay
+            } else {
+                LichWidgetLogic.chuyenNgay(dangXem, delta, homNay)
+            }
+            prefs.edit()
+                .putString(LichBaoNative.KEY_NGAY_DANG_XEM, moi)
+                .putString(LichBaoNative.KEY_NGAY_GOC, homNay)
+                .apply()
+            capNhatMoiWidget(context)
+        } catch (e: Exception) {
+            // Bấm nút lỗi không được làm crash tiến trình; nhịp cập
+            // nhật 30 phút/mở app sẽ vẽ lại đúng.
+        }
+        return true
+    }
+
+    /** Xóa ngày đang xem về hôm nay (ảnh chụp mới/cập nhật app). */
+    fun veHomNay(context: Context) {
+        context.getSharedPreferences(LichBaoNative.PREFS_WIDGET, Context.MODE_PRIVATE)
+            .edit()
+            .remove(LichBaoNative.KEY_NGAY_DANG_XEM)
+            .remove(LichBaoNative.KEY_NGAY_GOC)
+            .apply()
+    }
+
+    /** Cập nhật mọi widget lớn + nhỏ đang đặt (ghi ảnh chụp/boot/nút). */
     fun capNhatMoiWidget(context: Context) {
         val manager = AppWidgetManager.getInstance(context) ?: return
         val lon = manager.getAppWidgetIds(
@@ -122,19 +185,51 @@ object LichWidget {
         appWidgetId: Int,
         lon: Boolean,
     ) {
-        val homNay = ngayHomNay()
-        val muc = docMucHomNay(context, homNay)
+        val homNay = LichWidgetLogic.ngayHomNay()
+        val prefs = context.getSharedPreferences(
+            LichBaoNative.PREFS_WIDGET,
+            Context.MODE_PRIVATE,
+        )
+        val ngayXem = LichWidgetLogic.ngayDangXemHieuLuc(
+            prefs.getString(LichBaoNative.KEY_NGAY_DANG_XEM, null),
+            prefs.getString(LichBaoNative.KEY_NGAY_GOC, null),
+            homNay,
+        )
+        // Qua nửa đêm trạng thái cũ hết hiệu lực: ghi lại mốc hôm nay
+        // để lần bấm ‹ › sau tính từ đúng ngày gốc.
+        if (prefs.getString(LichBaoNative.KEY_NGAY_GOC, null) != homNay ||
+            prefs.getString(LichBaoNative.KEY_NGAY_DANG_XEM, null) != ngayXem
+        ) {
+            prefs.edit()
+                .putString(LichBaoNative.KEY_NGAY_DANG_XEM, ngayXem)
+                .putString(LichBaoNative.KEY_NGAY_GOC, homNay)
+                .apply()
+        }
+        val muc = docMucTheoNgay(context, ngayXem)
+        val options = try {
+            manager.getAppWidgetOptions(appWidgetId)
+        } catch (e: Exception) {
+            null
+        }
+        val rongDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+        val caoDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) ?: 0
+
         val views = RemoteViews(
             context.packageName,
             if (lon) R.layout.widget_lich_lon else R.layout.widget_lich_nho,
         )
-        if (lon) dienBanLon(views, homNay, muc) else dienBanNho(views, homNay, muc)
+        if (lon) {
+            dienBanLon(context, views, ngayXem, homNay, muc, rongDp, caoDp)
+        } else {
+            dienBanNho(context, views, ngayXem, homNay, muc)
+        }
+        dienNutChuyenNgay(context, views, appWidgetId, lon, ngayXem, homNay)
 
         val moApp = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(LichBaoNative.EXTRA_NGAY, homNay)
+            putExtra(LichBaoNative.EXTRA_NGAY, ngayXem)
         }
         val pi = PendingIntent.getActivity(
             context,
@@ -143,98 +238,251 @@ object LichWidget {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         views.setOnClickPendingIntent(R.id.widget_goc, pi)
+        views.setContentDescription(
+            R.id.widget_goc,
+            moTaNgay(ngayXem, muc, ngayXem == homNay),
+        )
         manager.updateAppWidget(appWidgetId, views)
+    }
+
+    // ---- Nút ‹ › / Hôm nay ---------------------------------------------
+
+    private fun dienNutChuyenNgay(
+        context: Context,
+        views: RemoteViews,
+        appWidgetId: Int,
+        lon: Boolean,
+        ngayXem: String,
+        homNay: String,
+    ) {
+        val provider = if (lon) {
+            LichWidgetProviderLon::class.java
+        } else {
+            LichWidgetProviderNho::class.java
+        }
+        fun nut(action: String, ma: Int): PendingIntent {
+            val intent = Intent(context, provider).apply { this.action = action }
+            return PendingIntent.getBroadcast(
+                context,
+                appWidgetId * 10 + ma,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+        views.setOnClickPendingIntent(
+            R.id.btn_ngay_truoc,
+            nut(ACTION_NGAY_TRUOC, 1),
+        )
+        views.setOnClickPendingIntent(R.id.btn_ngay_sau, nut(ACTION_NGAY_SAU, 2))
+        views.setOnClickPendingIntent(
+            R.id.btn_hom_nay,
+            nut(ACTION_VE_HOM_NAY, 3),
+        )
+        // Chạm biên ±30 thì mờ + khóa nút phía đó.
+        datTrangThaiNut(
+            views,
+            R.id.btn_ngay_truoc,
+            LichWidgetLogic.conNgayTruoc(ngayXem, homNay),
+        )
+        datTrangThaiNut(
+            views,
+            R.id.btn_ngay_sau,
+            LichWidgetLogic.conNgaySau(ngayXem, homNay),
+        )
+        views.setViewVisibility(
+            R.id.btn_hom_nay,
+            if (ngayXem == homNay) View.GONE else View.VISIBLE,
+        )
+    }
+
+    private fun datTrangThaiNut(views: RemoteViews, id: Int, bat: Boolean) {
+        views.setBoolean(id, "setEnabled", bat)
+        views.setFloat(id, "setAlpha", if (bat) 1f else 0.35f)
     }
 
     // ---- Điền nội dung -------------------------------------------------
 
-    private fun dienBanLon(views: RemoteViews, homNay: String, muc: JSONObject?) {
-        val thu = muc?.optString("thu").orEmpty().ifEmpty { thuCuaNgay(homNay) }
-        val ngayDuong = chuoi(muc, "duong", "ngayDuong", "duongLich")
-            .ifEmpty { ngayDuongCua(homNay) }
-        views.setTextViewText(R.id.tv_thu, thu)
-        views.setTextViewText(R.id.tv_ngay_duong, ngayDuong)
+    private fun dienBanLon(
+        context: Context,
+        views: RemoteViews,
+        ngayXem: String,
+        homNay: String,
+        muc: JSONObject?,
+        rongDp: Int,
+        caoDp: Int,
+    ) {
+        val thu = chuoi(muc, "thu").ifEmpty { thuCuaNgay(ngayXem) }
+        val thangNam = chuoi(muc, "thangNam").ifEmpty { thangNamCua(ngayXem) }
+        views.setTextViewText(
+            R.id.tv_dau_to,
+            listOf(thu.uppercase(Locale.forLanguageTag("vi")), thangNam)
+                .filter { it.isNotEmpty() }
+                .joinToString(" • "),
+        )
+        views.setTextViewText(R.id.tv_so_ngay, soNgayCua(muc, ngayXem))
+        // Cỡ tối thiểu 250dp: ẩn triện để âm lịch không bị bóp;
+        // chiều cao dưới 125dp: ẩn dải giờ, giữ phần lõi tờ lịch.
+        views.setViewVisibility(
+            R.id.tv_trien,
+            if (rongDp in 1 until 300) View.GONE else View.VISIBLE,
+        )
 
         if (muc == null) {
-            an(views, R.id.tv_am_lich, R.id.tv_can_chi, R.id.tv_hoang_hac,
-                R.id.tv_gio_tot, R.id.tv_su_kien)
+            an(
+                views, R.id.tv_am_lich, R.id.tv_can_chi, R.id.tv_vien_thuoc,
+                R.id.tv_su_kien, R.id.tv_gio_tot,
+            )
             views.setViewVisibility(R.id.tv_cap_nhat, View.VISIBLE)
-            views.setTextViewText(R.id.tv_cap_nhat, "Mở Tinh Quẻ để cập nhật")
             return
         }
         views.setViewVisibility(R.id.tv_cap_nhat, View.GONE)
 
-        // Gộp âm lịch + can chi một dòng: widget 2 hàng cao hữu hạn,
-        // tách hai dòng làm dòng cuối (sự kiện/giờ tốt) bị cắt.
-        val amLich = chuoi(muc, "am", "amLich", "ngayAm")
+        val amDayDu = chuoi(muc, "amDayDu").ifEmpty {
+            chuoi(muc, "am", "amLich", "ngayAm")
+                .let { if (it.isEmpty()) "" else "Âm lịch $it" }
+        }
+        datDong(views, R.id.tv_am_lich, amDayDu)
         val canChi = chuoi(muc, "canChi")
-        val dongAm = listOf(
-            if (amLich.isNotEmpty()) "Âm lịch: $amLich" else "",
-            canChi,
-        ).filter { it.isNotEmpty() }.joinToString(" · ")
-        datDong(views, R.id.tv_am_lich, dongAm)
-        views.setViewVisibility(R.id.tv_can_chi, View.GONE)
-        dienHoangHac(views, muc)
-        val gioTot = chuoiHoacMang(muc, "gioTot", "gioHoangDao")
-        datDong(views, R.id.tv_gio_tot, gioTot, tienTo = "Giờ tốt: ")
+        datDong(
+            views,
+            R.id.tv_can_chi,
+            if (canChi.isEmpty()) "" else "Ngày $canChi",
+        )
+        dienVienThuoc(context, views, muc, kemThan = true)
         datDong(views, R.id.tv_su_kien, chuoiHoacMang(muc, "suKien", "suKienNgay"))
+
+        val gioNgan = chuoi(muc, "gioTotNgan")
+            .ifEmpty { chuoiHoacMang(muc, "gioTot", "gioHoangDao") }
+        if (gioNgan.isEmpty() || caoDp in 1 until 125) {
+            views.setViewVisibility(R.id.tv_gio_tot, View.GONE)
+        } else {
+            views.setViewVisibility(R.id.tv_gio_tot, View.VISIBLE)
+            views.setTextViewText(R.id.tv_gio_tot, "Giờ tốt: $gioNgan")
+            // Nút Hôm nay chồng góc phải dải giờ khi xem ngày khác:
+            // chừa chỗ cuối dòng và căn trái để chữ không chui dưới nút.
+            val xemNgayKhac = ngayXem != homNay
+            val matDo = context.resources.displayMetrics.density
+            views.setViewPadding(
+                R.id.tv_gio_tot,
+                (10 * matDo).toInt(),
+                (4 * matDo).toInt(),
+                ((if (xemNgayKhac) 84 else 10) * matDo).toInt(),
+                (4 * matDo).toInt(),
+            )
+            views.setInt(
+                R.id.tv_gio_tot,
+                "setGravity",
+                if (xemNgayKhac) {
+                    Gravity.START or Gravity.CENTER_VERTICAL
+                } else {
+                    Gravity.CENTER
+                },
+            )
+        }
     }
 
-    private fun dienBanNho(views: RemoteViews, homNay: String, muc: JSONObject?) {
-        // Chỉ ngày/tháng: "12/12/2026" ở 24sp tràn bề ngang 110dp.
-        // Ưu tiên duongNgan từ ảnh chụp; ảnh chụp cũ chưa có trường
-        // này thì rút gọn từ duong, không có nữa thì suy từ hôm nay.
-        val ngayDuong = chuoi(muc, "duongNgan")
-            .ifEmpty {
-                chuoi(muc, "duong", "ngayDuong", "duongLich")
-                    .substringBeforeLast('/', "")
-            }
-            .ifEmpty { ngayDuongNganCua(homNay) }
-        views.setTextViewText(R.id.tv_ngay_duong, ngayDuong)
+    private fun dienBanNho(
+        context: Context,
+        views: RemoteViews,
+        ngayXem: String,
+        homNay: String,
+        muc: JSONObject?,
+    ) {
+        val thu = chuoi(muc, "thu").ifEmpty { thuCuaNgay(ngayXem) }
+        views.setTextViewText(R.id.tv_dau_to, thu.uppercase(Locale.forLanguageTag("vi")))
+        // Nút Hôm nay chồng góc trên phải khi xem ngày khác: dòng thứ
+        // căn trái để không chui dưới nút.
+        val xemNgayKhac = ngayXem != homNay
+        views.setInt(
+            R.id.tv_dau_to,
+            "setGravity",
+            if (xemNgayKhac) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER,
+        )
+        val matDo = context.resources.displayMetrics.density
+        views.setViewPadding(
+            R.id.tv_dau_to,
+            0,
+            0,
+            if (xemNgayKhac) (64 * matDo).toInt() else 0,
+            0,
+        )
+        views.setTextViewText(R.id.tv_so_ngay, soNgayCua(muc, ngayXem))
         if (muc == null) {
-            an(views, R.id.tv_am_lich, R.id.tv_hoang_hac)
+            an(views, R.id.tv_am_lich, R.id.tv_vien_thuoc)
             views.setViewVisibility(R.id.tv_cap_nhat, View.VISIBLE)
-            views.setTextViewText(R.id.tv_cap_nhat, "Mở Tinh Quẻ để cập nhật")
             return
         }
         views.setViewVisibility(R.id.tv_cap_nhat, View.GONE)
-        datDong(views, R.id.tv_am_lich, chuoi(muc, "am", "amLich", "ngayAm"), tienTo = "Âm: ")
-        dienHoangHac(views, muc)
+        val am = chuoi(muc, "am", "amLich", "ngayAm")
+        val canChi = chuoi(muc, "canChi")
+        datDong(
+            views,
+            R.id.tv_am_lich,
+            listOf(
+                if (am.isEmpty()) "" else "Âm $am",
+                canChi,
+            ).filter { it.isNotEmpty() }.joinToString(" · "),
+        )
+        dienVienThuoc(context, views, muc, kemThan = false)
     }
 
-    /** Dòng hoàng/hắc đạo kèm chấm ●/○ như chip trong app. */
-    private fun dienHoangHac(views: RemoteViews, muc: JSONObject) {
+    /**
+     * Viên thuốc hoàng/hắc đạo: nền + chữ đổi theo loại ngày, chữ
+     * ghi rõ "hoàng đạo"/"hắc đạo" (không dựa màu đơn độc). Bản lớn
+     * kèm tên thần (vd "Thanh Long hoàng đạo") như mẫu.
+     */
+    private fun dienVienThuoc(
+        context: Context,
+        views: RemoteViews,
+        muc: JSONObject,
+        kemThan: Boolean,
+    ) {
         val hoang = hoangDaoCua(muc)
         if (hoang == null) {
-            views.setViewVisibility(R.id.tv_hoang_hac, View.GONE)
+            views.setViewVisibility(R.id.tv_vien_thuoc, View.GONE)
             return
         }
-        val than = chuoi(muc, "thanNgay", "than")
-        val cham = chuoi(muc, "cham")
-        val nhan = if (hoang) "● Hoàng đạo" else "○ Hắc đạo"
-        views.setViewVisibility(R.id.tv_hoang_hac, View.VISIBLE)
+        val than = if (kemThan) chuoi(muc, "thanNgay", "than") else ""
+        val nhan = if (hoang) "hoàng đạo" else "hắc đạo"
+        views.setViewVisibility(R.id.tv_vien_thuoc, View.VISIBLE)
         views.setTextViewText(
-            R.id.tv_hoang_hac,
-            listOf(nhan, than, cham).filter { it.isNotEmpty() }
-                .joinToString(" · "),
+            R.id.tv_vien_thuoc,
+            if (than.isEmpty()) {
+                nhan.replaceFirstChar { it.uppercase(Locale.forLanguageTag("vi")) }
+            } else {
+                "$than $nhan"
+            },
         )
+        views.setInt(
+            R.id.tv_vien_thuoc,
+            "setBackgroundResource",
+            if (hoang) {
+                R.drawable.widget_vien_thuoc_hoang
+            } else {
+                R.drawable.widget_vien_thuoc_hac
+            },
+        )
+        // Màu chữ viên thuốc tra @color theo values/values-night
+        // của máy (cùng chế độ tối hệ thống mà launcher dùng để vẽ
+        // nền viên thuốc).
         views.setTextColor(
-            R.id.tv_hoang_hac,
-            if (hoang) MAU_XANH_TOT else MAU_CHU_PHU,
+            R.id.tv_vien_thuoc,
+            context.getColor(
+                if (hoang) {
+                    R.color.widget_vien_thuoc_hoang_chu
+                } else {
+                    R.color.widget_vien_thuoc_hac_chu
+                },
+            ),
         )
     }
 
-    private fun datDong(
-        views: RemoteViews,
-        id: Int,
-        noiDung: String,
-        tienTo: String = "",
-    ) {
+    private fun datDong(views: RemoteViews, id: Int, noiDung: String) {
         if (noiDung.isEmpty()) {
             views.setViewVisibility(id, View.GONE)
         } else {
             views.setViewVisibility(id, View.VISIBLE)
-            views.setTextViewText(id, tienTo + noiDung)
+            views.setTextViewText(id, noiDung)
         }
     }
 
@@ -242,10 +490,26 @@ object LichWidget {
         for (id in ids) views.setViewVisibility(id, View.GONE)
     }
 
+    /** Mô tả trợ năng cho thân widget (đọc màn hình). */
+    private fun moTaNgay(ngayXem: String, muc: JSONObject?, laHomNay: Boolean): String {
+        val thu = chuoi(muc, "thu").ifEmpty { thuCuaNgay(ngayXem) }
+        val duong = chuoi(muc, "duong").ifEmpty { ngayDuongCua(ngayXem) }
+        val am = chuoi(muc, "amDayDu")
+        val canChi = chuoi(muc, "canChi")
+        val hoang = muc?.let { hoangDaoCua(it) }
+        val phan = mutableListOf<String>()
+        phan += if (laHomNay) "Hôm nay, $thu $duong" else "$thu $duong"
+        if (am.isNotEmpty()) phan += am
+        if (canChi.isNotEmpty()) phan += "ngày $canChi"
+        if (hoang != null) phan += if (hoang) "hoàng đạo" else "hắc đạo"
+        phan += "Bấm để mở chi tiết ngày"
+        return phan.joinToString(", ")
+    }
+
     // ---- Đọc ảnh chụp --------------------------------------------------
 
-    /** Mục của hôm nay trong ảnh chụp, hoặc null nếu không có/hết hạn. */
-    private fun docMucHomNay(context: Context, homNay: String): JSONObject? {
+    /** Mục của [ngay] trong ảnh chụp, hoặc null nếu không có/hỏng. */
+    private fun docMucTheoNgay(context: Context, ngay: String): JSONObject? {
         val raw = context
             .getSharedPreferences(LichBaoNative.PREFS_WIDGET, Context.MODE_PRIVATE)
             .getString(LichBaoNative.KEY_ANH_CHUP_JSON, null) ?: return null
@@ -253,7 +517,7 @@ object LichWidget {
             val danhSach = danhSachMuc(raw) ?: return null
             for (i in 0 until danhSach.length()) {
                 val muc = danhSach.optJSONObject(i) ?: continue
-                if (muc.optString("ngay") == homNay) return muc
+                if (muc.optString("ngay") == ngay) return muc
             }
             null
         } catch (e: Exception) {
@@ -323,21 +587,17 @@ object LichWidget {
         }
     }
 
-    // ---- Ngày tháng tại chỗ -------------------------------------------
+    // ---- Ngày tháng tại chỗ (khi ảnh chụp thiếu mục) -------------------
 
-    private fun ngayHomNay(): String =
-        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().time)
-
-    private fun lichCua(ngay: String): Calendar? = try {
-        val cal = Calendar.getInstance()
-        cal.time = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(ngay)!!
-        cal
-    } catch (e: Exception) {
-        null
+    private fun soNgayCua(muc: JSONObject?, ngay: String): String {
+        val tuAnhChup = muc?.optInt("soNgay", 0) ?: 0
+        if (tuAnhChup in 1..31) return tuAnhChup.toString()
+        val cal = LichWidgetLogic.lichUtc(ngay) ?: return ""
+        return cal.get(Calendar.DAY_OF_MONTH).toString()
     }
 
     private fun thuCuaNgay(ngay: String): String {
-        val cal = lichCua(ngay) ?: return ""
+        val cal = LichWidgetLogic.lichUtc(ngay) ?: return ""
         return when (cal.get(Calendar.DAY_OF_WEEK)) {
             Calendar.MONDAY -> "Thứ Hai"
             Calendar.TUESDAY -> "Thứ Ba"
@@ -349,20 +609,17 @@ object LichWidget {
         }
     }
 
+    private fun thangNamCua(ngay: String): String {
+        val cal = LichWidgetLogic.lichUtc(ngay) ?: return ""
+        return "THÁNG ${cal.get(Calendar.MONTH) + 1} • ${cal.get(Calendar.YEAR)}"
+    }
+
     private fun ngayDuongCua(ngay: String): String {
-        val cal = lichCua(ngay) ?: return ngay
+        val cal = LichWidgetLogic.lichUtc(ngay) ?: return ngay
         return "%d/%d/%d".format(
             cal.get(Calendar.DAY_OF_MONTH),
             cal.get(Calendar.MONTH) + 1,
             cal.get(Calendar.YEAR),
-        )
-    }
-
-    private fun ngayDuongNganCua(ngay: String): String {
-        val cal = lichCua(ngay) ?: return ngay
-        return "%d/%d".format(
-            cal.get(Calendar.DAY_OF_MONTH),
-            cal.get(Calendar.MONTH) + 1,
         )
     }
 }

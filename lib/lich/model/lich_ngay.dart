@@ -14,10 +14,10 @@
 /// - Phạm vi năm 1900–2100, UTC+7.
 library;
 
-/// Mức đánh giá ngày (chip 3 mức kèm lý do).
+/// Mức đánh giá ngày: Tốt / Bình thường / Xấu (kèm lý do).
 enum MucDanhGiaNgay {
   tot('Tốt'),
-  binh('Bình'),
+  binh('Bình thường'),
   xau('Xấu');
 
   const MucDanhGiaNgay(this.nhan);

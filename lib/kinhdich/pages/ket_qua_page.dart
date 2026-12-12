@@ -6,6 +6,9 @@ import 'package:tinhque/core/ai/ai_service.dart';
 import 'package:tinhque/core/ai/prompts.dart';
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/core/history/history_repository.dart';
+import 'package:tinhque/core/nav/root_appbar_actions.dart';
+import 'package:tinhque/core/theme/app_theme.dart';
+import 'package:tinhque/core/theme/giay_do_components.dart';
 import 'package:tinhque/core/settings/settings_repository.dart';
 import 'package:tinhque/kinhdich/data/ngtt_loader.dart';
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
@@ -78,7 +81,8 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
 
   /// Tooltip quy ước theo đúng cài đặt hiện tại (mục nhỏ 10) — mặc định
   /// trung tính cho tới khi nạp xong cài đặt.
-  String _quyUoc = 'Quy ước theo Cài đặt (mốc năm chi, Tý khuya); '
+  String _quyUoc =
+      'Quy ước theo Cài đặt (mốc năm chi, Tý khuya); '
       'tháng nhuận tính theo số tháng thường.';
 
   @override
@@ -100,7 +104,7 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
         _quyUoc =
             'Quy ước: năm chi theo '
             '${s.namChiMoc == 'lapXuan' ? 'Lập Xuân' : 'Tết âm lịch'}; '
-            'Tý khuya (23h–24h) '
+            'Tý khuya (23:00–00:00) '
             '${s.tyMoNgayMoi ? 'mở ngày mới' : 'dùng ngày âm của ngày hiện tại'}; '
             'tháng nhuận tính theo số tháng thường.';
       });
@@ -117,245 +121,407 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
 
   @override
   Widget build(BuildContext context) {
+    final g = context.giayDo;
     final theme = Theme.of(context);
     final goc = ketQua.queGoc;
     final bien = ketQua.queBien;
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
+    final theDung = _theDung(goc, ketQua.haoDong);
+    final thoiDiem =
+        '${ketQua.thoiDiem.day.toString().padLeft(2, '0')}/'
+        '${ketQua.thoiDiem.month.toString().padLeft(2, '0')}/'
+        '${ketQua.thoiDiem.year} '
+        '${ketQua.thoiDiem.hour.toString().padLeft(2, '0')}:'
+        '${_phut(ketQua.thoiDiem.minute)}';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kết quả gieo')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          // Thời điểm + chế độ + tooltip quy ước
-          Row(
-            children: [
-              Icon(
-                Icons.schedule,
-                size: 16,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  '${ketQua.thoiDiem.day}/${ketQua.thoiDiem.month}/${ketQua.thoiDiem.year} '
-                  '${ketQua.thoiDiem.hour}:${_phut(ketQua.thoiDiem.minute)} • '
-                  '${ketQua.cheDo == 'maiHoa' ? 'Mai Hoa theo giờ' : '2 số tùy hứng'}',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-              Tooltip(
-                message: _quyUoc,
-                triggerMode: TooltipTriggerMode.tap,
-                child: Icon(
-                  Icons.info_outline,
-                  size: 16,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+          RootHeader(
+            title: 'Kết quả gieo',
+            subtitle: 'Kinh Dịch · Mai Hoa',
+            onBack: () => Navigator.maybePop(context),
+            actions: rootAppBarActions(context),
           ),
-          const SizedBox(height: 16),
-
-          // Tên quẻ gốc — serif accent vàng
-          Text(
-            goc.ten,
-            style: theme.textTheme.headlineMedium?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-          Text(
-            goc.tenHan,
-            style: theme.textTheme.bodyLarge?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Sơ đồ hào: quẻ gốc (hào động highlight) | mũi tên | quẻ biến.
-          // Bấm vào từng cột để xem chi tiết đúng quẻ đó.
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _QueColumn(
-                que: goc,
-                haoDong: ketQua.haoDong,
-                label: 'Hào ${ketQua.haoDong} động',
-                onTap: () => _xemChiTiet(goc, 'Quẻ gốc', bien, 'Quẻ biến'),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Icon(
-                  Icons.arrow_forward,
-                  size: 28,
-                  color: theme.colorScheme.primary,
-                ),
-              ),
-              _QueColumn(
-                que: bien,
-                haoDong: ketQua.haoDong,
-                label: 'Quẻ biến',
-                onTap: () => _xemChiTiet(bien, 'Quẻ biến', goc, 'Quẻ gốc'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-
-          // Phần đọc chính lên đầu: thoán từ + lời hào động (Ngô Tất Tố).
-          FutureBuilder<NgttQue?>(
-            future: _ngttGoc,
-            builder: (context, snap) {
-              final ngtt = snap.data;
-              if (ngtt == null) return const SizedBox.shrink();
-              NgttHao? haoDong;
-              for (final h in ngtt.hao) {
-                if (h.n == ketQua.haoDong) haoDong = h;
-              }
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (ngtt.thoanTu.trim().isNotEmpty) ...[
-                    Text('Thoán từ', style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 4),
-                    Text(ngtt.thoanTu, style: theme.textTheme.bodyMedium),
-                    const SizedBox(height: 16),
-                  ],
-                  if (haoDong != null &&
-                      haoDong.dichNghia.trim().isNotEmpty) ...[
-                    Text(
-                      'Lời hào ${ketQua.haoDong} động',
-                      style: theme.textTheme.titleMedium,
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(le, 4, le, 22),
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: PrivacyNote(
+                        'Riêng tư · $thoiDiem · '
+                        '${ketQua.cheDo == 'maiHoa' ? 'Mai Hoa theo giờ' : 'Hai số tùy hứng'}',
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text(haoDong.dichNghia, style: theme.textTheme.bodyMedium),
-                    const SizedBox(height: 16),
+                    Tooltip(
+                      message: _quyUoc,
+                      triggerMode: TooltipTriggerMode.tap,
+                      child: Semantics(
+                        button: true,
+                        label: 'Quy ước tính quẻ. $_quyUoc',
+                        child: SizedBox.square(
+                          dimension: 48,
+                          child: Center(
+                            child: GiayDoIcon(
+                              GiayDoIconType.thongTin,
+                              size: 23,
+                              color: g.chuPhuDam,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
-                ],
-              );
-            },
-          ),
-
-          // Lời hào Ngô Tất Tố — quẻ gốc (hào động highlight) + quẻ biến.
-          // 2 ExpansionTile riêng, đóng mặc định để trang không quá dài.
-          FutureBuilder<NgttQue?>(
-            future: _ngttGoc,
-            builder: (context, snap) {
-              final ngtt = snap.data;
-              if (ngtt == null) return const SizedBox.shrink();
-              return ExpansionTile(
-                title: const Text('Lời hào quẻ gốc'),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                children: [
-                  NgttTabLoiHao(ngtt: ngtt, que: goc, haoDong: ketQua.haoDong),
-                ],
-              );
-            },
-          ),
-          FutureBuilder<NgttQue?>(
-            future: _ngttBien,
-            builder: (context, snap) {
-              final ngtt = snap.data;
-              if (ngtt == null) return const SizedBox.shrink();
-              return ExpansionTile(
-                title: const Text('Lời hào quẻ biến'),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                children: [NgttTabLoiHao(ngtt: ngtt, que: bien)],
-              );
-            },
-          ),
-          const SizedBox(height: 12),
-
-          // Tượng
-          Text('Tượng', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 4),
-          Text(goc.giaiImage, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 16),
-
-          // Kết quả AI (nếu đã có)
-          if (_luanGiaiAI != null && _luanGiaiAI!.isNotEmpty) ...[
-            Text('Luận giải sâu (AI)', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: HienThiLuanGiaiAI(raw: _luanGiaiAI!),
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
-
-          // Ô nhập câu hỏi cho AI (tuỳ chọn)
-          Text(
-            'Câu hỏi của bạn (không bắt buộc)',
-            style: theme.textTheme.titleSmall,
-          ),
-          const SizedBox(height: 6),
-          TextField(
-            controller: _cauHoiCtrl,
-            maxLines: 3,
-            minLines: 1,
-            textInputAction: TextInputAction.newline,
-            decoration: InputDecoration(
-              hintText: 'Ví dụ: Tôi có nên chuyển công việc lúc này không?',
-              border: const OutlineInputBorder(),
-              isDense: true,
-            ),
-          ),
-          const SizedBox(height: 12),
-
-          // Hành động: chi tiết quẻ gốc + quẻ biến, rồi luận giải AI.
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () =>
-                      _xemChiTiet(goc, 'Quẻ gốc', bien, 'Quẻ biến'),
-                  icon: const Icon(Icons.book),
-                  label: const Text('Xem chi tiết'),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () =>
-                      _xemChiTiet(bien, 'Quẻ biến', goc, 'Quẻ gốc'),
-                  icon: const Icon(Icons.menu_book),
-                  label: const Text('Chi tiết quẻ biến'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: _aiDangChay ? null : _goiAI,
-                  icon: _aiDangChay
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.auto_awesome),
-                  label: Text(
-                    _aiDangChay ? 'Đang luận giải...' : 'Luận giải sâu',
+                const SizedBox(height: 8),
+                HeroPaperCard(
+                  padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
+                  child: Column(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _QueColumn(
+                              que: goc,
+                              haoDong: ketQua.haoDong,
+                              label: 'Quẻ gốc',
+                              ghiChu: 'Hào ${ketQua.haoDong} động',
+                              onTap: () =>
+                                  _xemChiTiet(goc, 'Quẻ gốc', bien, 'Quẻ biến'),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 86),
+                            child: GiayDoIcon(
+                              GiayDoIconType.muiTenPhai,
+                              size: 27,
+                              color: g.doSon,
+                            ),
+                          ),
+                          Expanded(
+                            child: _QueColumn(
+                              que: bien,
+                              haoDong: ketQua.haoDong,
+                              label: 'Quẻ biến',
+                              ghiChu: 'Sau khi hào động đổi',
+                              onTap: () =>
+                                  _xemChiTiet(bien, 'Quẻ biến', goc, 'Quẻ gốc'),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      const Divider(),
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: _TheDungBox(
+                              nhan: 'Thể',
+                              giaTri: theDung.$1,
+                              ghiChu: '${theDung.$3} · phía mình',
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _TheDungBox(
+                              nhan: 'Dụng',
+                              giaTri: theDung.$2,
+                              ghiChu: '${theDung.$4} · việc đang hỏi',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          GiayDoIcon(
+                            GiayDoIconType.dauLuu,
+                            size: 19,
+                            color: widget.historyId == null
+                                ? g.doSon
+                                : g.xanhTot,
+                          ),
+                          const SizedBox(width: 7),
+                          Flexible(
+                            child: Text(
+                              widget.historyId == null
+                                  ? 'Chưa lưu được vào lịch sử'
+                                  : 'Đã lưu vào lịch sử',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontSize: 13.5,
+                                height: 20 / 13.5,
+                                fontWeight: FontWeight.w600,
+                                color: widget.historyId == null
+                                    ? g.doSon
+                                    : g.xanhTot,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            kNhacRiengTuAI,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                const SizedBox(height: 16),
+                PaperCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SectionTitle('Hiểu nhanh'),
+                      const SizedBox(height: 12),
+                      Text(goc.giaiThuong, style: theme.textTheme.bodyMedium),
+                      FutureBuilder<NgttQue?>(
+                        future: _ngttGoc,
+                        builder: (context, snap) {
+                          if (snap.connectionState == ConnectionState.waiting) {
+                            return Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text(
+                                'Đang nạp lời hào…',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            );
+                          }
+                          final ngtt = snap.data;
+                          NgttHao? haoDong;
+                          if (ngtt != null) {
+                            for (final h in ngtt.hao) {
+                              if (h.n == ketQua.haoDong) haoDong = h;
+                            }
+                          }
+                          if (haoDong == null ||
+                              haoDong.dichNghia.trim().isEmpty) {
+                            return const SizedBox.shrink();
+                          }
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Điểm đang chuyển: hào ${ketQua.haoDong} động',
+                                  style: theme.textTheme.titleSmall?.copyWith(
+                                    color: g.doSon,
+                                  ),
+                                ),
+                                const SizedBox(height: 5),
+                                Text(
+                                  haoDong.dichNghia,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Thể là phía mình, Dụng là việc đang hỏi. '
+                        'Hào động thuộc phía Dụng, cho thấy điểm đang chuyển.',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: g.chuPhuDam,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                PaperCard(
+                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SectionTitle('Căn cứ'),
+                      const SizedBox(height: 6),
+                      FutureBuilder<NgttQue?>(
+                        future: _ngttGoc,
+                        builder: (context, snap) {
+                          final ngtt = snap.data;
+                          return ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            childrenPadding: const EdgeInsets.only(bottom: 14),
+                            title: const Text('Thoán từ và tượng quẻ gốc'),
+                            children: [
+                              if (ngtt != null &&
+                                  ngtt.thoanTu.trim().isNotEmpty) ...[
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    ngtt.thoanTu,
+                                    style: theme.textTheme.bodyMedium,
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  goc.giaiImage,
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      FutureBuilder<NgttQue?>(
+                        future: _ngttGoc,
+                        builder: (context, snap) {
+                          final ngtt = snap.data;
+                          if (ngtt == null) return const SizedBox.shrink();
+                          return ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            childrenPadding: const EdgeInsets.only(bottom: 12),
+                            title: const Text('Lời hào quẻ gốc'),
+                            children: [
+                              NgttTabLoiHao(
+                                ngtt: ngtt,
+                                que: goc,
+                                haoDong: ketQua.haoDong,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      FutureBuilder<NgttQue?>(
+                        future: _ngttBien,
+                        builder: (context, snap) {
+                          final ngtt = snap.data;
+                          if (ngtt == null) return const SizedBox.shrink();
+                          return ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            childrenPadding: const EdgeInsets.only(bottom: 12),
+                            title: const Text('Lời hào quẻ biến'),
+                            children: [NgttTabLoiHao(ngtt: ngtt, que: bien)],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 14),
+                if (MediaQuery.textScalerOf(context).scale(1) > 1.3)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      GiayDoSecondaryButton(
+                        label: 'Chi tiết quẻ gốc',
+                        icon: GiayDoIconType.sach,
+                        onPressed: () =>
+                            _xemChiTiet(goc, 'Quẻ gốc', bien, 'Quẻ biến'),
+                      ),
+                      const SizedBox(height: 10),
+                      GiayDoSecondaryButton(
+                        label: 'Chi tiết quẻ biến',
+                        icon: GiayDoIconType.sach,
+                        onPressed: () =>
+                            _xemChiTiet(bien, 'Quẻ biến', goc, 'Quẻ gốc'),
+                      ),
+                    ],
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GiayDoSecondaryButton(
+                          label: 'Chi tiết quẻ gốc',
+                          icon: GiayDoIconType.sach,
+                          onPressed: () =>
+                              _xemChiTiet(goc, 'Quẻ gốc', bien, 'Quẻ biến'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: GiayDoSecondaryButton(
+                          label: 'Chi tiết quẻ biến',
+                          icon: GiayDoIconType.sach,
+                          onPressed: () =>
+                              _xemChiTiet(bien, 'Quẻ biến', goc, 'Quẻ gốc'),
+                        ),
+                      ),
+                    ],
+                  ),
+                if (_luanGiaiAI != null && _luanGiaiAI!.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  PaperCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SectionTitle('Luận giải AI'),
+                        const SizedBox(height: 12),
+                        HienThiLuanGiaiAI(raw: _luanGiaiAI!),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 16),
+                PaperCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionTitle('Hỏi AI luận giải'),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Câu hỏi của bạn (không bắt buộc)',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      TextField(
+                        controller: _cauHoiCtrl,
+                        maxLines: 3,
+                        minLines: 1,
+                        textInputAction: TextInputAction.newline,
+                        decoration: const InputDecoration(
+                          hintText: 'Ví dụ: Tôi có nên chuyển công việc lúc này không?',
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const PrivacyNote(kNhacRiengTuAI),
+                      const SizedBox(height: 14),
+                      GiayDoPrimaryButton(
+                        label: _aiDangChay
+                            ? 'Đang luận giải…'
+                            : 'Hỏi AI luận giải',
+                        icon: GiayDoIconType.tiaAi,
+                        loading: _aiDangChay,
+                        onPressed: _aiDangChay ? null : _goiAI,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
+  }
+
+  (String, String, String, String) _theDung(Que que, int haoDong) {
+    const quai = {
+      1: 'Càn · Kim',
+      2: 'Đoài · Kim',
+      3: 'Ly · Hỏa',
+      4: 'Chấn · Mộc',
+      5: 'Tốn · Mộc',
+      6: 'Khảm · Thủy',
+      7: 'Cấn · Thổ',
+      8: 'Khôn · Thổ',
+    };
+    final tren = quai[que.quaiThuong] ?? 'Quái trên';
+    final duoi = quai[que.quaiHa] ?? 'Quái dưới';
+    // Hào 1–3 thuộc quái dưới, hào 4–6 thuộc quái trên; quái chứa
+    // hào động là Dụng, quái còn lại là Thể.
+    return haoDong <= 3
+        ? (tren, duoi, 'Quái trên', 'Quái dưới')
+        : (duoi, tren, 'Quái dưới', 'Quái trên');
   }
 
   /// Gọi AI — mẫu chống race dùng chung [AiRaceGuard] (S12/S13):
@@ -379,8 +545,8 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           await _dialog(
             tieuDe: 'Chưa cấu hình AI',
             noiDung:
-                'Vào Cài đặt để điền API key, Base URL và model '
-                'thì mới gọi được luận giải sâu.',
+                'Vào Cài đặt để điền Khóa API, Địa chỉ API và Tên mô hình '
+                'thì mới gọi được luận giải AI.',
             nutChinh: null,
           );
         }
@@ -436,9 +602,12 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
         await _dialog(
-          tieuDe: 'Lỗi không mong đợi',
-          noiDung: '$e',
-          nutChinh: null,
+          tieuDe: 'Chưa gọi được AI',
+          noiDung:
+              'Đã có lỗi khi gọi AI. Kiểm tra kết nối và phần Cài đặt, '
+              'rồi thử lại.',
+          nutChinh: 'Thử lại',
+          onChinh: _goiAI,
         );
       }
     } finally {
@@ -496,51 +665,137 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
   String _phut(int m) => m.toString().padLeft(2, '0');
 }
 
-/// Cột hào của 1 quẻ — vẽ từ hào 6 xuống hào 1 (trên xuống dưới).
+class _TheDungBox extends StatelessWidget {
+  const _TheDungBox({
+    required this.nhan,
+    required this.giaTri,
+    required this.ghiChu,
+  });
+
+  final String nhan;
+  final String giaTri;
+  final String ghiChu;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = context.giayDo;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+      decoration: BoxDecoration(
+        color: g.theNoi.withValues(alpha: 0.72),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: g.vienThe),
+      ),
+      child: Column(
+        children: [
+          Text(
+            nhan,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(fontWeight: FontWeight.w600, color: g.vangDam),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            giaTri,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          Text(
+            ghiChu,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cột hào của một quẻ, vẽ từ hào 6 xuống hào 1.
 class _QueColumn extends StatelessWidget {
   const _QueColumn({
     required this.que,
     required this.haoDong,
     required this.label,
+    required this.ghiChu,
     this.onTap,
   });
 
   final Que que;
   final int? haoDong;
   final String label;
+  final String ghiChu;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final g = context.giayDo;
     final theme = Theme.of(context);
-    final column = Column(
-      children: [
-        // `binary` lưu bottom→top: index 0 = hào 1 (dưới), index 5 = hào 6 (trên).
-        // Vẽ từ hào 6 xuống hào 1 → hào n ứng với index (n - 1).
-        for (var n = 6; n >= 1; n--)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: HaoGlyph(yang: que.binary[n - 1] == '1', dong: haoDong == n),
-          ),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        Text(que.ten, style: theme.textTheme.bodyMedium),
-      ],
+    final column = LayoutBuilder(
+      builder: (context, constraints) {
+        final rongHao = constraints.maxWidth.isFinite
+            ? constraints.maxWidth.clamp(72.0, 116.0)
+            : 112.0;
+        return Column(
+          children: [
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: g.vangDam,
+              ),
+            ),
+            const SizedBox(height: 5),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                que.ten,
+                maxLines: 1,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineMedium?.copyWith(fontSize: 25),
+              ),
+            ),
+            if (que.tenHan.trim().isNotEmpty)
+              Text(
+                que.tenHan,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: g.chuPhuDam),
+              ),
+            const SizedBox(height: 12),
+            for (var n = 6; n >= 1; n--)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: HaoGlyph(
+                  yang: que.binary[n - 1] == '1',
+                  dong: haoDong == n,
+                  width: rongHao,
+                  height: 13,
+                ),
+              ),
+            const SizedBox(height: 8),
+            Text(
+              ghiChu,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w600,
+                color: label == 'Quẻ gốc' ? g.doSon : g.chuPhuDam,
+              ),
+            ),
+          ],
+        );
+      },
     );
     if (onTap == null) return column;
     return Semantics(
       button: true,
-      label: 'Xem chi tiết $label: ${que.ten}',
+      label: 'Xem chi tiết ${label.toLowerCase()}: ${que.ten}',
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(18),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
           child: column,
         ),
       ),

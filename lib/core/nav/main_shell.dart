@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/giay_do_components.dart';
 
 /// Khung điều hướng 5 tab (Lịch / Kinh Dịch / Tarot / Tử Vi / Kỳ Môn) —
 /// GoRouter `StatefulShellRoute.indexedStack`, mở app vào Lịch.
@@ -17,10 +18,7 @@ class MainShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppTheme.scaffoldGradient),
-        child: SafeArea(child: shell),
-      ),
+      body: SafeArea(bottom: false, child: shell),
       bottomNavigationBar: MainNavBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) =>
@@ -54,11 +52,11 @@ class MainNavBar extends StatelessWidget {
 
   static const _tabs = [
     // Icon tờ lịch tháng, phân biệt với đồng hồ Lịch sử góc phải.
-    ('Lịch', Icons.calendar_month),
-    ('Kinh Dịch', Icons.filter_6),
-    ('Tarot', Icons.style),
-    ('Tử Vi', Icons.auto_awesome),
-    ('Kỳ Môn', Icons.explore),
+    ('Lịch', GiayDoIconType.lich),
+    ('Kinh Dịch', GiayDoIconType.que),
+    ('Tarot', GiayDoIconType.laBai),
+    ('Tử Vi', GiayDoIconType.sao),
+    ('Kỳ Môn', GiayDoIconType.laBan),
   ];
 
   /// NavigationBar tự kẹp tỉ lệ chữ nhãn tối đa 1,3 (hằng số nội bộ
@@ -123,11 +121,21 @@ class MainNavBar extends StatelessWidget {
             ),
             labelPadding: const EdgeInsets.only(top: 4),
             destinations: [
-              for (final (tieuDe, icon) in _tabs)
+              for (var i = 0; i < _tabs.length; i++)
                 NavigationDestination(
-                  icon: Icon(icon),
-                  selectedIcon: Icon(icon, fill: 1),
-                  label: tieuDe,
+                  icon: GiayDoIcon(
+                    _tabs[i].$2,
+                    size: 24,
+                    color: i == selectedIndex
+                        ? AppTheme.doSon
+                        : AppTheme.chuPhuDam,
+                  ),
+                  selectedIcon: GiayDoIcon(
+                    _tabs[i].$2,
+                    size: 25,
+                    color: AppTheme.doSon,
+                  ),
+                  label: _tabs[i].$1,
                 ),
             ],
           ),

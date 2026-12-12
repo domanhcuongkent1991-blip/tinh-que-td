@@ -2,16 +2,16 @@
 library;
 
 const _thuDayDu = [
-  'Thứ Hai',
-  'Thứ Ba',
-  'Thứ Tư',
-  'Thứ Năm',
-  'Thứ Sáu',
-  'Thứ Bảy',
-  'Chủ Nhật',
+  'thứ Hai',
+  'thứ Ba',
+  'thứ Tư',
+  'thứ Năm',
+  'thứ Sáu',
+  'thứ Bảy',
+  'Chủ nhật',
 ];
 
-/// "Thứ Bảy" / "Chủ Nhật" từ [DateTime.weekday] (T2=1..CN=7).
+/// "thứ Bảy" / "Chủ nhật" (sentence case đã duyệt) từ [DateTime.weekday] (T2=1..CN=7).
 String tenThu(DateTime d) => _thuDayDu[d.weekday - 1];
 
 /// Nhãn cột tuần bắt đầu thứ Hai.

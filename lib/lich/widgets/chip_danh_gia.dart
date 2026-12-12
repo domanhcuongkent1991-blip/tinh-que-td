@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../model/lich_ngay.dart';
 
-/// Chip mức đánh giá ngày Tốt/Bình/Xấu — kèm ký hiệu hình để không dựa
+/// Chip mức đánh giá ngày Tốt/Bình thường/Xấu — kèm ký hiệu hình để không dựa
 /// màu đơn độc (● tốt, ■ bình, ▲ xấu). Màu chữ đạt AA trên thẻ:
 /// xanh tốt 5,92:1, chữ phụ 6,47:1, đỏ son 5,47:1.
 class ChipDanhGiaNgay extends StatelessWidget {
@@ -22,7 +22,7 @@ class ChipDanhGiaNgay extends StatelessWidget {
     return Semantics(
       label: 'Đánh giá ngày: ${muc.nhan}',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
         decoration: BoxDecoration(
           color: g.the,
           border: Border.all(color: mau, width: 1.2),
@@ -32,7 +32,7 @@ class ChipDanhGiaNgay extends StatelessWidget {
           '$kyHieu ${muc.nhan}',
           style: TextStyle(
             fontFamily: AppTheme.bodyFont,
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             color: mau,
           ),
@@ -58,7 +58,7 @@ class ChipHoangHacDao extends StatelessWidget {
     return Semantics(
       label: hoangDao ? 'Ngày hoàng đạo' : 'Ngày hắc đạo',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
         decoration: BoxDecoration(
           color: g.the,
           border: Border.all(color: mau, width: 1.2),
@@ -68,7 +68,7 @@ class ChipHoangHacDao extends StatelessWidget {
           thanNgay == null ? nhan : '$nhan · $thanNgay',
           style: TextStyle(
             fontFamily: AppTheme.bodyFont,
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: FontWeight.w600,
             color: mau,
           ),

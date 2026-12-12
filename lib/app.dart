@@ -6,6 +6,7 @@ import 'core/history/history_page.dart';
 import 'core/nav/main_shell.dart';
 import 'core/settings/settings_page.dart';
 import 'core/theme/app_theme.dart';
+import 'core/theme/giay_do_components.dart';
 import 'kinhdich/pages/home_page.dart';
 import 'lich/logic/lich_bao_channel.dart';
 import 'lich/model/lich_bao_model.dart';
@@ -100,8 +101,8 @@ GoRouter _taoRouter() {
   );
 }
 
-/// Root app — Material 3, giao diện giấy dó ấm, ÉP SÁNG đợt này
-/// (chế độ tối phong cách B làm đợt sau; darkTheme tạm cùng giấy dó).
+/// Root app — Hướng 1 giấy dó tinh xảo, ép sáng; Hướng 3 đêm chàm
+/// chưa được duyệt nên chưa mở chế độ tối toàn app.
 class App extends StatefulWidget {
   const App({super.key});
 
@@ -171,8 +172,9 @@ class _AppState extends State<App> with WidgetsBindingObserver {
       routerConfig: _router,
       // Gate lần đầu nằm TRÊN router → khi chưa đồng ý thì không điều hướng
       // được, không back được, không lọt vào app.
-      builder: (context, child) =>
-          FirstLaunchGate(child: child ?? const SizedBox.shrink()),
+      builder: (context, child) => PaperBackground(
+        child: FirstLaunchGate(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

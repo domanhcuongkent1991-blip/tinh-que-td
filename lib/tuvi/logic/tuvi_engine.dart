@@ -242,12 +242,11 @@ abstract final class TuViEngine {
           loai: _loaiSao(entry.key),
           doSong: doSong,
           tuHoa: tuHoaSao,
-          // Độ sáng tứ hóa: ô đã quan sát trên web thì theo web, còn lại
-          // tạm theo độ sáng sao gốc (xem QuyTacViet.doSongTuHoaDaBiet và
+          // Độ sáng tứ hóa: bảng đầy đủ 48 ô quan sát trên web
+          // tuvivietnam.vn (xem QuyTacViet.doSongTuHoa và
           // docs/nghien-cuu/bang-do-sang-tu-hoa.md).
           doSongTuHoa: {
-            for (final h in tuHoaSao)
-              h: ?(QuyTacViet.doSongTuHoaDaBiet(h, chi) ?? doSong),
+            for (final h in tuHoaSao) h: QuyTacViet.doSongTuHoa(h, chi),
           },
         ));
       }

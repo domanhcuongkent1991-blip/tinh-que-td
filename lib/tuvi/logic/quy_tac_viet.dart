@@ -229,30 +229,36 @@ abstract final class QuyTacViet {
     return doSongChinhTinh[i][chi];
   }
 
-  /// Độ sáng tứ hóa ĐÃ QUAN SÁT trên lá tuvivietnam.vn — bảng MỘT PHẦN,
-  /// chỉ 8/48 ô (hóa × chi), KHÔNG phải bảng đầy đủ.
+  /// Độ sáng tứ hóa theo chi đóng — bảng ĐẦY ĐỦ 48 ô (4 hóa × 12 chi),
+  /// quan sát trực tiếp trên lá tuvivietnam.vn.
   ///
-  /// Căn cứ (chi tiết + giới hạn: `docs/nghien-cuu/bang-do-sang-tu-hoa.md`):
-  /// - Lá 12/12/2026 07:15 (can Bính): Hóa Lộc (H) Hợi, Hóa Quyền (V) Mão,
-  ///   Hóa Khoa (Đ) Ngọ, Hóa Kỵ (H) Thân — đối chiếu 12/12/2026 mục 2.3.
-  /// - Lá mẫu 10/9/1991 (can Tân): Hóa Lộc (Đ) Thân, Hóa Quyền (Đ) Thân,
-  ///   Hóa Khoa (Đ) Tỵ, Hóa Kỵ (H) Dậu — `docs/nghien-cuu/mau-la-so/`.
+  /// Căn cứ: 8 ô từ lá 12/12/2026 + lá mẫu 10/9/1991, cộng 12 lá đối
+  /// chiếu lập 12/12/2026 phủ 40 ô còn lại (lá 7–12 lập lại chụp ảnh đối
+  /// chiếu chi góc ô, khớp 24/24). Tổng 56 quan sát, 48/48 ô, không mâu
+  /// thuẫn; 7 ô quan sát ≥2 lần khác sao gốc vẫn cùng chữ (vd Kỵ Dậu (H)
+  /// Văn Xương/Liêm Trinh, Khoa Tỵ (Đ) Văn Khúc/Vũ Khúc) — cơ
+  /// chế hóa × chi đứng vững. Chi tiết:
+  /// `docs/nghien-cuu/bang-do-sang-tu-hoa.md`,
+  /// `docs/nghien-cuu/doi-chieu-do-sang-tu-hoa-ket-qua-web.md`,
+  /// `docs/nghien-cuu/doi-chieu-do-sang-tu-hoa-phan-tich.md`.
   ///
   /// Web KHÔNG lấy độ sáng sao gốc (vd Liêm Trinh (V) nhưng Hóa Kỵ (H)
   /// cùng ô Thân) và bảng đắc/hãm tứ hóa trong sách phổ biến không khớp
-  /// các ô trên, nên chưa suy được 40 ô còn lại — không bịa. Ô chưa biết
-  /// trả null, engine tạm dùng độ sáng sao gốc như trước.
-  static DoSong? doSongTuHoaDaBiet(TuHoa hoa, int chi) =>
-      _doSongTuHoaDaBiet[(hoa, chi)];
+  /// — đây là quy ước riêng của tuvivietnam.vn, app theo web làm chuẩn.
+  /// Ký hiệu (B) = Bình hiển thị đúng như web.
+  static DoSong doSongTuHoa(TuHoa hoa, int chi) =>
+      _doSongTuHoa[hoa.index][chi];
 
-  static const Map<(TuHoa, int), DoSong> _doSongTuHoaDaBiet = {
-    (TuHoa.loc, 8): DoSong.dac, // Lộc Thân (Đ) — lá 1991
-    (TuHoa.loc, 11): DoSong.ham, // Lộc Hợi (H) — lá 2026
-    (TuHoa.quyen, 3): DoSong.vuong, // Quyền Mão (V) — lá 2026
-    (TuHoa.quyen, 8): DoSong.dac, // Quyền Thân (Đ) — lá 1991
-    (TuHoa.khoa, 5): DoSong.dac, // Khoa Tỵ (Đ) — lá 1991
-    (TuHoa.khoa, 6): DoSong.dac, // Khoa Ngọ (Đ) — lá 2026
-    (TuHoa.ky, 8): DoSong.ham, // Kỵ Thân (H) — lá 2026
-    (TuHoa.ky, 9): DoSong.ham, // Kỵ Dậu (H) — lá 1991
-  };
+  /// Bảng độ sáng tứ hóa theo Tý…Hợi, dòng theo thứ tự [TuHoa.values]
+  /// (Lộc, Quyền, Khoa, Kỵ).
+  static const List<List<DoSong>> _doSongTuHoa = [
+    // Lộc:   Tý      Sửu     Dần     Mão     Thìn    Tỵ      Ngọ     Mùi     Thân    Dậu     Tuất    Hợi
+    [DoSong.ham, DoSong.dac, DoSong.vuong, DoSong.binh, DoSong.vuong, DoSong.dac, DoSong.ham, DoSong.binh, DoSong.dac, DoSong.ham, DoSong.vuong, DoSong.ham],
+    // Quyền
+    [DoSong.ham, DoSong.dac, DoSong.vuong, DoSong.vuong, DoSong.binh, DoSong.binh, DoSong.binh, DoSong.vuong, DoSong.dac, DoSong.ham, DoSong.vuong, DoSong.binh],
+    // Khoa
+    [DoSong.binh, DoSong.dac, DoSong.vuong, DoSong.vuong, DoSong.vuong, DoSong.dac, DoSong.dac, DoSong.vuong, DoSong.dac, DoSong.ham, DoSong.vuong, DoSong.binh],
+    // Kỵ
+    [DoSong.ham, DoSong.dac, DoSong.ham, DoSong.ham, DoSong.dac, DoSong.ham, DoSong.ham, DoSong.dac, DoSong.ham, DoSong.ham, DoSong.dac, DoSong.ham],
+  ];
 }

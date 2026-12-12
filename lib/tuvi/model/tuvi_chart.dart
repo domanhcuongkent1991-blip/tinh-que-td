@@ -34,9 +34,8 @@ class TuViSao {
 
   /// Độ sáng hiển thị kèm từng tứ hóa của sao (thường rỗng).
   ///
-  /// Khác [doSong] của sao gốc ở những ô đã quan sát trên web
-  /// tuvivietnam.vn; ô chưa biết tạm bằng [doSong] (sao phụ không có độ
-  /// sáng gốc thì không có mục). Xem `QuyTacViet.doSongTuHoaDaBiet`.
+  /// Theo bảng 48 ô quan sát trên web tuvivietnam.vn, khác [doSong] của
+  /// sao gốc ở nhiều ô. Xem `QuyTacViet.doSongTuHoa`.
   final Map<TuHoa, DoSong> doSongTuHoa;
 
   Map<String, dynamic> toJson() => {

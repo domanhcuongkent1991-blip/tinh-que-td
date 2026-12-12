@@ -8,8 +8,9 @@ import 'package:tinhque/tuvi/model/tuvi_input.dart';
 /// P0+P1 đối chiếu 12/12/2026 (docs/nghien-cuu/doi-chieu-2026-12-12.md
 /// mục 2.3/2.4, mục 5):
 /// - P0: an đủ 9 sao lưu kể cả năm xem = năm sinh.
-/// - P1: độ sáng tứ hóa theo web ở 8 ô đã quan sát (bảng một phần —
-///   docs/nghien-cuu/bang-do-sang-tu-hoa.md).
+/// - P1: độ sáng tứ hóa theo web (bảng đầy đủ 48 ô từ 12/12/2026 —
+///   docs/nghien-cuu/bang-do-sang-tu-hoa.md; ghim 48 ô ở
+///   do_sang_tu_hoa_48_test.dart).
 void main() {
   // Lá đối chiếu: nam sinh 12/12/2026 07:15, năm xem 2026 (= năm sinh).
   // Bát tự Bính Ngọ / Canh Tý / Canh Thân / Canh Thìn.
@@ -89,17 +90,10 @@ void main() {
       expect(doSongTuHoaCua(chart1991, TuHoa.ky), DoSong.ham);
     });
 
-    test('bảng một phần: đúng 8 ô đã biết, ô khác trả null (không bịa)', () {
-      var soO = 0;
-      for (final hoa in TuHoa.values) {
-        for (var chi = 0; chi < 12; chi++) {
-          if (QuyTacViet.doSongTuHoaDaBiet(hoa, chi) != null) soO++;
-        }
-      }
-      expect(soO, 8);
-      // Ví dụ ô chưa quan sát: Lộc Tý, Kỵ Ngọ.
-      expect(QuyTacViet.doSongTuHoaDaBiet(TuHoa.loc, 0), isNull);
-      expect(QuyTacViet.doSongTuHoaDaBiet(TuHoa.ky, 6), isNull);
+    test('bảng đầy đủ 48 ô: ô từng chưa biết nay có giá trị quan sát', () {
+      // Lộc Tý (H) lá 8, Kỵ Ngọ (H) lá 12 đối chiếu 12/12/2026.
+      expect(QuyTacViet.doSongTuHoa(TuHoa.loc, 0), DoSong.ham);
+      expect(QuyTacViet.doSongTuHoa(TuHoa.ky, 6), DoSong.ham);
     });
   });
 }

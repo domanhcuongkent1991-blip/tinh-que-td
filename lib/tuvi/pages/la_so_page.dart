@@ -572,9 +572,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     final coCung = 22 * t;
     final coChinh = 29 * t;
     final coPhu = 21 * t;
-    // Mục sao phụ: tứ hóa hiện như sao riêng in đậm (kèm độ sáng tứ hóa
-    // riêng ở ô đã biết theo web, vd "Hóa Lộc (Đ)"; ô chưa biết tạm theo
-    // độ sáng sao gốc — xem docs/nghien-cuu/bang-do-sang-tu-hoa.md),
+    // Mục sao phụ: tứ hóa hiện như sao riêng in đậm kèm độ sáng tứ hóa
+    // theo bảng 48 ô quan sát trên web, vd "Hóa Lộc (Đ)" (fallback độ
+    // sáng sao gốc chỉ còn cho JSON cũ thiếu trường — xem
+    // docs/nghien-cuu/bang-do-sang-tu-hoa.md),
     // lưu hóa "L.Hóa..." xám, sao lưu xám nhạt chữ thường không nghiêng.
     final mucSao = <(String, Color, bool)>[
       for (final s in c.sao)

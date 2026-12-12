@@ -104,3 +104,24 @@ quan sát (đọc trực tiếp từ lá web, 2 lá độc lập).
   được do ràng buộc an sao — khi đó ghi rõ ô không tới được).
 - Ưu tiên kiểm cặp cùng hóa + cùng chi khác sao gốc để khẳng định cơ
   chế hóa×chi trước khi tin bảng mở rộng.
+
+## 6. Cập nhật 12/12/2026 — bảng đủ 48/48 ô
+
+Đã đối chiếu thêm 12 lá trên tuvivietnam.vn (kế hoạch chọn ít lá phủ
+nhiều ô nhất: `doi-chieu-do-sang-tu-hoa-ke-hoach.md`; kết quả nguyên
+văn: `doi-chieu-do-sang-tu-hoa-ket-qua-web.md`; phân tích lệch đọc chi
+lá 7–12 và lập lại chụp ảnh đối chiếu: `doi-chieu-do-sang-tu-hoa-phan-tich.md`).
+Tổng 56 quan sát phủ đủ 48/48 ô, không mâu thuẫn; 7 ô quan sát ≥2 lần
+khác sao gốc vẫn cùng chữ → cơ chế hóa × chi khẳng định. Bảng cuối
+(Tý…Hợi):
+
+| Hóa | Tý | Sửu | Dần | Mão | Thìn | Tỵ | Ngọ | Mùi | Thân | Dậu | Tuất | Hợi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Lộc | H | Đ | V | B | V | Đ | H | B | Đ | H | V | H |
+| Quyền | H | Đ | V | V | B | B | B | V | Đ | H | V | B |
+| Khoa | B | Đ | V | V | V | Đ | Đ | V | Đ | H | V | B |
+| Kỵ | H | Đ | H | H | Đ | H | H | Đ | H | H | Đ | H |
+
+Đã lấp vào `QuyTacViet.doSongTuHoa` (bỏ cơ chế tạm theo độ sáng sao
+gốc), test ghim 48 ô + 12 lá đối chiếu ở
+`test/tuvi/do_sang_tu_hoa_48_test.dart`.

@@ -48,10 +48,24 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
     if (trai != null) {
       await ref.read(tarotDrawProvider.notifier).drawSpread(trai);
     } else {
-      final so = int.tryParse(_soLaController.text.trim()) ?? 3;
-      if (so > kSoLaToiDa) {
+      final so = phanTichSoLaNhap(_soLaController.text);
+      if (so == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Mỗi lần chỉ rút tối đa $kSoLaToiDa lá.')),
+          const SnackBar(
+            content: Text('Nhập số lá từ 1 đến $kSoLaToiDa rồi bấm Rút bài.'),
+          ),
+        );
+        return;
+      }
+      if (so > kSoLaToiDa) {
+        _soLaController.text = '$kSoLaToiDa';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Mỗi lần chỉ rút tối đa $kSoLaToiDa lá — '
+              'lượt này rút $kSoLaToiDa lá.',
+            ),
+          ),
         );
       }
       await ref.read(tarotDrawProvider.notifier).draw(so);
@@ -143,7 +157,11 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
       if (mounted && _aiGuard.conHieuLuc(token)) {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
-        await _dialogAI('Không gọi được AI', e.message);
+        await _dialogAI(
+          'Không gọi được AI',
+          e.message,
+          onThuLai: () => _goiAI(deck, las),
+        );
       }
     } catch (e) {
       if (mounted && _aiGuard.conHieuLuc(token)) {
@@ -158,7 +176,11 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
     }
   }
 
-  Future<void> _dialogAI(String tieuDe, String noiDung) {
+  Future<void> _dialogAI(
+    String tieuDe,
+    String noiDung, {
+    Future<void> Function()? onThuLai,
+  }) {
     return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -169,6 +191,14 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Đóng'),
           ),
+          if (onThuLai != null)
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                onThuLai();
+              },
+              child: const Text('Thử lại'),
+            ),
         ],
       ),
     );
@@ -815,6 +845,12 @@ class _DienGiaiAI extends StatelessWidget {
                 )
               : const Icon(Icons.auto_awesome),
           label: Text(dangChay ? 'Đang diễn giải...' : 'Diễn giải AI'),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          kNhacRiengTuAI,
+          style: theme.textTheme.bodySmall
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
         if (ketQua != null && ketQua!.isNotEmpty) ...[
           const SizedBox(height: 16),

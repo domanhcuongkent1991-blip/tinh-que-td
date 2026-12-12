@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -43,6 +44,13 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   final _bienAnh = GlobalKey();
   final _zoomCtrl = TransformationController();
   double _zoom = 1;
+
+  /// Đang chụp ảnh lá số — chặn bấm đúp (mục nhỏ 18).
+  bool _dangChup = false;
+
+  /// Chữ ký lượt lập đã lưu gần nhất — lập lại y hệt không tạo bản ghi
+  /// trùng (mục nhỏ 19); bấm "Nhập lá số khác" thì xóa chữ ký.
+  String? _chuKyDaLuu;
 
   @override
   void initState() {
@@ -143,24 +151,40 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   }
 
   /// Lưu lượt lập vào lịch sử (loại 'tuvi') — không chặn UI khi lưu chậm.
+  /// Lỗi ghi DB báo cho người dùng; lập lại y hệt lượt vừa lưu thì bỏ qua
+  /// (mục nhỏ 19). Container/messenger chụp trước await để rời màn ngay
+  /// không dùng ref/context sau dispose.
   void _luuLichSu(TuViInput input, TuViChart chart) {
+    final chuKy = jsonEncode(input.toJson());
+    if (chuKy == _chuKyDaLuu) return;
+    _chuKyDaLuu = chuKy;
+    final container = ProviderScope.containerOf(context, listen: false);
+    final messenger = ScaffoldMessenger.of(context);
     unawaited(() async {
-      final repo = await ref.read(historyRepositoryProvider.future);
-      await repo.add(
-        phanLoai: 'tuvi',
-        ngayGio: DateTime.now(),
-        inputJson: input.toJson(),
-        ketQuaJson: {
-          'hoTen': input.hoTen,
-          'namXem': input.namXem,
-          'tenCuc': chart.tenCuc,
-          'napAmBanMenh': chart.napAmBanMenh,
-          'chuMenh': chart.chuMenh,
-          'chuThan': chart.chuThan,
-        },
-      );
-      ref.invalidate(historyListFamily('tuvi'));
-      ref.invalidate(historyTrangFamily('tuvi'));
+      try {
+        final repo = await container.read(historyRepositoryProvider.future);
+        await repo.add(
+          phanLoai: 'tuvi',
+          ngayGio: DateTime.now(),
+          inputJson: input.toJson(),
+          ketQuaJson: {
+            'hoTen': input.hoTen,
+            'namXem': input.namXem,
+            'tenCuc': chart.tenCuc,
+            'napAmBanMenh': chart.napAmBanMenh,
+            'chuMenh': chart.chuMenh,
+            'chuThan': chart.chuThan,
+          },
+        );
+        container.invalidate(historyListFamily('tuvi'));
+        container.invalidate(historyTrangFamily('tuvi'));
+      } catch (e) {
+        // Cho phép thử lưu lại ở lần lập sau.
+        if (_chuKyDaLuu == chuKy) _chuKyDaLuu = null;
+        messenger.showSnackBar(
+          SnackBar(content: Text('Chưa lưu được lịch sử Tử Vi: $e')),
+        );
+      }
     }());
   }
 
@@ -364,7 +388,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
           IconButton(
             icon: const Icon(Icons.edit),
             tooltip: 'Nhập lá số khác',
-            onPressed: () => setState(() => _chart = null),
+            onPressed: () => setState(() {
+              _chart = null;
+              _chuKyDaLuu = null;
+            }),
           ),
         ],
       ),
@@ -377,6 +404,11 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
               minScale: 0.8,
               maxScale: 4,
               constrained: false,
+              // Đồng bộ mức zoom khi chụm tay để nút +/− không nhảy mức
+              // (mục nhỏ 17).
+              onInteractionUpdate: (_) {
+                _zoom = _zoomCtrl.value.getMaxScaleOnAxis().clamp(0.8, 4.0);
+              },
               child: RepaintBoundary(
                 key: _bienAnh,
                 child: Container(
@@ -394,8 +426,22 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   }
 
   void _datZoom(double z) {
+    final cu = _zoomCtrl.value.getMaxScaleOnAxis();
     _zoom = z.clamp(0.8, 4.0);
-    _zoomCtrl.value = Matrix4.identity()..scaleByDouble(_zoom, _zoom, 1, 1);
+    if (_zoom == 1) {
+      _zoomCtrl.value = Matrix4.identity();
+    } else if (cu > 0) {
+      // Giữ vị trí đang xem: co giãn quanh gốc, tịnh tiến nhân cùng tỉ lệ
+      // thay vì reset về góc trên-trái (mục nhỏ 17).
+      final k = _zoom / cu;
+      final t = _zoomCtrl.value.getTranslation();
+      _zoomCtrl.value = Matrix4.identity()
+        ..translateByDouble(t.x * k, t.y * k, 0, 1)
+        ..scaleByDouble(_zoom, _zoom, 1, 1);
+    } else {
+      _zoomCtrl.value = Matrix4.identity()
+        ..scaleByDouble(_zoom, _zoom, 1, 1);
+    }
     setState(() {});
   }
 
@@ -403,6 +449,22 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   /// xem trước phóng to/thu nhỏ được. Sao chép ảnh vào bộ nhớ tạm cần
   /// thư viện/native riêng — chưa cài, xem báo cáo bàn giao.
   Future<void> _chupAnhLaSo() async {
+    if (_dangChup) return;
+    _dangChup = true;
+    try {
+      await _chupAnhLaSoTrong();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Chưa chụp được ảnh lá số: $e')),
+        );
+      }
+    } finally {
+      _dangChup = false;
+    }
+  }
+
+  Future<void> _chupAnhLaSoTrong() async {
     final ctx = _bienAnh.currentContext;
     if (ctx == null) return;
     final boundary = ctx.findRenderObject() as RenderRepaintBoundary?;
@@ -1020,7 +1082,8 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                 .map(
                   (t) =>
                       '${tenTuHoa[t.index]}'
-                      '${s.doSongTuHoa[t] == null ? '' : ' (${chuDoSong(s.doSongTuHoa[t]!)})'}',
+                      // Dữ liệu cũ thiếu doSongTuHoa: fallback doSong như ô lá số (mục nhỏ 8).
+                      '${(s.doSongTuHoa[t] ?? s.doSong) == null ? '' : ' (${chuDoSong((s.doSongTuHoa[t] ?? s.doSong)!)})'}',
                 )
                 .join(', '),
     );

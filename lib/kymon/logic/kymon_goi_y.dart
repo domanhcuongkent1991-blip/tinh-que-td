@@ -157,6 +157,10 @@ abstract final class KyMonGoiY {
   /// dần; hòa điểm thì khung sớm trước. UI lấy 3 đầu làm "3 khung
   /// giờ tốt nhất".
   ///
+  /// Khung chứa giờ giao tiết khí thì bàn đổi ngay trong khung: gợi ý
+  /// chấm theo bàn giữa khung và ghi chú rõ điều đó trong `lyDo`
+  /// (mục nhỏ 21).
+  ///
   /// [lapBan] là hàm lập bàn của làn B (`KyMonEngine.lap`) — truyền
   /// vào từ nơi gọi, không tính bàn ở đây.
   static List<
@@ -186,6 +190,12 @@ abstract final class KyMonGoiY {
       final tu = batDau.add(Duration(hours: 2 * i));
       final den = tu.add(const Duration(hours: 2));
       final ban = lapBan(tu.add(const Duration(hours: 1)));
+      // Bàn đầu/cuối khung khác bàn giữa khung → khung chứa điểm đổi
+      // bàn (giao tiết khí); gợi ý chỉ đúng phần khung quanh giữa giờ.
+      final banDoiTrongKhung =
+          _chuKyBan(lapBan(tu)) != _chuKyBan(ban) ||
+          _chuKyBan(lapBan(den.subtract(const Duration(minutes: 1)))) !=
+              _chuKyBan(ban);
       var diemTotNhat = -5;
       var huongTotNhat = '';
       for (final c in ban.cung) {
@@ -205,6 +215,9 @@ abstract final class KyMonGoiY {
         lyDo: [
           'Giờ $gio (${_hhmm(tu)}–${_hhmm(den)}): '
               'hướng tốt nhất $huongTotNhat.',
+          if (banDoiTrongKhung)
+            'Lưu ý: bàn đổi ngay trong khung giờ này (giao tiết khí) — '
+                'gợi ý tính theo bàn giữa khung, giờ cụ thể có thể khác.',
         ],
       ));
     }
@@ -274,6 +287,14 @@ abstract final class KyMonGoiY {
     }
     return ketQua;
   }
+
+  /// Chữ ký bàn để so hai bàn có giống nhau không (cục + 9 cung).
+  static String _chuKyBan(KyMonBan ban) => [
+    '${ban.amDan}/${ban.cuc}/${ban.truc}',
+    for (final c in ban.cung)
+      '${c.soCung}:${c.than}/${c.monThienBan}/${c.tinhThienBan}/'
+          '${c.canThienBan}/${c.canDiaBan}',
+  ].join('|');
 
   static String _hhmm(DateTime d) =>
       '${d.hour.toString().padLeft(2, '0')}:'

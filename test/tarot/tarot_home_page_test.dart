@@ -268,7 +268,7 @@ void main() {
       await tester.pumpAndSettle();
       await bamNut(tester, 'Rút bài');
 
-      expect(find.text('Mỗi lần chỉ rút tối đa 10 lá.'), findsOneWidget);
+      expect(find.textContaining('Mỗi lần chỉ rút tối đa 10 lá'), findsOneWidget);
       // Vẫn rút được (bị kẹp về 10), không crash.
       expect(find.text('Lá đã rút (10)'), findsOneWidget);
     });

@@ -15,7 +15,7 @@ import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
 import 'package:tinhque/kinhdich/pages/widgets/ngtt_tab_loi_hao.dart';
 import 'package:tinhque/kinhdich/pages/widgets/ngtt_tab_loi_que.dart';
 
-/// Đợt 2 thu nhỏ: ẩn Đoán giải placeholder, thoán từ/lời hào động lên đầu,
+/// Đợt 2 thu nhỏ: không còn Đoán giải placeholder, thoán từ/lời hào động lên đầu,
 /// giải nghĩa thoán từ ở chi tiết, migration lịch sử, bản ghi hỏng,
 /// xóa đúng phạm vi.
 void main() {
@@ -27,7 +27,7 @@ void main() {
     final all64 = await QueDataLoader.loadAll();
     final don = all64.firstWhere((q) => q.kingWen == 33);
     final bien = all64.firstWhere((q) => q.kingWen == 56);
-    expect(don.luanGiaiLaPlaceholder, isTrue);
+    // Trường luanGiai đã dọn: không còn mục Đoán giải placeholder.
     await tester.pumpWidget(ProviderScope(
       child: MaterialApp(
         home: KetQuaPage(
@@ -145,8 +145,6 @@ void main() {
       quaiHa: 2,
       giaiThuong: '',
       giaiImage: '',
-      luanGiai: '',
-      hao: [],
     );
     // binary bottom→top 110101: hào 1..6 = dương dương âm dương âm dương.
     expect(khue.binary, '110101');

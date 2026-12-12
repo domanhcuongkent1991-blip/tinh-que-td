@@ -86,7 +86,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 4),
                 Text(
                   'Key lưu trong máy, không nhúng sẵn và không gửi đi nơi khác '
-                  'trừ nhà cung cấp API bạn chọn.',
+                  'trừ nhà cung cấp API bạn chọn. Câu hỏi và nội dung '
+                  'quẻ/bài/bàn cũng chỉ gửi tới địa chỉ API đó khi bạn bấm '
+                  'nút AI.',
                   style: theme.textTheme.bodySmall
                       ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                 ),
@@ -110,6 +112,9 @@ class _SettingsPageState extends State<SettingsPage> {
                   decoration: const InputDecoration(
                     labelText: 'Base URL',
                     hintText: 'https://.../v1',
+                    helperText:
+                        'Chỉ điền phần gốc, ví dụ https://.../v1 — '
+                        'dán thừa /chat/completions vẫn được tự cắt.',
                   ),
                 ),
                 const SizedBox(height: 12),

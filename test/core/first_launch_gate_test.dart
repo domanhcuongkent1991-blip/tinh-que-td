@@ -29,6 +29,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Màn chào dài hơn viewport test: cuộn tới nút trước khi bấm.
+    await tester.ensureVisible(find.text('Đồng ý và bắt đầu'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Đồng ý và bắt đầu'));
     await tester.pumpAndSettle();
 

@@ -6,7 +6,7 @@ import 'package:tinhque/kinhdich/pages/widgets/ngtt_tang_block.dart';
 
 /// Tab "Giải nghĩa": giải nghĩa các tầng mức quẻ của Ngô Tất Tố.
 ///
-/// [que] là tuỳ chọn: nếu có, hiện thêm "Đoán giải" + "Ý nghĩa quẻ" bản Việt cũ
+/// [que] là tuỳ chọn: nếu có, hiện thêm "Ý nghĩa quẻ" bản Việt cũ
 /// (khung 64 quẻ) — nội dung này sẽ được soát lại ở task dịch sau.
 class NgttTabGiaiNghia extends StatelessWidget {
   const NgttTabGiaiNghia({super.key, required this.ngtt, this.que});
@@ -22,20 +22,6 @@ class NgttTabGiaiNghia extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (que != null) ...[
-          if (!que!.luanGiaiLaPlaceholder) ...[
-            Text(
-              'Đoán giải (bản Việt tạm)',
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              que!.luanGiai,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 16),
-          ],
           Text(
             'Ý nghĩa quẻ (bản Việt tạm)',
             style: theme.textTheme.titleMedium,

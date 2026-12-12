@@ -205,7 +205,15 @@ class _BanPageState extends ConsumerState<BanPage> {
           tieuDe:
               'Giờ ${tenChi[((k.tu.hour + 1) % 24) ~/ 2]} '
               '(${_hhmm(k.tu)}–${_hhmm(k.den)})',
-          giaiThich: 'Hướng tốt nhất ${k.huongTotNhat}.',
+          // Nối phần ghi chú của lyDo (vd bàn đổi trong khung do
+          // giao tiết khí) vào giải thích — bỏ dòng đầu lyDo vì đã
+          // trùng tiêu đề + hướng tốt nhất; lược điểm số như gợi ý
+          // hướng. Trước đây lyDo bị bỏ nên ghi chú không hiện
+          // (bug N1 soát 12/12/2026).
+          giaiThich: [
+            'Hướng tốt nhất ${k.huongTotNhat}.',
+            if (k.lyDo.length > 1) _lyDoKhongDiem(k.lyDo.skip(1).toList()),
+          ].join(' '),
         ),
     ];
   }
@@ -301,6 +309,13 @@ class _BanPageState extends ConsumerState<BanPage> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    kNhacRiengTuAI,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   if (_ketQuaAI != null) ...[
                     const SizedBox(height: 20),
@@ -878,6 +893,7 @@ class _BanPageState extends ConsumerState<BanPage> {
           await _dialogAI(
             'Không đọc được diễn giải AI',
             'AI trả về nội dung không đúng định dạng — thử lại sau.',
+            onThuLai: () => _luanGiaiAI(context),
           );
         }
         return;
@@ -903,7 +919,11 @@ class _BanPageState extends ConsumerState<BanPage> {
       if (mounted && _aiGuard.conHieuLuc(token)) {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
-        await _dialogAI('Không gọi được AI', e.message);
+        await _dialogAI(
+          'Không gọi được AI',
+          e.message,
+          onThuLai: () => _luanGiaiAI(context),
+        );
       }
     } catch (e) {
       if (mounted && _aiGuard.conHieuLuc(token)) {
@@ -918,7 +938,11 @@ class _BanPageState extends ConsumerState<BanPage> {
     }
   }
 
-  Future<void> _dialogAI(String tieuDe, String noiDung) {
+  Future<void> _dialogAI(
+    String tieuDe,
+    String noiDung, {
+    Future<void> Function()? onThuLai,
+  }) {
     return showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -929,6 +953,14 @@ class _BanPageState extends ConsumerState<BanPage> {
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Đóng'),
           ),
+          if (onThuLai != null)
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                onThuLai();
+              },
+              child: const Text('Thử lại'),
+            ),
         ],
       ),
     );

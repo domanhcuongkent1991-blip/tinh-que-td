@@ -1,14 +1,6 @@
 /// Model 64 quẻ Kinh Dịch — ownership duy nhất (phản biện 5a).
 library;
 
-class Hao {
-  const Hao({required this.n, this.text});
-
-  /// Số hào 1..6 (bottom→top). Dụng hào Càn/Khôn dùng n = 7/8 (phase 2).
-  final int n;
-  final String? text;
-}
-
 class Que {
   const Que({
     required this.kingWen,
@@ -19,8 +11,6 @@ class Que {
     required this.quaiHa,
     required this.giaiThuong,
     required this.giaiImage,
-    required this.luanGiai,
-    required this.hao,
   });
 
   final int kingWen;
@@ -31,13 +21,10 @@ class Que {
   final int quaiHa;
   final String giaiThuong; // giải thuông tiếng Việt
   final String giaiImage; // Dịch nghĩa Tượng truyện (Ngô Tất Tố)
-  final String luanGiai; // luận giải tổng hợp — hiện là placeholder chờ nguồn
-  final List<Hao> hao;
 
-  /// Đoán giải hiện là placeholder chờ nguồn — UI ẩn mục này.
-  bool get luanGiaiLaPlaceholder =>
-      luanGiai.trim().startsWith('(Chưa có đoạn luận giải');
-
+  // Trường chết `hao`/`luanGiai` đã dọn 12/12/2026 (mục nhỏ 3 báo cáo bug):
+  // lời hào nằm ở NgttQue.hao, luận giải tổng hợp không có nguồn được phép.
+  // fromJson bỏ qua khóa lạ nên JSON cũ còn 2 khóa này vẫn đọc được.
   factory Que.fromJson(Map<String, dynamic> j) => Que(
         kingWen: j['kingWen'] as int,
         ten: j['ten'] as String,
@@ -47,10 +34,5 @@ class Que {
         quaiHa: j['quaiHa'] as int,
         giaiThuong: j['giaiThuong'] as String,
         giaiImage: j['giaiImage'] as String,
-        luanGiai: j['luanGiai'] as String,
-        hao: [
-          for (final h in (j['hao'] as List? ?? const []))
-            Hao(n: h['n'] as int, text: h['text'] as String?),
-        ],
       );
 }

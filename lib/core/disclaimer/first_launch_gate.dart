@@ -50,14 +50,25 @@ class _FirstLaunchGateState extends State<FirstLaunchGate> {
   }
 
   Future<void> _doc() async {
-    final repo = await DaDongYMienTru.open();
-    if (!mounted) return;
-    setState(() => _daDongY = repo.daDongY);
+    try {
+      final repo = await DaDongYMienTru.open();
+      if (!mounted) return;
+      setState(() => _daDongY = repo.daDongY);
+    } catch (_) {
+      // Đọc cờ lỗi: hiện màn chào thay vì kẹt splash (mục nhỏ 9).
+      if (!mounted) return;
+      setState(() => _daDongY = false);
+    }
   }
 
   Future<void> _dongY() async {
-    final repo = await DaDongYMienTru.open();
-    await repo.dongY();
+    try {
+      final repo = await DaDongYMienTru.open();
+      await repo.dongY();
+    } catch (_) {
+      // Ghi cờ lỗi: vẫn cho vào app phiên này, lần mở sau hỏi lại —
+      // không để nút đồng ý chết im lặng (mục nhỏ 9).
+    }
     if (!mounted) return;
     setState(() => _daDongY = true);
   }
@@ -121,7 +132,8 @@ class _ChaoManDau extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Tra cứu Kinh Dịch, Ngô Tất Tố, Tử Vi — kèm luận giải sâu bằng AI.',
+              'Tra cứu Kinh Dịch, Ngô Tất Tố, Tử Vi, Tarot, Kỳ Môn Độn Giáp — '
+                  'kèm luận giải sâu bằng AI.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium
                   ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
@@ -130,8 +142,9 @@ class _ChaoManDau extends StatelessWidget {
             Text('Cách tính & nguồn dữ liệu', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              'Kinh Dịch dùng phương pháp Mai Hoa theo giỗ và bốc 2 số tùy hứng; '
-              'Ngô Tất Tố tra cứu 64 quẻ kèm 386 lời hào; Tử Vi đọc theo lịch âm. '
+              'Kinh Dịch dùng phương pháp Mai Hoa theo giờ và bốc 2 số tùy hứng; '
+              'Ngô Tất Tố tra cứu 64 quẻ kèm 386 lời hào; Tử Vi đọc theo lịch âm; '
+              'Tarot rút bài theo trải bài; Kỳ Môn Độn Giáp lập bàn theo giờ. '
               'Toàn bộ dữ liệu nằm sẵn trong máy, không cần mạng.',
               style: theme.textTheme.bodyMedium,
             ),

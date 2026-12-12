@@ -5,7 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/kinhdich/kinhdich_controller.dart';
 
+import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
+
 import 'gieo_page.dart';
+import 'ket_qua_page.dart';
 
 /// Tab Kinh Dịch — đúng sketch doc mục 11: hộp GIEO QUẺ nổi + 2 card
 /// Tarot/Tử Vi + quẻ gần nhất (đọc từ lịch sử).
@@ -111,45 +114,73 @@ class _QueGanNhatCard extends ConsumerWidget {
           );
         }
         final e = entries.first;
-        // `ketQuaJson` cố tình KHÔNG lưu text quẻ (1 nguồn dữ liệu) —
-        // tra tên từ danh sách 64 quẻ theo kingWenGoc.
         final allAsync = ref.watch(queAllProvider);
-        final ten = allAsync.maybeWhen(
+        return allAsync.maybeWhen(
           data: (all64) {
-            final kw = e.ketQuaJson['kingWenGoc'];
-            final q = all64.where((x) => x.kingWen == kw).toList();
-            return q.isEmpty ? 'Quẻ #$kw' : q.first.ten;
-          },
-          orElse: () => 'Quẻ #${e.ketQuaJson['kingWenGoc']}',
-        );
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            // Rehydrate như trang Lịch sử: bản ghi hỏng hiện thẻ lỗi,
+            // không hiện "Quẻ #null"/ngày epoch (mục nhỏ 12).
+            KetQuaGieo? ketQua;
+            try {
+              ketQua = KetQuaGieo.fromJson(e.ketQuaJson, all64);
+            } catch (_) {
+              ketQua = null;
+            }
+            if (ketQua == null) {
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    'Bản ghi gần nhất không đọc được.',
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(color: theme.colorScheme.error),
+                  ),
+                ),
+              );
+            }
+            final kq = ketQua;
+            return Card(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => Navigator.push(
+                  context,
+                  KetQuaPage.route(kq, historyId: e.id),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
                     children: [
-                      Text(
-                        ten,
-                        style: theme.textTheme.titleMedium
-                            ?.copyWith(color: theme.colorScheme.primary),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              kq.queGoc.ten,
+                              style: theme.textTheme.titleMedium
+                                  ?.copyWith(color: theme.colorScheme.primary),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              '${kq.thoiDiem.day}/${kq.thoiDiem.month}/${kq.thoiDiem.year} '
+                              '${kq.thoiDiem.hour.toString().padLeft(2, '0')}:'
+                              '${kq.thoiDiem.minute.toString().padLeft(2, '0')}',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${e.ngayGio.day}/${e.ngayGio.month}/${e.ngayGio.year} '
-                        '${e.ngayGio.hour.toString().padLeft(2, '0')}:'
-                        '${e.ngayGio.minute.toString().padLeft(2, '0')}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant),
-                      ),
+                      Icon(Icons.chevron_right,
+                          color: theme.colorScheme.onSurfaceVariant),
                     ],
                   ),
                 ),
-                Icon(Icons.chevron_right,
-                    color: theme.colorScheme.onSurfaceVariant),
-              ],
+              ),
+            );
+          },
+          orElse: () => const Card(
+            child: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Đang tải quẻ gần nhất…'),
             ),
           ),
         );

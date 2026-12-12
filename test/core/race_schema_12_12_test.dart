@@ -61,8 +61,6 @@ void main() {
       quaiHa: 1,
       giaiThuong: 'x',
       giaiImage: 'x',
-      luanGiai: 'y',
-      hao: const [],
     );
 
     test('Kinh Dịch haoDong ngoài 1–6 bị chặn', () {

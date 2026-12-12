@@ -76,6 +76,11 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
   late final Future<NgttQue?> _ngttGoc;
   late final Future<NgttQue?> _ngttBien;
 
+  /// Tooltip quy ước theo đúng cài đặt hiện tại (mục nhỏ 10) — mặc định
+  /// trung tính cho tới khi nạp xong cài đặt.
+  String _quyUoc = 'Quy ước theo Cài đặt (mốc năm chi, Tý khuya); '
+      'tháng nhuận tính theo số tháng thường.';
+
   @override
   void initState() {
     super.initState();
@@ -84,6 +89,24 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
     _cauHoiCtrl.text = ketQua.cauHoi ?? '';
     _ngttGoc = NgttLoader.load(ketQua.queGoc.kingWen);
     _ngttBien = NgttLoader.load(ketQua.queBien.kingWen);
+    _napQuyUoc();
+  }
+
+  Future<void> _napQuyUoc() async {
+    try {
+      final s = await (await SettingsRepository.open()).load();
+      if (!mounted) return;
+      setState(() {
+        _quyUoc =
+            'Quy ước: năm chi theo '
+            '${s.namChiMoc == 'lapXuan' ? 'Lập Xuân' : 'Tết âm lịch'}; '
+            'Tý khuya (23h–24h) '
+            '${s.tyMoNgayMoi ? 'mở ngày mới' : 'dùng ngày âm của ngày hiện tại'}; '
+            'tháng nhuận tính theo số tháng thường.';
+      });
+    } catch (_) {
+      // Không đọc được cài đặt: giữ câu trung tính, không ghi sai quy ước.
+    }
   }
 
   @override
@@ -123,9 +146,7 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
                 ),
               ),
               Tooltip(
-                message:
-                    'Quy ước: năm chi theo Tết âm lịch; Tý khuya (23h–24h) dùng '
-                    'ngày âm của ngày hiện tại; tháng nhuận tính theo số tháng thường.',
+                message: _quyUoc,
                 triggerMode: TooltipTriggerMode.tap,
                 child: Icon(
                   Icons.info_outline,
@@ -252,14 +273,6 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           Text(goc.giaiImage, style: theme.textTheme.bodyMedium),
           const SizedBox(height: 16),
 
-          // Đoán giải — ẩn khi còn là placeholder chờ nguồn nội dung.
-          if (!goc.luanGiaiLaPlaceholder) ...[
-            Text('Đoán giải', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 4),
-            Text(goc.luanGiai, style: theme.textTheme.bodyMedium),
-            const SizedBox(height: 16),
-          ],
-
           // Kết quả AI (nếu đã có)
           if (_luanGiaiAI != null && _luanGiaiAI!.isNotEmpty) ...[
             Text('Luận giải sâu (AI)', style: theme.textTheme.titleMedium),
@@ -333,6 +346,12 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            kNhacRiengTuAI,
+            style: theme.textTheme.bodySmall
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
           ),
         ],
       ),

@@ -15,14 +15,9 @@ OUT_MAP = 'lib/kinhdich/data/king_wen_map.dart'
 # repo, KHÔNG nằm trong data_sources/ (vốn .gitignore). Script overlay file
 # này lên asset, nên chạy lại script KHÔNG làm mất bản dịch.
 TRANS_VI = 'translations/que_64_giai_thuong_legge_vi.json'
-# luanGiai để trống có chủ đích — nguồn cũ không có giấy phép đã gỡ, xem
-# docs/nghien-cuu/giai-quyet-ban-quyen.md R4. Chỉ điền khi có nội dung tự
-# viết từ một file nguồn riêng được phép.
-LUAN_GIAI_PLACEHOLDER = (
-    '(Chưa có đoạn luận giải tổng hợp: nguồn gốc của trường này không nằm '
-    'trong bản Kinh Dịch Ngô Tất Tố. Xem phần giải nghĩa Ngô Tất Tố ở tab '
-    'Giải nghĩa.)'
-)
+# Trường chết luanGiai/hao đã dọn 12/12/2026: nguồn luận giải cũ không có
+# giấy phép (docs/nghien-cuu/giai-quyet-ban-quyen.md R4), lời hào nằm ở
+# asset Ngô Tất Tố riêng — script không sinh lại 2 khóa này nữa.
 
 
 def _khoa_dich(duong_dan):
@@ -73,9 +68,6 @@ for r in rows:
         'quaiHa': TEN_QUE_AI[ten_quai_h],
         'giaiThuong': giai_thuong_vi,
         'giaiImage': r['tuong'].strip(),
-        # luanGiai placeholder có chủ đích (xem LUAN_GIAI_PLACEHOLDER ở trên).
-        'luanGiai': LUAN_GIAI_PLACEHOLDER,
-        'hao': [],
     })
 
 out.sort(key=lambda x: x['kingWen'])

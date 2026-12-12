@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tinhque/core/theme/app_theme.dart';
 import 'package:tinhque/kymon/data/kymon_dien_giai_repository.dart';
 import 'package:tinhque/kymon/logic/kymon_engine.dart';
+import 'package:tinhque/kymon/logic/kymon_goi_y.dart';
 import 'package:tinhque/kymon/model/kymon_model.dart';
 import 'package:tinhque/kymon/model/kymon_ten.dart';
 import 'package:tinhque/kymon/pages/ban_page.dart';
@@ -281,6 +282,35 @@ void main() {
 
     expect(find.text('Khung giờ tốt:'), findsOneWidget);
     expect(timRichText('Giờ Thân (15–17h)'), findsOneWidget);
+  });
+
+  testWidgets('ghi chú giao tiết khí hiện ở khung giờ tốt (bug N1)', (
+    tester,
+  ) async {
+    // 07/12/2026: giao Đại Tuyết 09:52 nằm trong khung Tỵ
+    // 09:00–11:00 và khung này lọt top-3, nên ghi chú "bàn đổi
+    // trong khung" trong lyDo phải hiện trên UI — trước đây
+    // ban_page bỏ lyDo, chỉ hiện hướng tốt nhất.
+    final input = KyMonInput(thoiDiem: DateTime(2026, 12, 7, 12));
+    final top3 = KyMonGoiY.goiYKhungGio(
+      input,
+      lapBan: (dt) => KyMonEngine.lap(KyMonInput(thoiDiem: dt)),
+    ).take(3);
+    expect(
+      top3.any((k) => k.lyDo.any((l) => l.contains('giao tiết khí'))),
+      isTrue,
+      reason: 'tiền điều kiện: khung giao tiết phải trong top-3',
+    );
+
+    await tester.pumpWidget(wrap(BanPage(ban: KyMonEngine.lap(input))));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Khung giờ tốt:'), findsOneWidget);
+    expect(timRichText('Giờ Tỵ (09:00–11:00)'), findsOneWidget);
+    expect(
+      timRichText('bàn đổi ngay trong khung giờ này (giao tiết khí)'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('zoom +/−/đặt lại đổi mức hiển thị', (tester) async {

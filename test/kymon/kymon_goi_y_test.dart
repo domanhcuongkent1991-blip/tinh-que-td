@@ -206,6 +206,45 @@ void main() {
     }
   });
 
+  test('khung chứa điểm đổi bàn: lyDo có ghi chú giao tiết khí (mục 21)',
+      () {
+    final input = KyMonInput(thoiDiem: DateTime(2026, 12, 5, 18, 18));
+    // Bàn đổi lúc 10:30 — nằm trong khung 09:00–11:00.
+    KyMonBan lapGia(DateTime t) {
+      final ban = banMau();
+      if (t.isBefore(DateTime(2026, 12, 5, 10, 30))) return ban;
+      return KyMonBan(
+        input: ban.input,
+        truNam: ban.truNam,
+        truThang: ban.truThang,
+        truNgay: ban.truNgay,
+        truGio: ban.truGio,
+        khongVong: ban.khongVong,
+        tiet: ban.tiet,
+        gioGiaoTiet: ban.gioGiaoTiet,
+        amDan: ban.amDan,
+        nguyen: ban.nguyen,
+        cuc: ban.cuc + 1,
+        truc: ban.truc,
+        cungTrucPhu: ban.cungTrucPhu,
+        cungGio: ban.cungGio,
+        cungTrucSu: ban.cungTrucSu,
+        trucPhuTinh: ban.trucPhuTinh,
+        trucSuMon: ban.trucSuMon,
+        trucSuGui: ban.trucSuGui,
+        canGiua: ban.canGiua,
+        cung: ban.cung,
+      );
+    }
+
+    final khung = KyMonGoiY.goiYKhungGio(input, lapBan: lapGia);
+    final khungDoi = khung.where(
+      (k) => k.lyDo.any((l) => l.contains('giao tiết khí')),
+    );
+    expect(khungDoi.length, 1);
+    expect(khungDoi.first.tu, DateTime(2026, 12, 5, 9));
+  });
+
   test('câu giải thích bắt buộc đúng câu đã chốt', () {
     expect(
       KyMonGoiY.cauGiaiThich,

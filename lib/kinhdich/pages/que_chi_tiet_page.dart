@@ -99,7 +99,7 @@ class _QueChiTietPageState extends State<QueChiTietPage> {
                           ?.copyWith(color: theme.colorScheme.primary)),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text('Quẻ số ${que.kingWen} • binary ${que.binary}',
+                    child: Text('Quẻ số ${que.kingWen} trong 64 quẻ',
                         style: theme.textTheme.bodyMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant)),
                   ),

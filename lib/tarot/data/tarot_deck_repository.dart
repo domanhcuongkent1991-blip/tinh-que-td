@@ -20,6 +20,17 @@ import 'package:path_provider/path_provider.dart';
 
 import '../model/tarot_card.dart';
 
+/// Lọc [them] bỏ bộ trùng id với [daCo] hoặc trùng id trong chính [them]
+/// — giữ bản đầu tiên (mục nhỏ 16). Hàm thuần để test được.
+List<TarotDeck> locBoTrungId(List<TarotDeck> daCo, List<TarotDeck> them) {
+  final ids = {for (final d in daCo) d.id};
+  final out = <TarotDeck>[];
+  for (final d in them) {
+    if (ids.add(d.id)) out.add(d);
+  }
+  return out;
+}
+
 class TarotDeckRepository {
   TarotDeckRepository._();
 
@@ -50,9 +61,11 @@ class TarotDeckRepository {
     }
     final decks = <TarotDeck>[...bundled];
 
-    // 3) Các bộ người dùng thêm trong app storage.
+    // 3) Các bộ người dùng thêm trong app storage. Bộ tự thêm trùng id
+    // với bộ đóng gói (hoặc trùng nhau) bị loại: cùng id phải cho cùng
+    // một bộ ở mọi màn (mục nhỏ 16).
     try {
-      decks.addAll(await _readUserDecks(cards));
+      decks.addAll(locBoTrungId(decks, await _readUserDecks(cards)));
     } catch (_) {
       // Storage không đọc được (VD: desktop chạy unit test) — bỏ qua, không
       // làm hỏng việc nạp bộ mặc định.

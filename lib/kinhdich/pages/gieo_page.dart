@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
@@ -31,10 +32,18 @@ class _GieoPageState extends ConsumerState<GieoPage> {
   LunarInfo? _lunar;
   int _hourChi = 1;
 
+  /// Làm mới âm lịch/giờ chi định kỳ: để màn mở qua 23:00 hoặc qua giờ
+  /// chi mới thì hiển thị không cũ hơn giờ gieo thật (mục nhỏ 11).
+  Timer? _henLamMoi;
+
   @override
   void initState() {
     super.initState();
     _napAmLich();
+    _henLamMoi = Timer.periodic(
+      const Duration(seconds: 30),
+      (_) => _napAmLich(),
+    );
   }
 
   Future<void> _napAmLich() async {
@@ -56,6 +65,7 @@ class _GieoPageState extends ConsumerState<GieoPage> {
 
   @override
   void dispose() {
+    _henLamMoi?.cancel();
     _so1.dispose();
     _so2.dispose();
     super.dispose();

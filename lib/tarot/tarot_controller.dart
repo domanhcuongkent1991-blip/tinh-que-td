@@ -18,6 +18,15 @@ final _random = Random();
 /// Số lá tối đa cho một lần rút — chặn nhập số lớn làm render cả bộ 78 lá.
 const int kSoLaToiDa = 10;
 
+/// Phân tích số lá người dùng nhập tay (mục nhỏ 14): trống/chữ/≤0 trả
+/// null để UI báo lỗi thay vì lặng lẽ kẹp thành 3 hoặc 1. Số > trần vẫn
+/// trả nguyên giá trị để UI báo rõ số thực rút.
+int? phanTichSoLaNhap(String text) {
+  final so = int.tryParse(text.trim());
+  if (so == null || so < 1) return null;
+  return so;
+}
+
 /// Có rút lá ngược hay không.
 ///
 /// Chủ nhân chốt 2026-12-02: **tất cả lá đều xuôi**. Giữ cờ để sau này có thể

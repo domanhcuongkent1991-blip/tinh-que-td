@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinhque/kinhdich/data/king_wen_map.dart';
 import 'package:tinhque/kinhdich/data/que_data_loader.dart';
@@ -44,18 +47,35 @@ void main() {
     }
   });
 
-  test('hao rỗng (phase 1) + text đầy đủ không rỗng', () {
+  test('text đầy đủ không rỗng; trường chết hao/luanGiai đã dọn', () async {
     for (final q in all64) {
-      // `Que.hao` (khung 64 quẻ) cố ý để rỗng: lời hào Ngô Tất Tố nằm ở
-      // model riêng `NgttQue.hao` (assets/data/kinh_dich/ngtt/*.json), không
-      // nhét lại vào khung cũ. Assert này vẫn đúng — 2 model tách biệt.
-      expect(q.hao, isEmpty, reason: 'qw ${q.kingWen}');
       expect(q.ten, isNotEmpty);
       expect(q.tenHan, isNotEmpty);
       expect(q.giaiThuong, isNotEmpty);
       expect(q.giaiImage, isNotEmpty);
-      expect(q.luanGiai, isNotEmpty);
     }
+    // Asset không còn 2 khóa chết (mục nhỏ 3 báo cáo bug 12/12/2026).
+    final raw = await rootBundle
+        .loadString('assets/data/kinh_dich/que_64_vi.json');
+    final list = jsonDecode(raw) as List;
+    for (final e in list) {
+      expect((e as Map).containsKey('hao'), isFalse);
+      expect(e.containsKey('luanGiai'), isFalse);
+    }
+    // JSON cũ còn 2 khóa chết vẫn đọc được (fromJson bỏ qua khóa lạ).
+    final cu = Que.fromJson({
+      'kingWen': 1,
+      'ten': 'Kiền',
+      'tenHan': '乾',
+      'binary': '111111',
+      'quaiThuong': 1,
+      'quaiHa': 1,
+      'giaiThuong': 'x',
+      'giaiImage': 'y',
+      'luanGiai': '(Chưa có đoạn luận giải...)',
+      'hao': <dynamic>[],
+    });
+    expect(cu.kingWen, 1);
   });
 
   test('q33 Độn khớp ví dụ chuẩn', () {

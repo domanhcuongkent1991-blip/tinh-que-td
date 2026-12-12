@@ -25,7 +25,11 @@ class TarotHistoryDetailPage extends ConsumerWidget {
     final decks = ref.watch(tarotDecksProvider).value ?? const <TarotDeck>[];
     TarotDeck? deck;
     for (final d in decks) {
-      if (d.id == luot.deckId) deck = d;
+      // Lấy bản ĐẦU như màn chọn bộ (mục nhỏ 16).
+      if (d.id == luot.deckId) {
+        deck = d;
+        break;
+      }
     }
     final trai = luot.traiBai;
     final ai = luot.luanGiaiAI;

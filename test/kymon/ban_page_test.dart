@@ -541,10 +541,24 @@ void main() {
     // Ngựa: 1 ở ô Tốn 4 + 1 ở dòng chú giải.
     expect(find.byType(DichMaHorseIcon), findsNWidgets(2));
     expect(find.text(' Dịch mã'), findsOneWidget);
-    // Cuộn xuống cuối vẫn không tràn.
-    await tester.drag(find.text('Gợi ý'), const Offset(0, -800));
+    // Cuộn xuống cuối vẫn không tràn. ensureVisible trước để drag
+    // chạm đúng widget trong khung (S1: drag trượt mục tiêu ngoài
+    // Size(360,800) mà test vẫn đạt giả).
+    await tester.ensureVisible(find.text('Gợi ý'));
+    await tester.pumpAndSettle();
+    final scrollable = tester.state<ScrollableState>(
+      find.byType(Scrollable).first,
+    );
+    final offsetSauEnsure = scrollable.position.pixels;
+    expect(offsetSauEnsure, greaterThan(0), reason: 'ensureVisible đã cuộn');
+    await tester.drag(
+      find.byType(SingleChildScrollView).first,
+      const Offset(0, 400),
+    );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    // Drag chạm đúng vùng cuộn: offset giảm thật.
+    expect(scrollable.position.pixels, lessThan(offsetSauEnsure));
   });
 
   testWidgets('cả 9 ô vuông hẳn, không bo tròn (lưới viền chung)', (

@@ -58,7 +58,9 @@ abstract final class KyMonCachCucLogic {
     var mon = false;
     for (final c in ban.cung) {
       if (c.soCung == 5) continue;
-      final doi = ban.cungTheoSo(doiCung[c.soCung]!);
+      final soDoi = doiCung[c.soCung];
+      if (soDoi == null) continue; // soCung lạ từ bản ghi hỏng (S8)
+      final doi = ban.cungTheoSo(soDoi);
       if (doi == null) continue;
       if (c.tinhThienBan != null && c.tinhThienBan == doi.tinhDiaBan) {
         sao = true;

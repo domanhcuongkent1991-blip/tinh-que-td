@@ -106,23 +106,33 @@ class MainNavBar extends StatelessWidget {
     final kieuNhanGoc = Theme.of(context).navigationBarTheme.labelTextStyle;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final coChu = _coChuNhan(context, constraints.maxWidth);
-        return NavigationBar(
-          selectedIndex: selectedIndex,
-          onDestinationSelected: onDestinationSelected,
-          // Chỉ ghi đè cỡ chữ; màu/độ đậm/font vẫn lấy từ theme.
-          labelTextStyle: WidgetStateProperty.resolveWith(
-            (states) => kieuNhanGoc?.resolve(states)?.copyWith(fontSize: coChu),
+        // Safe-area ngang (tai thỏ khi xoay ngang): chừa padding
+        // hai bên, nhãn đo theo bề ngang còn lại (mục nhỏ 5).
+        final pad = MediaQuery.paddingOf(context);
+        final coChu = _coChuNhan(
+          context,
+          constraints.maxWidth - pad.left - pad.right,
+        );
+        return Padding(
+          padding: EdgeInsets.only(left: pad.left, right: pad.right),
+          child: NavigationBar(
+            selectedIndex: selectedIndex,
+            onDestinationSelected: onDestinationSelected,
+            // Chỉ ghi đè cỡ chữ; màu/độ đậm/font vẫn lấy từ theme.
+            labelTextStyle: WidgetStateProperty.resolveWith(
+              (states) =>
+                  kieuNhanGoc?.resolve(states)?.copyWith(fontSize: coChu),
+            ),
+            labelPadding: const EdgeInsets.only(top: 4),
+            destinations: [
+              for (final (tieuDe, icon) in _tabs)
+                NavigationDestination(
+                  icon: Icon(icon),
+                  selectedIcon: Icon(icon, fill: 1),
+                  label: tieuDe,
+                ),
+            ],
           ),
-          labelPadding: const EdgeInsets.only(top: 4),
-          destinations: [
-            for (final (tieuDe, icon) in _tabs)
-              NavigationDestination(
-                icon: Icon(icon),
-                selectedIcon: Icon(icon, fill: 1),
-                label: tieuDe,
-              ),
-          ],
         );
       },
     );

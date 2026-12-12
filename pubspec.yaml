@@ -86,7 +86,7 @@ flutter:
     # Diễn giải Kỳ Môn Độn Giáp đợt 1 — tự viết, nhãn "tham khảo"
     - assets/data/kymon/
     - assets/tarot/decks/rws_1910/cards/
-    # Bộ Sơ Khai + Hàng Trống Thăng Long — 78 lá + nghĩa riêng theo bộ
+    # Bộ Sơ Khai + Hàng Trống Thăng Long — 78 lá, nghĩa dùng chung hai bộ (meanings.json chỉ khác deckId)
     - assets/tarot/decks/so_khai/
     - assets/tarot/decks/so_khai/cards/
     - assets/tarot/decks/hang_trong_thang_long/

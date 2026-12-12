@@ -124,14 +124,20 @@ class HistoryRepository {
 
   /// Lấy 1 bản ghi theo id.
   Future<HistoryEntry?> getById(int id) async {
-    final rows =
-        await _db.query('lich_su', where: 'id = ?', whereArgs: [id], limit: 1);
+    final rows = await _db.query(
+      'lich_su',
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
     return rows.isEmpty ? null : _fromRow(rows.first);
   }
 
   /// Ghi lại kết quả (dùng để lưu output AI sau khi gọi model).
-  Future<void> updateKetQuaJson(int id, Map<String, dynamic> ketQuaJson) async {
-    await _db.update(
+  /// Trả số dòng đã cập nhật — 0 nghĩa là bản ghi đã bị xóa giữa
+  /// chừng; nơi gọi PHẢI kiểm và báo lỗi, không tưởng đã lưu (S14).
+  Future<int> updateKetQuaJson(int id, Map<String, dynamic> ketQuaJson) {
+    return _db.update(
       'lich_su',
       {'ket_qua_json': jsonEncode(ketQuaJson)},
       where: 'id = ?',
@@ -139,18 +145,51 @@ class HistoryRepository {
     );
   }
 
+  /// Đếm bản ghi (lọc theo [phanLoai] nếu có) — cho phân trang lịch sử.
+  Future<int> dem({String? phanLoai}) async {
+    final rows = await _db.rawQuery(
+      phanLoai == null
+          ? 'SELECT COUNT(*) AS n FROM lich_su'
+          : 'SELECT COUNT(*) AS n FROM lich_su WHERE phan_loai = ?',
+      phanLoai == null ? null : [phanLoai],
+    );
+    return (rows.first['n'] as num?)?.toInt() ?? 0;
+  }
+
+  /// Một trang lịch sử (mới nhất trước) — không nạp toàn bộ JSON
+  /// của nhiều năm mỗi lần mở màn Lịch sử (S17).
+  Future<List<HistoryEntry>> getTrang({
+    String? phanLoai,
+    required int offset,
+    required int limit,
+  }) async {
+    final rows = await _db.query(
+      'lich_su',
+      where: phanLoai == null ? null : 'phan_loai = ?',
+      whereArgs: phanLoai == null ? null : [phanLoai],
+      orderBy: 'ngay_gio DESC, id DESC',
+      limit: limit,
+      offset: offset,
+    );
+    return [for (final r in rows) _fromRow(r)];
+  }
+
   /// Ghi chú cho 1 bản ghi.
   Future<void> updateGhiChu(int id, String? ghiChu) async {
-    await _db.update('lich_su', {'ghi_chu': ghiChu},
-        where: 'id = ?', whereArgs: [id]);
+    await _db.update(
+      'lich_su',
+      {'ghi_chu': ghiChu},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   /// Xóa lịch sử — chỉ đúng [phanLoai] nếu có, toàn bộ nếu null.
   Future<void> deleteAll({String? phanLoai}) => _db.delete(
-        'lich_su',
-        where: phanLoai == null ? null : 'phan_loai = ?',
-        whereArgs: phanLoai == null ? null : [phanLoai],
-      );
+    'lich_su',
+    where: phanLoai == null ? null : 'phan_loai = ?',
+    whereArgs: phanLoai == null ? null : [phanLoai],
+  );
 
   /// Xóa 1 bản ghi.
   Future<void> delete(int id) =>
@@ -183,8 +222,8 @@ class HistoryRepository {
       inputJson: docJson('input_json'),
       ketQuaJson: docJson('ket_qua_json'),
       ghiChu: r['ghi_chu'] as String?,
-      phienBan: (r['phien_ban'] as num?)?.toInt() ??
-          HistoryDatabase.phienBanDuLieu,
+      phienBan:
+          (r['phien_ban'] as num?)?.toInt() ?? HistoryDatabase.phienBanDuLieu,
       loiDoc: loi.isEmpty ? null : loi.join('; '),
     );
   }

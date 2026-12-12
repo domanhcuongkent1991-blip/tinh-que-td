@@ -74,13 +74,19 @@ class _GieoPageState extends ConsumerState<GieoPage> {
     if (_dangGieo) return;
     setState(() => _dangGieo = true);
     try {
-      final container =
-          ProviderScope.containerOf(context, listen: false);
+      final container = ProviderScope.containerOf(context, listen: false);
       final ctrl = container.read(kinhdichControllerProvider.notifier);
       final kq = await ctrl.gieoMaiHoa();
       if (mounted) {
         await Navigator.push(
-            context, KetQuaPage.route(kq, historyId: ctrl.lastHistoryId));
+          context,
+          KetQuaPage.route(kq, historyId: ctrl.lastHistoryId),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Không gieo được quẻ: $e')));
       }
     } finally {
       if (mounted) setState(() => _dangGieo = false);
@@ -92,19 +98,26 @@ class _GieoPageState extends ConsumerState<GieoPage> {
     final so1 = int.tryParse(_so1.text.trim());
     final so2 = int.tryParse(_so2.text.trim());
     if (so1 == null || so2 == null || so1 < 1 || so2 < 1) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Nhập 2 số nguyên ≥ 1 (ví dụ 17 và 8)')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Nhập 2 số nguyên ≥ 1 (ví dụ 17 và 8)')),
+      );
       return;
     }
     setState(() => _dangGieo = true);
     try {
-      final container =
-          ProviderScope.containerOf(context, listen: false);
+      final container = ProviderScope.containerOf(context, listen: false);
       final ctrl = container.read(kinhdichControllerProvider.notifier);
       final kq = await ctrl.gieoSo(so1, so2);
       if (mounted) {
         await Navigator.push(
-            context, KetQuaPage.route(kq, historyId: ctrl.lastHistoryId));
+          context,
+          KetQuaPage.route(kq, historyId: ctrl.lastHistoryId),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Không gieo được quẻ: $e')));
       }
     } finally {
       if (mounted) setState(() => _dangGieo = false);
@@ -145,8 +158,7 @@ class _GieoPageState extends ConsumerState<GieoPage> {
       'Hợi',
     ];
     final tenChiHien = tenChi[chi - 1];
-    final tenNamHien =
-        lunar == null ? '—' : tenNam[lunar.yearChiIndex - 1];
+    final tenNamHien = lunar == null ? '—' : tenNam[lunar.yearChiIndex - 1];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Gieo quẻ')),
@@ -160,14 +172,17 @@ class _GieoPageState extends ConsumerState<GieoPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Mai Hoa — theo giờ hiện tại',
-                      style: theme.textTheme.titleMedium),
+                  Text(
+                    'Mai Hoa — theo giờ hiện tại',
+                    style: theme.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
                   Text(
                     'Ngày âm ${lunar?.day ?? '—'}/${lunar?.month ?? '—'} • '
                     'năm chi $tenNamHien • giờ chi $tenChiHien',
                     style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant),
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
@@ -188,8 +203,10 @@ class _GieoPageState extends ConsumerState<GieoPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Gieo theo 2 số tùy hứng',
-                      style: theme.textTheme.titleMedium),
+                  Text(
+                    'Gieo theo 2 số tùy hứng',
+                    style: theme.textTheme.titleMedium,
+                  ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
@@ -197,7 +214,9 @@ class _GieoPageState extends ConsumerState<GieoPage> {
                         child: TextField(
                           controller: _so1,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Số thứ nhất'),
+                          decoration: const InputDecoration(
+                            labelText: 'Số thứ nhất',
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -205,7 +224,9 @@ class _GieoPageState extends ConsumerState<GieoPage> {
                         child: TextField(
                           controller: _so2,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(labelText: 'Số thứ hai'),
+                          decoration: const InputDecoration(
+                            labelText: 'Số thứ hai',
+                          ),
                         ),
                       ),
                     ],

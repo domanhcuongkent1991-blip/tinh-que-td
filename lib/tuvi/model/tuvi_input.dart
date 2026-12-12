@@ -78,10 +78,11 @@ class TuViInput {
     if (phut < 0 || phut > 59) {
       throw ArgumentError('Phút không hợp lệ: $phut (phải 0–59)');
     }
+    // Cả năm âm lẫn năm dương đều trong dải hỗ trợ (S9).
+    if (nam < namMin || nam > namMax) {
+      throw ArgumentError('Ngoài dải năm hỗ trợ $namMin–$namMax');
+    }
     if (!laAmLich) {
-      if (nam < namMin || nam > namMax) {
-        throw ArgumentError('Ngoài dải năm hỗ trợ $namMin–$namMax');
-      }
       // DateTime tự điều chỉnh ngày không hợp lệ (31/2 → 3/3) nên phải
       // kiểm tra lại sau khi dựng.
       final d = DateTime(nam, thang, ngay);
@@ -89,7 +90,16 @@ class TuViInput {
         throw ArgumentError('Ngày dương lịch không hợp lệ: $ngay/$thang/$nam');
       }
     }
-    if (namXem < (laAmLich ? _amToDuong().year : nam)) {
+    if (laAmLich) {
+      _amToDuong(); // kiểm ngày âm tồn tại (khứ hồi) ngay tại input
+    }
+    if (namXem < namMin || namXem > namMax) {
+      throw ArgumentError('Năm xem ngoài dải hỗ trợ $namMin–$namMax');
+    }
+    // Năm xem là năm ÂM lịch của lá số: sinh dương đầu năm sau Tết
+    // vẫn thuộc năm âm trước (vd 15/01/2027 → năm âm 2026) nên
+    // mốc dưới là năm sinh ÂM, không phải năm dương (S9).
+    if (namXem < _tinhNgaySinhAm().nam) {
       throw ArgumentError('Năm xem phải từ năm sinh trở đi');
     }
   }
@@ -121,28 +131,28 @@ class TuViInput {
   }
 
   Map<String, dynamic> toJson() => {
-        'ngay': ngay,
-        'thang': thang,
-        'nam': nam,
-        'gio': gio,
-        'phut': phut,
-        'gioiTinh': gioiTinh.name,
-        'laAmLich': laAmLich,
-        'thangNhuan': thangNhuan,
-        'hoTen': hoTen,
-        'namXem': namXem,
-      };
+    'ngay': ngay,
+    'thang': thang,
+    'nam': nam,
+    'gio': gio,
+    'phut': phut,
+    'gioiTinh': gioiTinh.name,
+    'laAmLich': laAmLich,
+    'thangNhuan': thangNhuan,
+    'hoTen': hoTen,
+    'namXem': namXem,
+  };
 
   factory TuViInput.fromJson(Map<String, dynamic> json) => TuViInput(
-        ngay: json['ngay'] as int,
-        thang: json['thang'] as int,
-        nam: json['nam'] as int,
-        gio: json['gio'] as int,
-        phut: json['phut'] as int,
-        gioiTinh: GioiTinh.values.byName(json['gioiTinh'] as String),
-        laAmLich: json['laAmLich'] as bool? ?? false,
-        thangNhuan: json['thangNhuan'] as bool? ?? false,
-        hoTen: json['hoTen'] as String? ?? '',
-        namXem: json['namXem'] as int?,
-      );
+    ngay: json['ngay'] as int,
+    thang: json['thang'] as int,
+    nam: json['nam'] as int,
+    gio: json['gio'] as int,
+    phut: json['phut'] as int,
+    gioiTinh: GioiTinh.values.byName(json['gioiTinh'] as String),
+    laAmLich: json['laAmLich'] as bool? ?? false,
+    thangNhuan: json['thangNhuan'] as bool? ?? false,
+    hoTen: json['hoTen'] as String? ?? '',
+    namXem: json['namXem'] as int?,
+  );
 }

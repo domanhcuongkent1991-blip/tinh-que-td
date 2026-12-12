@@ -318,7 +318,7 @@ void main() {
       var soLanDoc = 0;
       Future<String> doc() async {
         soLanDoc++;
-        return '{"nhan":"tham khảo","than":{},"mon":{},"tinh":{},"can":{},"thuatToan":{}}';
+        return rootBundle.loadString('assets/data/kymon/dien_giai.json');
       }
 
       final a = await KyMonDienGiaiRepository.load(docAsset: doc);
@@ -332,7 +332,7 @@ void main() {
       Future<String> doc() async {
         lan++;
         if (lan == 1) throw StateError('asset hỏng');
-        return '{"nhan":"tham khảo","than":{},"mon":{},"tinh":{},"can":{},"thuatToan":{}}';
+        return rootBundle.loadString('assets/data/kymon/dien_giai.json');
       }
 
       await expectLater(
@@ -340,7 +340,7 @@ void main() {
         throwsStateError,
       );
       final loader = await KyMonDienGiaiRepository.load(docAsset: doc);
-      expect(loader.tongSoMuc, 0);
+      expect(loader.tongSoMuc, 40);
       expect(lan, 2);
     });
 

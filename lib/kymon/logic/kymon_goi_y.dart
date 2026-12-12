@@ -250,12 +250,18 @@ abstract final class KyMonGoiY {
     final thien = c.canThienBan;
     final dia = c.canDiaBan;
     if (thien != null && dia != null) {
+      // Đủ 4 chiều sinh/khắc, không rơi ca ngược vào "cùng hành"
+      // (mục nhỏ 7 báo cáo bug 12/12/2026).
       final quanHe = canSinhCan(thien, dia)
-          ? 'sinh'
+          ? 'can thiên ${tenViet(thien)} sinh can địa ${tenViet(dia)}'
           : canKhacCan(thien, dia)
-          ? 'khắc'
-          : 'cùng hành';
-      buf.write('; can thiên ${tenViet(thien)} $quanHe can địa ${tenViet(dia)}');
+          ? 'can thiên ${tenViet(thien)} khắc can địa ${tenViet(dia)}'
+          : canSinhCan(dia, thien)
+          ? 'can địa ${tenViet(dia)} sinh can thiên ${tenViet(thien)}'
+          : canKhacCan(dia, thien)
+          ? 'can địa ${tenViet(dia)} khắc can thiên ${tenViet(thien)}'
+          : 'can thiên ${tenViet(thien)} cùng hành can địa ${tenViet(dia)}';
+      buf.write('; $quanHe');
     }
     buf.write('.');
     final tomTatMon = c.monThienBan == null

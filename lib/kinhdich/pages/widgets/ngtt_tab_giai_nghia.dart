@@ -23,13 +23,16 @@ class NgttTabGiaiNghia extends StatelessWidget {
       children: [
         if (que != null) ...[
           if (!que!.luanGiaiLaPlaceholder) ...[
-            Text('Đoán giải (bản Việt tạm)',
-                style: theme.textTheme.titleMedium),
+            Text(
+              'Đoán giải (bản Việt tạm)',
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 4),
             Text(
               que!.luanGiai,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
             const SizedBox(height: 16),
           ],
@@ -40,17 +43,22 @@ class NgttTabGiaiNghia extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             que!.giaiThuong,
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 16),
           const Divider(),
           const SizedBox(height: 8),
         ],
-        Text('Giải nghĩa Ngô Tất Tố', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 4),
-        NgttTangBlock(tangs: ngtt.giaiNghiaQue),
-        const SizedBox(height: 16),
+        // Kiền/Khôn: giaiNghiaQue rỗng trong dữ liệu nguồn — ẩn cả
+        // tiêu đề, không để tiêu đề trơ + khoảng trống (S2).
+        if (ngtt.giaiNghiaQue.any((t) => t.doan.isNotEmpty)) ...[
+          Text('Giải nghĩa Ngô Tất Tố', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 4),
+          NgttTangBlock(tangs: ngtt.giaiNghiaQue),
+          const SizedBox(height: 16),
+        ],
       ],
     );
   }

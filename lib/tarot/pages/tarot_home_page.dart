@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ai/ai_race_guard.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/settings/settings_repository.dart';
 import '../data/tarot_ai_prompt.dart';
@@ -27,7 +28,8 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
   /// Chọn cách trải đang mở rộng hay thu gọn (mặc định thu gọn).
   bool _moChonTrai = false;
 
-  bool _aiDangChay = false;
+  final _aiGuard = AiRaceGuard();
+  bool get _aiDangChay => _aiGuard.dangChay;
   String? _luanGiaiAI;
 
   /// Trải bài đang chọn; null = rút tự do theo số lá nhập tay.
@@ -41,6 +43,7 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
   }
 
   Future<void> _rut() async {
+    _aiGuard.voHieuHoa(); // kết quả AI lượt cũ không hiện lên lá mới (S13)
     final trai = _traiChon;
     if (trai != null) {
       await ref.read(tarotDrawProvider.notifier).drawSpread(trai);
@@ -76,61 +79,82 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
     }
   }
 
-  /// Diễn giải AI — chống bấm đúp tốn quota bằng cờ đang chạy.
+  /// Diễn giải AI — mẫu chống race dùng chung [AiRaceGuard]:
+  /// cờ bật đồng bộ trước mọi await (S12), rút/trộn lượt mới thì
+  /// kết quả cũ không hiện lên lá mới nhưng vẫn lưu vào đúng bản
+  /// ghi gốc kể cả khi đã rời màn (S13/S14).
   Future<void> _goiAI(TarotDeck deck, List<LaDaRut> las) async {
-    if (_aiDangChay || las.isEmpty) return;
-    final settings = await (await SettingsRepository.open()).load();
-    if (!mounted) return;
-    if (!settings.hasApiKey) {
-      await _dialogAI(
-        'Chưa cấu hình AI',
-        'Vào Cài đặt để điền API key, Base URL và model '
-            'thì mới gọi được diễn giải AI.',
-      );
-      return;
-    }
-    setState(() => _aiDangChay = true);
+    if (las.isEmpty) return;
+    final token = _aiGuard.batDau();
+    if (token == null) return;
+    if (mounted) setState(() {});
+    final ctrl = ref.read(tarotDrawProvider.notifier);
+    final cauHoi = _cauHoiController.text;
     AiService? svc;
     try {
-      // Đảm bảo đã có bản ghi lịch sử để lưu kết quả AI vào đúng lượt rút.
-      await ref
-          .read(tarotDrawProvider.notifier)
-          .luuLichSu(cauHoi: _cauHoiController.text);
+      final settings = await (await SettingsRepository.open()).load();
+      if (!settings.hasApiKey) {
+        if (mounted) {
+          _aiGuard.ketThuc(token);
+          if (mounted) setState(() {});
+          await _dialogAI(
+            'Chưa cấu hình AI',
+            'Vào Cài đặt để điền API key, Base URL và model '
+                'thì mới gọi được diễn giải AI.',
+          );
+        }
+        return;
+      }
+      // Đảm bảo đã có bản ghi lịch sử và CHỤP id gốc trước khi gọi.
+      final historyId = await ctrl.luuLichSu(cauHoi: cauHoi);
+      // Tên bộ gốc của lá đã rút, không phải bộ đang chọn (mục nhỏ 15).
+      var deckTen = deck.ten;
+      for (final d
+          in ref.read(tarotDecksProvider).value ?? const <TarotDeck>[]) {
+        if (d.id == las.first.deckId) deckTen = d.ten;
+      }
       svc = AiService(
         baseUrl: settings.aiBaseUrl,
         apiKey: settings.aiApiKey,
         model: settings.aiModel,
       );
       final raw = await svc.chat(
-        TarotPrompts.messages(
-          deckTen: deck.ten,
-          las: las,
-          cauHoi: _cauHoiController.text,
-        ),
+        TarotPrompts.messages(deckTen: deckTen, las: las, cauHoi: cauHoi),
       );
-      if (!mounted) return;
-      setState(() => _luanGiaiAI = raw);
+      // Lưu vào đúng bản ghi gốc kể cả khi rời màn/đổi lượt rút.
+      Object? loiLuu;
       try {
-        await ref
-            .read(tarotDrawProvider.notifier)
-            .luuLuanGiaiAI(raw, cauHoi: _cauHoiController.text);
+        await ctrl.luuLuanGiaiAITheoId(historyId, raw, cauHoi: cauHoi);
       } catch (e) {
-        if (!mounted) return;
+        loiLuu = e;
+      }
+      if (!mounted || !_aiGuard.conHieuLuc(token)) return;
+      setState(() => _luanGiaiAI = raw);
+      if (loiLuu != null) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
         await _dialogAI(
           'Chưa lưu được diễn giải AI',
           'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
-              'vào lịch sử: $e',
+              'vào lịch sử: $loiLuu',
         );
       }
     } on AiException catch (e) {
-      if (!mounted) return;
-      await _dialogAI('Không gọi được AI', e.message);
+      if (mounted && _aiGuard.conHieuLuc(token)) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
+        await _dialogAI('Không gọi được AI', e.message);
+      }
     } catch (e) {
-      if (!mounted) return;
-      await _dialogAI('Lỗi không mong đợi', '$e');
+      if (mounted && _aiGuard.conHieuLuc(token)) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
+        await _dialogAI('Lỗi không mong đợi', '$e');
+      }
     } finally {
       svc?.close();
-      if (mounted) setState(() => _aiDangChay = false);
+      _aiGuard.ketThuc(token);
+      if (mounted) setState(() {});
     }
   }
 
@@ -206,9 +230,25 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
                 hienSoLa: _traiChon == null,
                 onDraw: _rut,
                 onFlip: _lat,
-                onShuffle: () {
-                  ref.read(tarotDrawProvider.notifier).shuffle();
+                onShuffle: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  _aiGuard.voHieuHoa();
+                  final ctrl = ref.read(tarotDrawProvider.notifier);
+                  ctrl.shuffle();
                   setState(() => _luanGiaiAI = null);
+                  // Đã lật rồi trộn lại: thứ tự mới hiện ngay nên
+                  // lưu luôn thứ tự mới vào lịch sử (S10).
+                  if (_daLat) {
+                    try {
+                      await ctrl.luuLichSu(cauHoi: _cauHoiController.text);
+                    } catch (e) {
+                      messenger.showSnackBar(
+                        SnackBar(
+                          content: Text('Chưa lưu được lịch sử Tarot: $e'),
+                        ),
+                      );
+                    }
+                  }
                 },
                 canFlip: las.isNotEmpty,
                 daLat: _daLat,

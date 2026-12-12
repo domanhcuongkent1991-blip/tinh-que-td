@@ -236,24 +236,28 @@ class CungChiTietSheet extends ConsumerWidget {
       if (thien != null && dia != null) {
         final toHop = thapCanKhacUng(thien, dia);
         if (toHop != null) {
-          dong.add(DongKhacUng(
-            soCung: cung.soCung,
-            nhanViTri: 'Cung ${tenCung(cung.soCung)} ${cung.soCung}',
-            toHop: toHop,
-          ));
+          dong.add(
+            DongKhacUng(
+              soCung: cung.soCung,
+              nhanViTri: 'Cung ${tenCung(cung.soCung)} ${cung.soCung}',
+              toHop: toHop,
+            ),
+          );
         }
       }
       final canGui = cung.canGiuaGui;
       if (canGui != null && dia != null) {
         final toHop = thapCanKhacUng(canGui, dia);
         if (toHop != null) {
-          dong.add(DongKhacUng(
-            soCung: cung.soCung,
-            nhanViTri:
-                'Cầm ${tenViet(canGui)} tại ${tenCung(cung.soCung)} '
-                '${cung.soCung}',
-            toHop: toHop,
-          ));
+          dong.add(
+            DongKhacUng(
+              soCung: cung.soCung,
+              nhanViTri:
+                  'Cầm ${tenViet(canGui)} tại ${tenCung(cung.soCung)} '
+                  '${cung.soCung}',
+              toHop: toHop,
+            ),
+          );
         }
       }
     }
@@ -334,10 +338,21 @@ class CungChiTietSheet extends ConsumerWidget {
               Expanded(child: Text('Đang nạp diễn giải…')),
             ],
           ),
-          error: (e, _) => Text(
-            'Chưa nạp được diễn giải — đóng sheet rồi mở lại cung '
-            'để thử lại.',
-            style: TextStyle(color: colors.onSurfaceVariant),
+          error: (e, _) => Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Chưa nạp được diễn giải.',
+                  style: TextStyle(color: colors.onSurfaceVariant),
+                ),
+              ),
+              // Thử lại thật: invalidate provider (S5) — đóng/mở
+              // sheet không tự nạp lại FutureProvider đang giữ lỗi.
+              TextButton(
+                onPressed: () => ref.invalidate(kyMonDienGiaiProvider),
+                child: const Text('Thử lại'),
+              ),
+            ],
           ),
           data: (dg) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -438,9 +453,11 @@ class CungChiTietSheet extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Xem cung theo việc'),
-        content: Text(
-          '$viec\n\nLuận theo việc cho cung này sẽ có sau khi tích hợp '
-          'diễn giải.',
+        content: SingleChildScrollView(
+          child: Text(
+            '$viec\n\nLuận theo việc cho cung này sẽ có sau khi tích hợp '
+            'diễn giải.',
+          ),
         ),
         actions: [
           TextButton(

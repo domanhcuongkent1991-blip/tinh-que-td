@@ -118,7 +118,10 @@ class _LaLichSu extends StatelessWidget {
     final card = _cardTrongBo(deck, la);
     final t = trai;
     final viTri =
-        (t != null && la.viTriIndex != null && la.viTriIndex! < t.viTri.length)
+        (t != null &&
+            la.viTriIndex != null &&
+            la.viTriIndex! >= 0 &&
+            la.viTriIndex! < t.viTri.length)
         ? t.viTri[la.viTriIndex!]
         : null;
     return Column(
@@ -193,7 +196,10 @@ class _NghiaLa extends StatelessWidget {
     final card = _cardTrongBo(deck, la);
     final t = trai;
     final viTri =
-        (t != null && la.viTriIndex != null && la.viTriIndex! < t.viTri.length)
+        (t != null &&
+            la.viTriIndex != null &&
+            la.viTriIndex! >= 0 &&
+            la.viTriIndex! < t.viTri.length)
         ? t.viTri[la.viTriIndex!]
         : null;
     return Card(

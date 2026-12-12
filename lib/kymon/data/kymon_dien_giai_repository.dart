@@ -229,7 +229,14 @@ class KyMonDienGiaiRepository {
                 () => rootBundle.loadString(
                   'assets/data/kymon/dien_giai.json',
                 ))();
-        return KyMonDienGiai.fromJson(raw);
+        final dg = KyMonDienGiai.fromJson(raw);
+        // Asset thiếu mục không được nuốt im lặng (S5): đủ 40 mục
+        // đợt 1 mới coi là nạp thành công; thiếu thì ném lỗi để UI
+        // hiện nút Thử lại, cache bị xóa ở catch dưới.
+        if (dg.tongSoMuc != 40) {
+          throw StateError('Diễn giải Kỳ Môn thiếu mục: ${dg.tongSoMuc}/40');
+        }
+        return dg;
       } catch (_) {
         _cache = null;
         rethrow;
@@ -328,6 +335,11 @@ class KyMonCachCucRepository {
             final c = CachCuc.fromJson(e.value);
             if (c != null) out['${e.key}'] = c;
           }
+        }
+        // Thiếu Phục/Phản Ngâm thì mục Cách cục biến mất im lặng
+        // (S5) — ném lỗi rõ thay vì trả bảng thiếu.
+        if (!out.containsKey('phucNgan') || !out.containsKey('phanNgan')) {
+          throw StateError('Bảng cách cục thiếu Phục Ngâm/Phản Ngâm');
         }
         return out;
       } catch (_) {

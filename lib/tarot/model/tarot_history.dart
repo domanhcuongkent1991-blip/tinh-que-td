@@ -34,13 +34,27 @@ class LaTrongLichSu {
     'viTriIndex': viTriIndex,
   };
 
-  factory LaTrongLichSu.fromJson(Map<String, dynamic> j) => LaTrongLichSu(
-    cardId: (j['cardId'] as num).toInt(),
-    ten: j['ten'] as String? ?? '',
-    file: j['file'] as String? ?? '',
-    nguocLa: j['nguocLa'] as bool? ?? false,
-    viTriIndex: (j['viTriIndex'] as num?)?.toInt(),
-  );
+  factory LaTrongLichSu.fromJson(Map<String, dynamic> j) {
+    // Kiểm khoảng giá trị bản ghi cũ/hỏng (S8).
+    final cardId = j['cardId'];
+    if (cardId is! int || cardId < 0 || cardId > 77) {
+      throw FormatException('cardId ngoài 0–77: $cardId');
+    }
+    final viTri = j['viTriIndex'];
+    if (viTri != null && (viTri is! int || viTri < 0)) {
+      throw FormatException('viTriIndex âm/lạ: $viTri');
+    }
+    if (j['nguocLa'] != null && j['nguocLa'] is! bool) {
+      throw const FormatException('nguocLa không phải bool');
+    }
+    return LaTrongLichSu(
+      cardId: cardId,
+      ten: j['ten'] as String? ?? '',
+      file: j['file'] as String? ?? '',
+      nguocLa: j['nguocLa'] as bool? ?? false,
+      viTriIndex: viTri as int?,
+    );
+  }
 }
 
 /// Một lượt rút Tarot đã lưu.
@@ -120,8 +134,29 @@ class LuotRutTarot {
     required Map<String, dynamic> ketQuaJson,
   }) {
     final lasRaw = ketQuaJson['las'];
-    if (lasRaw is! List || lasRaw.isEmpty) {
-      throw const FormatException('Bản ghi Tarot thiếu danh sách lá.');
+    if (lasRaw is! List || lasRaw.isEmpty || lasRaw.length > 10) {
+      throw const FormatException('Bản ghi Tarot thiếu/thừa danh sách lá.');
+    }
+    final las = [
+      for (final l in lasRaw)
+        LaTrongLichSu.fromJson(Map<String, dynamic>.from(l as Map)),
+    ];
+    if (las.map((l) => l.cardId).toSet().length != las.length) {
+      throw const FormatException('Bản ghi Tarot trùng lá.');
+    }
+    final spreadIdRaw =
+        ketQuaJson['spreadId'] as String? ?? inputJson['spreadId'] as String?;
+    final trai = traiBaiTheoId(spreadIdRaw);
+    if (spreadIdRaw != null && trai == null) {
+      throw FormatException('spreadId lạ: $spreadIdRaw');
+    }
+    if (trai != null) {
+      for (final l in las) {
+        final v = l.viTriIndex;
+        if (v == null || v >= trai.viTri.length) {
+          throw FormatException('viTriIndex ngoài trải: $v');
+        }
+      }
     }
     return LuotRutTarot(
       deckId:
@@ -134,10 +169,7 @@ class LuotRutTarot {
           ketQuaJson['spreadId'] as String? ?? inputJson['spreadId'] as String?,
       cauHoi: ketQuaJson['cauHoi'] as String? ?? inputJson['cauHoi'] as String?,
       luanGiaiAI: ketQuaJson['luanGiaiAI'] as String?,
-      las: [
-        for (final l in lasRaw)
-          LaTrongLichSu.fromJson(Map<String, dynamic>.from(l as Map)),
-      ],
+      las: las,
     );
   }
 

@@ -5,6 +5,39 @@ phải và cách xử lý. Chỉ ghi sự thật đã đo/kiểm; mục chưa ki
 CHƯA KIỂM. Quy trình build offline đầy đủ xem skill
 `android_offline_build` (`~/workspace/custom-skills/android_offline_build/SKILL.md`).
 
+## Script build một lệnh — tools/build_release.py (12/12/2026)
+
+Từ nay build APK bằng một lệnh, script tự kiểm các bẫy ở các bài
+học dưới (cache Gradle, local-maven cả 3 chỗ, -Xmx64m của script
+launcher, javaagent, split arm64 tránh APK fat, đối chiếu
+SHA/version/mtime):
+
+```bash
+python3 tools/build_release.py            # tăng version + analyze + test + build + kiểm APK
+python3 tools/build_release.py --check    # chỉ kiểm tra bẫy, không sửa/build
+python3 tools/build_release.py --dry-run  # kiểm tra + in kế hoạch, không sửa/build
+python3 tools/build_release.py --no-bump  # giữ version hiện tại
+python3 tools/build_release.py --version 2006   # ép mã bản
+```
+
+- Tự tăng versionName/versionCode theo quy ước `1.0.0-XXXX`
+  (pubspec.yaml + `android/local.properties` đồng bộ).
+- Chạy GradleMain trực tiếp bằng JDK 21 + javaagent, heap
+  `-Xmx1536m` (ghi đè `TQ_XMX`), offline, `-Psplit-per-abi=true
+  -Pforce-version-code-ignoring-abi=true`.
+- Chèn tạm local-maven vào `settings.gradle.kts`
+  (pluginManagement + dependencyResolutionManagement) và
+  `build.gradle.kts` (allprojects), khôi phục nguyên trạng sau
+  build kể cả khi lỗi — không commit cấu hình tạm.
+- Sau build kiểm APK arm64: mtime mới hơn lúc bắt đầu (chống giao
+  nhầm bản cũ), aapt2 package/version khớp mã bản, apksigner
+  verify, in dung lượng + SHA-256.
+- Đường dẫn công cụ ghi đè bằng biến môi trường `FLUTTER`,
+  `JAVA_HOME`, `GRADLE_HOME`, `LOCAL_MAVEN`, `ANDROID_SDK_ROOT`.
+- Đã chạy khô `--dry-run` 12/12/2026: kiểm tra đạt (2 cảnh báo:
+  cache Gradle trống sau thay máy, cây git chưa sạch); chưa build
+  APK thật bằng script trong chuyến viết script.
+
 ## Build mã 2004 — Kỳ Môn "làm luôn 1 thể" (11/12/2026)
 
 - Kết quả: `assembleRelease` **BUILD SUCCESSFUL trong 3m 34s**

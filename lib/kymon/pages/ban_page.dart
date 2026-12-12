@@ -11,6 +11,7 @@ import '../logic/kymon_goi_y.dart';
 import '../logic/kymon_prompts.dart';
 import '../model/kymon_model.dart';
 import '../model/kymon_ten.dart';
+import '../../core/ai/ai_race_guard.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/luan_giai_json.dart';
 import '../../core/settings/settings_repository.dart';
@@ -125,7 +126,8 @@ class _BanPageState extends ConsumerState<BanPage> {
 
   /// Diễn giải AI đã parse xong (null = chưa gọi / gọi hỏng).
   LuanGiaiJson? _ketQuaAI;
-  bool _aiDangChay = false;
+  final _aiGuard = AiRaceGuard();
+  bool get _aiDangChay => _aiGuard.dangChay;
 
   @override
   void initState() {
@@ -137,6 +139,7 @@ class _BanPageState extends ConsumerState<BanPage> {
   void didUpdateWidget(BanPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.ban != oldWidget.ban) {
+      _aiGuard.voHieuHoa(); // AI bàn cũ không hiện/lưu sang bàn mới (S13)
       _banDaTinh = null;
       _cachCucThat = null;
       _ketQuaAI = null;
@@ -669,21 +672,53 @@ class _BanPageState extends ConsumerState<BanPage> {
       const SizedBox(height: 8),
       for (final cach in _cachCuc)
         Card(
-          child: ListTile(
-            title: Text(cach.ten),
-            subtitle: Text(
-              cach.soCung == null
-                  ? 'Toàn bàn · ${cach.tomTat}'
-                  : 'Cung ${tenCung(cach.soCung!)} ${cach.soCung} · '
-                        '${cach.tomTat}',
-            ),
-            trailing: Text(
-              'Truyền thống cho là ${cach.catHung.toLowerCase()}',
-              style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+          // Không dùng ListTile: trailing dài ăn hết bề ngang ở
+          // 320dp + cỡ chữ 1,3× gây lỗi layout (mục nhỏ 6).
+          child: InkWell(
+            onTap: () => _xemCachCuc(context, cach),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          cach.ten,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          cach.soCung == null
+                              ? 'Toàn bàn · ${cach.tomTat}'
+                              : 'Cung ${tenCung(cach.soCung!)} '
+                                    '${cach.soCung} · ${cach.tomTat}',
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 96),
+                    child: Text(
+                      'Truyền thống cho là ${cach.catHung.toLowerCase()}',
+                      textAlign: TextAlign.end,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            onTap: () => _xemCachCuc(context, cach),
           ),
         ),
     ],
@@ -776,10 +811,12 @@ class _BanPageState extends ConsumerState<BanPage> {
               ? '${cach.ten} — toàn bàn'
               : '${cach.ten} — cung ${tenCung(cach.soCung!)}',
         ),
-        content: Text(
-          '${cach.tomTat}\n\n'
-          '${cach.dienGiai ?? 'Diễn giải chi tiết sẽ bổ sung sau khi '
-                  'dữ liệu được duyệt.'}',
+        content: SingleChildScrollView(
+          child: Text(
+            '${cach.tomTat}\n\n'
+            '${cach.dienGiai ?? 'Diễn giải chi tiết sẽ bổ sung sau khi '
+                    'dữ liệu được duyệt.'}',
+          ),
         ),
         actions: [
           TextButton(
@@ -791,10 +828,11 @@ class _BanPageState extends ConsumerState<BanPage> {
     );
   }
 
-  /// Diễn giải AI — mẫu Tarot: kiểm `hasApiKey` → `AiService` →
-  /// parse bằng [LuanGiaiJson.tryParse] → hiện thẻ → ghi lịch sử qua
-  /// controller. JSON hỏng/cụt KHÔNG BAO GIỜ hiện thô ra UI.
-  /// Chống bấm đúp bằng cờ đang chạy + nút disabled + spinner.
+  /// Diễn giải AI — mẫu chống race dùng chung [AiRaceGuard] (S12/S13):
+  /// cờ bật đồng bộ trước await; đổi bàn giữa chừng thì kết quả cũ
+  /// không hiện lên bàn mới nhưng vẫn lưu vào đúng bản ghi gốc
+  /// (id chụp trước khi gọi), kể cả khi đã rời màn. JSON hỏng/cụt
+  /// KHÔNG BAO GIỜ hiện thô ra UI.
   Future<void> _luanGiaiAI(BuildContext context) async {
     final cb = widget.onLuanGiaiAI;
     if (cb != null) {
@@ -802,60 +840,81 @@ class _BanPageState extends ConsumerState<BanPage> {
       return;
     }
     final ban = widget.ban;
-    if (ban == null || _aiDangChay) return;
+    if (ban == null) return;
+    final token = _aiGuard.batDau();
+    if (token == null) return;
+    if (mounted) setState(() {});
+    final ctrl = ref.read(kyMonControllerProvider.notifier);
+    final historyId = ctrl.lastHistoryId;
     final cauHoi = ban.input.moTaViec.trim().isNotEmpty
         ? ban.input.moTaViec.trim()
         : ban.input.nhomViec.trim();
-    final settings = await (await SettingsRepository.open()).load();
-    if (!mounted) return;
-    if (!settings.hasApiKey) {
-      await _dialogAI(
-        'Chưa cấu hình AI',
-        'Vào Cài đặt để điền API key, Base URL và model '
-            'thì mới gọi được diễn giải AI.',
-      );
-      return;
-    }
-    setState(() => _aiDangChay = true);
     AiService? svc;
     try {
+      final settings = await (await SettingsRepository.open()).load();
+      if (!settings.hasApiKey) {
+        if (mounted) {
+          _aiGuard.ketThuc(token);
+          if (mounted) setState(() {});
+          await _dialogAI(
+            'Chưa cấu hình AI',
+            'Vào Cài đặt để điền API key, Base URL và model '
+                'thì mới gọi được diễn giải AI.',
+          );
+        }
+        return;
+      }
       svc = AiService(
         baseUrl: settings.aiBaseUrl,
         apiKey: settings.aiApiKey,
         model: settings.aiModel,
       );
       final raw = await svc.chat(KyMonPrompts.messages(ban, cauHoi));
-      if (!mounted) return;
       final parsed = LuanGiaiJson.tryParse(raw);
       if (parsed == null || parsed.mucHienThi.isEmpty) {
-        await _dialogAI(
-          'Không đọc được diễn giải AI',
-          'AI trả về nội dung không đúng định dạng — thử lại sau.',
-        );
+        if (mounted && _aiGuard.conHieuLuc(token)) {
+          _aiGuard.ketThuc(token);
+          if (mounted) setState(() {});
+          await _dialogAI(
+            'Không đọc được diễn giải AI',
+            'AI trả về nội dung không đúng định dạng — thử lại sau.',
+          );
+        }
         return;
       }
-      setState(() => _ketQuaAI = parsed);
+      Object? loiLuu;
       try {
-        await ref
-            .read(kyMonControllerProvider.notifier)
-            .ghiLuanGiaiAI(raw, cauHoi);
+        await ctrl.ghiLuanGiaiAITheoId(historyId, raw, cauHoi);
       } catch (e) {
-        if (!mounted) return;
+        loiLuu = e;
+      }
+      if (!mounted || !_aiGuard.conHieuLuc(token)) return;
+      setState(() => _ketQuaAI = parsed);
+      if (loiLuu != null) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
         await _dialogAI(
           'Chưa lưu được diễn giải AI',
           'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
-              'vào lịch sử: $e',
+              'vào lịch sử: $loiLuu',
         );
       }
     } on AiException catch (e) {
-      if (!mounted) return;
-      await _dialogAI('Không gọi được AI', e.message);
+      if (mounted && _aiGuard.conHieuLuc(token)) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
+        await _dialogAI('Không gọi được AI', e.message);
+      }
     } catch (e) {
-      if (!mounted) return;
-      await _dialogAI('Lỗi không mong đợi', '$e');
+      if (mounted && _aiGuard.conHieuLuc(token)) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
+        await _dialogAI('Lỗi không mong đợi', '$e');
+      }
     } finally {
       svc?.close();
-      if (mounted) setState(() => _aiDangChay = false);
+      _aiGuard.ketThuc(token);
+      if (mounted) setState(() {});
     }
   }
 

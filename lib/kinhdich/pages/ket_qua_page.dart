@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:tinhque/core/ai/ai_race_guard.dart';
 import 'package:tinhque/core/ai/ai_service.dart';
 import 'package:tinhque/core/ai/prompts.dart';
 import 'package:tinhque/core/history/history_provider.dart';
@@ -37,7 +38,12 @@ Future<void> luuLuanGiaiAITheoId(
   final json = Map<String, dynamic>.from(e.ketQuaJson)
     ..['luanGiaiAI'] = noiDung
     ..['cauHoi'] = cauHoi;
-  await repo.updateKetQuaJson(historyId, json);
+  final soDong = await repo.updateKetQuaJson(historyId, json);
+  if (soDong == 0) {
+    throw StateError(
+      'Bản ghi lịch sử #$historyId đã bị xóa, không lưu được AI.',
+    );
+  }
 }
 
 class KetQuaPage extends ConsumerStatefulWidget {
@@ -45,7 +51,8 @@ class KetQuaPage extends ConsumerStatefulWidget {
 
   static Route<KetQuaPage> route(KetQuaGieo ketQua, {int? historyId}) =>
       MaterialPageRoute(
-          builder: (_) => KetQuaPage(ketQua: ketQua, historyId: historyId));
+        builder: (_) => KetQuaPage(ketQua: ketQua, historyId: historyId),
+      );
 
   final KetQuaGieo ketQua;
 
@@ -59,7 +66,8 @@ class KetQuaPage extends ConsumerStatefulWidget {
 class _KetQuaPageState extends ConsumerState<KetQuaPage> {
   KetQuaGieo get ketQua => widget.ketQua;
 
-  bool _aiDangChay = false;
+  final _aiGuard = AiRaceGuard();
+  bool get _aiDangChay => _aiGuard.dangChay;
   String? _luanGiaiAI;
 
   /// Ô nhập câu hỏi cho AI — tuỳ chọn.
@@ -98,23 +106,32 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           // Thời điểm + chế độ + tooltip quy ước
           Row(
             children: [
-              Icon(Icons.schedule, size: 16, color: theme.colorScheme.onSurfaceVariant),
+              Icon(
+                Icons.schedule,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   '${ketQua.thoiDiem.day}/${ketQua.thoiDiem.month}/${ketQua.thoiDiem.year} '
                   '${ketQua.thoiDiem.hour}:${_phut(ketQua.thoiDiem.minute)} • '
                   '${ketQua.cheDo == 'maiHoa' ? 'Mai Hoa theo giờ' : '2 số tùy hứng'}',
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
               Tooltip(
-                message: 'Quy ước: năm chi theo Tết âm lịch; Tý khuya (23h–24h) dùng '
+                message:
+                    'Quy ước: năm chi theo Tết âm lịch; Tý khuya (23h–24h) dùng '
                     'ngày âm của ngày hiện tại; tháng nhuận tính theo số tháng thường.',
                 triggerMode: TooltipTriggerMode.tap,
-                child: Icon(Icons.info_outline,
-                    size: 16, color: theme.colorScheme.onSurfaceVariant),
+                child: Icon(
+                  Icons.info_outline,
+                  size: 16,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -123,13 +140,15 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           // Tên quẻ gốc — serif accent vàng
           Text(
             goc.ten,
-            style: theme.textTheme.headlineMedium
-                ?.copyWith(color: theme.colorScheme.primary),
+            style: theme.textTheme.headlineMedium?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
           ),
           Text(
             goc.tenHan,
-            style: theme.textTheme.bodyLarge
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
           const SizedBox(height: 12),
 
@@ -147,8 +166,11 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Icon(Icons.arrow_forward,
-                    size: 28, color: theme.colorScheme.primary),
+                child: Icon(
+                  Icons.arrow_forward,
+                  size: 28,
+                  color: theme.colorScheme.primary,
+                ),
               ),
               _QueColumn(
                 que: bien,
@@ -181,11 +203,12 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
                   ],
                   if (haoDong != null &&
                       haoDong.dichNghia.trim().isNotEmpty) ...[
-                    Text('Lời hào ${ketQua.haoDong} động',
-                        style: theme.textTheme.titleMedium),
+                    Text(
+                      'Lời hào ${ketQua.haoDong} động',
+                      style: theme.textTheme.titleMedium,
+                    ),
                     const SizedBox(height: 4),
-                    Text(haoDong.dichNghia,
-                        style: theme.textTheme.bodyMedium),
+                    Text(haoDong.dichNghia, style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 16),
                   ],
                 ],
@@ -204,8 +227,7 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
                 title: const Text('Lời hào quẻ gốc'),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 children: [
-                  NgttTabLoiHao(
-                      ngtt: ngtt, que: goc, haoDong: ketQua.haoDong),
+                  NgttTabLoiHao(ngtt: ngtt, que: goc, haoDong: ketQua.haoDong),
                 ],
               );
             },
@@ -218,9 +240,7 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
               return ExpansionTile(
                 title: const Text('Lời hào quẻ biến'),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                children: [
-                  NgttTabLoiHao(ngtt: ngtt, que: bien),
-                ],
+                children: [NgttTabLoiHao(ngtt: ngtt, que: bien)],
               );
             },
           ),
@@ -254,7 +274,10 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
           ],
 
           // Ô nhập câu hỏi cho AI (tuỳ chọn)
-          Text('Câu hỏi của bạn (không bắt buộc)', style: theme.textTheme.titleSmall),
+          Text(
+            'Câu hỏi của bạn (không bắt buộc)',
+            style: theme.textTheme.titleSmall,
+          ),
           const SizedBox(height: 6),
           TextField(
             controller: _cauHoiCtrl,
@@ -304,9 +327,9 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.auto_awesome),
-                  label: Text(_aiDangChay
-                      ? 'Đang luận giải...'
-                      : 'Luận giải sâu'),
+                  label: Text(
+                    _aiDangChay ? 'Đang luận giải...' : 'Luận giải sâu',
+                  ),
                 ),
               ),
             ],
@@ -316,80 +339,94 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
     );
   }
 
-  /// Gọi AI — hành vi dialog theo plan Task 10:
-  /// loading có spinner + nút đóng (đóng = hủy, KHÔNG lưu);
-  /// lỗi → message tiếng Việt + nút thử lại/đóng;
-  /// thành công → hiện kết quả + ghi `luanGiaiAI` vào bản ghi lịch sử.
+  /// Gọi AI — mẫu chống race dùng chung [AiRaceGuard] (S12/S13):
+  /// cờ bật đồng bộ trước await nạp settings (bấm đúp không gọi
+  /// model 2 lần); rời màn giữa chừng vẫn lưu kết quả vào đúng bản
+  /// ghi gốc. Lỗi → message tiếng Việt + nút thử lại/đóng.
   Future<void> _goiAI() async {
-    final settings = await (await SettingsRepository.open()).load();
-    if (!mounted) return;
-
-    if (!settings.hasApiKey) {
-      await _dialog(
-        tieuDe: 'Chưa cấu hình AI',
-        noiDung: 'Vào Cài đặt để điền API key, Base URL và model '
-            'thì mới gọi được luận giải sâu.',
-        nutChinh: null,
-      );
-      return;
-    }
-
-    setState(() => _aiDangChay = true);
+    final token = _aiGuard.batDau();
+    if (token == null) return;
+    if (mounted) setState(() {});
+    final container = ProviderScope.containerOf(context, listen: false);
+    final historyId = widget.historyId;
+    final cauHoi = _cauHoiCtrl.text.trim();
+    AiService? svc;
     try {
-      final svc = AiService(
+      final settings = await (await SettingsRepository.open()).load();
+      if (!settings.hasApiKey) {
+        if (mounted) {
+          _aiGuard.ketThuc(token);
+          if (mounted) setState(() {});
+          await _dialog(
+            tieuDe: 'Chưa cấu hình AI',
+            noiDung:
+                'Vào Cài đặt để điền API key, Base URL và model '
+                'thì mới gọi được luận giải sâu.',
+            nutChinh: null,
+          );
+        }
+        return;
+      }
+      svc = AiService(
         baseUrl: settings.aiBaseUrl,
         apiKey: settings.aiApiKey,
         model: settings.aiModel,
       );
-      final raw = await svc.chat(KdPrompts.messages(ketQua, _cauHoiCtrl.text.trim()));
-      svc.close();
-
-      if (!mounted) return;
-      setState(() {
-        _luanGiaiAI = raw;
-        _aiDangChay = false;
-      });
+      final raw = await svc.chat(KdPrompts.messages(ketQua, cauHoi));
+      // Lưu vào đúng bản ghi gốc kể cả khi đã rời màn (S13/S14).
+      Object? loiLuu;
       try {
-        await _luuLuanGiaiAI(raw);
+        final repo = await container.read(historyRepositoryProvider.future);
+        await luuLuanGiaiAITheoId(
+          repo,
+          historyId: historyId,
+          noiDung: raw,
+          cauHoi: cauHoi,
+        );
+        container.invalidate(historyListProvider);
+        container.invalidate(historyTrangFamily('kinhdich'));
       } catch (e) {
-        if (!mounted) return;
+        loiLuu = e;
+      }
+      if (!mounted || !_aiGuard.conHieuLuc(token)) return;
+      setState(() => _luanGiaiAI = raw);
+      if (loiLuu != null) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
         await _dialog(
           tieuDe: 'Chưa lưu được luận giải AI',
-          noiDung: 'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
-              'vào lịch sử: $e',
+          noiDung:
+              'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
+              'vào lịch sử: $loiLuu',
           nutChinh: null,
         );
       }
     } on AiException catch (e) {
-      if (!mounted) return;
-      setState(() => _aiDangChay = false);
-      await _dialog(
-        tieuDe: 'Không gọi được AI',
-        noiDung: e.message,
-        nutChinh: 'Thử lại',
-        onChinh: _goiAI,
-      );
+      if (mounted && _aiGuard.conHieuLuc(token)) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
+        await _dialog(
+          tieuDe: 'Không gọi được AI',
+          noiDung: e.message,
+          nutChinh: 'Thử lại',
+          onChinh: _goiAI,
+        );
+      }
     } catch (e) {
-      if (!mounted) return;
-      setState(() => _aiDangChay = false);
-      await _dialog(
-        tieuDe: 'Lỗi không mong đợi',
-        noiDung: '$e',
-        nutChinh: null,
-      );
+      if (mounted && _aiGuard.conHieuLuc(token)) {
+        _aiGuard.ketThuc(token);
+        if (mounted) setState(() {});
+        await _dialog(
+          tieuDe: 'Lỗi không mong đợi',
+          noiDung: '$e',
+          nutChinh: null,
+        );
+      }
+    } finally {
+      svc?.close();
+      _aiGuard.ketThuc(token);
+      if (mounted) setState(() {});
     }
-  }
-
-  /// Ghi output AI vào đúng bản ghi của lượt gieo đang xem.
-  Future<void> _luuLuanGiaiAI(String noiDung) async {
-    final repo = await ref.read(historyRepositoryProvider.future);
-    await luuLuanGiaiAITheoId(
-      repo,
-      historyId: widget.historyId,
-      noiDung: noiDung,
-      cauHoi: _cauHoiCtrl.text.trim(),
-    );
-    ref.invalidate(historyListProvider);
   }
 
   /// Dialog kết quả / lỗi.
@@ -464,15 +501,15 @@ class _QueColumn extends StatelessWidget {
         for (var n = 6; n >= 1; n--)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 3),
-            child: HaoGlyph(
-              yang: que.binary[n - 1] == '1',
-              dong: haoDong == n,
-            ),
+            child: HaoGlyph(yang: que.binary[n - 1] == '1', dong: haoDong == n),
           ),
         const SizedBox(height: 6),
-        Text(label,
-            style: theme.textTheme.bodySmall
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
         Text(que.ten, style: theme.textTheme.bodyMedium),
       ],
     );

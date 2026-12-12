@@ -31,13 +31,16 @@ abstract final class KyMonDauHieuHienThi {
     _ => '•',
   };
 
+  /// Màu huy hiệu CỐ ĐỊNH sáng trên nền ô luôn tối — không lấy theo
+  /// theme: theme sáng cho tím đậm/xám, tương phản thấp trên nền
+  /// xanh đen/nâu đen của ô (S7). [colors] giữ cho tương thích API.
   static Color mau(String dau, ColorScheme colors) => switch (dau) {
-    trucPhu => colors.primary,
-    trucSu => colors.secondary,
-    khongVong => colors.onSurfaceVariant,
+    trucPhu => KyMonMauOCung.huyHieuTrucPhu,
+    trucSu => KyMonMauOCung.huyHieuTrucSu,
+    khongVong => KyMonMauOCung.huyHieuKhongVong,
     // Dịch Mã: vàng cố định (hình ngựa), không theo tertiary của theme.
     dichMa => KyMonMauOCung.mauNguaDichMa,
-    _ => colors.onSurfaceVariant,
+    _ => KyMonMauOCung.huyHieuKhongVong,
   };
 }
 
@@ -58,6 +61,12 @@ abstract final class KyMonMauOCung {
 
   // Hình ngựa Dịch Mã: vàng tươi, nổi trên nền ô tối.
   static const mauNguaDichMa = Color(0xFFFBBF24);
+
+  // Huy hiệu ★◆○: sáng cố định trên nền ô tối mọi theme (S7),
+  // tương phản ≥ 4.5:1 với mọi nenTheoHanh (có test đo).
+  static const huyHieuTrucPhu = Color(0xFFFDE68A);
+  static const huyHieuTrucSu = Color(0xFFF9A8D4);
+  static const huyHieuKhongVong = Color(0xFFE5E7EB);
 
   // Bát môn + cửu tinh thiên: hồng, đậm.
   static const monTinh = Color(0xFFF472B6);
@@ -228,7 +237,6 @@ class OCungKyMon extends StatelessWidget {
   /// Trung cung: CHỈ can địa bàn (24sp đậm) + số 5 nhỏ bên dưới —
   /// không sao/cửa/thần, không chữ "Trung cung", không dòng `Cầm <can>`.
   Widget _noiDungTrungCung(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -243,7 +251,7 @@ class OCungKyMon extends StatelessWidget {
         const SizedBox(height: 2),
         _chuCo(
           '5',
-          style: TextStyle(fontSize: coSoTrung, color: colors.onSurfaceVariant),
+          style: const TextStyle(fontSize: coSoTrung, color: KyMonMauOCung.dia),
         ),
       ],
     );

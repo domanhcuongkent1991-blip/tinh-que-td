@@ -32,7 +32,7 @@ class HistoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final phanLoai = ref.watch(historyFilterProvider);
-    final listAsync = ref.watch(historyListFamily(phanLoai));
+    final listAsync = ref.watch(historyTrangFamily(phanLoai));
 
     return Scaffold(
       appBar: AppBar(
@@ -78,7 +78,7 @@ class HistoryPage extends ConsumerWidget {
                   ),
                 ),
               ),
-              data: (entries) => entries.isEmpty
+              data: (trang) => trang.entries.isEmpty
                   ? Center(
                       child: Padding(
                         padding: const EdgeInsets.all(24),
@@ -98,11 +98,11 @@ class HistoryPage extends ConsumerWidget {
                     )
                   : Column(
                       children: [
-                        if (entries.any((e) => e.hong))
+                        if (trang.entries.any((e) => e.hong))
                           Padding(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                             child: Text(
-                              'Có ${entries.where((e) => e.hong).length} '
+                              'Có ${trang.entries.where((e) => e.hong).length} '
                               'bản ghi hỏng không đọc được.',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: theme.colorScheme.error,
@@ -112,21 +112,56 @@ class HistoryPage extends ConsumerWidget {
                         Expanded(
                           child: ListView.separated(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                            itemCount: entries.length,
+                            itemCount:
+                                trang.entries.length + (trang.conNua ? 1 : 0),
                             separatorBuilder: (_, _) =>
                                 const SizedBox(height: 8),
                             itemBuilder: (context, i) {
-                              final entry = entries[i];
+                              if (i >= trang.entries.length) {
+                                return Center(
+                                  child: trang.dangTaiThem
+                                      ? const Padding(
+                                          padding: EdgeInsets.all(12),
+                                          child: CircularProgressIndicator(),
+                                        )
+                                      : OutlinedButton(
+                                          onPressed: () => ref
+                                              .read(
+                                                historyTrangFamily(phanLoai)
+                                                    .notifier,
+                                              )
+                                              .taiThem(),
+                                          child: Text(
+                                            'Tải thêm (còn '
+                                            '${trang.tongSo - trang.entries.length} '
+                                            'bản ghi)',
+                                          ),
+                                        ),
+                                );
+                              }
+                              final entry = trang.entries[i];
                               if (entry.hong) {
                                 return _BanGhiHongCard(entry: entry);
                               }
-                              return switch (entry.phanLoai) {
+                              final the = switch (entry.phanLoai) {
                                 'tuvi' => _TuViCard(entry: entry),
                                 'tarot' => _TarotCard(entry: entry),
                                 // Mở lại bàn đã lưu, KHÔNG tính lại.
                                 'kymon' => KyMonHistoryCard(entry: entry),
                                 _ => _HistoryCard(entry: entry),
                               };
+                              // Xóa từng bản ghi thường (S16) — có xác nhận.
+                              return Row(
+                                children: [
+                                  Expanded(child: the),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline),
+                                    tooltip: 'Xóa bản ghi này',
+                                    onPressed: () =>
+                                        _xoaMot(context, ref, phanLoai, entry),
+                                  ),
+                                ],
+                              );
                             },
                           ),
                         ),
@@ -139,13 +174,44 @@ class HistoryPage extends ConsumerWidget {
     );
   }
 
+  /// Xóa đúng một bản ghi (S16) sau khi xác nhận.
+  Future<void> _xoaMot(
+    BuildContext context,
+    WidgetRef ref,
+    String phanLoai,
+    HistoryEntry entry,
+  ) async {
+    final xacNhan = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Xóa bản ghi này?'),
+        content: const Text(
+          'Bản ghi sẽ bị xóa và không thể khôi phục. '
+          'Các bản ghi khác không bị ảnh hưởng.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Huỷ'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Xóa'),
+          ),
+        ],
+      ),
+    );
+    if (xacNhan != true) return;
+    await ref.read(historyTrangFamily(phanLoai).notifier).xoaMot(entry.id);
+  }
+
   Future<void> _xoaTat(
     BuildContext context,
     WidgetRef ref,
     String phanLoai,
   ) async {
     final repo0 = await ref.read(historyRepositoryProvider.future);
-    final soBanGhi = (await repo0.getAll(phanLoai: phanLoai)).length;
+    final soBanGhi = await repo0.dem(phanLoai: phanLoai);
     if (!context.mounted) return;
     final tenMuc = _loaiLichSu[phanLoai] ?? phanLoai;
     final xacNhan = await showDialog<bool>(
@@ -172,6 +238,7 @@ class HistoryPage extends ConsumerWidget {
     final repo = await ref.read(historyRepositoryProvider.future);
     await repo.deleteAll(phanLoai: phanLoai);
     ref.invalidate(historyListFamily);
+    ref.invalidate(historyTrangFamily);
   }
 }
 
@@ -204,6 +271,7 @@ class _BanGhiHongCard extends ConsumerWidget {
                 final repo = await ref.read(historyRepositoryProvider.future);
                 await repo.delete(entry.id);
                 ref.invalidate(historyListFamily);
+                ref.invalidate(historyTrangFamily);
               },
             ),
           ],
@@ -326,15 +394,26 @@ class _HistoryCard extends ConsumerWidget {
 }
 
 /// 1 dòng lịch sử Tử Vi — mở lại lá số đã lưu.
-class _TuViCard extends StatelessWidget {
+class _TuViCard extends StatefulWidget {
   const _TuViCard({required this.entry});
 
   final HistoryEntry entry;
 
   @override
+  State<_TuViCard> createState() => _TuViCardState();
+}
+
+class _TuViCardState extends State<_TuViCard> {
+  // Lập lá một lần khi thẻ sinh ra, không tính lại engine trong
+  // build mỗi lần cuộn danh sách dài (S17).
+  late final (TuViInput, TuViChart)? _tuVi = _rehydrate();
+
+  HistoryEntry get entry => widget.entry;
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tuVi = _rehydrate();
+    final tuVi = _tuVi;
     if (tuVi == null) {
       return Card(
         child: Padding(

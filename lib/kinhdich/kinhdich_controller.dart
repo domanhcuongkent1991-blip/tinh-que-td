@@ -61,8 +61,17 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
 
   /// Gieo Mai Hoa theo giờ hiện tại (setting Tý/mốc năm nối Task 10).
   Future<KetQuaGieo> gieoMaiHoa({DateTime? at}) async {
-    await _loadQue();
     state = const AsyncLoading<KetQuaGieo?>();
+    try {
+      return await _gieoMaiHoaThuc(at: at);
+    } catch (e, st) {
+      state = AsyncError(e, st); // không kẹt Loading (S15)
+      rethrow;
+    }
+  }
+
+  Future<KetQuaGieo> _gieoMaiHoaThuc({DateTime? at}) async {
+    await _loadQue();
     final now = at ?? DateTime.now();
     final lunar = await _amLich(now);
     final input = MaiHoaInput(
@@ -86,8 +95,17 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
 
   /// Gieo theo 2 số tùy hứng — hào động (s1+s2+giờ) mod 6.
   Future<KetQuaGieo> gieoSo(int so1, int so2) async {
-    await _loadQue();
     state = const AsyncLoading<KetQuaGieo?>();
+    try {
+      return await _gieoSoThuc(so1, so2);
+    } catch (e, st) {
+      state = AsyncError(e, st); // không kẹt Loading (S15)
+      rethrow;
+    }
+  }
+
+  Future<KetQuaGieo> _gieoSoThuc(int so1, int so2) async {
+    await _loadQue();
     final now = DateTime.now();
     final lunar = await _amLich(now);
     final input = MaiHoaInput(
@@ -112,10 +130,7 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
   /// Tự lưu lịch sử sau khi gieo (phản biện 3b — không cần nút lưu riêng).
   ///
   /// Lỗi ghi DB KHÔNG được làm hỏng cả lượt gieo — nuốt lỗi, chỉ log.
-  Future<void> _luuLichSu(
-    KetQuaGieo ketQua,
-    Map<String, dynamic> input,
-  ) async {
+  Future<void> _luuLichSu(KetQuaGieo ketQua, Map<String, dynamic> input) async {
     try {
       final repo = await ref.read(historyRepositoryProvider.future);
       _lastHistoryId = await repo.add(
@@ -126,6 +141,7 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
       );
       // Làm mới danh sách lịch sử + quẻ gần nhất trên home.
       ref.invalidate(historyListProvider);
+      ref.invalidate(historyTrangFamily('kinhdich'));
     } catch (e) {
       _lastHistoryId = null;
       debugPrint('Lỗi lưu lịch sử (gieo vẫn thành công): $e');
@@ -134,7 +150,11 @@ class KinhdichController extends AsyncNotifier<KetQuaGieo?> {
 }
 
 final kinhdichControllerProvider =
-    AsyncNotifierProvider<KinhdichController, KetQuaGieo?>(() => KinhdichController());
+    AsyncNotifierProvider<KinhdichController, KetQuaGieo?>(
+      () => KinhdichController(),
+    );
 
 /// 64 quẻ — nạp 1 lần, dùng chung (controller + màn lịch sử rehydrate).
-final queAllProvider = FutureProvider<List<Que>>((ref) => QueDataLoader.loadAll());
+final queAllProvider = FutureProvider<List<Que>>(
+  (ref) => QueDataLoader.loadAll(),
+);

@@ -118,7 +118,10 @@ class Tru {
     if (v is! Map) return null;
     final can = _canTuTen(v['can']);
     final chi = v['chi'];
-    if (can == null || chi is! int) return null;
+    // Chi 0–11 và cùng tính chẵn/lẻ với can (vòng 60) — ngoài ra
+    // là bản ghi hỏng (S8), so60 sẽ ném lỗi khi dùng.
+    if (can == null || chi is! int || chi < 0 || chi > 11) return null;
+    if (can.index % 2 != chi % 2) return null;
     return Tru(can: can, chi: chi);
   }
 }
@@ -246,7 +249,7 @@ class CungKyMon {
   static CungKyMon? fromJson(Object? v) {
     if (v is! Map) return null;
     final soCung = v['soCung'];
-    if (soCung is! int) return null;
+    if (soCung is! int || soCung < 1 || soCung > 9) return null;
     return CungKyMon(
       soCung: soCung,
       than: _enumTuTen(BatThan.values, v['than']),
@@ -416,12 +419,30 @@ class KyMonBan {
         cung.add(c);
       }
       if (cung.length != 9) return null;
+      // Đủ đúng 9 cung 1–9 không trùng; sắp theo số cung để
+      // cungTheoSo (theo vị trí mảng) không lấy nhầm (S8).
+      cung.sort((a, b) => a.soCung.compareTo(b.soCung));
+      for (var i = 0; i < 9; i++) {
+        if (cung[i].soCung != i + 1) return null;
+      }
+      bool cungHopLe(int n) => n >= 1 && n <= 9;
+      if (cuc < 1 ||
+          cuc > 9 ||
+          !cungHopLe(cungTrucPhu) ||
+          !cungHopLe(cungGio) ||
+          !cungHopLe(cungTrucSu)) {
+        return null;
+      }
       final khongVong = <List<int>>[];
       if (v['khongVong'] is List) {
         for (final cap in v['khongVong'] as List) {
-          if (cap is List) {
-            khongVong.add([for (final e in cap) if (e is int) e]);
+          if (cap is! List || cap.length != 2) return null;
+          final a = cap[0];
+          final b = cap[1];
+          if (a is! int || b is! int || a < 0 || a > 11 || b < 0 || b > 11) {
+            return null;
           }
+          khongVong.add([a, b]);
         }
       }
       return KyMonBan(

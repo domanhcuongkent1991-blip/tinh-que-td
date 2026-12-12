@@ -80,6 +80,8 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   void _dienNgayBayGio() {
     final now = DateTime.now();
     _amLich = false;
+    _thangNhuan = false; // không sót cờ nhuận (mục nhỏ 20)
+    _namXem.text = '${now.year}';
     _ngay.text = '${now.day}';
     _thang.text = '${now.month}';
     _nam.text = '${now.year}';
@@ -101,6 +103,13 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         gio == null ||
         phut == null) {
       setState(() => _loi = 'Ngày, tháng, năm, giờ, phút phải là số.');
+      return;
+    }
+    if (namXem == null) {
+      // Không lặng lẽ thay bằng năm hiện tại (S9).
+      setState(
+        () => _loi = 'Năm xem phải là số (ví dụ ${DateTime.now().year}).',
+      );
       return;
     }
     if (_gioiTinh == null) {
@@ -151,6 +160,7 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         },
       );
       ref.invalidate(historyListFamily('tuvi'));
+      ref.invalidate(historyTrangFamily('tuvi'));
     }());
   }
 
@@ -180,7 +190,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
               ButtonSegment(value: true, label: Text('Âm lịch')),
             ],
             selected: {_amLich},
-            onSelectionChanged: (s) => setState(() => _amLich = s.first),
+            onSelectionChanged: (s) => setState(() {
+              _amLich = s.first;
+              if (!_amLich) _thangNhuan = false;
+            }),
           ),
           if (_amLich)
             CheckboxListTile(
@@ -697,7 +710,13 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
               height: 24 * t,
               child: Row(
                 children: [
-                  Expanded(child: _chuSao(tenChi[_chiChanO(chart, c)], _muc, coDauChan)),
+                  Expanded(
+                    child: _chuSao(
+                      tenChi[_chiChanO(chart, c)],
+                      _muc,
+                      coDauChan,
+                    ),
+                  ),
                   Expanded(
                     flex: 2,
                     child: _chuSao(
@@ -997,9 +1016,12 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       subtitle: s.tuHoa.isEmpty
           ? null
           : s.tuHoa
-              .map((t) => '${tenTuHoa[t.index]}'
-                  '${s.doSongTuHoa[t] == null ? '' : ' (${chuDoSong(s.doSongTuHoa[t]!)})'}')
-              .join(', '),
+                .map(
+                  (t) =>
+                      '${tenTuHoa[t.index]}'
+                      '${s.doSongTuHoa[t] == null ? '' : ' (${chuDoSong(s.doSongTuHoa[t]!)})'}',
+                )
+                .join(', '),
     );
   }
 

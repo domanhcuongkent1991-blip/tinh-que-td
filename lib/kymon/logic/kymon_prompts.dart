@@ -8,6 +8,7 @@ library;
 import 'dart:convert';
 
 import '../model/kymon_model.dart';
+import '../data/kymon_thap_can_khac_ung.dart';
 import '../model/kymon_ten.dart';
 import 'kymon_cach_cuc.dart';
 import 'kymon_goi_y.dart';
@@ -19,6 +20,7 @@ Bạn là chuyên gia diễn giải Kỳ Môn Độn Giáp bằng tiếng Việt
 Nguyên tắc:
 - Chỉ luận trên đúng các cung, thần, cửa, sao và can được cung cấp; TUYỆT ĐỐI không bịa thêm cung, môn, tinh, thần hay can, không đổi vị trí các thành phần trong bàn.
 - Can ngày là người hỏi, can giờ là việc hỏi (câu chung đợt 1); đối cung là phía đối tác/đối phương.
+- Thập Can Khắc Ứng: dùng đúng tên cách + tính cát/bình/hung + ý chính được cung cấp cho từng cung, không tự đặt tên cách khác; ý chính chỉ là nền, còn tùy môn/sao/thần cùng cung.
 - Tổng quan: nêu chủ đề chính của cả bàn, điểm thuận/nghịch giữa các cung; không suy diễn ngoài dữ kiện.
 - Trả lời câu hỏi: trả lời thẳng trọng tâm, nêu điều kiện làm xu hướng mạnh/yếu đi; không khẳng định số phận hay tương lai cố định, kết quả là xu hướng nếu giữ nguyên hướng đi.
 - Lời khuyên: hành động thực tế, cụ thể, làm được ngay; không thay lời khuyên y tế, pháp lý hay tài chính chuyên môn.
@@ -71,6 +73,16 @@ Trong nội dung các trường: không dùng dấu ngoặc kép thẳng chưa t
       'can giữa': tenViet(ban.canGiua),
       'cung': cungJson,
       'cách cục phát hiện': _cachCuc(ban),
+      'Thập Can Khắc Ứng': [
+        for (final d in bangKhacUngCuaBan(
+          ban,
+          tenCungTheoSo: tenCung,
+          tenCanViet: tenViet,
+        ))
+          '${d.nhanViTri}: ${tenViet(d.toHop.canThien)} '
+              '${tenViet(d.toHop.canDia)} — ${d.toHop.tenCach} '
+              '(${tenTinhKhacUng(d.toHop.tinh)}). ${d.toHop.yChinh}',
+      ],
       'gợi ý 3 hướng tốt nhất': [
         for (final g in goiY)
           'Cung ${tenCung(g.soCung)} (${g.huong}): ${g.lyDo.join('; ')}',

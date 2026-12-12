@@ -157,6 +157,18 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
   int? _lastHistoryId;
   int? get lastHistoryId => _lastHistoryId;
 
+  /// Lượt lưu đang chạy — lật lá rồi bấm AI ngay (hoặc bấm đúp)
+  /// dùng chung một Future, không insert hai bản ghi (S11).
+  Future<int?>? _luuDangChay;
+
+  /// Lượt rút của [_luuDangChay] — trộn/rút lượt mới giữa chừng
+  /// thì lưu lượt mới xếp hàng sau, không trả id lượt cũ.
+  int? _luuLuot;
+
+  /// Thế hệ lượt rút: rút/trộn/xóa tăng lên; lưu của lượt cũ xong
+  /// muộn không được gán id sang lượt mới.
+  int _luot = 0;
+
   @override
   List<LaDaRut> build() => const [];
 
@@ -164,6 +176,7 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
   Future<void> draw(int soLa) async {
     final deck = await ref.read(tarotDeckProvider.future);
     if (deck == null || deck.cards.isEmpty) return;
+    _luot++;
     _lastHistoryId = null;
     state = rutBai(deck.cards, soLa: soLa, deckId: deck.id);
   }
@@ -172,6 +185,7 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
   Future<void> drawSpread(TraiBai traiBai) async {
     final deck = await ref.read(tarotDeckProvider.future);
     if (deck == null || deck.cards.isEmpty) return;
+    _luot++;
     _lastHistoryId = null;
     state = rutBai(
       deck.cards,
@@ -184,11 +198,14 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
   /// Trộn lại (giữ nguyên tập lá, chỉ đổi chiều + thứ tự).
   void shuffle() {
     // Trộn lại đổi thứ tự lá → lượt rút mới, chưa lưu lịch sử.
+    // Trang gọi luuLichSu ngay sau nếu lá đang lật (S10).
+    _luot++;
     _lastHistoryId = null;
     state = tronLai(state);
   }
 
   void clear() {
+    _luot++;
     _lastHistoryId = null;
     state = const [];
   }
@@ -197,37 +214,71 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
   ///
   /// Lưu một lần cho mỗi lượt rút — gọi lại trả id cũ, không nhân bản.
   /// Ném lỗi nếu ghi DB hỏng để UI hiện rõ, không nuốt im lặng.
-  Future<int?> luuLichSu({String? cauHoi}) async {
-    if (state.isEmpty) return null;
-    if (_lastHistoryId != null) return _lastHistoryId;
+  Future<int?> luuLichSu({String? cauHoi}) {
+    if (state.isEmpty) return Future.value(null);
+    if (_lastHistoryId != null) return Future.value(_lastHistoryId);
+    final dangChay = _luuDangChay;
+    if (dangChay != null) {
+      if (_luuLuot == _luot) return dangChay;
+      return dangChay.then(
+        (_) => luuLichSu(cauHoi: cauHoi),
+        onError: (_) => luuLichSu(cauHoi: cauHoi),
+      );
+    }
+    _luuLuot = _luot;
+    final fut = _luuLichSuThuc(cauHoi: cauHoi);
+    _luuDangChay = fut;
+    return fut.whenComplete(() {
+      if (identical(_luuDangChay, fut)) {
+        _luuDangChay = null;
+        _luuLuot = null;
+      }
+    });
+  }
+
+  Future<int?> _luuLichSuThuc({String? cauHoi}) async {
+    final luotRut = _luot;
+    final las = state;
     final decks = await ref.read(tarotDecksProvider.future);
-    var deckTen = state.first.deckId;
+    var deckTen = las.first.deckId;
     for (final d in decks) {
-      if (d.id == state.first.deckId) deckTen = d.ten;
+      if (d.id == las.first.deckId) deckTen = d.ten;
     }
     final luot = LuotRutTarot.tuLaDaRut(
       deckTen: deckTen,
       thoiDiem: DateTime.now(),
-      las: state,
+      las: las,
       cauHoi: cauHoi,
     );
     final repo = await ref.read(historyRepositoryProvider.future);
-    _lastHistoryId = await repo.add(
+    final id = await repo.add(
       phanLoai: 'tarot',
       ngayGio: luot.thoiDiem,
       inputJson: luot.inputJson(),
       ketQuaJson: luot.ketQuaJson(),
     );
+    // Chỉ gán id cho lượt hiện tại nếu chưa rút/trộn lượt mới.
+    if (luotRut == _luot) _lastHistoryId = id;
     ref.invalidate(historyListFamily('tarot'));
-    return _lastHistoryId;
+    ref.invalidate(historyTrangFamily('tarot'));
+    return id;
   }
 
   /// Ghi diễn giải AI vào đúng bản ghi của lượt rút hiện tại.
   ///
   /// Ném [StateError] nếu chưa có bản ghi hoặc bản ghi đã bị xóa —
   /// không đoán bản ghi khác và không nuốt lỗi.
-  Future<void> luuLuanGiaiAI(String noiDung, {String? cauHoi}) async {
-    final id = _lastHistoryId;
+  Future<void> luuLuanGiaiAI(String noiDung, {String? cauHoi}) =>
+      luuLuanGiaiAITheoId(_lastHistoryId, noiDung, cauHoi: cauHoi);
+
+  /// Ghi AI vào ĐÚNG bản ghi [id] đã chụp trước khi gọi model —
+  /// dữ liệu đổi/rời màn giữa chừng vẫn lưu đúng chỗ gốc (S13),
+  /// bản ghi bị xóa giữa chừng thì ném lỗi rõ (S14).
+  Future<void> luuLuanGiaiAITheoId(
+    int? id,
+    String noiDung, {
+    String? cauHoi,
+  }) async {
     if (id == null) {
       throw StateError('Lượt rút này chưa có bản ghi lịch sử để lưu AI.');
     }
@@ -241,8 +292,12 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
       ..['cauHoi'] = (cauHoi == null || cauHoi.trim().isEmpty)
           ? e.ketQuaJson['cauHoi']
           : cauHoi.trim();
-    await repo.updateKetQuaJson(id, json);
+    final soDong = await repo.updateKetQuaJson(id, json);
+    if (soDong == 0) {
+      throw StateError('Bản ghi lịch sử #$id đã bị xóa, không lưu được AI.');
+    }
     ref.invalidate(historyListFamily('tarot'));
+    ref.invalidate(historyTrangFamily('tarot'));
   }
 }
 

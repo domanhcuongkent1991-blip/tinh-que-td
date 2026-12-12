@@ -19,7 +19,7 @@ import '../../logic/kymon_controller.dart';
 import '../../model/kymon_model.dart';
 import '../../model/kymon_ten.dart';
 
-class KyMonHistoryCard extends ConsumerWidget {
+class KyMonHistoryCard extends ConsumerStatefulWidget {
   const KyMonHistoryCard({super.key, required this.entry, this.onTap});
 
   final HistoryEntry entry;
@@ -28,9 +28,18 @@ class KyMonHistoryCard extends ConsumerWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KyMonHistoryCard> createState() => _KyMonHistoryCardState();
+}
+
+class _KyMonHistoryCardState extends ConsumerState<KyMonHistoryCard> {
+  // Rehydrate một lần, không parse lại JSON mỗi lần build/cuộn (S17).
+  late final KyMonBan? _ban = KyMonBan.fromJson(widget.entry.ketQuaJson);
+
+  @override
+  Widget build(BuildContext context) {
+    final entry = widget.entry;
     final theme = Theme.of(context);
-    final ban = KyMonBan.fromJson(entry.ketQuaJson);
+    final ban = _ban;
     if (ban == null) {
       return Card(
         child: Padding(
@@ -52,7 +61,7 @@ class KyMonHistoryCard extends ConsumerWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap:
-            onTap ??
+            widget.onTap ??
             () {
               // Đồng bộ controller trước khi mở — để nút AI trên
               // trang bàn ghi được vào đúng bản ghi này.

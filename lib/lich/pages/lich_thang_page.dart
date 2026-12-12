@@ -104,7 +104,14 @@ class _LichThangPageState extends State<LichThangPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Lịch'),
-        actions: rootAppBarActions(context),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: 'Nhắc việc & giỗ',
+            onPressed: () => context.push('/lich/bao'),
+          ),
+          ...rootAppBarActions(context),
+        ],
       ),
       body: Column(
         children: [

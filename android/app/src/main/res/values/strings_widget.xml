@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_lich_lon_ten">Lịch Tinh Quẻ (lớn)</string>
+    <string name="widget_lich_lon_mo_ta">Ngày dương, âm lịch, can chi, hoàng/hắc đạo và giờ tốt hôm nay</string>
+    <string name="widget_lich_nho_ten">Lịch Tinh Quẻ (nhỏ)</string>
+    <string name="widget_lich_nho_mo_ta">Ngày dương, âm lịch và hoàng/hắc đạo hôm nay</string>
+</resources>

@@ -173,6 +173,15 @@ abstract final class LichEngine {
     });
   }
 
+  /// 24 mốc giao tiết trong năm dương [nam], xếp theo thời gian —
+  /// dùng cho nhắc tiết khí (báo sáng ngày giao tiết).
+  static List<({TietKhi tiet, String ten, DateTime giao})> giaoTietTrongNam(
+    int nam,
+  ) => [
+    for (final muc in _bangTiet(nam))
+      (tiet: muc.tiet, ten: tenTietKhi[muc.tiet]!, giao: muc.giao),
+  ];
+
   /// Tiết hiện hành + tiết kế tiếp cho một ngày (ngày giao tiết
   /// thuộc tiết mới — quy ước lịch vạn niên theo ngày).
   static TietKhiNgay _tietKhiCuaNgay(DateTime ngay) {

@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Gọi API AI (OpenAI-compatible) do người dùng cấu hình. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Lịch báo: hiện thông báo nhắc (SDK 33+ xin runtime qua kênh
+         lich_bao) và đặt lại alarm sau khi máy khởi động. Alarm dùng
+         setAndAllowWhileIdle không exact nên KHÔNG cần USE_EXACT_ALARM. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <application
         android:label="@string/app_name"
@@ -29,6 +34,44 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Lịch báo: nhận alarm, chỉ app tự gửi (explicit PendingIntent)
+             nên exported=false. -->
+        <receiver
+            android:name=".LichBaoReceiver"
+            android:exported="false"/>
+        <!-- Đặt lại alarm + widget sau khởi động máy / cập nhật app;
+             broadcast hệ thống nên exported=true. -->
+        <receiver
+            android:name=".LichBaoBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
+        <!-- Widget lịch màn hình chính: lớn 4x2 và nhỏ 2x2. -->
+        <receiver
+            android:name=".LichWidgetProviderLon"
+            android:exported="true"
+            android:label="@string/widget_lich_lon_ten">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lich_lon_info"/>
+        </receiver>
+        <receiver
+            android:name=".LichWidgetProviderNho"
+            android:exported="true"
+            android:label="@string/widget_lich_nho_ten">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_lich_nho_info"/>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

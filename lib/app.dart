@@ -7,6 +7,9 @@ import 'core/nav/main_shell.dart';
 import 'core/settings/settings_page.dart';
 import 'core/theme/app_theme.dart';
 import 'kinhdich/pages/home_page.dart';
+import 'lich/logic/lich_bao_channel.dart';
+import 'lich/model/lich_bao_model.dart';
+import 'lich/pages/lich_bao_page.dart';
 import 'lich/pages/lich_chi_tiet_page.dart';
 import 'lich/pages/lich_thang_page.dart';
 import 'kymon/model/kymon_model.dart';
@@ -35,19 +38,15 @@ GoRouter _taoRouter() {
                 path: '/lich',
                 builder: (_, _) => const LichThangPage(),
                 routes: [
+                  GoRoute(path: 'bao', builder: (_, _) => const LichBaoPage()),
                   GoRoute(
                     path: 'ngay/:date',
                     builder: (context, state) {
-                      final d = DateTime.tryParse(
-                        state.pathParameters['date'] ?? '',
-                      );
-                      // Ngoài phạm vi hiển thị 1900–2100 (deep link lạ)
-                      // thì về hôm nay, không mở chi tiết rỗng trường.
-                      final hopLe =
-                          d != null && d.year >= 1900 && d.year <= 2100;
-                      return LichChiTietPage(
-                        ngayDuong: hopLe ? d : DateTime.now(),
-                      );
+                      // Chỉ nhận yyyy-MM-dd, ngày tồn tại thật, năm
+                      // 1900–2100 (deep link lạ) — sai thì về hôm nay,
+                      // không mở chi tiết rỗng trường.
+                      final d = docNgayMo(state.pathParameters['date']);
+                      return LichChiTietPage(ngayDuong: d ?? DateTime.now());
                     },
                   ),
                 ],
@@ -110,8 +109,57 @@ class App extends StatefulWidget {
   State<App> createState() => _AppState();
 }
 
-class _AppState extends State<App> {
+class _AppState extends State<App> with WidgetsBindingObserver {
   late final GoRouter _router = _taoRouter();
+
+  bool _dangDongBo = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Đồng bộ mốc báo + ảnh chụp widget và mở ngày được yêu cầu từ
+    // thông báo/widget (nếu có), chạy sau khung hình đầu.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _dongBoVaMoNgay();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Warm start: app đang chạy nền, bấm thông báo/widget chỉ đưa
+    // intent mới vào MainActivity (onNewIntent) chứ không chạy lại
+    // initState — phải đọc lại layNgayMoApp mỗi lần resume mới mở
+    // đúng ngày. Native tiêu thụ extra một lần nên resume thường
+    // (không bấm thông báo) đọc được null, không nhảy ngày bất ngờ.
+    // Đồng bộ lại luôn để nạp tiếp mốc báo sau trần 400.
+    if (state == AppLifecycleState.resumed) {
+      _dongBoVaMoNgay();
+    }
+  }
+
+  Future<void> _dongBoVaMoNgay() async {
+    if (_dangDongBo) return;
+    _dangDongBo = true;
+    try {
+      await dongBoLichBaoVaWidget();
+      final ngayMo = await const LichBaoChannel().layNgayMoApp();
+      if (!mounted) return;
+      final d = docNgayMo(ngayMo);
+      if (d == null) return;
+      _router.push('/lich/ngay/${maNgay(d)}');
+    } catch (_) {
+      // Lỗi kênh native không bao giờ chặn mở app.
+    } finally {
+      _dangDongBo = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

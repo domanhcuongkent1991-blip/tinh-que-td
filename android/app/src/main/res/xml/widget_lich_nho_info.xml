@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget lịch nhỏ 2x2. updatePeriodMillis 30 phút là nhịp dự phòng;
+     cập nhật chính qua ghiAnhChupWidget + boot receiver. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_lich_nho_mo_ta"
+    android:initialLayout="@layout/widget_lich_nho"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:previewLayout="@layout/widget_lich_nho"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

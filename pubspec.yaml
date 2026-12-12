@@ -105,13 +105,15 @@ flutter:
         - asset: "assets/fonts/Inter[opsz,wght].ttf"
 
 
-# Sinh icon (flutter_launcher_icons 0.14.4, MIT) — cấu hình sẵn 12/12/2026,
-# CHƯA chạy sinh icon: chờ chủ nhân chọn mẫu trong docs/nghien-cuu/mau-icon-10/.
-# Khi chọn xong: chép ảnh mẫu đã duyệt thành 3 file dưới đây rồi chạy
-# `dart run flutter_launcher_icons` (kiểm flavor prod/test sau khi sinh).
+# Sinh icon (flutter_launcher_icons 0.14.4, MIT) — đã áp mẫu 1 cổ thụ +
+# bát quái phía sau (chủ nhân chọn 12/12/2026), nguồn tại
+# docs/nghien-cuu/mau-icon-cay-bat-quai/mau-01-co-thu*.png.
+# Sinh lại: `dart run flutter_launcher_icons`. Foreground đã có lề vùng
+# an toàn sẵn (nội dung ~61%×64%) nên inset 0, tránh thu nhỏ thêm.
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/icon/icon-nguon.png"
   adaptive_icon_background: "assets/icon/icon-nen.png"
   adaptive_icon_foreground: "assets/icon/icon-tien-canh.png"
+  adaptive_icon_foreground_inset: 0

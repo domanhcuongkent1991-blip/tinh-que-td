@@ -14,7 +14,7 @@ import 'kymon_test_fixture.dart';
 /// (phân tích mẫu §3.2–§3.4): khối giữa 2 cột lệch, một cỡ chữ cố
 /// định từng tầng, KHÔNG ellipsis cho tên môn/tinh/can.
 ///
-/// Số đo bằng font thật của app (Inter Bold, nạp bằng FontLoader
+/// Số đo bằng font thật của app (Noto Sans Bold, nạp bằng FontLoader
 /// trong setUpAll — không nạp thì test dùng font Ahem, mỗi ký tự
 /// rộng 1em, mọi tên dài đều "tràn" giả):
 /// - Ô thật trên màn 360dp: (360 − padding trang 16×2 − khe lưới
@@ -32,13 +32,13 @@ void main() {
   late BanB7Mau mau;
 
   setUpAll(() async {
-    // Nạp font thật của app (Inter — font body trong AppTheme) để đo
+    // Nạp font thật của app (Noto Sans — font body trong AppTheme) để đo
     // độ rộng chữ đúng như máy thật; không nạp thì test dùng font
     // Ahem (mỗi ký tự rộng 1em) và mọi tên dài đều "tràn" giả.
     // `loadAppFonts` chưa có trong flutter_test của SDK này nên nạp
     // tay bằng FontLoader từ asset đã khai trong pubspec.
-    final inter = FontLoader('Inter')
-      ..addFont(rootBundle.load('assets/fonts/Inter[opsz,wght].ttf'));
+    final inter = FontLoader('Noto Sans')
+      ..addFont(rootBundle.load('assets/fonts/NotoSans-Bold.ttf'));
     await inter.load();
     mau = taiBanB7();
   });

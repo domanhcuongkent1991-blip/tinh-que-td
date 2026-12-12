@@ -34,11 +34,11 @@ void main() {
     // Future đã hoàn tất — nạp lần đầu trong fake-async của
     // testWidgets sẽ kẹt và không bao giờ hiện mục Cách cục.
     await KyMonCachCucRepository.load();
-    // Nạp font Inter thật của app để đo chiều rộng dòng phiếu: font
+    // Nạp font Noto Sans thật của app để đo chiều rộng dòng phiếu: font
     // mặc định của flutter_test (Ahem) cho mỗi ký tự rộng đúng 1em,
     // gấp ~2 lần chữ thật nên không đo được "cắt 2 đầu" ở 360dp.
-    final loader = FontLoader('Inter')
-      ..addFont(rootBundle.load('assets/fonts/Inter[opsz,wght].ttf'));
+    final loader = FontLoader('Noto Sans')
+      ..addFont(rootBundle.load('assets/fonts/NotoSans-Bold.ttf'));
     await loader.load();
   });
 
@@ -458,7 +458,7 @@ void main() {
       final ve = TextPainter(
         text: TextSpan(
           text: text,
-          style: style.copyWith(fontFamily: 'Inter'),
+          style: style.copyWith(fontFamily: 'Noto Sans'),
         ),
         textDirection: TextDirection.ltr,
         maxLines: 1,

@@ -1,13 +1,15 @@
-// Smoke test boot app: 4 tab hiển thị, tab Kinh Dịch là màn mặc định.
+// Smoke test boot app: 5 tab hiển thị, mở app vào tab Lịch
+// (thẻ Hôm nay đầu màn, không trang chủ riêng — quyết 12/12/2026).
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tinhque/app.dart';
 
 import 'helpers/history_test_helper.dart';
 
 void main() {
-  testWidgets('App boot — 4 tab + tab Kinh Dịch mặc định',
+  testWidgets('App boot — 5 tab + mở vào Lịch',
       (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
@@ -17,13 +19,16 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    // 4 tab bottom nav + card Tarot/Tử Vi trên home → findsWidgets
-    expect(find.text('Kinh Dịch'), findsWidgets);
-    expect(find.text('Tarot'), findsWidgets);
-    expect(find.text('Tử Vi'), findsWidgets);
-    expect(find.text('Lịch sử'), findsOneWidget);
+    // 5 tab bottom nav: Lịch | Kinh Dịch | Tarot | Tử Vi | Kỳ Môn
+    for (final nhan in ['Lịch', 'Kinh Dịch', 'Tarot', 'Tử Vi', 'Kỳ Môn']) {
+      expect(find.text(nhan), findsWidgets, reason: 'thiếu tab $nhan');
+    }
+    // Không còn tab Lịch sử; Lịch sử là biểu tượng góc phải appbar.
+    expect(find.text('Lịch sử'), findsNothing);
+    expect(find.byIcon(Icons.history), findsOneWidget);
+    expect(find.byIcon(Icons.settings), findsOneWidget);
 
-    // Tab mặc định là Kinh Dịch (title appbar)
-    expect(find.text('Tinh Quẻ'), findsOneWidget);
+    // Màn mặc định là Lịch tháng với thẻ Hôm nay.
+    expect(find.textContaining('HÔM NAY'), findsOneWidget);
   });
 }

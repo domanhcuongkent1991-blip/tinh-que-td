@@ -15,6 +15,8 @@ void main() {
       child: const App(),
     ));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Kinh Dịch')); // app mở vào Lịch
+    await tester.pumpAndSettle();
 
     expect(find.text('GIEO QUẺ'), findsOneWidget);
     expect(find.text('Tarot'), findsWidgets); // card + tab
@@ -34,6 +36,8 @@ void main() {
       overrides: [lichSuOverride(db)],
       child: const App(),
     ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kinh Dịch')); // app mở vào Lịch
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('GIEO QUẺ'));
@@ -59,6 +63,8 @@ void main() {
       overrides: [lichSuOverride(db)],
       child: const App(),
     ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kinh Dịch')); // app mở vào Lịch
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('GIEO QUẺ'));
@@ -91,6 +97,8 @@ void main() {
       overrides: [lichSuOverride(db)],
       child: const App(),
     ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kinh Dịch')); // app mở vào Lịch
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('GIEO QUẺ'));

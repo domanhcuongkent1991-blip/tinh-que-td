@@ -1,7 +1,7 @@
 // Thanh điều hướng dưới 5 mục — nhãn không bị cắt ở màn hẹp + cỡ chữ
-// hệ thống lớn (lỗi D3 đối chiếu 12/12/2026: "Lịch sử" cắt mép phải).
+// hệ thống lớn (lỗi D3 đối chiếu 12/12/2026: nhãn cắt mép phải).
 //
-// Số đo font Inter thật (nạp FontLoader trong setUpAll — không nạp thì
+// Số đo font Noto Sans thật (nạp FontLoader trong setUpAll — không nạp thì
 // test dùng font Ahem, mỗi ký tự rộng 1em, nhãn nào cũng "tràn" giả):
 // nhãn dài nhất "Kinh Dịch" đậm 12sp rộng 55,6dp ở cỡ chữ 1,0 và
 // 72,2dp ở 1,3; ô một mục ở màn 320dp chỉ 64dp, màn 360dp là 72dp.
@@ -17,11 +17,11 @@ import 'package:tinhque/core/theme/app_theme.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const nhan = ['Kinh Dịch', 'Tarot', 'Tử Vi', 'Kỳ Môn', 'Lịch sử'];
+  const nhan = ['Lịch', 'Kinh Dịch', 'Tarot', 'Tử Vi', 'Kỳ Môn'];
 
   setUpAll(() async {
-    final inter = FontLoader('Inter')
-      ..addFont(rootBundle.load('assets/fonts/Inter[opsz,wght].ttf'));
+    final inter = FontLoader('Noto Sans')
+      ..addFont(rootBundle.load('assets/fonts/NotoSans-Bold.ttf'));
     await inter.load();
   });
 
@@ -29,7 +29,7 @@ void main() {
     WidgetTester tester, {
     required double beNgang,
     required double tiLeChu,
-    int mucChon = 4,
+    int mucChon = 0,
     ValueChanged<int>? khiChon,
   }) async {
     tester.view.physicalSize = Size(beNgang, 640);
@@ -79,22 +79,22 @@ void main() {
         reason: '"${nhan[i]}" không ngắt thành 2 dòng',
       );
     }
-    // Riêng "Lịch sử" ở ô cuối: mép phải phải cách mép màn hình.
-    expect(tester.getRect(find.text('Lịch sử')).right, lessThan(beNgang));
+    // Riêng "Kỳ Môn" ở ô cuối: mép phải phải cách mép màn hình.
+    expect(tester.getRect(find.text('Kỳ Môn')).right, lessThan(beNgang));
   }
 
-  testWidgets('320dp + cỡ chữ 1,3: 5 nhãn vừa ô, "Lịch sử" hiện đủ', (
+  testWidgets('320dp + cỡ chữ 1,3: 5 nhãn vừa ô, "Kinh Dịch" hiện đủ', (
     tester,
   ) async {
     await bomThanh(tester, beNgang: 320, tiLeChu: 1.3);
     kiemNhanVuaMan(tester, 320);
     // Cỡ chữ nhãn đã co dưới 12sp gốc để vừa ô 64dp.
-    final chu = tester.widget<Text>(find.text('Lịch sử'));
+    final chu = tester.widget<Text>(find.text('Kinh Dịch'));
     expect(chu.style!.fontSize, lessThan(12));
     expect(chu.style!.fontSize, greaterThanOrEqualTo(8.5));
   });
 
-  testWidgets('360dp + cỡ chữ 1,3: 5 nhãn vừa ô, "Lịch sử" hiện đủ', (
+  testWidgets('360dp + cỡ chữ 1,3: 5 nhãn vừa ô, "Kinh Dịch" hiện đủ', (
     tester,
   ) async {
     await bomThanh(tester, beNgang: 360, tiLeChu: 1.3);
@@ -106,11 +106,11 @@ void main() {
   ) async {
     await bomThanh(tester, beNgang: 360, tiLeChu: 1.0);
     kiemNhanVuaMan(tester, 360);
-    final chu = tester.widget<Text>(find.text('Lịch sử'));
+    final chu = tester.widget<Text>(find.text('Kinh Dịch'));
     expect(chu.style!.fontSize, 12);
   });
 
-  testWidgets('bấm "Lịch sử" gọi đúng mục 4', (tester) async {
+  testWidgets('bấm "Kỳ Môn" gọi đúng mục 4', (tester) async {
     int? daChon;
     await bomThanh(
       tester,
@@ -119,7 +119,7 @@ void main() {
       mucChon: 0,
       khiChon: (i) => daChon = i,
     );
-    await tester.tap(find.text('Lịch sử'));
+    await tester.tap(find.text('Kỳ Môn'));
     await tester.pumpAndSettle();
     expect(daChon, 4);
   });

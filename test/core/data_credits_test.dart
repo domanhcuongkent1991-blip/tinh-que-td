@@ -107,7 +107,7 @@ void main() {
       'Nhat Nguyệt',
       'opencosmos-ai/iching',
       'vnlunar',
-      'Cormorant',
+      'Noto Serif',
       'Ngô Tất Tố',
       'ziwei_core',
     ]) {
@@ -201,6 +201,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // App mở vào Lịch; sang tab Kinh Dịch trước.
+    await tester.tap(find.text('Kinh Dịch'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('GIEO QUẺ'));
     await tester.pumpAndSettle();
     // Ô nhập số nằm dưới fold → cuộn tới trước khi nhập.
@@ -225,6 +228,9 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // App mở vào Lịch; sang tab Kinh Dịch trước.
+    await tester.tap(find.text('Kinh Dịch'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('GIEO QUẺ'));
     await tester.pumpAndSettle();
     // Ô nhập số nằm dưới fold → cuộn tới trước khi nhập.

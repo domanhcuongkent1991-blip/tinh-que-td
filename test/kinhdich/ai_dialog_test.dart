@@ -24,6 +24,8 @@ void main() {
       child: const App(),
     ));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Kinh Dịch')); // app mở vào Lịch
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('GIEO QUẺ'));
     await tester.pumpAndSettle();

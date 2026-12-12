@@ -15,10 +15,10 @@ void main() {
   late BanB7Mau mau;
 
   setUpAll(() async {
-    // Nạp font Inter thật như o_cung_kymon_test — không nạp thì test
+    // Nạp font Noto Sans thật như o_cung_kymon_test — không nạp thì test
     // dùng font Ahem (mỗi ký tự rộng 1em) và ô tràn giả ở dưới.
-    final inter = FontLoader('Inter')
-      ..addFont(rootBundle.load('assets/fonts/Inter[opsz,wght].ttf'));
+    final inter = FontLoader('Noto Sans')
+      ..addFont(rootBundle.load('assets/fonts/NotoSans-Bold.ttf'));
     await inter.load();
     mau = taiBanB7();
   });

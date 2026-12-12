@@ -57,10 +57,12 @@ class DataCreditsPage extends StatelessWidget {
       url: 'https://pub.dev/packages/vnlunar',
     ),
     DataCredit(
-      ten: 'Cormorant + Inter (Google Fonts)',
+      ten: 'Noto Serif + Noto Sans (Google Noto Fonts)',
       license: 'SIL Open Font License 1.1',
-      dungCho: 'Font hiển thị (Cormorant) và font chữ nội dung (Inter).',
-      url: 'https://fonts.google.com/',
+      dungCho:
+          'Phông tiêu đề (Noto Serif) và phông nội dung (Noto Sans) của '
+          'giao diện giấy dó, bản tĩnh Regular/SemiBold/Bold đóng gói kèm app.',
+      url: 'https://fonts.google.com/noto',
     ),
     DataCredit(
       ten: 'Kinh Dịch — Ngô Tất Tố (bản dịch giải)',

@@ -5,8 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/app_theme.dart';
 
-/// Khung điều hướng 5 tab (Kinh Dịch / Tarot / Tử Vi / Kỳ Môn / Lịch sử) —
-/// GoRouter `StatefulShellRoute.indexedStack`. Settings là route riêng qua appbar.
+/// Khung điều hướng 5 tab (Lịch / Kinh Dịch / Tarot / Tử Vi / Kỳ Môn) —
+/// GoRouter `StatefulShellRoute.indexedStack`, mở app vào Lịch.
+/// Lịch sử + Cài đặt là route đẩy qua 2 biểu tượng góc phải appbar
+/// 5 màn gốc (quyết 12/12/2026, không còn tab Lịch sử/trang chủ riêng).
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.shell});
 
@@ -14,14 +16,9 @@ class MainShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final gradient = theme.brightness == Brightness.dark
-        ? AppTheme.darkScaffoldGradient
-        : AppTheme.lightScaffoldGradient;
-
     return Scaffold(
       body: DecoratedBox(
-        decoration: BoxDecoration(gradient: gradient),
+        decoration: const BoxDecoration(gradient: AppTheme.scaffoldGradient),
         child: SafeArea(child: shell),
       ),
       bottomNavigationBar: MainNavBar(
@@ -37,10 +34,10 @@ class MainShell extends StatelessWidget {
 /// độc lập (không cần dựng cả GoRouter shell).
 ///
 /// Nhãn tự co chữ vừa ô khi màn hẹp / cỡ chữ hệ thống lớn (lỗi D3 đối
-/// chiếu 12/12/2026: "Lịch sử" bị cắt mép phải trên máy chủ nhân, nghi cỡ
-/// chữ hệ thống lớn). Số đo font Inter thật, nhãn dài nhất "Kinh Dịch"
-/// đậm 12sp: 55,6dp ở cỡ chữ 1,0 và 72,2dp ở 1,3 — vượt ô 64dp của màn
-/// 320dp (320/5) và sát ô 72dp của màn 360dp, nên nhãn bị ngắt/cắt.
+/// chiếu 12/12/2026: nhãn bị cắt mép phải trên máy chủ nhân, nghi cỡ
+/// chữ hệ thống lớn). Nhãn dài nhất "Kinh Dịch" đậm 12sp vượt ô 64dp
+/// của màn 320dp (320/5) ở cỡ chữ 1,3 nên nhãn bị ngắt/cắt; cơ chế đo
+/// bằng chính style theme nên đổi phông Noto Sans vẫn đúng số đo.
 /// Cách sửa: đo nhãn dài nhất bằng chính style của theme rồi giảm cỡ chữ
 /// nhãn vừa đủ để nhãn dài nhất lọt ô (chừa 2dp mỗi bên); màn rộng / cỡ
 /// chữ thường thì giữ nguyên 12sp của theme, không co oan. Icon, màu,
@@ -56,11 +53,12 @@ class MainNavBar extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
 
   static const _tabs = [
+    // Icon tờ lịch tháng, phân biệt với đồng hồ Lịch sử góc phải.
+    ('Lịch', Icons.calendar_month),
     ('Kinh Dịch', Icons.filter_6),
     ('Tarot', Icons.style),
     ('Tử Vi', Icons.auto_awesome),
     ('Kỳ Môn', Icons.explore),
-    ('Lịch sử', Icons.history),
   ];
 
   /// NavigationBar tự kẹp tỉ lệ chữ nhãn tối đa 1,3 (hằng số nội bộ

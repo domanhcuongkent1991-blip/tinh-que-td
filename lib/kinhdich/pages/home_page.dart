@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/core/nav/root_appbar_actions.dart';
 import 'package:tinhque/kinhdich/kinhdich_controller.dart';
 
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
@@ -10,8 +11,9 @@ import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
 import 'gieo_page.dart';
 import 'ket_qua_page.dart';
 
-/// Tab Kinh Dịch — đúng sketch doc mục 11: hộp GIEO QUẺ nổi + 2 card
-/// Tarot/Tử Vi + quẻ gần nhất (đọc từ lịch sử).
+/// Tab Kinh Dịch — hộp GIEO QUẺ nổi + 2 card Tarot/Tử Vi + quẻ gần nhất.
+/// Card trỏ chéo module GIỮ NGUYÊN theo quyết 12/12/2026 (phản biện 1.1:
+/// không tự "dọn" theo mẫu trang chủ đã bỏ).
 class KinhdichHomePage extends ConsumerWidget {
   const KinhdichHomePage({super.key});
 
@@ -21,13 +23,7 @@ class KinhdichHomePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Tinh Quẻ'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.settings),
-            tooltip: 'Cài đặt',
-            onPressed: () => context.push('/settings'),
-          ),
-        ],
+        actions: rootAppBarActions(context),
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),

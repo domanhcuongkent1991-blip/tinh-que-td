@@ -96,16 +96,27 @@ flutter:
     - assets/tarot/decks/silk_road_tarot/
     - assets/tarot/decks/silk_road_tarot/cards/
 
-  # Fonts bundle — design doc mục 11: Cormorant (display, đủ glyph VI
-  # đã xác minh) + Inter (body). Variable font từ google/fonts, seal ở
-  # G:\_KIEMDINH\2026-11-29\fonts-tinhque.
+  # Fonts bundle — giao diện giấy dó A (12/12/2026): Noto Serif (tiêu đề)
+  # + Noto Sans (nội dung), bản tĩnh Regular/SemiBold/Bold lấy từ phông hệ
+  # thống trên máy build (/usr/share/fonts/truetype/noto, gói fonts-noto-core),
+  # giấy phép SIL OFL 1.1, đã kiểm đủ glyph tiếng Việt (dấu chồng, ơ/ư/đ, ₫)
+  # bằng fontTools. Thay hẳn Cormorant + Inter; tổng 3.359.972 byte
+  # (cũ 1.449.468 byte, tăng ròng ~1,82 MiB).
   fonts:
-    - family: Cormorant
+    - family: Noto Serif
       fonts:
-        - asset: "assets/fonts/Cormorant[wght].ttf"
-    - family: Inter
+        - asset: "assets/fonts/NotoSerif-Regular.ttf"
+        - asset: "assets/fonts/NotoSerif-SemiBold.ttf"
+          weight: 600
+        - asset: "assets/fonts/NotoSerif-Bold.ttf"
+          weight: 700
+    - family: Noto Sans
       fonts:
-        - asset: "assets/fonts/Inter[opsz,wght].ttf"
+        - asset: "assets/fonts/NotoSans-Regular.ttf"
+        - asset: "assets/fonts/NotoSans-SemiBold.ttf"
+          weight: 600
+        - asset: "assets/fonts/NotoSans-Bold.ttf"
+          weight: 700
 
 
 # Sinh icon (flutter_launcher_icons 0.14.4, MIT) — đã áp mẫu 1 mặt trời

@@ -1,254 +1,302 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Palette "Đêm huyền bí" — design doc mục 11.
+/// Token màu giấy dó ấm (phong cách A, chốt 12/12/2026) — truy cập qua
+/// `Theme.of(context).extension<GiayDoColors>()` hoặc hằng số [AppTheme].
+/// CẤM hardcode hex trong widget; cần màu mới thì thêm token tại đây kèm
+/// đo tương phản (skill `tinh-que-giay-do`).
 ///
-/// Màu luôn truy cập qua `Theme.of(context)`; CẤM hardcode hex trong widget.
+/// Tương phản đo thật (WCAG, 12/12/2026):
+/// - nâu mực trên nền giấy 11,36:1, trên thẻ 12,70:1, trên thẻ chọn 10,49:1
+/// - đỏ son trên nền 4,89:1, trên thẻ 5,47:1; trắng trên đỏ son 5,90:1
+/// - chữ phụ #6B5636 trên nền 5,78:1, trên thẻ 6,47:1 (đạt AA chữ nhỏ;
+///   sửa vi phạm mẫu A dùng nâu xám ~4,33:1)
+/// - xanh tốt #256B4C trên nền 5,29:1, trên thẻ 5,92:1; trắng trên xanh 6,39:1
+/// - vàng nghệ 2,52:1 trên nền, 2,81:1 trên thẻ: CHỈ trang trí/đường kẻ/
+///   biểu tượng lớn, CẤM làm chữ (sửa vi phạm eyebrow vàng nghệ của mẫu A).
+@immutable
+class GiayDoColors extends ThemeExtension<GiayDoColors> {
+  const GiayDoColors({
+    required this.nenGiay,
+    required this.the,
+    required this.theChon,
+    required this.nauMuc,
+    required this.chuPhu,
+    required this.doSon,
+    required this.vangNghe,
+    required this.xanhTot,
+    required this.vienThe,
+  });
+
+  /// Nền màn hình giấy dó.
+  final Color nenGiay;
+
+  /// Nền thẻ, ô lịch, hộp thoại.
+  final Color the;
+
+  /// Nền ô/ngày đang chọn.
+  final Color theChon;
+
+  /// Chữ chính, tiêu đề.
+  final Color nauMuc;
+
+  /// Chữ phụ (đạt AA trên nền lẫn thẻ).
+  final Color chuPhu;
+
+  /// Nhấn chính, ngày lễ/Chủ nhật, nút chính, mức "Xấu".
+  final Color doSon;
+
+  /// Trang trí, đường kẻ, biểu tượng lớn — không làm chữ.
+  final Color vangNghe;
+
+  /// Mức "Tốt", hoàng đạo.
+  final Color xanhTot;
+
+  /// Viền thẻ (trang trí).
+  final Color vienThe;
+
+  static const chuan = GiayDoColors(
+    nenGiay: Color(0xFFF3E9D2),
+    the: Color(0xFFFBF6E9),
+    theChon: Color(0xFFEFE0BE),
+    nauMuc: Color(0xFF3B2A1A),
+    chuPhu: Color(0xFF6B5636),
+    doSon: Color(0xFFB33A2B),
+    vangNghe: Color(0xFFC08A2D),
+    xanhTot: Color(0xFF256B4C),
+    vienThe: Color(0xFFD8C49A),
+  );
+
+  @override
+  GiayDoColors copyWith({
+    Color? nenGiay,
+    Color? the,
+    Color? theChon,
+    Color? nauMuc,
+    Color? chuPhu,
+    Color? doSon,
+    Color? vangNghe,
+    Color? xanhTot,
+    Color? vienThe,
+  }) => GiayDoColors(
+    nenGiay: nenGiay ?? this.nenGiay,
+    the: the ?? this.the,
+    theChon: theChon ?? this.theChon,
+    nauMuc: nauMuc ?? this.nauMuc,
+    chuPhu: chuPhu ?? this.chuPhu,
+    doSon: doSon ?? this.doSon,
+    vangNghe: vangNghe ?? this.vangNghe,
+    xanhTot: xanhTot ?? this.xanhTot,
+    vienThe: vienThe ?? this.vienThe,
+  );
+
+  @override
+  GiayDoColors lerp(ThemeExtension<GiayDoColors>? other, double t) {
+    if (other is! GiayDoColors) return this;
+    return GiayDoColors(
+      nenGiay: Color.lerp(nenGiay, other.nenGiay, t)!,
+      the: Color.lerp(the, other.the, t)!,
+      theChon: Color.lerp(theChon, other.theChon, t)!,
+      nauMuc: Color.lerp(nauMuc, other.nauMuc, t)!,
+      chuPhu: Color.lerp(chuPhu, other.chuPhu, t)!,
+      doSon: Color.lerp(doSon, other.doSon, t)!,
+      vangNghe: Color.lerp(vangNghe, other.vangNghe, t)!,
+      xanhTot: Color.lerp(xanhTot, other.xanhTot, t)!,
+      vienThe: Color.lerp(vienThe, other.vienThe, t)!,
+    );
+  }
+}
+
+/// Lối tắt lấy token giấy dó từ context.
+extension GiayDoColorsX on BuildContext {
+  GiayDoColors get giayDo =>
+      Theme.of(this).extension<GiayDoColors>() ?? GiayDoColors.chuan;
+}
+
+/// Theme giấy dó ấm — đợt này ÉP SÁNG toàn app (quyết 12/12/2026 xử lý
+/// điểm chặn C3 phản biện). Chế độ tối phong cách B (đêm chàm) làm đợt
+/// sau dùng chung bố cục; [dark] tạm trả cùng theme sáng để hệ thống ở
+/// chế độ tối cũng không rơi về nhận diện cũ.
 abstract final class AppTheme {
-  // ── Dark identity (spec mục 11) ────────────────────────────────
-  static const darkSurface = Color(0xFF0F0F23);
-  static const darkSurfaceContainer = Color(0xFF1B1B30);
-  static const darkOnSurface = Color(0xFFF8FAFC);
-  static const darkOnSurfaceVariant = Color(0xFF94A3B8);
-  static const darkPrimary = Color(0xFFCA8A04); // vàng kim
-  static const darkOutline = Color(0xFF4338CA);
-  static const darkError = Color(0xFFEF4444);
-  static const darkGradientTop = Color(0xFF0F0F23);
-  static const darkGradientBottom = Color(0xFF1E1B4B);
+  static const nenGiay = Color(0xFFF3E9D2);
+  static const the = Color(0xFFFBF6E9);
+  static const theChon = Color(0xFFEFE0BE);
+  static const nauMuc = Color(0xFF3B2A1A);
+  static const chuPhu = Color(0xFF6B5636);
+  static const doSon = Color(0xFFB33A2B);
+  static const vangNghe = Color(0xFFC08A2D);
+  static const xanhTot = Color(0xFF256B4C);
+  static const vienThe = Color(0xFFD8C49A);
 
-  // ── Light identity (spec mục 11) ───────────────────────────────
-  static const lightSurface = Color(0xFFFAF5FF);
-  static const lightSurfaceContainer = Color(0xFFFFFFFF);
-  static const lightOnSurface = Color(0xFF1E1B4B);
-  static const lightOnSurfaceVariant = Color(0xFF6B7280);
-  static const lightPrimary = Color(0xFF7C3AED);
-  static const lightOutline = Color(0xFFD8B4FE);
-  static const lightError = Color(0xFFDC2626);
+  static const displayFont = 'Noto Serif'; // tiêu đề — đủ glyph VI (OFL)
+  static const bodyFont = 'Noto Sans'; // nội dung — đủ glyph VI (OFL)
 
-  static const displayFont = 'Cormorant'; // display — đã xác minh đủ glyph VI
-  static const bodyFont = 'Inter'; // body (fallback Cormorant Garamond nếu thiếu)
+  /// Bo góc thẻ thống nhất toàn app.
+  static const boGocThe = 16.0;
 
-  /// Nền gradient cho Scaffold dark: #0F0F23 → #1E1B4B (trên → dưới).
-  static const darkScaffoldGradient = LinearGradient(
+  /// Nền Scaffold giấy dó (phẳng, đúng mẫu A — không gradient).
+  static const scaffoldGradient = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [darkGradientTop, darkGradientBottom],
+    colors: [nenGiay, nenGiay],
   );
 
-  /// Nền gradient cho Scaffold light: #FAF5FF → #FFFFFF.
-  static const lightScaffoldGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [lightSurface, Color(0xFFFFFFFF)],
-  );
-
-  static TextTheme _textTheme(Brightness brightness) {
-    final base =
-        (brightness == Brightness.dark ? ThemeData.dark() : ThemeData.light())
-            .textTheme;
-    final body = base.apply(fontFamily: bodyFont);
-    return body.copyWith(
-      displayLarge: base.displayLarge?.apply(fontFamily: displayFont),
-      displayMedium: base.displayMedium?.apply(fontFamily: displayFont),
-      displaySmall: base.displaySmall?.apply(fontFamily: displayFont),
-      headlineLarge: base.headlineLarge?.apply(fontFamily: displayFont),
-      headlineMedium: base.headlineMedium?.apply(fontFamily: displayFont),
-      headlineSmall: base.headlineSmall?.apply(fontFamily: displayFont),
-      titleLarge: base.titleLarge?.apply(fontFamily: displayFont),
-      titleMedium: base.titleMedium?.apply(fontFamily: displayFont),
+  static TextTheme _textTheme() {
+    final base = ThemeData.light().textTheme.apply(
+      fontFamily: bodyFont,
+      bodyColor: nauMuc,
+      displayColor: nauMuc,
+    );
+    TextStyle? serif(TextStyle? s) =>
+        s?.apply(fontFamily: displayFont, color: nauMuc);
+    return base.copyWith(
+      displayLarge: serif(base.displayLarge),
+      displayMedium: serif(base.displayMedium),
+      displaySmall: serif(base.displaySmall),
+      headlineLarge: serif(base.headlineLarge),
+      headlineMedium: serif(base.headlineMedium),
+      headlineSmall: serif(base.headlineSmall),
+      titleLarge: serif(base.titleLarge),
+      titleMedium: serif(base.titleMedium),
+      bodySmall: base.bodySmall?.copyWith(color: chuPhu),
+      labelSmall: base.labelSmall?.copyWith(color: chuPhu),
     );
   }
 
-  static ThemeData dark() => ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        colorScheme: ColorScheme.dark(
-          surface: darkSurface,
-          surfaceContainer: darkSurfaceContainer,
-          onSurface: darkOnSurface,
-          onSurfaceVariant: darkOnSurfaceVariant,
-          primary: darkPrimary,
-          onPrimary: darkSurface,
-          secondary: darkOutline,
-          onSecondary: darkOnSurface,
-          outline: darkOutline,
-          error: darkError,
-          onError: darkOnSurface,
-        ),
-        textTheme: _textTheme(Brightness.dark),
-        scaffoldBackgroundColor: darkSurface,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: true,
-          foregroundColor: darkOnSurface,
-          titleTextStyle: TextStyle(
-            fontFamily: displayFont,
-            fontSize: 22,
-            fontWeight: FontWeight.w600,
-            color: darkOnSurface,
-          ),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: darkSurfaceContainer.withValues(alpha: 0.85),
-          indicatorColor: darkPrimary.withValues(alpha: 0.18),
-          iconTheme: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected)
-                  ? const IconThemeData(color: darkPrimary)
-                  : const IconThemeData(color: darkOnSurfaceVariant)),
-          labelTextStyle: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected)
-                  ? const TextStyle(
-                      fontFamily: bodyFont,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: darkPrimary)
-                  : const TextStyle(
-                      fontFamily: bodyFont, fontSize: 12, color: darkOnSurfaceVariant)),
-        ),
-        cardTheme: CardThemeData(
-          color: darkSurfaceContainer,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: darkOutline, width: 1),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: darkOnSurface,
-            side: const BorderSide(color: darkOutline),
-            minimumSize: const Size(88, 44),
-          ),
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            backgroundColor: darkPrimary,
-            foregroundColor: darkSurface,
-            minimumSize: const Size(88, 44),
-          ),
-        ),
-        snackBarTheme: const SnackBarThemeData(
-          backgroundColor: darkSurfaceContainer,
-          contentTextStyle: TextStyle(
-              fontFamily: bodyFont, fontSize: 14, color: darkOnSurface),
-          behavior: SnackBarBehavior.floating,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: darkSurfaceContainer,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: darkOutline),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: darkOutline),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: darkPrimary, width: 2),
-          ),
-          labelStyle: const TextStyle(
-              fontFamily: bodyFont, fontSize: 14, color: darkOnSurfaceVariant),
-          hintStyle: const TextStyle(
-              fontFamily: bodyFont, fontSize: 14, color: darkOnSurfaceVariant),
-        ),
-      );
-
   static ThemeData light() => ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        colorScheme: ColorScheme.light(
-          surface: lightSurface,
-          surfaceContainer: lightSurfaceContainer,
-          onSurface: lightOnSurface,
-          onSurfaceVariant: lightOnSurfaceVariant,
-          primary: lightPrimary,
-          onPrimary: Color(0xFFFFFFFF),
-          secondary: lightOutline,
-          onSecondary: lightOnSurface,
-          outline: lightOutline,
-          error: lightError,
-          onError: Color(0xFFFFFFFF),
-        ),
-        textTheme: _textTheme(Brightness.light),
-        scaffoldBackgroundColor: lightSurface,
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: true,
-          foregroundColor: lightOnSurface,
-          titleTextStyle: TextStyle(
-            fontFamily: displayFont,
-            fontSize: 22,
-            fontWeight: FontWeight.w600,
-            color: lightOnSurface,
-          ),
-        ),
-        navigationBarTheme: NavigationBarThemeData(
-          backgroundColor: lightSurfaceContainer.withValues(alpha: 0.85),
-          indicatorColor: lightPrimary.withValues(alpha: 0.15),
-          iconTheme: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected)
-                  ? const IconThemeData(color: lightPrimary)
-                  : const IconThemeData(color: lightOnSurfaceVariant)),
-          labelTextStyle: WidgetStateProperty.resolveWith((states) =>
-              states.contains(WidgetState.selected)
-                  ? const TextStyle(
-                      fontFamily: bodyFont,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: lightPrimary)
-                  : const TextStyle(
-                      fontFamily: bodyFont, fontSize: 12, color: lightOnSurfaceVariant)),
-        ),
-        cardTheme: CardThemeData(
-          color: lightSurfaceContainer,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: lightOutline, width: 1),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: lightOnSurface,
-            side: const BorderSide(color: lightOutline),
-            minimumSize: const Size(88, 44),
-          ),
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            backgroundColor: lightPrimary,
-            foregroundColor: Color(0xFFFFFFFF),
-            minimumSize: const Size(88, 44),
-          ),
-        ),
-        snackBarTheme: const SnackBarThemeData(
-          backgroundColor: lightSurfaceContainer,
-          contentTextStyle: TextStyle(
-              fontFamily: bodyFont, fontSize: 14, color: lightOnSurface),
-          behavior: SnackBarBehavior.floating,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: lightSurfaceContainer,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: lightOutline),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: lightOutline),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: const BorderSide(color: lightPrimary, width: 2),
-          ),
-          labelStyle: const TextStyle(
-              fontFamily: bodyFont, fontSize: 14, color: lightOnSurfaceVariant),
-          hintStyle: const TextStyle(
-              fontFamily: bodyFont, fontSize: 14, color: lightOnSurfaceVariant),
-        ),
-      );
+    useMaterial3: true,
+    brightness: Brightness.light,
+    extensions: const [GiayDoColors.chuan],
+    colorScheme: const ColorScheme.light(
+      surface: nenGiay,
+      surfaceContainer: the,
+      surfaceContainerHighest: theChon,
+      onSurface: nauMuc,
+      onSurfaceVariant: chuPhu,
+      primary: doSon,
+      onPrimary: Color(0xFFFFFFFF),
+      secondary: vangNghe,
+      onSecondary: nauMuc,
+      tertiary: xanhTot,
+      onTertiary: Color(0xFFFFFFFF),
+      outline: vienThe,
+      outlineVariant: vienThe,
+      error: doSon,
+      onError: Color(0xFFFFFFFF),
+    ),
+    textTheme: _textTheme(),
+    scaffoldBackgroundColor: nenGiay,
+    appBarTheme: const AppBarTheme(
+      backgroundColor: nenGiay,
+      elevation: 0,
+      centerTitle: true,
+      foregroundColor: nauMuc,
+      titleTextStyle: TextStyle(
+        fontFamily: displayFont,
+        fontSize: 22,
+        fontWeight: FontWeight.w600,
+        color: nauMuc,
+      ),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: the,
+      indicatorColor: doSon.withValues(alpha: 0.15),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? const IconThemeData(color: doSon)
+            : const IconThemeData(color: chuPhu),
+      ),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? const TextStyle(
+                fontFamily: bodyFont,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: doSon,
+              )
+            : const TextStyle(
+                fontFamily: bodyFont,
+                fontSize: 12,
+                color: chuPhu,
+              ),
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: the,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(boGocThe),
+        side: const BorderSide(color: vienThe, width: 1),
+      ),
+    ),
+    dividerTheme: const DividerThemeData(color: vienThe, thickness: 1),
+    chipTheme: ChipThemeData(
+      backgroundColor: the,
+      side: const BorderSide(color: vienThe),
+      labelStyle: const TextStyle(
+        fontFamily: bodyFont,
+        fontSize: 13,
+        color: nauMuc,
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        foregroundColor: nauMuc,
+        side: const BorderSide(color: chuPhu),
+        minimumSize: const Size(88, 44),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        backgroundColor: doSon,
+        foregroundColor: const Color(0xFFFFFFFF),
+        minimumSize: const Size(88, 44),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: doSon,
+        minimumSize: const Size(64, 44),
+      ),
+    ),
+    snackBarTheme: const SnackBarThemeData(
+      backgroundColor: nauMuc,
+      contentTextStyle: TextStyle(
+        fontFamily: bodyFont,
+        fontSize: 14,
+        color: the,
+      ),
+      behavior: SnackBarBehavior.floating,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: the,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: vienThe),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: vienThe),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: doSon, width: 2),
+      ),
+      labelStyle: const TextStyle(
+        fontFamily: bodyFont,
+        fontSize: 14,
+        color: chuPhu,
+      ),
+      hintStyle: const TextStyle(
+        fontFamily: bodyFont,
+        fontSize: 14,
+        color: chuPhu,
+      ),
+    ),
+  );
+
+  /// Ép sáng đợt này: chế độ tối hệ thống vẫn dùng giấy dó sáng.
+  /// Phong cách B (đêm chàm) sẽ thay thân hàm này ở đợt sau.
+  static ThemeData dark() => light();
 }

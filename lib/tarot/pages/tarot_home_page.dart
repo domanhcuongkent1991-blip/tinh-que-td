@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/ai/ai_race_guard.dart';
+import '../../core/nav/root_appbar_actions.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/settings/settings_repository.dart';
 import '../data/tarot_ai_prompt.dart';
@@ -222,6 +223,7 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
               MaterialPageRoute<void>(builder: (_) => const DeckPickerPage()),
             ),
           ),
+          ...rootAppBarActions(context),
         ],
       ),
       body: deckAsync.when(

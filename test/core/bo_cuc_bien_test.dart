@@ -18,10 +18,10 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    // Font Inter thật: font Ahem mặc định của test rộng 1em/ký tự,
+    // Font Noto Sans thật: font Ahem mặc định của test rộng 1em/ký tự,
     // gây tràn giả ở màn hẹp (cùng lý do ban_page_test nạp font).
-    final loader = FontLoader('Inter')
-      ..addFont(rootBundle.load('assets/fonts/Inter[opsz,wght].ttf'));
+    final loader = FontLoader('Noto Sans')
+      ..addFont(rootBundle.load('assets/fonts/NotoSans-Bold.ttf'));
     await loader.load();
   });
 
@@ -55,16 +55,16 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    for (final nhan in ['Kinh Dịch', 'Tarot', 'Tử Vi', 'Kỳ Môn', 'Lịch sử']) {
+    for (final nhan in ['Lịch', 'Kinh Dịch', 'Tarot', 'Tử Vi', 'Kỳ Môn']) {
       expect(find.text(nhan), findsOneWidget);
     }
     // Nhãn đầu/cuối không lấn vùng tai thỏ 44dp hai bên.
     expect(
-      tester.getRect(find.text('Kinh Dịch')).left,
+      tester.getRect(find.text('Lịch')).left,
       greaterThanOrEqualTo(44),
     );
     expect(
-      tester.getRect(find.text('Lịch sử')).right,
+      tester.getRect(find.text('Kỳ Môn')).right,
       lessThanOrEqualTo(800 - 44),
     );
   });

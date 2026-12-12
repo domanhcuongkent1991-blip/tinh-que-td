@@ -9,6 +9,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/core/nav/root_appbar_actions.dart';
 import 'package:tinhque/tuvi/data/tuvi_dien_giai_loader.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/model/ngu_hanh_sao.dart';
@@ -199,7 +200,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   Widget _form(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Tử Vi')),
+      appBar: AppBar(
+        title: const Text('Tử Vi'),
+        actions: rootAppBarActions(context),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/nav/root_appbar_actions.dart';
 import '../logic/kymon_controller.dart';
 import '../model/kymon_model.dart';
 import 'ban_page.dart';
@@ -81,7 +82,10 @@ class _KymonHomePageState extends ConsumerState<KymonHomePage> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: const Text('Kỳ Môn Độn Giáp')),
+      appBar: AppBar(
+        title: const Text('Kỳ Môn Độn Giáp'),
+        actions: rootAppBarActions(context),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

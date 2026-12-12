@@ -129,7 +129,7 @@ class DataCreditsPage extends StatelessWidget {
       url: 'Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md',
     ),
     DataCredit(
-      ten: 'Nghĩa Tarot 78 lá + diễn giải Tử Vi phụ tinh + diễn giải Kỳ Môn (tự viết)',
+      ten: 'Nghĩa Tarot 78 lá + diễn giải Tử Vi phụ tinh + diễn giải Kỳ Môn + Thập Can Khắc Ứng (tự viết)',
       license: 'Tự viết (dự án Tinh Quẻ)',
       dungCho:
           'Nghĩa 78 lá Tarot mặc định (assets/data/tarot/laconthe_78_vi.json); '

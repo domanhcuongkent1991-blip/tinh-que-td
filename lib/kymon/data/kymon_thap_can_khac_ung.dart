@@ -98,7 +98,7 @@ const Map<(ThienCan, ThienCan), ThapCanKhacUng> _bang = {
     canDia: ThienCan.ky,
     tenCach: 'Nhật Kỳ Nhập Vụ',
     tinh: TinhKhacUng.hung,
-    yChinh: 'Tài năng bị che mờ; gặp Khai hoặc Sinh Môn mới hóa giải phần nào.',
+    yChinh: 'Tài năng bị che mờ; gặp Khai hoặc Sinh Môn thành Địa Độn.',
   ),
   (ThienCan.at, ThienCan.canh): ThapCanKhacUng(
     canThien: ThienCan.at,
@@ -147,7 +147,7 @@ const Map<(ThienCan, ThienCan), ThapCanKhacUng> _bang = {
     canDia: ThienCan.dinh,
     tenCach: 'Nguyệt Kỳ Chu Tước',
     tinh: TinhKhacUng.cat,
-    yChinh: 'Văn thư hanh thông; có Sinh Môn càng đẹp.',
+    yChinh: 'Văn thư hanh thông; có Sinh Môn là Thiên Độn.',
   ),
   (ThienCan.binh, ThienCan.mau): ThapCanKhacUng(
     canThien: ThienCan.binh,
@@ -168,7 +168,7 @@ const Map<(ThienCan, ThienCan), ThapCanKhacUng> _bang = {
     canDia: ThienCan.canh,
     tenCach: 'Huỳnh Nhập Thái Bạch',
     tinh: TinhKhacUng.hung,
-    yChinh: 'Phòng mất của, trộm cắp; thế khách có lợi hơn chủ.',
+    yChinh: 'Hao tài, phòng trộm cắp; sách cổ nói giặc lui.',
   ),
   (ThienCan.binh, ThienCan.tan): ThapCanKhacUng(
     canThien: ThienCan.binh,

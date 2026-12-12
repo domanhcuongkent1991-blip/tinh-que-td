@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -29,7 +30,9 @@ import java.util.Locale
  * Dữ liệu: phía Dart ghi "ảnh chụp" JSON ±30 ngày qua method
  * ghiAnhChupWidget (SharedPreferences 'tinhque_lich_widget' /
  * 'anh_chup_json', schema trong anhChupWidget ở lich_bao_logic.dart).
- * Ngày đang xem lưu bền cùng prefs (ngay_dang_xem + ngay_goc);
+ * Ngày đang xem lưu bền cùng prefs, RIÊNG theo từng appWidgetId
+ * (ngay_dang_xem_<id> + ngay_goc_<id>) để widget mới đặt luôn hiện
+ * hôm nay và hai widget không đổi ngày lẫn nhau;
  * LichWidgetLogic quyết định hiệu lực: qua nửa đêm (ngay_goc khác hôm
  * nay) tự về hôm nay, ghi ảnh chụp mới (mở app đồng bộ) và cập nhật
  * app cũng xóa trạng thái về hôm nay. Thiếu mục của ngày đang xem thì
@@ -51,7 +54,18 @@ class LichWidgetProviderLon : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        for (id in appWidgetIds) LichWidget.capNhatMot(context, appWidgetManager, id, lon = true)
+        for (id in appWidgetIds) {
+            try {
+                LichWidget.capNhatMot(context, appWidgetManager, id, lon = true)
+            } catch (e: Exception) {
+                // Một widget lỗi không crash provider/các widget còn lại.
+                continue
+            }
+        }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        LichWidget.xoaTrangThai(context, appWidgetIds)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -60,7 +74,11 @@ class LichWidgetProviderLon : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        LichWidget.capNhatMot(context, appWidgetManager, appWidgetId, lon = true)
+        try {
+            LichWidget.capNhatMot(context, appWidgetManager, appWidgetId, lon = true)
+        } catch (e: Exception) {
+            // Kéo giãn lỗi không crash provider; nhịp 30 phút vẽ lại.
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -74,7 +92,18 @@ class LichWidgetProviderNho : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
     ) {
-        for (id in appWidgetIds) LichWidget.capNhatMot(context, appWidgetManager, id, lon = false)
+        for (id in appWidgetIds) {
+            try {
+                LichWidget.capNhatMot(context, appWidgetManager, id, lon = false)
+            } catch (e: Exception) {
+                // Một widget lỗi không crash provider/các widget còn lại.
+                continue
+            }
+        }
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        LichWidget.xoaTrangThai(context, appWidgetIds)
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -83,7 +112,11 @@ class LichWidgetProviderNho : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle,
     ) {
-        LichWidget.capNhatMot(context, appWidgetManager, appWidgetId, lon = false)
+        try {
+            LichWidget.capNhatMot(context, appWidgetManager, appWidgetId, lon = false)
+        } catch (e: Exception) {
+            // Kéo giãn lỗi không crash provider; nhịp 30 phút vẽ lại.
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -102,11 +135,19 @@ object LichWidget {
     /** Bấm "Hôm nay" trên widget. */
     const val ACTION_VE_HOM_NAY = "com.tinhque.tinhque.widget.VE_HOM_NAY"
 
+    /** Extra appWidgetId đích của nút bấm (chỉ đổi đúng widget đó). */
+    const val EXTRA_APP_WIDGET_ID = "lich_app_widget_id"
+
+    /** Extra widget lớn/nhỏ của nút bấm, để vẽ lại đúng bản. */
+    const val EXTRA_WIDGET_LON = "lich_widget_lon"
+
     /**
      * Xử lý nút bấm trên widget; trả true nếu intent là nút của
      * widget (provider không chuyển tiếp cho AppWidgetProvider nữa).
-     * Trạng thái ngày đang xem dùng chung cho mọi widget 4×2 + 2×2
-     * nên bấm ở một widget thì vẽ lại tất cả.
+     * Trạng thái ngày RIÊNG theo appWidgetId: bấm ở widget nào chỉ
+     * đổi và vẽ lại widget đó. Intent thiếu id (PendingIntent cũ của
+     * bản 2008 còn treo sau cập nhật) kích hoạt vẽ lại mọi widget để
+     * gắn PendingIntent mới có id; lần bấm sau có tác dụng.
      */
     fun xuLyNutBam(context: Context, intent: Intent): Boolean {
         val delta = when (intent.action) {
@@ -116,26 +157,41 @@ object LichWidget {
             else -> return false
         }
         try {
+            val appWidgetId = intent.getIntExtra(
+                EXTRA_APP_WIDGET_ID,
+                AppWidgetManager.INVALID_APPWIDGET_ID,
+            )
+            if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+                // PendingIntent cũ của 2008 thiếu id: vẽ lại mọi widget
+                // để gắn PendingIntent mới, lần bấm sau có tác dụng
+                // (không im lặng chết tới nhịp 30 phút).
+                capNhatMoiWidget(context)
+                return true
+            }
+            val lon = intent.getBooleanExtra(EXTRA_WIDGET_LON, false)
             val homNay = LichWidgetLogic.ngayHomNay()
             val prefs = context.getSharedPreferences(
                 LichBaoNative.PREFS_WIDGET,
                 Context.MODE_PRIVATE,
             )
-            val dangXem = LichWidgetLogic.ngayDangXemHieuLuc(
-                prefs.getString(LichBaoNative.KEY_NGAY_DANG_XEM, null),
-                prefs.getString(LichBaoNative.KEY_NGAY_GOC, null),
+            val moi = LichWidgetLogic.ngaySauNutBam(
+                prefs.getString(LichWidgetLogic.khoaNgayDangXem(appWidgetId), null),
+                prefs.getString(LichWidgetLogic.khoaNgayGoc(appWidgetId), null),
                 homNay,
+                delta,
             )
-            val moi = if (delta == 0) {
-                homNay
-            } else {
-                LichWidgetLogic.chuyenNgay(dangXem, delta, homNay)
-            }
             prefs.edit()
-                .putString(LichBaoNative.KEY_NGAY_DANG_XEM, moi)
-                .putString(LichBaoNative.KEY_NGAY_GOC, homNay)
-                .apply()
-            capNhatMoiWidget(context)
+                .putString(LichWidgetLogic.khoaNgayDangXem(appWidgetId), moi)
+                .putString(LichWidgetLogic.khoaNgayGoc(appWidgetId), homNay)
+                // Dọn khóa cũ dùng chung của 2008 nếu còn sót.
+                .remove(LichBaoNative.KEY_NGAY_DANG_XEM)
+                .remove(LichBaoNative.KEY_NGAY_GOC)
+                // commit đồng bộ: tiến trình bị giết ngay sau bấm cũng
+                // không mất trạng thái (apply async từng là rủi ro
+                // widget tự nhảy về hôm nay / id tái dùng thừa hưởng +1).
+                .commit()
+            val manager = AppWidgetManager.getInstance(context)
+            if (manager != null) capNhatMot(context, manager, appWidgetId, lon)
         } catch (e: Exception) {
             // Bấm nút lỗi không được làm crash tiến trình; nhịp cập
             // nhật 30 phút/mở app sẽ vẽ lại đúng.
@@ -143,13 +199,36 @@ object LichWidget {
         return true
     }
 
-    /** Xóa ngày đang xem về hôm nay (ảnh chụp mới/cập nhật app). */
+    /** Xóa ngày đang xem của MỌI widget về hôm nay (cập nhật app). */
     fun veHomNay(context: Context) {
-        context.getSharedPreferences(LichBaoNative.PREFS_WIDGET, Context.MODE_PRIVATE)
-            .edit()
-            .remove(LichBaoNative.KEY_NGAY_DANG_XEM)
-            .remove(LichBaoNative.KEY_NGAY_GOC)
-            .apply()
+        val prefs = context.getSharedPreferences(
+            LichBaoNative.PREFS_WIDGET,
+            Context.MODE_PRIVATE,
+        )
+        val editor = prefs.edit()
+        for (khoa in prefs.all.keys) {
+            if (LichWidgetLogic.laKhoaTrangThaiWidget(khoa)) editor.remove(khoa)
+        }
+        editor.commit()
+    }
+
+    /** Widget bị gỡ khỏi màn hình chính: xóa trạng thái riêng của nó. */
+    fun xoaTrangThai(context: Context, appWidgetIds: IntArray) {
+        try {
+            val editor = context.getSharedPreferences(
+                LichBaoNative.PREFS_WIDGET,
+                Context.MODE_PRIVATE,
+            ).edit()
+            for (id in appWidgetIds) {
+                editor.remove(LichWidgetLogic.khoaNgayDangXem(id))
+                editor.remove(LichWidgetLogic.khoaNgayGoc(id))
+            }
+            // commit đồng bộ: id tái dùng cùng ngày không thừa hưởng
+            // ngày đang xem của widget vừa xóa.
+            editor.commit()
+        } catch (e: Exception) {
+            // Dọn trạng thái lỗi không crash provider.
+        }
     }
 
     /** Cập nhật mọi widget lớn + nhỏ đang đặt (ghi ảnh chụp/boot/nút). */
@@ -190,19 +269,29 @@ object LichWidget {
             LichBaoNative.PREFS_WIDGET,
             Context.MODE_PRIVATE,
         )
+        // Trạng thái RIÊNG của widget này; widget mới đặt chưa có
+        // trạng thái → hôm nay, không thừa hưởng ngày của widget khác
+        // hay khóa cũ dùng chung của bản 2008.
+        val khoaDangXem = LichWidgetLogic.khoaNgayDangXem(appWidgetId)
+        val khoaGoc = LichWidgetLogic.khoaNgayGoc(appWidgetId)
         val ngayXem = LichWidgetLogic.ngayDangXemHieuLuc(
-            prefs.getString(LichBaoNative.KEY_NGAY_DANG_XEM, null),
-            prefs.getString(LichBaoNative.KEY_NGAY_GOC, null),
+            prefs.getString(khoaDangXem, null),
+            prefs.getString(khoaGoc, null),
             homNay,
         )
         // Qua nửa đêm trạng thái cũ hết hiệu lực: ghi lại mốc hôm nay
-        // để lần bấm ‹ › sau tính từ đúng ngày gốc.
-        if (prefs.getString(LichBaoNative.KEY_NGAY_GOC, null) != homNay ||
-            prefs.getString(LichBaoNative.KEY_NGAY_DANG_XEM, null) != ngayXem
+        // để lần bấm ‹ › sau tính từ đúng ngày gốc; đồng thời dọn khóa
+        // cũ dùng chung nếu còn sót từ 2008.
+        if (prefs.getString(khoaGoc, null) != homNay ||
+            prefs.getString(khoaDangXem, null) != ngayXem ||
+            prefs.contains(LichBaoNative.KEY_NGAY_DANG_XEM) ||
+            prefs.contains(LichBaoNative.KEY_NGAY_GOC)
         ) {
             prefs.edit()
-                .putString(LichBaoNative.KEY_NGAY_DANG_XEM, ngayXem)
-                .putString(LichBaoNative.KEY_NGAY_GOC, homNay)
+                .putString(khoaDangXem, ngayXem)
+                .putString(khoaGoc, homNay)
+                .remove(LichBaoNative.KEY_NGAY_DANG_XEM)
+                .remove(LichBaoNative.KEY_NGAY_GOC)
                 .apply()
         }
         val muc = docMucTheoNgay(context, ngayXem)
@@ -230,6 +319,9 @@ object LichWidget {
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(LichBaoNative.EXTRA_NGAY, ngayXem)
+            // data riêng để không va chạm danh tính PendingIntent với
+            // contentIntent thông báo lịch báo (cùng MainActivity).
+            data = Uri.parse("tinhque://widget/$appWidgetId/mo")
         }
         val pi = PendingIntent.getActivity(
             context,
@@ -261,7 +353,14 @@ object LichWidget {
             LichWidgetProviderNho::class.java
         }
         fun nut(action: String, ma: Int): PendingIntent {
-            val intent = Intent(context, provider).apply { this.action = action }
+            val intent = Intent(context, provider).apply {
+                this.action = action
+                putExtra(EXTRA_APP_WIDGET_ID, appWidgetId)
+                putExtra(EXTRA_WIDGET_LON, lon)
+                // data vào danh tính PendingIntent (extras thì không):
+                // mỗi widget/nút một PendingIntent riêng, không va chạm.
+                data = Uri.parse("tinhque://widget/$appWidgetId/$ma")
+            }
             return PendingIntent.getBroadcast(
                 context,
                 appWidgetId * 10 + ma,

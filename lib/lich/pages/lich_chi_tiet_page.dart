@@ -151,16 +151,10 @@ class LichChiTietPage extends StatelessWidget {
             const SizedBox(height: 16),
             _MucTieuDe('Giờ hoàng đạo'),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final gio in ngay.gioHoangDao)
-                  _ChipGioTot(
-                    gio: gio,
-                    dangChay: laHomNay && _gioDangChay(gio),
-                  ),
-              ],
+            _LuoiGioHoangDao(
+              cacGio: ngay.gioHoangDao,
+              laHomNay: laHomNay,
+              dangChay: _gioDangChay,
             ),
           ],
 
@@ -426,6 +420,62 @@ class _DongNhan extends StatelessWidget {
   }
 }
 
+/// Lưới giờ hoàng đạo: 2 cột BẰNG NHAU thật sự (mép dọc thẳng hàng,
+/// sửa lỗi máy thật 12/12/2026 — Wrap cũ cho khung rộng theo chữ nên
+/// hai cột lệch dọc). Phóng chữ lớn (>1,6×) hoặc khổ rất hẹp thì
+/// 1 cột để không cắt giờ; khung cao lên có kiểm soát khi chữ xuống
+/// dòng, hai khung cùng hàng cao bằng nhau (IntrinsicHeight).
+class _LuoiGioHoangDao extends StatelessWidget {
+  const _LuoiGioHoangDao({
+    required this.cacGio,
+    required this.laHomNay,
+    required this.dangChay,
+  });
+
+  final List<GioHoangDao> cacGio;
+  final bool laHomNay;
+  final bool Function(GioHoangDao) dangChay;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, rangBuoc) {
+        final tyLeChu = MediaQuery.textScalerOf(context).scale(1);
+        final soCot = (rangBuoc.maxWidth < 300 || tyLeChu > 1.6) ? 1 : 2;
+        // Table + cột Flex bằng nhau: mép dọc thẳng hàng tuyệt đối,
+        // ô cùng hàng cao bằng nhau kể cả khi chữ một ô xuống dòng.
+        return Table(
+          defaultVerticalAlignment: TableCellVerticalAlignment.fill,
+          columnWidths: {
+            for (var c = 0; c < soCot; c++) c: const FlexColumnWidth(),
+          },
+          children: [
+            for (var i = 0; i < cacGio.length; i += soCot)
+              TableRow(
+                children: [
+                  for (var c = 0; c < soCot; c++)
+                    Padding(
+                      padding: EdgeInsets.only(
+                        left: c == 0 ? 0 : 4,
+                        right: c == soCot - 1 ? 0 : 4,
+                        bottom: i + soCot < cacGio.length ? 8 : 0,
+                      ),
+                      child: i + c < cacGio.length
+                          ? _ChipGioTot(
+                              gio: cacGio[i + c],
+                              dangChay: laHomNay && dangChay(cacGio[i + c]),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _ChipGioTot extends StatelessWidget {
   const _ChipGioTot({required this.gio, required this.dangChay});
 
@@ -438,6 +488,8 @@ class _ChipGioTot extends StatelessWidget {
     return Semantics(
       label: 'Giờ ${gio.chi} ${gio.khungGio}${dangChay ? ', đang chạy' : ''}',
       child: Container(
+        alignment: Alignment.center,
+        constraints: const BoxConstraints(minHeight: 36),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
           color: dangChay ? g.xanhTot : g.the,
@@ -446,6 +498,7 @@ class _ChipGioTot extends StatelessWidget {
         ),
         child: Text(
           '${gio.chi} ${gio.khungGio}',
+          textAlign: TextAlign.center,
           style: TextStyle(
             fontFamily: AppTheme.bodyFont,
             fontSize: 13,

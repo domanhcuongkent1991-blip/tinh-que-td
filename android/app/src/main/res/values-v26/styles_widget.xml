@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Noto đóng gói cho widget (API 26+): số + âm lịch Noto Serif Bold,
      chữ phụ Noto Sans. File rút gọn từ assets/fonts (OFL) chỉ giữ
-     Latin + tiếng Việt; chưa kiểm trên realme 8 Pro thật. -->
+     Latin + tiếng Việt. RemoteViews/launcher có thể bỏ qua phông
+     đóng gói và dùng phông hệ thống; không bảo đảm Noto trên
+     ColorOS, cần kiểm máy thật. -->
 <resources>
     <style name="WidgetLichSerifDam">
         <item name="android:fontFamily">@font/noto_serif_bold</item>

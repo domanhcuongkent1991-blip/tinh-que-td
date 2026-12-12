@@ -38,11 +38,15 @@
             android:textColor="@color/widget_do_son"
             android:textSize="13.5sp" />
 
-        <View
+        <!-- Đường kẻ: TextView rỗng vì RemoteViews KHÔNG hỗ trợ
+             thẻ View thuần (lỗi nạp widget lớn trên realme 8 Pro
+             12/12/2026); chỉ dùng thẻ trong danh sách Android công bố. -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="5dp"
-            android:background="@color/widget_ke" />
+            android:background="@color/widget_ke"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
             android:layout_width="match_parent"

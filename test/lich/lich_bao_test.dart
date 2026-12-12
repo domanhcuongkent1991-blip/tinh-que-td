@@ -570,6 +570,27 @@ void main() {
       expect(giaiLai['ngay'] as List, hasLength(61));
     });
 
+    test('tra theo khóa ngay đúng mục 12/12 Thứ Bảy, không lệch 13/12', () {
+      // Hồi quy máy thật 12/12/2026: widget hiện Chủ nhật 13 âm 5/11
+      // Tân Dậu trong khi hôm nay Thứ Bảy 12. Phía native tra mục
+      // theo chuỗi khóa 'ngay'; mục 2026-12-12 phải là Thứ Bảy, âm
+      // 4/11, Canh Thân — lệch nằm ở trạng thái ngày, không ở ảnh chụp.
+      final anh = anhChupWidget(
+        suKien: const [],
+        bayGio: DateTime(2026, 12, 12, 18, 51),
+      );
+      final ds = (anh['ngay'] as List).cast<Map>();
+      final muc12 = ds.firstWhere((m) => m['ngay'] == '2026-12-12');
+      expect(muc12['thu'], 'Thứ Bảy');
+      expect(muc12['soNgay'], 12);
+      expect(muc12['am'], '4/11');
+      expect(muc12['canChi'], 'Canh Thân');
+      final muc13 = ds.firstWhere((m) => m['ngay'] == '2026-12-13');
+      expect(muc13['thu'], 'Chủ Nhật');
+      expect(muc13['am'], '5/11');
+      expect(muc13['canChi'], 'Tân Dậu');
+    });
+
     test('sự kiện trong 30 ngày trước hôm nay cũng vào ảnh chụp', () {
       final anh = anhChupWidget(
         suKien: [

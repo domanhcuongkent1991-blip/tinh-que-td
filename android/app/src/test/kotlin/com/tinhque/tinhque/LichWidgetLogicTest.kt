@@ -138,6 +138,69 @@ class LichWidgetLogicTest {
     }
 
     @Test
+    fun `khoa trang thai rieng theo tung widget`() {
+        // Widget mới đặt (id khác) không thừa hưởng trạng thái của
+        // widget cũ: khóa khác nhau, và khóa cũ dùng chung bị nhận
+        // diện để xóa, không bao giờ được đọc làm trạng thái.
+        assertEquals("ngay_dang_xem_7", LichWidgetLogic.khoaNgayDangXem(7))
+        assertEquals("ngay_goc_7", LichWidgetLogic.khoaNgayGoc(7))
+        assertTrue(LichWidgetLogic.khoaNgayDangXem(7) != LichWidgetLogic.khoaNgayDangXem(8))
+        assertTrue(LichWidgetLogic.laKhoaTrangThaiWidget("ngay_dang_xem"))
+        assertTrue(LichWidgetLogic.laKhoaTrangThaiWidget("ngay_goc"))
+        assertTrue(LichWidgetLogic.laKhoaTrangThaiWidget("ngay_dang_xem_7"))
+        assertTrue(LichWidgetLogic.laKhoaTrangThaiWidget("ngay_goc_7"))
+        assertFalse(LichWidgetLogic.laKhoaTrangThaiWidget("anh_chup_json"))
+        assertFalse(LichWidgetLogic.laKhoaTrangThaiWidget("moc_json"))
+    }
+
+    @Test
+    fun `widget moi dat trang thai trong thi hom nay khong nut hom nay`() {
+        // Máy thật 12/12/2026: hôm nay Thứ Bảy 12, widget mới phải
+        // hiện 12 (không phải Chủ nhật 13) và nút Hôm nay ẩn vì
+        // ngày xem == hôm nay.
+        val ngayXem = LichWidgetLogic.ngayDangXemHieuLuc(null, null, homNay)
+        assertEquals("2026-12-12", ngayXem)
+        assertEquals(homNay, ngayXem)
+    }
+
+    @Test
+    fun `trang thai cu ngay goc hom nay xem cong mot khong ap cho widget moi`() {
+        // Trạng thái cũ (dùng chung 2008 hoặc widget khác) đang ở +1
+        // trong cùng ngày: widget mới đọc khóa riêng trống → hôm nay.
+        // Hàm hiệu lực chỉ giữ +1 khi đúng khóa của chính widget đó.
+        assertEquals(
+            "2026-12-13",
+            LichWidgetLogic.ngayDangXemHieuLuc("2026-12-13", homNay, homNay),
+        )
+        assertEquals(
+            homNay,
+            LichWidgetLogic.ngayDangXemHieuLuc(null, null, homNay),
+        )
+    }
+
+    @Test
+    fun `bam sau sang ngay mai bam hom nay ve thu bay 12`() {
+        // Từ trạng thái trống bấm › → Chủ nhật 13; bấm Hôm nay → 12.
+        assertEquals(
+            "2026-12-13",
+            LichWidgetLogic.ngaySauNutBam(null, null, homNay, 1),
+        )
+        assertEquals(
+            "2026-12-12",
+            LichWidgetLogic.ngaySauNutBam("2026-12-13", homNay, homNay, 0),
+        )
+        assertEquals(
+            "2026-12-11",
+            LichWidgetLogic.ngaySauNutBam(null, null, homNay, -1),
+        )
+        // Bấm tiếp từ +1 sang +2, không nhảy cóc.
+        assertEquals(
+            "2026-12-14",
+            LichWidgetLogic.ngaySauNutBam("2026-12-13", homNay, homNay, 1),
+        )
+    }
+
+    @Test
     fun `cong ngay va hieu so ngay`() {
         assertEquals("2027-01-11", LichWidgetLogic.congNgay(homNay, 30))
         assertEquals("2026-11-12", LichWidgetLogic.congNgay(homNay, -30))

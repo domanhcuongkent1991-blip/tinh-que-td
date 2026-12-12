@@ -476,9 +476,14 @@ def kiem_apk(ver: tuple[str, int], ma: int, bat_dau: float, flavor: str) -> None
     if f"application-label:'{nhan}'" not in badging:
         raise SystemExit(f"LỖI: nhãn trong APK không khớp flavor {flavor} ({nhan})")
     apksigner = cong_cu_sdk("apksigner")
+    env_java = dict(
+        os.environ,
+        JAVA_HOME=str(JAVA_HOME),
+        PATH=f"{JAVA_HOME / 'bin'}:{os.environ.get('PATH', '')}",
+    )
     kq = subprocess.run(
         [str(apksigner), "verify", "--verbose", str(apk)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, env=env_java,
     )
     print("  apksigner:\n    " + "\n    ".join(kq.stdout.strip().splitlines()[:6]))
     if kq.returncode != 0:
@@ -488,7 +493,7 @@ def kiem_apk(ver: tuple[str, int], ma: int, bat_dau: float, flavor: str) -> None
         # (BUILD-NOTES.md): ký nhầm khóa debug/khóa khác là dừng, không giao.
         kq2 = subprocess.run(
             [str(apksigner), "verify", "--print-certs", str(apk)],
-            capture_output=True, text=True,
+            capture_output=True, text=True, env=env_java,
         )
         m = re.search(r"certificate SHA-256 digest:\s*([0-9A-Fa-f:]+)",
                       kq2.stdout)

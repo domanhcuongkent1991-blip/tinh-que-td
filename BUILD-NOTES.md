@@ -5,7 +5,7 @@ phải và cách xử lý. Chỉ ghi sự thật đã đo/kiểm; mục chưa ki
 CHƯA KIỂM. Quy trình build offline đầy đủ xem skill
 `android_offline_build` (`~/workspace/custom-skills/android_offline_build/SKILL.md`).
 
-## Khóa ký riêng + flavor test/prod + quy ước số bản (12/12/2026)
+## Khóa ký riêng + flavor thu/prod (AGP cấm tên flavor bắt đầu "test", đổi 12/12/2026 khi build 2006) + quy ước số bản (12/12/2026)
 
 Chủ nhân duyệt đề xuất mục 1, 2, 4 trong
 `docs/nghien-cuu/chuan-bi-phat-hanh.md`; đã triển khai phần kỹ thuật
@@ -43,13 +43,13 @@ Chủ nhân duyệt đề xuất mục 1, 2, 4 trong
   Trước đây bản test sửa tay lúc build (mã 2004), nay cố định cấu hình.
 - Nhãn qua `resValue("string", "app_name", ...)` từng flavor;
   `AndroidManifest.xml` dùng `android:label="@string/app_name"`.
-- `tools/build_release.py` mặc định `--flavor test`
+- `tools/build_release.py` mặc định `--flavor thu`
   (`assembleTestRelease`, APK `app-test-arm64-v8a-release.apk`);
   `--flavor prod` build `assembleProdRelease`. Thiếu khóa riêng:
-  flavor prod DỪNG (không phát hành bản ký debug), flavor test chỉ
+  flavor prod DỪNG (không phát hành bản ký debug), flavor thu chỉ
   cảnh báo. Kiểm APK sau build đối chiếu cả package + nhãn theo flavor.
 - Chạy tay bằng Flutter từ nay phải kèm flavor, vd
-  `flutter run --flavor test` (không kèm sẽ lỗi không chọn được variant).
+  `flutter run --flavor thu` (không kèm sẽ lỗi không chọn được variant).
 
 ### Quy ước đánh số bản
 
@@ -81,7 +81,7 @@ python3 tools/build_release.py --dry-run  # kiểm tra + in kế hoạch, không
 python3 tools/build_release.py --no-bump  # giữ version hiện tại
 python3 tools/build_release.py --version 2006   # ép mã bản
 python3 tools/build_release.py --flavor prod    # bản phát hành (thiếu khóa riêng thì dừng)
-# mặc định --flavor test: com.tinhque.tinhque.test, nhãn "Tinh Quẻ Test"
+# mặc định --flavor thu: com.tinhque.tinhque.test, nhãn "Tinh Quẻ Test"
 ```
 
 - Tự tăng versionName/versionCode theo quy ước `1.0.0-XXXX`

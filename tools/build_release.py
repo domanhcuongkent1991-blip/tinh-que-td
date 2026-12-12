@@ -19,12 +19,12 @@ Chạy khô / chỉ kiểm tra (KHÔNG sửa file, KHÔNG build):
 Tùy chọn: --no-bump (giữ version hiện tại), --version 2006 (ép mã,
 phải lớn hơn mã hiện tại — không cho lùi/trùng),
 --skip-test (chỉ khi đã chạy test ở mốc chốt — ghi rõ khi bàn giao),
---flavor test|prod (mặc định test: com.tinhque.tinhque.test, nhãn
+--flavor thu|prod (mặc định thu: com.tinhque.tinhque.test, nhãn
 "Tinh Quẻ Test"; prod: com.tinhque.tinhque, nhãn "Tinh Quẻ").
 
 Ký số (12/12/2026): bản release ký khóa riêng qua android/key.properties
 (file ngoài git, keystore ngoài repo). Thiếu khóa: flavor prod DỪNG
-(không phát hành bản ký debug), flavor test chỉ cảnh báo rồi build tiếp
+(không phát hành bản ký debug), flavor thu chỉ cảnh báo rồi build tiếp
 bằng khóa debug fallback trong build.gradle.kts. Sau build, flavor prod
 còn đối chiếu vân tay SHA-256 chứng chỉ ký với VAN_TAY_CHUNG_CHI_PROD
 (ghi trong BUILD-NOTES.md) — lệch là dừng, không giao APK.
@@ -64,7 +64,7 @@ LOCAL_MAVEN = env_path(
 )
 OFFLINE_INIT = HOME / "workspace/android-infra/offline-init.gradle"
 FLAVORS = {
-    "test": ("com.tinhque.tinhque.test", "Tinh Quẻ Test"),
+    "thu": ("com.tinhque.tinhque.test", "Tinh Quẻ Test"),
     "prod": ("com.tinhque.tinhque", "Tinh Quẻ"),
 }
 # Vân tay SHA-256 chứng chỉ khóa ký phát hành (BUILD-NOTES.md, 12/12/2026).
@@ -76,7 +76,8 @@ VAN_TAY_CHUNG_CHI_PROD = (
 
 
 def apk_arm64(flavor: str) -> Path:
-    return ROOT / f"build/app/outputs/flutter-apk/app-{flavor}-arm64-v8a-release.apk"
+    # Flutter đặt ABI trước flavor: app-arm64-v8a-thu-release.apk (build 2006 lộ).
+    return ROOT / f"build/app/outputs/flutter-apk/app-arm64-v8a-{flavor}-release.apk"
 
 
 def apk_fat(flavor: str) -> Path:
@@ -252,7 +253,7 @@ def chay_kiem_tra(flavor: str) -> tuple[str, int] | None:
         khoa,
         "khóa ký riêng android/key.properties + keystore ngoài repo"
         + ("" if khoa else " — THIẾU: bản sẽ ký DEBUG"
-           + (" (flavor prod: DỪNG)" if flavor == "prod" else " (flavor test: chỉ cảnh báo)")),
+           + (" (flavor prod: DỪNG)" if flavor == "prod" else " (flavor thu: chỉ cảnh báo)")),
         bat_buoc=(flavor == "prod"),
     )
     gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
@@ -479,7 +480,7 @@ def main() -> int:
     ap.add_argument("--version", type=int, help="ép mã bản XXXX")
     ap.add_argument("--skip-test", action="store_true",
                     help="bỏ flutter test (phải ghi rõ khi bàn giao)")
-    ap.add_argument("--flavor", choices=sorted(FLAVORS), default="test",
+    ap.add_argument("--flavor", choices=sorted(FLAVORS), default="thu",
                     help="kênh build: test (mặc định, .test) hoặc prod (phát hành)")
     args = ap.parse_args()
 

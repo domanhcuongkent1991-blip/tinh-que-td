@@ -10,7 +10,7 @@ plugins {
 // Khóa ký phát hành riêng (12/12/2026): đọc android/key.properties nếu có.
 // File đó chứa mật khẩu nên KHÔNG commit (đã chặn trong .gitignore);
 // keystore thật nằm ngoài repo. Máy khác clone về không có file này thì
-// flavor test release fallback khóa debug kèm cảnh báo để build thử được,
+// flavor thu release fallback khóa debug kèm cảnh báo để build thử được,
 // nhưng flavor prod release FAIL CỨNG (kiểm task graph bên dưới) — tuyệt
 // đối không phát hành bản prod ký debug (xem BUILD-NOTES.md).
 val keystorePropertiesFile = rootProject.file("key.properties")
@@ -35,7 +35,7 @@ if (coKhoaRieng) {
             throw GradleException(
                 "Thieu android/key.properties: khong build prod release bang khoa DEBUG. " +
                     "Dat key.properties (ngoai git) tro toi keystore phat hanh roi build lai, " +
-                    "hoac build flavor test de thu noi bo."
+                    "hoac build flavor thu de thu noi bo."
             )
         }
     }
@@ -45,6 +45,11 @@ android {
     namespace = "com.tinhque.tinhque"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+    buildFeatures {
+        // resValue app_name theo flavor (AGP 9 tắt mặc định, build 2006 lộ).
+        resValues = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -67,7 +72,7 @@ android {
 
     // Hai kênh cài song song trên cùng điện thoại (12/12/2026):
     // - prod: bản phát hành, com.tinhque.tinhque, nhãn "Tinh Quẻ".
-    // - test: bản thử nội bộ, com.tinhque.tinhque.test, nhãn "Tinh Quẻ Test"
+    // - thu: bản thử nội bộ (AGP cấm tên flavor bắt đầu bằng "test"), com.tinhque.tinhque.test, nhãn "Tinh Quẻ Test"
     //   (trước đây sửa tay lúc build; nay cố định trong cấu hình).
     // Nhãn đi qua resValue app_name, AndroidManifest dùng @string/app_name.
     flavorDimensions += "channel"
@@ -77,7 +82,7 @@ android {
             applicationId = "com.tinhque.tinhque"
             resValue("string", "app_name", "Tinh Quẻ")
         }
-        create("test") {
+        create("thu") {
             dimension = "channel"
             applicationIdSuffix = ".test"
             resValue("string", "app_name", "Tinh Quẻ Test")
@@ -101,7 +106,7 @@ android {
                 signingConfigs.getByName("release")
             } else {
                 // Không có khóa riêng: fallback debug để máy khác vẫn build
-                // flavor test được; prod release đã bị chặn cứng ở đầu file,
+                // flavor thu được; prod release đã bị chặn cứng ở đầu file,
                 // cảnh báo cũng đã in khi cấu hình.
                 signingConfigs.getByName("debug")
             }

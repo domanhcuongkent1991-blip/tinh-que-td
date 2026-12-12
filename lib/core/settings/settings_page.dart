@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_version.dart';
 import '../data_credits/data_credits_page.dart';
 import 'settings_repository.dart';
 
@@ -57,14 +58,28 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _luu() async {
-    final repo = await SettingsRepository.open();
-    await repo.save(AppSettings(
-      aiApiKey: _apiKey.text.trim(),
-      aiBaseUrl: _baseUrl.text.trim(),
-      aiModel: _model.text.trim(),
-      namChiMoc: _namChiMoc,
-      tyMoNgayMoi: _tyMoNgayMoi,
-    ));
+    try {
+      final repo = await SettingsRepository.open();
+      await repo.save(
+        AppSettings(
+          aiApiKey: _apiKey.text.trim(),
+          aiBaseUrl: _baseUrl.text.trim(),
+          aiModel: _model.text.trim(),
+          namChiMoc: _namChiMoc,
+          tyMoNgayMoi: _tyMoNgayMoi,
+        ),
+      );
+    } catch (_) {
+      // Lưu thất bại (vd kho an toàn lỗi): báo rõ, không báo "đã lưu"
+      // và không hiện chi tiết lỗi (tránh lộ thông tin nhạy cảm).
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Không lưu được cài đặt. Vui lòng thử lại.'),
+        ),
+      );
+      return;
+    }
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Đã lưu cài đặt')),
@@ -180,7 +195,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   onTap: () => showLicensePage(
                     context: context,
                     applicationName: 'Tinh Quẻ',
-                    applicationVersion: '1.0.0-2005',
+                    applicationVersion: kAppVersion,
                   ),
                 ),
                 const SizedBox(height: 16),

@@ -5,6 +5,68 @@ phải và cách xử lý. Chỉ ghi sự thật đã đo/kiểm; mục chưa ki
 CHƯA KIỂM. Quy trình build offline đầy đủ xem skill
 `android_offline_build` (`~/workspace/custom-skills/android_offline_build/SKILL.md`).
 
+## Khóa ký riêng + flavor test/prod + quy ước số bản (12/12/2026)
+
+Chủ nhân duyệt đề xuất mục 1, 2, 4 trong
+`docs/nghien-cuu/chuan-bi-phat-hanh.md`; đã triển khai phần kỹ thuật
+(chưa build APK trong chuyến này, chưa đổi version hiện tại 1.0.0-2005).
+
+### Khóa ký phát hành
+
+- Keystore: `~/workspace/tinh-que-keys/tinh-que-release.jks` — NGOÀI repo,
+  thư mục quyền 700, file quyền 600. RSA 4096, alias `tinhque`,
+  chủ thể `CN=Tinh Que`, hạn 10.000 ngày (12/12/2026 → 29/04/2054).
+- Vân tay chứng chỉ SHA-256:
+  `1D:BD:8D:C9:86:1E:C2:BF:D5:B5:01:00:6A:63:67:14:AD:72:A5:2B:A3:69:63:C7:12:08:08:4F:41:2E:6E:99`
+- Mật khẩu ngẫu nhiên lưu riêng tại
+  `~/workspace/tinh-que-keys/keystore-password.txt` (quyền 600).
+  KHÔNG ghi mật khẩu vào repo/chat/log/báo cáo dưới bất kỳ dạng nào.
+- `android/key.properties` (quyền 600, ngoài git) trỏ tới keystore;
+  `.gitignore` chặn `*.jks`, `*.keystore`, `android/key.properties`
+  (đã thêm TRƯỚC khi tạo khóa, kiểm bằng `git check-ignore`).
+- `android/app/build.gradle.kts` đọc `key.properties` nếu có → release
+  ký khóa riêng; không có file (máy khác clone) → fallback khóa debug
+  kèm cảnh báo rõ khi cấu hình, để vẫn build test được.
+- **Sao lưu là việc của chủ nhân, chưa làm**: cần ít nhất 3 bản ở 3 nơi
+  (máy tính cá nhân, USB/ổ rời, bản mã hóa đám mây/trình quản lý mật
+  khẩu), mật khẩu không lưu cùng chỗ duy nhất với khóa. Mất khóa =
+  không cập nhật đè được nữa, người dùng phải gỡ cài lại mất lịch sử.
+  Máy ảo Muse bị thay định kỳ nên bản duy nhất hiện tại trong
+  `~/workspace/tinh-que-keys/` chưa đủ an toàn dài hạn.
+
+### Flavor test/prod (dimension "channel")
+
+- `prod`: applicationId `com.tinhque.tinhque`, nhãn "Tinh Quẻ" —
+  bản phát hành.
+- `test`: applicationIdSuffix `.test` → `com.tinhque.tinhque.test`,
+  nhãn "Tinh Quẻ Test" — bản thử nội bộ, cài song song với prod.
+  Trước đây bản test sửa tay lúc build (mã 2004), nay cố định cấu hình.
+- Nhãn qua `resValue("string", "app_name", ...)` từng flavor;
+  `AndroidManifest.xml` dùng `android:label="@string/app_name"`.
+- `tools/build_release.py` mặc định `--flavor test`
+  (`assembleTestRelease`, APK `app-test-arm64-v8a-release.apk`);
+  `--flavor prod` build `assembleProdRelease`. Thiếu khóa riêng:
+  flavor prod DỪNG (không phát hành bản ký debug), flavor test chỉ
+  cảnh báo. Kiểm APK sau build đối chiếu cả package + nhãn theo flavor.
+- Chạy tay bằng Flutter từ nay phải kèm flavor, vd
+  `flutter run --flavor test` (không kèm sẽ lỗi không chọn được variant).
+
+### Quy ước đánh số bản
+
+- versionCode (XXXX) tăng mãi, không bao giờ giảm/reset, kể cả qua
+  1.1.0/2.0.0 — Android/Play dùng số này quyết định bản nào mới hơn.
+- Bản test nội bộ giữ dạng versionName `X.Y.Z-XXXX`; bản công khai đầu
+  tiên versionName `1.0.0` (bỏ hậu tố -XXXX, vẫn báo kèm mã bản khi
+  bàn giao). CHƯA đổi version hiện tại trong chuyến này.
+- Tăng patch (1.0.1): sửa lỗi/chữ/dữ liệu nhỏ. Tăng minor (1.1.0):
+  thêm tính năng/module. Tăng major (2.0.0): thay đổi lớn phá vỡ
+  thói quen/dữ liệu cũ.
+- Bỏ ghi cứng `'1.0.0-2005'` trong `settings_page.dart`: trang giấy
+  phép lấy `kAppVersion` từ hằng số duy nhất `lib/core/app_version.dart`,
+  `tools/build_release.py` cập nhật hằng số này cùng pubspec +
+  local.properties mỗi lần tăng bản (không thêm dependency).
+  `test/core/app_version_test.dart` chặn lệch hằng số với pubspec.
+
 ## Script build một lệnh — tools/build_release.py (12/12/2026)
 
 Từ nay build APK bằng một lệnh, script tự kiểm các bẫy ở các bài
@@ -18,6 +80,8 @@ python3 tools/build_release.py --check    # chỉ kiểm tra bẫy, không sửa
 python3 tools/build_release.py --dry-run  # kiểm tra + in kế hoạch, không sửa/build
 python3 tools/build_release.py --no-bump  # giữ version hiện tại
 python3 tools/build_release.py --version 2006   # ép mã bản
+python3 tools/build_release.py --flavor prod    # bản phát hành (thiếu khóa riêng thì dừng)
+# mặc định --flavor test: com.tinhque.tinhque.test, nhãn "Tinh Quẻ Test"
 ```
 
 - Tự tăng versionName/versionCode theo quy ước `1.0.0-XXXX`

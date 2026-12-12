@@ -4,7 +4,8 @@ trong BUILD-NOTES.md (quy trình v2, 12/12/2026).
 
 Một lệnh đầy đủ:
     python3 tools/build_release.py
-    = tăng version 1.0.0-XXXX (pubspec + android/local.properties)
+    = tăng version (pubspec + android/local.properties; dạng test
+      1.0.0-XXXX+XXXX hoặc dạng công khai 1.0.0+XXXX)
       -> flutter analyze -> flutter test toàn bộ
       -> GradleMain trực tiếp (javaagent, không script launcher
          chèn -Xmx64m) assembleRelease offline, split-per-abi
@@ -15,8 +16,18 @@ Chạy khô / chỉ kiểm tra (KHÔNG sửa file, KHÔNG build):
     python3 tools/build_release.py --check
     python3 tools/build_release.py --dry-run
 
-Tùy chọn: --no-bump (giữ version hiện tại), --version 2006 (ép mã),
---skip-test (chỉ khi đã chạy test ở mốc chốt — ghi rõ khi bàn giao).
+Tùy chọn: --no-bump (giữ version hiện tại), --version 2006 (ép mã,
+phải lớn hơn mã hiện tại — không cho lùi/trùng),
+--skip-test (chỉ khi đã chạy test ở mốc chốt — ghi rõ khi bàn giao),
+--flavor test|prod (mặc định test: com.tinhque.tinhque.test, nhãn
+"Tinh Quẻ Test"; prod: com.tinhque.tinhque, nhãn "Tinh Quẻ").
+
+Ký số (12/12/2026): bản release ký khóa riêng qua android/key.properties
+(file ngoài git, keystore ngoài repo). Thiếu khóa: flavor prod DỪNG
+(không phát hành bản ký debug), flavor test chỉ cảnh báo rồi build tiếp
+bằng khóa debug fallback trong build.gradle.kts. Sau build, flavor prod
+còn đối chiếu vân tay SHA-256 chứng chỉ ký với VAN_TAY_CHUNG_CHI_PROD
+(ghi trong BUILD-NOTES.md) — lệch là dừng, không giao APK.
 
 Đường dẫn công cụ mặc định theo máy muse-chinh, ghi đè bằng biến
 môi trường: FLUTTER, JAVA_HOME, GRADLE_HOME, LOCAL_MAVEN,
@@ -52,8 +63,24 @@ LOCAL_MAVEN = env_path(
     "LOCAL_MAVEN", HOME / "workspace/android-infra/local-maven"
 )
 OFFLINE_INIT = HOME / "workspace/android-infra/offline-init.gradle"
-APK_ARM64 = ROOT / "build/app/outputs/flutter-apk/app-arm64-v8a-release.apk"
-APK_FAT = ROOT / "build/app/outputs/flutter-apk/app-release.apk"
+FLAVORS = {
+    "test": ("com.tinhque.tinhque.test", "Tinh Quẻ Test"),
+    "prod": ("com.tinhque.tinhque", "Tinh Quẻ"),
+}
+# Vân tay SHA-256 chứng chỉ khóa ký phát hành (BUILD-NOTES.md, 12/12/2026).
+# Flavor prod: chứng chỉ ký APK lệch vân tay này = dừng, không giao.
+VAN_TAY_CHUNG_CHI_PROD = (
+    "1D:BD:8D:C9:86:1E:C2:BF:D5:B5:01:00:6A:63:67:14:"
+    "AD:72:A5:2B:A3:69:63:C7:12:08:08:4F:41:2E:6E:99"
+)
+
+
+def apk_arm64(flavor: str) -> Path:
+    return ROOT / f"build/app/outputs/flutter-apk/app-{flavor}-arm64-v8a-release.apk"
+
+
+def apk_fat(flavor: str) -> Path:
+    return ROOT / f"build/app/outputs/flutter-apk/app-{flavor}-release.apk"
 
 loi: list[str] = []
 canh_bao: list[str] = []
@@ -67,14 +94,27 @@ def kiem(dieu_kien: bool, mo_ta: str, *, bat_buoc: bool = True) -> bool:
 
 
 def doc_version() -> tuple[str, int] | None:
+    """(versionName, versionCode) từ pubspec.
+
+    Hai dạng hợp lệ: test nội bộ ``1.0.0-XXXX+XXXX`` (hậu tố phải khớp mã)
+    và công khai ``1.0.0+XXXX`` (không hậu tố, versionName giữ nguyên
+    X.Y.Z khi tăng mã — xem BUILD-NOTES.md quy ước đánh số bản).
+    """
     m = re.search(
-        r"^version:\s*(\d+\.\d+\.\d+)-(\d+)\+(\d+)\s*$",
+        r"^version:\s*(\d+\.\d+\.\d+(?:-(\d+))?)\+(\d+)\s*$",
         (ROOT / "pubspec.yaml").read_text(encoding="utf-8"),
         re.M,
     )
-    if not m or m.group(2) != m.group(3):
+    if not m or (m.group(2) is not None and m.group(2) != m.group(3)):
         return None
-    return m.group(1), int(m.group(2))
+    return m.group(1), int(m.group(3))
+
+
+def ten_version_moi(ver: tuple[str, int], ma_moi: int) -> str:
+    """versionName ứng với mã mới, giữ dạng hiện tại (có/không hậu tố)."""
+    if "-" in ver[0]:
+        return f"{ver[0].split('-', 1)[0]}-{ma_moi}"
+    return ver[0]
 
 
 def doc_local_properties() -> dict[str, str]:
@@ -101,7 +141,49 @@ def cong_cu_sdk(ten: str) -> Path | None:
     return ung_vien[0] if ung_vien else None
 
 
-def chay_kiem_tra() -> tuple[str, int] | None:
+def co_khoa_rieng() -> bool:
+    """Có android/key.properties đầy đủ + file keystore nó trỏ tới không.
+
+    Parse linh hoạt khoảng trắng quanh ``=`` (kiểu Java Properties mà
+    Gradle đọc). Bắt buộc có mặt + không rỗng: storeFile, keyAlias,
+    keyPassword, storePassword. Đường dẫn storeFile tương đối resolve
+    theo android/app/ — đúng chỗ Gradle ``file(...)`` trong
+    android/app/build.gradle.kts resolve. Chỉ kiểm tồn tại/có mặt,
+    KHÔNG in giá trị nào trong file (chứa mật khẩu).
+    """
+    kp = ROOT / "android/key.properties"
+    if not kp.exists():
+        return False
+    props: dict[str, str] = {}
+    for dong in kp.read_text(encoding="utf-8", errors="replace").splitlines():
+        dong = dong.strip()
+        if not dong or dong.startswith(("#", "!")):
+            continue
+        m = re.match(r"([^=:\s]+)\s*[=:]\s*(.*)$", dong)
+        if m:
+            props[m.group(1)] = m.group(2).strip()
+    if not all(props.get(k) for k in
+               ("storeFile", "keyAlias", "keyPassword", "storePassword")):
+        return False
+    store = Path(props["storeFile"]).expanduser()
+    if not store.is_absolute():
+        store = ROOT / "android/app" / store
+    return store.exists()
+
+
+def doc_app_version() -> tuple[str, int] | None:
+    f = ROOT / "lib/core/app_version.dart"
+    if not f.exists():
+        return None
+    t = f.read_text(encoding="utf-8")
+    m1 = re.search(r"kAppVersion = '([^']+)'", t)
+    m2 = re.search(r"kAppVersionCode = (\d+)", t)
+    if not m1 or not m2:
+        return None
+    return m1.group(1), int(m2.group(1))
+
+
+def chay_kiem_tra(flavor: str) -> tuple[str, int] | None:
     print("== Kiểm tra trước build (bẫy BUILD-NOTES) ==")
     kiem(FLUTTER.exists(), f"flutter: {FLUTTER}")
     java = JAVA_HOME / "bin/java"
@@ -147,19 +229,45 @@ def chay_kiem_tra() -> tuple[str, int] | None:
         f"apksigner: {cong_cu_sdk('apksigner')}",
     )
     ver = doc_version()
-    kiem(ver is not None, "pubspec version dạng X.Y.Z-XXXX+XXXX (hai mã khớp)")
+    kiem(ver is not None,
+         "pubspec version dạng X.Y.Z-XXXX+XXXX (hai mã khớp) hoặc X.Y.Z+XXXX")
     if ver:
-        print(f"  [OK] version hiện tại: {ver[0]}-{ver[1]}+{ver[1]}"
-              f" -> bản kế: {ver[0]}-{ver[1] + 1}+{ver[1] + 1}")
+        print(f"  [OK] version hiện tại: {ver[0]}+{ver[1]}"
+              f" -> bản kế: {ten_version_moi(ver, ver[1] + 1)}+{ver[1] + 1}")
         lp = doc_local_properties()
         khop = (
-            lp.get("flutter.versionName") == f"{ver[0]}-{ver[1]}"
+            lp.get("flutter.versionName") == ver[0]
             and lp.get("flutter.versionCode") == str(ver[1])
         )
         kiem(
             khop,
             "android/local.properties flutter.versionName/Code khớp pubspec"
             " (script đồng bộ khi tăng version)",
+            bat_buoc=False,
+        )
+    # Khóa ký riêng: prod thiếu khóa = lỗi chặn (không phát hành ký
+    # debug); test thiếu khóa chỉ cảnh báo (fallback debug để thử).
+    khoa = co_khoa_rieng()
+    kiem(
+        khoa,
+        "khóa ký riêng android/key.properties + keystore ngoài repo"
+        + ("" if khoa else " — THIẾU: bản sẽ ký DEBUG"
+           + (" (flavor prod: DỪNG)" if flavor == "prod" else " (flavor test: chỉ cảnh báo)")),
+        bat_buoc=(flavor == "prod"),
+    )
+    gi = (ROOT / ".gitignore").read_text(encoding="utf-8")
+    kiem(
+        all(x in gi for x in ("*.jks", "*.keystore", "android/key.properties",
+                              "*.p12", "*.pfx", "*.pem", "*password*.txt")),
+        ".gitignore chặn *.jks/*.keystore/android/key.properties"
+        "/*.p12/*.pfx/*.pem/*password*.txt",
+    )
+    # Hằng số phiên bản trong app phải khớp pubspec (script đồng bộ khi tăng).
+    if ver:
+        av = doc_app_version()
+        kiem(
+            av == (ver[0], ver[1]),
+            f"lib/core/app_version.dart khớp pubspec ({av})",
             bat_buoc=False,
         )
     # Cây làm việc bẩn: cảnh báo, không chặn (bàn giao phải ghi rõ).
@@ -175,7 +283,7 @@ def chay_kiem_tra() -> tuple[str, int] | None:
     return ver
 
 
-def lenh_gradle() -> list[str]:
+def lenh_gradle(flavor: str) -> list[str]:
     xmx = os.environ.get("TQ_XMX", "1536m")
     cmd = [
         str(JAVA_HOME / "bin/java"),
@@ -184,7 +292,7 @@ def lenh_gradle() -> list[str]:
         f"-javaagent:{GRADLE_HOME}/lib/agents/gradle-instrumentation-agent-9.5.0.jar",
         "-cp", str(GRADLE_HOME / "lib/gradle-launcher-9.5.0.jar"),
         "org.gradle.launcher.GradleMain",
-        "assembleRelease", "--offline", "--no-daemon",
+        f"assemble{flavor.capitalize()}Release", "--offline", "--no-daemon",
         # Bài học 7: thiếu 2 cờ này chỉ ra APK fat, arm64 là file cũ.
         "-Psplit-per-abi=true",
         "-Pforce-version-code-ignoring-abi=true",
@@ -194,26 +302,32 @@ def lenh_gradle() -> list[str]:
     return cmd
 
 
-def in_ke_hoach(ver: tuple[str, int], ma_moi: int) -> None:
+def in_ke_hoach(ver: tuple[str, int], ma_moi: int, flavor: str) -> None:
     print("== Kế hoạch build ==")
-    print(f"  1. Tăng version -> {ver[0]}-{ma_moi}+{ma_moi}"
-          " (pubspec.yaml + android/local.properties)")
+    pkg, nhan = FLAVORS[flavor]
+    print(f"  Flavor: {flavor} (package {pkg}, nhãn \"{nhan}\", "
+          f"ký {'khóa riêng' if co_khoa_rieng() else 'DEBUG — chỉ bản test'})")
+    print(f"  1. Tăng version -> {ten_version_moi(ver, ma_moi)}+{ma_moi}"
+          " (pubspec.yaml + android/local.properties + lib/core/app_version.dart)")
     print(f"  2. {FLUTTER} analyze")
     print(f"  3. {FLUTTER} test")
     print("  4. Chèn tạm local-maven vào settings.gradle.kts"
           " (pluginManagement + dependencyResolutionManagement)"
           " và build.gradle.kts (allprojects), khôi phục sau build")
-    print("  5. " + " ".join(lenh_gradle()))
-    print(f"  6. Kiểm {APK_ARM64.relative_to(ROOT)}: mtime mới, aapt2"
-          " package/version, apksigner verify, dung lượng + SHA-256")
+    print("  5. " + " ".join(lenh_gradle(flavor)))
+    print(f"  6. Kiểm {apk_arm64(flavor).relative_to(ROOT)}: mtime mới, aapt2"
+          " package/nhãn/version, apksigner verify"
+          + (", vân tay chứng chỉ khớp khóa phát hành" if flavor == "prod" else "")
+          + ", dung lượng + SHA-256")
 
 
 def tang_version(ver: tuple[str, int], ma_moi: int) -> None:
+    ten_moi = ten_version_moi(ver, ma_moi)
     pub = ROOT / "pubspec.yaml"
     t = pub.read_text(encoding="utf-8")
     t = re.sub(
-        r"^version:\s*\d+\.\d+\.\d+-\d+\+\d+\s*$",
-        f"version: {ver[0]}-{ma_moi}+{ma_moi}",
+        r"^version:\s*\d+\.\d+\.\d+(?:-\d+)?\+\d+\s*$",
+        f"version: {ten_moi}+{ma_moi}",
         t, count=1, flags=re.M,
     )
     pub.write_text(t, encoding="utf-8")
@@ -222,17 +336,25 @@ def tang_version(ver: tuple[str, int], ma_moi: int) -> None:
     ra, co_ten, co_ma = [], False, False
     for d in dong:
         if d.startswith("flutter.versionName="):
-            ra.append(f"flutter.versionName={ver[0]}-{ma_moi}"); co_ten = True
+            ra.append(f"flutter.versionName={ten_moi}"); co_ten = True
         elif d.startswith("flutter.versionCode="):
             ra.append(f"flutter.versionCode={ma_moi}"); co_ma = True
         else:
             ra.append(d)
     if not co_ten:
-        ra.append(f"flutter.versionName={ver[0]}-{ma_moi}")
+        ra.append(f"flutter.versionName={ten_moi}")
     if not co_ma:
         ra.append(f"flutter.versionCode={ma_moi}")
     lp_f.write_text("\n".join(ra) + "\n", encoding="utf-8")
-    print(f"Đã tăng version -> {ver[0]}-{ma_moi}+{ma_moi}")
+    av_f = ROOT / "lib/core/app_version.dart"
+    if av_f.exists():
+        av = av_f.read_text(encoding="utf-8")
+        av = re.sub(r"kAppVersion = '[^']+'",
+                    f"kAppVersion = '{ten_moi}'", av, count=1)
+        av = re.sub(r"kAppVersionCode = \d+",
+                    f"kAppVersionCode = {ma_moi}", av, count=1)
+        av_f.write_text(av, encoding="utf-8")
+    print(f"Đã tăng version -> {ten_moi}+{ma_moi}")
 
 
 def chen_local_maven() -> list[tuple[Path, str]]:
@@ -284,39 +406,66 @@ def chay(cmd: list[str], *, cwd: Path = ROOT) -> None:
     subprocess.run(cmd, cwd=cwd, check=True)
 
 
-def kiem_apk(ver: tuple[str, int], ma: int, bat_dau: float) -> None:
+def kiem_apk(ver: tuple[str, int], ma: int, bat_dau: float, flavor: str) -> None:
     print("== Kiểm APK arm64 ==")
-    if not APK_ARM64.exists():
+    apk = apk_arm64(flavor)
+    if not apk.exists():
         raise SystemExit(
-            f"LỖI: không có {APK_ARM64} — chỉ có APK fat {APK_FAT.exists()}"
+            f"LỖI: không có {apk} — chỉ có APK fat {apk_fat(flavor).exists()}"
             " (bài học 7: thiếu split-per-abi?)"
         )
-    mtime = APK_ARM64.stat().st_mtime
+    mtime = apk.stat().st_mtime
     if mtime < bat_dau:
         raise SystemExit("LỖI: APK arm64 cũ hơn lúc bắt đầu build — không giao nhầm bản cũ.")
-    du_lieu = APK_ARM64.read_bytes()
+    du_lieu = apk.read_bytes()
     sha = hashlib.sha256(du_lieu).hexdigest()
-    print(f"  File: {APK_ARM64}")
+    print(f"  File: {apk}")
     print(f"  Dung lượng: {len(du_lieu):,} byte")
     print(f"  SHA-256: {sha}")
     aapt2 = cong_cu_sdk("aapt2")
     badging = subprocess.run(
-        [str(aapt2), "dump", "badging", str(APK_ARM64)],
+        [str(aapt2), "dump", "badging", str(apk)],
         capture_output=True, text=True, check=True,
     ).stdout
     dong1 = badging.splitlines()[0] if badging else ""
     print(f"  aapt2: {dong1}")
-    if f"versionCode='{ma}'" not in dong1 or f"versionName='{ver[0]}-{ma}'" not in dong1:
-        raise SystemExit(f"LỖI: version trong APK không khớp {ver[0]}-{ma}+{ma}")
+    ten = ten_version_moi(ver, ma)
+    if f"versionCode='{ma}'" not in dong1 or f"versionName='{ten}'" not in dong1:
+        raise SystemExit(f"LỖI: version trong APK không khớp {ten}+{ma}")
+    pkg, nhan = FLAVORS[flavor]
+    if f"name='{pkg}'" not in dong1:
+        raise SystemExit(f"LỖI: package trong APK không khớp flavor {flavor} ({pkg})")
+    if f"application-label:'{nhan}'" not in badging:
+        raise SystemExit(f"LỖI: nhãn trong APK không khớp flavor {flavor} ({nhan})")
     apksigner = cong_cu_sdk("apksigner")
     kq = subprocess.run(
-        [str(apksigner), "verify", "--verbose", str(APK_ARM64)],
+        [str(apksigner), "verify", "--verbose", str(apk)],
         capture_output=True, text=True,
     )
     print("  apksigner:\n    " + "\n    ".join(kq.stdout.strip().splitlines()[:6]))
     if kq.returncode != 0:
         raise SystemExit(f"LỖI: apksigner verify thất bại: {kq.stderr.strip()}")
-    print(f"OK: APK arm64 {ver[0]}-{ma} (versionCode {ma}), "
+    if flavor == "prod":
+        # Đối chiếu vân tay chứng chỉ ký với khóa phát hành kỳ vọng
+        # (BUILD-NOTES.md): ký nhầm khóa debug/khóa khác là dừng, không giao.
+        kq2 = subprocess.run(
+            [str(apksigner), "verify", "--print-certs", str(apk)],
+            capture_output=True, text=True,
+        )
+        m = re.search(r"certificate SHA-256 digest:\s*([0-9A-Fa-f:]+)",
+                      kq2.stdout)
+        van_tay = (m.group(1).replace(":", "").upper() if m else "")
+        ky_vong = VAN_TAY_CHUNG_CHI_PROD.replace(":", "").upper()
+        if kq2.returncode != 0 or van_tay != ky_vong:
+            raise SystemExit(
+                "LỖI: vân tay SHA-256 chứng chỉ ký flavor prod không khớp "
+                f"khóa phát hành kỳ vọng {VAN_TAY_CHUNG_CHI_PROD} "
+                f"(APK ký bằng: {m.group(1) if m else 'không đọc được'}) — "
+                "không giao APK này."
+            )
+        print(f"  Vân tay chứng chỉ prod khớp khóa phát hành: "
+              f"{VAN_TAY_CHUNG_CHI_PROD}")
+    print(f"OK: APK arm64 flavor {flavor} {ten} (versionCode {ma}), "
           f"{len(du_lieu):,} byte, SHA-256 {sha}")
 
 
@@ -330,9 +479,11 @@ def main() -> int:
     ap.add_argument("--version", type=int, help="ép mã bản XXXX")
     ap.add_argument("--skip-test", action="store_true",
                     help="bỏ flutter test (phải ghi rõ khi bàn giao)")
+    ap.add_argument("--flavor", choices=sorted(FLAVORS), default="test",
+                    help="kênh build: test (mặc định, .test) hoặc prod (phát hành)")
     args = ap.parse_args()
 
-    ver = chay_kiem_tra()
+    ver = chay_kiem_tra(args.flavor)
     if loi:
         print(f"\n{len(loi)} lỗi chặn — sửa xong mới build:")
         for e in loi:
@@ -344,11 +495,16 @@ def main() -> int:
             print(f"  - {e}")
     if ver is None:
         return 1
+    if args.version is not None and args.version <= ver[1]:
+        print(f"\nLỖI: --version {args.version} không lớn hơn mã hiện tại "
+              f"{ver[1]} — versionCode chỉ tăng, không lùi/trùng "
+              "(Android/Play coi mã nhỏ hơn/bằng là bản cũ).")
+        return 1
     ma_moi = args.version or (ver[1] if args.no_bump else ver[1] + 1)
     if args.check:
         print("\n--check: kiểm tra xong, không sửa file, không build.")
         return 0
-    in_ke_hoach(ver, ma_moi)
+    in_ke_hoach(ver, ma_moi, args.flavor)
     if args.dry_run:
         print("\n--dry-run: không sửa file, không build.")
         return 0
@@ -361,10 +517,10 @@ def main() -> int:
     bat_dau = time.time()
     goc = chen_local_maven()
     try:
-        chay(lenh_gradle(), cwd=ROOT / "android")
+        chay(lenh_gradle(args.flavor), cwd=ROOT / "android")
     finally:
         khoi_phuc(goc)
-    kiem_apk(ver, ma_moi, bat_dau)
+    kiem_apk(ver, ma_moi, bat_dau, args.flavor)
     return 0
 
 

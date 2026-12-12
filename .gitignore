@@ -80,3 +80,14 @@ kho-tarot/
 # Artefact build/test sinh ra — không commit (quy trình v2, 12/12/2026)
 android/build/
 test/**/failures/
+
+# ── Khóa ký phát hành — TUYỆT ĐỐI không commit (12/12/2026) ──
+# Keystore + key.properties chứa mật khẩu ký; lộ lên GitHub công khai
+# là mất danh tính phát hành. Khóa thật nằm ngoài repo.
+*.jks
+*.keystore
+android/key.properties
+*.p12
+*.pfx
+*.pem
+*password*.txt

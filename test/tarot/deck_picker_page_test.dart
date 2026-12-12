@@ -105,7 +105,7 @@ void main() {
     testWidgets('hiện mục hướng dẫn thêm bộ', (tester) async {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
-      // 3 bộ đóng gói + bộ user đẩy mục hướng dẫn xuống dưới màn hình.
+      // 4 bộ đóng gói + bộ user đẩy mục hướng dẫn xuống dưới màn hình.
       await tester.scrollUntilVisible(find.text('Thêm bộ bài của bạn'), 200);
       await tester.pumpAndSettle();
 
@@ -148,10 +148,15 @@ void main() {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      // Hiện có 3 bộ đóng gói sẵn: RWS 1910 + Sơ Khai + Hàng Trống Thăng Long.
-      expect(find.text('Có sẵn trong app'), findsNWidgets(3));
+      // Hiện có 4 bộ đóng gói sẵn: RWS 1910 + Sơ Khai + Hàng Trống
+      // Thăng Long + Con đường Tơ lụa. Kiểm tile đầu trước khi cuộn
+      // (cuộn xuống ListView hủy tile ngoài màn hình).
       expect(find.text('Public domain'), findsOneWidget);
-      // "Ảnh do AI tạo" xuất hiện ở dòng tác giả của 2 bộ Việt.
+      expect(find.text('Có sẵn trong app'), findsWidgets);
+      await tester.scrollUntilVisible(find.text('Con đường Tơ lụa'), 200);
+      await tester.pumpAndSettle();
+      expect(find.text('Con đường Tơ lụa'), findsOneWidget);
+      // "Ảnh do AI tạo" xuất hiện ở dòng tác giả của các bộ AI tạo.
       expect(find.text('Ảnh do AI tạo'), findsWidgets);
     });
 

@@ -47,7 +47,7 @@ class TarotDeckRepository {
     if (!force && _cache != null) return _cache!;
     final cards = await TarotCardRepository.instance.loadIndexed();
 
-    // 1+2) Bộ đóng gói sẵn + bổ sung (Sơ Khai, Hàng Trống Thăng Long) — đọc 1 lần.
+    // 1+2) Bộ đóng gói sẵn + bổ sung (Sơ Khai, Hàng Trống Thăng Long, Con đường Tơ lụa) — đọc 1 lần.
     var bundled = _bundledCache;
     if (bundled == null) {
       bundled = <TarotDeck>[];

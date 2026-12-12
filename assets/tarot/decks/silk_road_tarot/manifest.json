@@ -1,0 +1,406 @@
+{
+  "id": "silk_road_tarot",
+  "ten": "Con đường Tơ lụa",
+  "tacGia": "Ảnh do AI tạo",
+  "nguon": "Bộ Silk Road Tarot do đội dự án sản xuất 12/12/2026, chủ nhân chốt tên; gói bàn giao under-100mb",
+  "license": "Ảnh do AI tạo",
+  "tieuLe": "Con đường Tơ lụa (Silk Road Tarot) — 78 lá phong cách bích họa Đôn Hoàng, tên tiếng Anh in trên lá. Nghĩa tiếng Việt kèm theo bộ.",
+  "anhLung": "back.webp",
+  "kichThuoc": {
+    "rong": 640,
+    "cao": 960
+  },
+  "nghiaFile": "meanings.json",
+  "la": [
+    {
+      "id": 0,
+      "ten": "Kẻ Khờ",
+      "file": "cards/00-the-fool.webp"
+    },
+    {
+      "id": 1,
+      "ten": "Nhà Ảo Thuật",
+      "file": "cards/01-the-magician.webp"
+    },
+    {
+      "id": 2,
+      "ten": "Nữ Tư Tế",
+      "file": "cards/02-the-high-priestess.webp"
+    },
+    {
+      "id": 3,
+      "ten": "Mẫu Hậu",
+      "file": "cards/03-the-empress.webp"
+    },
+    {
+      "id": 4,
+      "ten": "Vua",
+      "file": "cards/04-the-emperor.webp"
+    },
+    {
+      "id": 5,
+      "ten": "Thầy Cả",
+      "file": "cards/05-the-hierophant.webp"
+    },
+    {
+      "id": 6,
+      "ten": "Đôi Lứa",
+      "file": "cards/06-the-lovers.webp"
+    },
+    {
+      "id": 7,
+      "ten": "Chiến Xa",
+      "file": "cards/07-the-chariot.webp"
+    },
+    {
+      "id": 8,
+      "ten": "Sức Mạnh",
+      "file": "cards/08-strength.webp"
+    },
+    {
+      "id": 9,
+      "ten": "Ẩn Sĩ",
+      "file": "cards/09-the-hermit.webp"
+    },
+    {
+      "id": 10,
+      "ten": "Bánh Xe Số Phận",
+      "file": "cards/10-wheel-of-fortune.webp"
+    },
+    {
+      "id": 11,
+      "ten": "Công Lý",
+      "file": "cards/11-justice.webp"
+    },
+    {
+      "id": 12,
+      "ten": "Người Treo Ngược",
+      "file": "cards/12-the-hanged-man.webp"
+    },
+    {
+      "id": 13,
+      "ten": "Tử Thần",
+      "file": "cards/13-death.webp"
+    },
+    {
+      "id": 14,
+      "ten": "Tiết Chế",
+      "file": "cards/14-temperance.webp"
+    },
+    {
+      "id": 15,
+      "ten": "Ác Quỷ",
+      "file": "cards/15-the-devil.webp"
+    },
+    {
+      "id": 16,
+      "ten": "Tháp Đổ",
+      "file": "cards/16-the-tower.webp"
+    },
+    {
+      "id": 17,
+      "ten": "Ngôi Sao",
+      "file": "cards/17-the-star.webp"
+    },
+    {
+      "id": 18,
+      "ten": "Mặt Trăng",
+      "file": "cards/18-the-moon.webp"
+    },
+    {
+      "id": 19,
+      "ten": "Mặt Trời",
+      "file": "cards/19-the-sun.webp"
+    },
+    {
+      "id": 20,
+      "ten": "Phán Xét",
+      "file": "cards/20-judgement.webp"
+    },
+    {
+      "id": 21,
+      "ten": "Thế Giới",
+      "file": "cards/21-the-world.webp"
+    },
+    {
+      "id": 22,
+      "ten": "Át Gậy",
+      "file": "cards/01-ace-of-wands.webp"
+    },
+    {
+      "id": 23,
+      "ten": "Hai Gậy",
+      "file": "cards/02-two-of-wands.webp"
+    },
+    {
+      "id": 24,
+      "ten": "Ba Gậy",
+      "file": "cards/03-three-of-wands.webp"
+    },
+    {
+      "id": 25,
+      "ten": "Bốn Gậy",
+      "file": "cards/04-four-of-wands.webp"
+    },
+    {
+      "id": 26,
+      "ten": "Năm Gậy",
+      "file": "cards/05-five-of-wands.webp"
+    },
+    {
+      "id": 27,
+      "ten": "Sáu Gậy",
+      "file": "cards/06-six-of-wands.webp"
+    },
+    {
+      "id": 28,
+      "ten": "Bảy Gậy",
+      "file": "cards/07-seven-of-wands.webp"
+    },
+    {
+      "id": 29,
+      "ten": "Tám Gậy",
+      "file": "cards/08-eight-of-wands.webp"
+    },
+    {
+      "id": 30,
+      "ten": "Chín Gậy",
+      "file": "cards/09-nine-of-wands.webp"
+    },
+    {
+      "id": 31,
+      "ten": "Mười Gậy",
+      "file": "cards/10-ten-of-wands.webp"
+    },
+    {
+      "id": 32,
+      "ten": "Tiểu Đồng Gậy",
+      "file": "cards/11-page-of-wands.webp"
+    },
+    {
+      "id": 33,
+      "ten": "Tráng Sĩ Gậy",
+      "file": "cards/12-knight-of-wands.webp"
+    },
+    {
+      "id": 34,
+      "ten": "Hoàng Hậu Gậy",
+      "file": "cards/13-queen-of-wands.webp"
+    },
+    {
+      "id": 35,
+      "ten": "Quân Vương Gậy",
+      "file": "cards/14-king-of-wands.webp"
+    },
+    {
+      "id": 36,
+      "ten": "Át Chén",
+      "file": "cards/01-ace-of-cups.webp"
+    },
+    {
+      "id": 37,
+      "ten": "Hai Chén",
+      "file": "cards/02-two-of-cups.webp"
+    },
+    {
+      "id": 38,
+      "ten": "Ba Chén",
+      "file": "cards/03-three-of-cups.webp"
+    },
+    {
+      "id": 39,
+      "ten": "Bốn Chén",
+      "file": "cards/04-four-of-cups.webp"
+    },
+    {
+      "id": 40,
+      "ten": "Năm Chén",
+      "file": "cards/05-five-of-cups.webp"
+    },
+    {
+      "id": 41,
+      "ten": "Sáu Chén",
+      "file": "cards/06-six-of-cups.webp"
+    },
+    {
+      "id": 42,
+      "ten": "Bảy Chén",
+      "file": "cards/07-seven-of-cups.webp"
+    },
+    {
+      "id": 43,
+      "ten": "Tám Chén",
+      "file": "cards/08-eight-of-cups.webp"
+    },
+    {
+      "id": 44,
+      "ten": "Chín Chén",
+      "file": "cards/09-nine-of-cups.webp"
+    },
+    {
+      "id": 45,
+      "ten": "Mười Chén",
+      "file": "cards/10-ten-of-cups.webp"
+    },
+    {
+      "id": 46,
+      "ten": "Tiểu Đồng Chén",
+      "file": "cards/11-page-of-cups.webp"
+    },
+    {
+      "id": 47,
+      "ten": "Tráng Sĩ Chén",
+      "file": "cards/12-knight-of-cups.webp"
+    },
+    {
+      "id": 48,
+      "ten": "Hoàng Hậu Chén",
+      "file": "cards/13-queen-of-cups.webp"
+    },
+    {
+      "id": 49,
+      "ten": "Quân Vương Chén",
+      "file": "cards/14-king-of-cups.webp"
+    },
+    {
+      "id": 50,
+      "ten": "Át Kiếm",
+      "file": "cards/01-ace-of-swords.webp"
+    },
+    {
+      "id": 51,
+      "ten": "Hai Kiếm",
+      "file": "cards/02-two-of-swords.webp"
+    },
+    {
+      "id": 52,
+      "ten": "Ba Kiếm",
+      "file": "cards/03-three-of-swords.webp"
+    },
+    {
+      "id": 53,
+      "ten": "Bốn Kiếm",
+      "file": "cards/04-four-of-swords.webp"
+    },
+    {
+      "id": 54,
+      "ten": "Năm Kiếm",
+      "file": "cards/05-five-of-swords.webp"
+    },
+    {
+      "id": 55,
+      "ten": "Sáu Kiếm",
+      "file": "cards/06-six-of-swords.webp"
+    },
+    {
+      "id": 56,
+      "ten": "Bảy Kiếm",
+      "file": "cards/07-seven-of-swords.webp"
+    },
+    {
+      "id": 57,
+      "ten": "Tám Kiếm",
+      "file": "cards/08-eight-of-swords.webp"
+    },
+    {
+      "id": 58,
+      "ten": "Chín Kiếm",
+      "file": "cards/09-nine-of-swords.webp"
+    },
+    {
+      "id": 59,
+      "ten": "Mười Kiếm",
+      "file": "cards/10-ten-of-swords.webp"
+    },
+    {
+      "id": 60,
+      "ten": "Tiểu Đồng Kiếm",
+      "file": "cards/11-page-of-swords.webp"
+    },
+    {
+      "id": 61,
+      "ten": "Tráng Sĩ Kiếm",
+      "file": "cards/12-knight-of-swords.webp"
+    },
+    {
+      "id": 62,
+      "ten": "Hoàng Hậu Kiếm",
+      "file": "cards/13-queen-of-swords.webp"
+    },
+    {
+      "id": 63,
+      "ten": "Quân Vương Kiếm",
+      "file": "cards/14-king-of-swords.webp"
+    },
+    {
+      "id": 64,
+      "ten": "Át Tiền",
+      "file": "cards/01-ace-of-pentacles.webp"
+    },
+    {
+      "id": 65,
+      "ten": "Hai Tiền",
+      "file": "cards/02-two-of-pentacles.webp"
+    },
+    {
+      "id": 66,
+      "ten": "Ba Tiền",
+      "file": "cards/03-three-of-pentacles.webp"
+    },
+    {
+      "id": 67,
+      "ten": "Bốn Tiền",
+      "file": "cards/04-four-of-pentacles.webp"
+    },
+    {
+      "id": 68,
+      "ten": "Năm Tiền",
+      "file": "cards/05-five-of-pentacles.webp"
+    },
+    {
+      "id": 69,
+      "ten": "Sáu Tiền",
+      "file": "cards/06-six-of-pentacles.webp"
+    },
+    {
+      "id": 70,
+      "ten": "Bảy Tiền",
+      "file": "cards/07-seven-of-pentacles.webp"
+    },
+    {
+      "id": 71,
+      "ten": "Tám Tiền",
+      "file": "cards/08-eight-of-pentacles.webp"
+    },
+    {
+      "id": 72,
+      "ten": "Chín Tiền",
+      "file": "cards/09-nine-of-pentacles.webp"
+    },
+    {
+      "id": 73,
+      "ten": "Mười Tiền",
+      "file": "cards/10-ten-of-pentacles.webp"
+    },
+    {
+      "id": 74,
+      "ten": "Tiểu Đồng Tiền",
+      "file": "cards/11-page-of-pentacles.webp"
+    },
+    {
+      "id": 75,
+      "ten": "Tráng Sĩ Tiền",
+      "file": "cards/12-knight-of-pentacles.webp"
+    },
+    {
+      "id": 76,
+      "ten": "Hoàng Hậu Tiền",
+      "file": "cards/13-queen-of-pentacles.webp"
+    },
+    {
+      "id": 77,
+      "ten": "Quân Vương Tiền",
+      "file": "cards/14-king-of-pentacles.webp"
+    }
+  ]
+}

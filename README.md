@@ -5,7 +5,7 @@
 ## Tính năng
 
 - **Kinh Dịch** — gieo quẻ 6 hào, quẻ biến, luận giải; nội dung Ngô Tất Tố (4 tab).
-- **Tarot** — bộ bài Waite–Smith 1910 (ảnh public domain, Pamela Colman Smith), Sơ Khai, Hàng Trống Thăng Long + bộ người dùng tự
+- **Tarot** — bộ bài Waite–Smith 1910 (ảnh public domain, Pamela Colman Smith), Sơ Khai, Hàng Trống Thăng Long, Con đường Tơ lụa (Silk Road Tarot) + bộ người dùng tự
   thêm; nghĩa 78 lá tiếng Việt. Lá ngược hiện đang tắt theo quyết định
   02/12/2026 (nghĩa ngược đã có sẵn, chưa có cài đặt bật). Tarot chưa có
   lịch sử/AI luận giải.
@@ -26,6 +26,8 @@
   - Ảnh Tarot Waite–Smith 1910: public domain (Pamela Colman Smith, 1909–1910).
   - Bộ Sơ Khai / Hàng Trống Thăng Long: ảnh do AI tạo theo lệnh của chủ nhân
     dự án; hồ sơ nguồn gốc: `docs/nghien-cuu/ho-so-bo-bai-viet.md`.
+  - Bộ Con đường Tơ lụa (Silk Road Tarot): ảnh do AI tạo; hồ sơ nguồn gốc:
+    `docs/nghien-cuu/ho-so-silk-road-tarot.md`.
   - Diễn giải Kỳ Môn: tự viết.
   - Phông Cormorant + Inter: SIL Open Font License 1.1.
   - Icon ngựa Dịch Mã (Font Awesome Free 6.2.0): CC BY 4.0.

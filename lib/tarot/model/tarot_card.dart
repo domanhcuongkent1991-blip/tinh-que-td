@@ -50,10 +50,10 @@ class TarotCard {
   /// Gợi ý ngắn gọn một dòng.
   final String yDien;
 
-  /// Góc nhìn tình yêu — chỉ có ở bộ có nghĩa riêng đầy đủ (Sơ Khai, Hàng Trống Thăng Long).
+  /// Góc nhìn tình yêu — chỉ có ở bộ có nghĩa riêng đầy đủ (Sơ Khai, Hàng Trống Thăng Long, Con đường Tơ lụa).
   final String? tinhYeu;
 
-  /// Góc nhìn sự nghiệp — chỉ có ở bộ có nghĩa riêng đầy đủ (Sơ Khai, Hàng Trống Thăng Long).
+  /// Góc nhìn sự nghiệp — chỉ có ở bộ có nghĩa riêng đầy đủ (Sơ Khai, Hàng Trống Thăng Long, Con đường Tơ lụa).
   final String? suNghiep;
 
   /// Nghĩa theo chiều lá.
@@ -150,7 +150,11 @@ const String kDeckMacDinh = 'rws_1910';
 
 /// Các bộ đóng gói bổ sung (ngoài bộ mặc định) — mỗi id phải có
 /// `assets/tarot/decks/<id>/manifest.json` và được khai báo trong pubspec.
-const List<String> kDeckDongGoiBosung = ['so_khai', 'hang_trong_thang_long'];
+const List<String> kDeckDongGoiBosung = [
+  'so_khai',
+  'hang_trong_thang_long',
+  'silk_road_tarot',
+];
 
 /// Nạp nghĩa 78 lá (tự viết) — nạp 1 lần, cache lại.
 class TarotCardRepository {

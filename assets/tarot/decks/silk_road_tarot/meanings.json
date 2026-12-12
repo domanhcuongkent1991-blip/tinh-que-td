@@ -1,0 +1,1799 @@
+{
+ "deckId": "silk_road_tarot",
+ "la": [
+  {
+   "id": 0,
+   "ten": "Kẻ Khờ",
+   "nhom": "Trọng",
+   "so": 0,
+   "tuKhoa": [
+    "khởi đầu mới",
+    "tự do",
+    "niềm tin",
+    "phiêu lưu"
+   ],
+   "tuKhoaNguoc": [
+    "liều lĩnh",
+    "thiếu chuẩn bị",
+    "do dự",
+    "bỏ lỡ cơ hội"
+   ],
+   "thuan": "Một chặng đường mới đang mở ra và mời bạn bước đi với tâm thế nhẹ nhõm, tò mò. Lá bài khuyến khích tin vào trực giác, nhưng vẫn nên nhìn rõ nơi mình sắp đặt chân.",
+   "nguoc": "Sự háo hức có thể biến thành liều lĩnh nếu bạn bỏ qua rủi ro hoặc chưa chuẩn bị đủ. Ngược lại, nỗi sợ sai cũng có thể khiến bạn đứng yên trước một cơ hội đáng thử.",
+   "yDien": "Hãy bước bước đầu tiên, đồng thời mang theo một kế hoạch dự phòng đơn giản.",
+   "tinhYeu": "Trong tình yêu, đây là lúc mở lòng với trải nghiệm mới nhưng đừng vội hứa hẹn khi chưa hiểu rõ nhau.",
+   "suNghiep": "Công việc có thể xuất hiện hướng đi mới, phù hợp để thử sức nếu bạn chấp nhận giai đoạn học hỏi ban đầu."
+  },
+  {
+   "id": 1,
+   "ten": "Nhà Ảo Thuật",
+   "nhom": "Trọng",
+   "so": 1,
+   "tuKhoa": [
+    "ý chí",
+    "kỹ năng",
+    "tập trung",
+    "biến ý tưởng thành thật"
+   ],
+   "tuKhoaNguoc": [
+    "thao túng",
+    "phân tán",
+    "tự tin quá mức",
+    "chưa dùng hết khả năng"
+   ],
+   "thuan": "Bạn đang có đủ công cụ, kiến thức và sự tập trung để biến ý tưởng thành kết quả cụ thể. Lá bài nhấn mạnh sức mạnh của hành động chủ động thay vì chỉ chờ đợi thời cơ.",
+   "nguoc": "Năng lượng có thể bị phân tán, hoặc kỹ năng đang được dùng để gây ấn tượng hơn là tạo giá trị thật. Cần kiểm tra động cơ và tránh hứa nhiều hơn khả năng thực hiện.",
+   "yDien": "Chọn một mục tiêu rõ ràng và dồn toàn bộ sự chú ý vào việc hoàn thành nó.",
+   "tinhYeu": "Sức hút và khả năng giao tiếp đang mạnh, nhưng sự chân thành mới giúp mối quan hệ đi xa.",
+   "suNghiep": "Đây là thời điểm tốt để trình bày ý tưởng, đàm phán hoặc bắt đầu dự án bằng nguồn lực sẵn có."
+  },
+  {
+   "id": 2,
+   "ten": "Nữ Tư Tế",
+   "nhom": "Trọng",
+   "so": 2,
+   "tuKhoa": [
+    "trực giác",
+    "bí ẩn",
+    "lắng nghe",
+    "kiến thức ẩn"
+   ],
+   "tuKhoaNguoc": [
+    "mơ hồ",
+    "giấu giếm",
+    "bỏ qua trực giác",
+    "thiếu thông tin"
+   ],
+   "thuan": "Không phải mọi điều quan trọng đều hiện rõ trên bề mặt, vì vậy hãy lắng nghe trực giác và quan sát những dấu hiệu tinh tế. Sự im lặng có chủ đích có thể giúp bạn hiểu điều mà lý trí chưa gọi tên được.",
+   "nguoc": "Thông tin chưa đầy đủ hoặc cảm xúc bị nén lại khiến bạn khó nhìn rõ tình huống. Đừng vội kết luận khi vẫn còn điều chưa được nói ra.",
+   "yDien": "Dành thời gian tĩnh lặng để nghe rõ tiếng nói bên trong trước khi hành động.",
+   "tinhYeu": "Mối quan hệ cần sự thấu hiểu sâu hơn thay vì chỉ dựa vào lời nói bề ngoài.",
+   "suNghiep": "Hãy thu thập thêm dữ kiện và tin vào cảm nhận nghề nghiệp trước khi công bố quyết định."
+  },
+  {
+   "id": 3,
+   "ten": "Mẫu Hậu",
+   "nhom": "Trọng",
+   "so": 3,
+   "tuKhoa": [
+    "nuôi dưỡng",
+    "sung túc",
+    "sáng tạo",
+    "dịu dàng"
+   ],
+   "tuKhoaNguoc": [
+    "phụ thuộc",
+    "bỏ bê bản thân",
+    "kiểm soát bằng tình thương",
+    "tắc nghẽn sáng tạo"
+   ],
+   "thuan": "Lá bài gợi hình ảnh của sự chăm sóc, sinh sôi và khả năng làm cho điều tốt đẹp lớn lên theo thời gian. Đây là lúc nuôi dưỡng bản thân, mối quan hệ hoặc một ý tưởng bằng sự kiên nhẫn và dịu dàng.",
+   "nguoc": "Bạn có thể đang cho đi quá nhiều đến mức quên nhu cầu của chính mình, hoặc giữ chặt người khác nhân danh yêu thương. Sự sáng tạo cũng dễ bị chặn lại khi tâm trí thiếu nghỉ ngơi.",
+   "yDien": "Hãy chăm sóc điều đang lớn lên, nhưng đừng quên chăm sóc chính mình.",
+   "tinhYeu": "Tình cảm ấm áp và quan tâm chân thành giúp mối quan hệ thêm gắn bó.",
+   "suNghiep": "Một dự án sáng tạo hoặc công việc chăm sóc con người có cơ hội phát triển nếu được đầu tư đều đặn."
+  },
+  {
+   "id": 4,
+   "ten": "Vua",
+   "nhom": "Trọng",
+   "so": 4,
+   "tuKhoa": [
+    "kỷ luật",
+    "trách nhiệm",
+    "ổn định",
+    "lãnh đạo"
+   ],
+   "tuKhoaNguoc": [
+    "cứng nhắc",
+    "kiểm soát quá mức",
+    "thiếu linh hoạt",
+    "lạm quyền"
+   ],
+   "thuan": "Sự ổn định đến từ cấu trúc rõ ràng, kỷ luật và khả năng chịu trách nhiệm với quyết định của mình. Lá bài khuyến khích đặt nền móng vững chắc thay vì chạy theo cảm hứng nhất thời.",
+   "nguoc": "Quy tắc có thể trở thành gánh nặng khi bạn hoặc người khác kiểm soát quá chặt. Cần phân biệt giữa lãnh đạo vững vàng và áp đặt khiến mọi người mất tiếng nói.",
+   "yDien": "Hãy đặt ra nguyên tắc rõ ràng, nhưng để lại khoảng trống cho sự linh hoạt.",
+   "tinhYeu": "Mối quan hệ cần sự tin cậy, cam kết và ranh giới rõ ràng để cảm thấy an toàn.",
+   "suNghiep": "Tổ chức lại quy trình, phân công trách nhiệm và giữ kỷ luật sẽ giúp công việc bền vững hơn."
+  },
+  {
+   "id": 5,
+   "ten": "Thầy Cả",
+   "nhom": "Trọng",
+   "so": 5,
+   "tuKhoa": [
+    "truyền thống",
+    "học hỏi",
+    "niềm tin",
+    "hướng dẫn"
+   ],
+   "tuKhoaNguoc": [
+    "giáo điều",
+    "nổi loạn",
+    "tự tìm đường",
+    "xa rời chuẩn mực"
+   ],
+   "thuan": "Kiến thức được truyền lại, người thầy đáng tin hoặc một hệ giá trị chung có thể giúp bạn định hướng. Lá bài cũng gợi ý học theo cách bài bản trước khi sáng tạo lối riêng.",
+   "nguoc": "Bạn có thể đang cảm thấy bị gò bó bởi kỳ vọng, quy định hoặc niềm tin không còn phù hợp. Đây là lúc xem lại điều mình tin và tự chịu trách nhiệm cho lựa chọn cá nhân.",
+   "yDien": "Hãy học từ người đi trước, rồi chọn lọc điều thật sự phù hợp với mình.",
+   "tinhYeu": "Mối quan hệ có thể tiến tới cam kết nghiêm túc hoặc cần thống nhất về giá trị sống.",
+   "suNghiep": "Đào tạo chính quy, cố vấn hoặc quy trình chuẩn mực sẽ mang lại lợi thế rõ rệt."
+  },
+  {
+   "id": 6,
+   "ten": "Đôi Lứa",
+   "nhom": "Trọng",
+   "so": 6,
+   "tuKhoa": [
+    "kết nối",
+    "lựa chọn",
+    "hòa hợp",
+    "giá trị chung"
+   ],
+   "tuKhoaNguoc": [
+    "lệch nhịp",
+    "do dự",
+    "xung đột giá trị",
+    "lựa chọn khó khăn"
+   ],
+   "thuan": "Một mối liên kết quan trọng hoặc một lựa chọn từ trái tim đang đứng ở trung tâm. Sự hòa hợp bền vững đến khi hai phía cùng chia sẻ giá trị và tôn trọng tự do của nhau.",
+   "nguoc": "Hai người hoặc hai hướng đi có thể đang lệch nhau về mong muốn và giá trị. Trì hoãn lựa chọn chỉ làm mâu thuẫn âm ỉ kéo dài thêm.",
+   "yDien": "Hãy chọn điều phù hợp với giá trị thật của bạn, không chỉ điều dễ chịu trước mắt.",
+   "tinhYeu": "Tình yêu cần sự đồng điệu và lựa chọn nhau một cách có ý thức, không chỉ dựa vào cảm xúc nhất thời.",
+   "suNghiep": "Hợp tác tốt khi các bên thống nhất mục tiêu, còn quyết định nghề nghiệp nên dựa trên giá trị lâu dài."
+  },
+  {
+   "id": 7,
+   "ten": "Chiến Xa",
+   "nhom": "Trọng",
+   "so": 7,
+   "tuKhoa": [
+    "quyết tâm",
+    "tiến lên",
+    "kiểm soát hướng đi",
+    "chiến thắng"
+   ],
+   "tuKhoaNguoc": [
+    "mất phương hướng",
+    "nóng vội",
+    "xung đột nội tâm",
+    "thiếu kiểm soát"
+   ],
+   "thuan": "Bạn có thể tiến lên mạnh mẽ khi giữ được kỷ luật và không để cảm xúc kéo lệch hướng. Lá bài nói về ý chí, sự tập trung và khả năng vượt qua trở ngại bằng hành động quyết đoán.",
+   "nguoc": "Năng lượng đang bị chia rẽ hoặc tốc độ quá nhanh khiến bạn mất kiểm soát. Cần dừng lại để xác định lại đích đến trước khi tiếp tục lao đi.",
+   "yDien": "Giữ tay lái thật chắc và đừng để những lực kéo trái chiều làm bạn chệch hướng.",
+   "tinhYeu": "Mối quan hệ tiến triển khi cả hai cùng hướng về một mục tiêu và biết nhường nhau đúng lúc.",
+   "suNghiep": "Sự quyết tâm và quản lý tốt tiến độ có thể giúp bạn đạt kết quả nổi bật."
+  },
+  {
+   "id": 8,
+   "ten": "Sức Mạnh",
+   "nhom": "Trọng",
+   "so": 8,
+   "tuKhoa": [
+    "kiên nhẫn",
+    "lòng trắc ẩn",
+    "can đảm dịu dàng",
+    "tự chủ"
+   ],
+   "tuKhoaNguoc": [
+    "tự nghi ngờ",
+    "nóng giận",
+    "kiệt sức",
+    "mất tự chủ"
+   ],
+   "thuan": "Sức mạnh thật sự ở đây là sự bình tĩnh, kiên nhẫn và khả năng đối diện điều khó khăn mà không dùng bạo lực. Bạn có thể chế ngự nỗi sợ hoặc xung động bằng lòng trắc ẩn và tự chủ.",
+   "nguoc": "Sự mệt mỏi, tự nghi ngờ hoặc cơn giận bị nén có thể khiến bạn phản ứng quá mức. Hãy khôi phục năng lượng trước khi cố gắng kiểm soát mọi thứ.",
+   "yDien": "Hãy mạnh mẽ bằng sự điềm tĩnh, không phải bằng cách ép mình hay người khác.",
+   "tinhYeu": "Sự dịu dàng và kiên nhẫn giúp hóa giải căng thẳng tốt hơn tranh thắng thua.",
+   "suNghiep": "Giữ bình tĩnh trước áp lực sẽ giúp bạn xử lý tình huống khó một cách bền bỉ và khéo léo."
+  },
+  {
+   "id": 9,
+   "ten": "Ẩn Sĩ",
+   "nhom": "Trọng",
+   "so": 9,
+   "tuKhoa": [
+    "chiêm nghiệm",
+    "tìm kiếm nội tâm",
+    "trí tuệ",
+    "cô tịch có ích"
+   ],
+   "tuKhoaNguoc": [
+    "cô lập",
+    "tránh né",
+    "lạc hướng",
+    "từ chối giúp đỡ"
+   ],
+   "thuan": "Một khoảng lặng để suy ngẫm có thể soi sáng điều bạn thật sự cần, thay vì chạy theo tiếng ồn bên ngoài. Lá bài khuyến khích tìm câu trả lời bằng trải nghiệm và sự thành thật với chính mình.",
+   "nguoc": "Sự rút lui có thể đã biến thành cô lập hoặc tránh né vấn đề cần đối diện. Đừng ngại tìm một người đáng tin để chia sẻ khi tự mình không còn nhìn rõ.",
+   "yDien": "Hãy tạm lùi lại để nhìn rõ đường, nhưng đừng biến sự tĩnh lặng thành nơi trốn tránh.",
+   "tinhYeu": "Bạn hoặc đối phương có thể cần không gian riêng để hiểu rõ cảm xúc của mình.",
+   "suNghiep": "Nghiên cứu sâu, học chuyên môn hoặc làm việc độc lập có thể mang lại bước tiến chất lượng."
+  },
+  {
+   "id": 10,
+   "ten": "Bánh Xe Số Phận",
+   "nhom": "Trọng",
+   "so": 10,
+   "tuKhoa": [
+    "thay đổi",
+    "chu kỳ",
+    "cơ hội",
+    "bước ngoặt"
+   ],
+   "tuKhoaNguoc": [
+    "trì trệ",
+    "kháng cự thay đổi",
+    "vận rủi tạm thời",
+    "mất kiểm soát"
+   ],
+   "thuan": "Một chu kỳ đang chuyển động và hoàn cảnh có thể đổi chiều nhanh hơn bạn nghĩ. Hãy sẵn sàng nắm cơ hội, đồng thời nhớ rằng điều tốt đẹp cũng cần được giữ gìn bằng hành động.",
+   "nguoc": "Bạn có thể cảm thấy mọi việc lặp lại, chậm lại hoặc nằm ngoài tầm kiểm soát. Thay vì chống lại mọi thay đổi, hãy tìm phần mình vẫn có thể chủ động điều chỉnh.",
+   "yDien": "Khi bánh xe chuyển động, hãy chuẩn bị sẵn để bước lên đúng lúc.",
+   "tinhYeu": "Mối quan hệ có thể bước sang giai đoạn mới, đòi hỏi cả hai thích ứng thay vì giữ nguyên cách cũ.",
+   "suNghiep": "Thị trường hoặc tổ chức có biến động, vì vậy sự linh hoạt sẽ giúp bạn tận dụng thời điểm."
+  },
+  {
+   "id": 11,
+   "ten": "Công Lý",
+   "nhom": "Trọng",
+   "so": 11,
+   "tuKhoa": [
+    "công bằng",
+    "sự thật",
+    "trách nhiệm",
+    "quyết định rõ ràng"
+   ],
+   "tuKhoaNguoc": [
+    "thiên vị",
+    "trốn tránh trách nhiệm",
+    "bất công",
+    "thiếu minh bạch"
+   ],
+   "thuan": "Mọi lựa chọn đều có hệ quả, và sự thật cần được nhìn thẳng bằng thái độ công bằng. Lá bài khuyến khích cân nhắc chứng cứ, giữ lời hứa và chịu trách nhiệm với phần của mình.",
+   "nguoc": "Có thể tồn tại sự thiên vị, thông tin bị che giấu hoặc một quyết định chưa thật sự công bằng. Hãy kiểm tra lại dữ kiện trước khi phán xét người khác hoặc chính mình.",
+   "yDien": "Hãy quyết định dựa trên sự thật và hệ quả dài hạn, không dựa trên cảm tính nhất thời.",
+   "tinhYeu": "Mối quan hệ cần sự sòng phẳng, trung thực và tôn trọng thỏa thuận chung.",
+   "suNghiep": "Hợp đồng, quy định và đánh giá minh bạch sẽ bảo vệ bạn trong công việc."
+  },
+  {
+   "id": 12,
+   "ten": "Người Treo Ngược",
+   "nhom": "Trọng",
+   "so": 12,
+   "tuKhoa": [
+    "góc nhìn mới",
+    "tạm dừng",
+    "buông bỏ",
+    "hy sinh có ý nghĩa"
+   ],
+   "tuKhoaNguoc": [
+    "bế tắc",
+    "trì hoãn",
+    "hy sinh vô ích",
+    "cố chấp"
+   ],
+   "thuan": "Việc tạm dừng và nhìn tình huống từ góc ngược lại có thể mở ra hiểu biết mới. Đôi khi buông bỏ cách kiểm soát cũ chính là điều giúp mọi thứ chuyển động trở lại.",
+   "nguoc": "Sự chờ đợi có thể đã kéo dài quá lâu hoặc bạn đang hy sinh mà không thấy ý nghĩa rõ ràng. Cần phân biệt kiên nhẫn với việc mắc kẹt trong một lựa chọn không còn phù hợp.",
+   "yDien": "Đổi góc nhìn trước, rồi mới quyết định có nên tiếp tục chờ hay không.",
+   "tinhYeu": "Hãy thử đặt mình vào vị trí của đối phương trước khi đòi hỏi mọi việc phải theo ý mình.",
+   "suNghiep": "Một dự án chậm lại có thể cần cách tiếp cận khác thay vì cố đẩy mạnh theo lối cũ."
+  },
+  {
+   "id": 13,
+   "ten": "Tử Thần",
+   "nhom": "Trọng",
+   "so": 13,
+   "tuKhoa": [
+    "kết thúc",
+    "chuyển hóa",
+    "buông bỏ",
+    "tái sinh"
+   ],
+   "tuKhoaNguoc": [
+    "kháng cự kết thúc",
+    "sợ thay đổi",
+    "mắc kẹt",
+    "chuyển hóa chậm"
+   ],
+   "thuan": "Một giai đoạn, thói quen hoặc mối liên kết đã đến lúc khép lại để nhường chỗ cho điều mới. Lá bài nói về chuyển hóa sâu sắc, không nhất thiết là mất mát theo nghĩa đen.",
+   "nguoc": "Bạn có thể đang níu giữ điều đã hết vai trò vì sợ khoảng trống phía sau. Càng trì hoãn việc buông bỏ, quá trình thay đổi càng trở nên nặng nề.",
+   "yDien": "Hãy khép lại điều đã hoàn thành để năng lượng dành cho chương mới.",
+   "tinhYeu": "Một mối quan hệ có thể cần thay đổi tận gốc hoặc khép lại để cả hai được giải thoát.",
+   "suNghiep": "Kết thúc một vai trò, dự án hay cách làm cũ có thể mở đường cho hướng nghề nghiệp phù hợp hơn."
+  },
+  {
+   "id": 14,
+   "ten": "Tiết Chế",
+   "nhom": "Trọng",
+   "so": 14,
+   "tuKhoa": [
+    "cân bằng",
+    "điều độ",
+    "kiên nhẫn",
+    "hòa trộn"
+   ],
+   "tuKhoaNguoc": [
+    "mất cân bằng",
+    "thái quá",
+    "vội vàng",
+    "thiếu hài hòa"
+   ],
+   "thuan": "Sự hài hòa đến từ việc pha trộn các yếu tố khác nhau theo tỉ lệ vừa đủ và kiên nhẫn chờ kết quả chín muồi. Lá bài khuyến khích sống điều độ, tránh cực đoan và chữa lành từng bước.",
+   "nguoc": "Nhịp sống, cảm xúc hoặc công việc có thể đang lệch về một phía quá mức. Cần giảm tốc và sắp xếp lại ưu tiên trước khi sự mất cân bằng gây hậu quả lớn hơn.",
+   "yDien": "Hãy tìm điểm vừa đủ thay vì chạy từ cực đoan này sang cực đoan khác.",
+   "tinhYeu": "Mối quan hệ bền hơn khi cả hai biết điều chỉnh, nhường nhịn và giữ nhịp chung.",
+   "suNghiep": "Kết hợp nguồn lực khéo léo và tiến từng bước chắc chắn sẽ hiệu quả hơn làm việc quá sức."
+  },
+  {
+   "id": 15,
+   "ten": "Ác Quỷ",
+   "nhom": "Trọng",
+   "so": 15,
+   "tuKhoa": [
+    "ràng buộc",
+    "ham muốn",
+    "thói quen xấu",
+    "phụ thuộc"
+   ],
+   "tuKhoaNguoc": [
+    "giải phóng",
+    "nhận ra ràng buộc",
+    "buông bỏ lệ thuộc",
+    "lấy lại tự do"
+   ],
+   "thuan": "Một ham muốn, thói quen hoặc mối quan hệ có thể đang giữ bạn trong vòng lặp khó thoát. Lá bài mời bạn nhìn thẳng vào điều mình lệ thuộc và cái giá thật sự của nó.",
+   "nguoc": "Bạn đang bắt đầu nhận ra sợi dây ràng buộc và có cơ hội lấy lại quyền lựa chọn. Quá trình thoát ra cần thành thật, kiên trì và đôi khi cần sự hỗ trợ từ bên ngoài.",
+   "yDien": "Gọi đúng tên điều đang trói buộc bạn là bước đầu tiên để nới lỏng nó.",
+   "tinhYeu": "Sức hút mạnh không đồng nghĩa với tình yêu lành mạnh nếu ghen tuông hoặc kiểm soát đang chi phối.",
+   "suNghiep": "Hãy cảnh giác với thỏa thuận khiến bạn lệ thuộc, đánh mất tự do hoặc phải thỏa hiệp giá trị."
+  },
+  {
+   "id": 16,
+   "ten": "Tháp Đổ",
+   "nhom": "Trọng",
+   "so": 16,
+   "tuKhoa": [
+    "biến cố bất ngờ",
+    "phá vỡ ảo tưởng",
+    "thức tỉnh",
+    "thay đổi đột ngột"
+   ],
+   "tuKhoaNguoc": [
+    "trì hoãn sụp đổ",
+    "sợ thay đổi",
+    "khủng hoảng âm ỉ",
+    "né tránh sự thật"
+   ],
+   "thuan": "Một cấu trúc tưởng vững chắc có thể rung chuyển khi sự thật lộ ra hoặc hoàn cảnh đổi thay bất ngờ. Dù khó chịu, sự phá vỡ này có thể giải phóng bạn khỏi nền móng không còn an toàn.",
+   "nguoc": "Bạn có thể đang cố giữ một tình huống đã nứt vỡ vì sợ đối diện thay đổi. Việc trì hoãn không làm vấn đề biến mất, nhưng chuẩn bị sớm có thể giảm tổn thất.",
+   "yDien": "Đừng cố xây tiếp trên nền móng đã nứt, hãy bảo vệ điều quan trọng rồi dựng lại vững hơn.",
+   "tinhYeu": "Một sự thật bị giấu kín hoặc xung đột lớn có thể buộc mối quan hệ phải nhìn lại từ nền tảng.",
+   "suNghiep": "Kế hoạch công việc có thể thay đổi đột ngột, vì vậy hãy ưu tiên an toàn và phương án dự phòng."
+  },
+  {
+   "id": 17,
+   "ten": "Ngôi Sao",
+   "nhom": "Trọng",
+   "so": 17,
+   "tuKhoa": [
+    "hy vọng",
+    "chữa lành",
+    "cảm hứng",
+    "niềm tin"
+   ],
+   "tuKhoaNguoc": [
+    "mất niềm tin",
+    "thất vọng",
+    "thiếu cảm hứng",
+    "khó hồi phục"
+   ],
+   "thuan": "Sau giai đoạn khó khăn, lá bài mang đến cảm giác nhẹ nhõm, hy vọng và khả năng chữa lành. Đây là lúc tin vào tương lai nhưng vẫn chăm sóc bản thân bằng những bước nhỏ đều đặn.",
+   "nguoc": "Niềm tin có thể đang mờ đi vì thất vọng hoặc mệt mỏi kéo dài. Hãy tìm lại nguồn cảm hứng nhỏ bé và đừng ép mình phải lạc quan ngay lập tức.",
+   "yDien": "Giữ lấy tia hy vọng, đồng thời biến nó thành hành động chăm sóc cụ thể mỗi ngày.",
+   "tinhYeu": "Sự chân thành và dịu dàng giúp tình cảm được hồi phục sau tổn thương.",
+   "suNghiep": "Một hướng đi truyền cảm hứng có thể mở ra nếu bạn dám chia sẻ ý tưởng và kiên trì theo đuổi."
+  },
+  {
+   "id": 18,
+   "ten": "Mặt Trăng",
+   "nhom": "Trọng",
+   "so": 18,
+   "tuKhoa": [
+    "trực giác",
+    "mơ hồ",
+    "tiềm thức",
+    "ảo ảnh"
+   ],
+   "tuKhoaNguoc": [
+    "sáng tỏ dần",
+    "lo âu",
+    "hiểu lầm",
+    "sự thật lộ diện"
+   ],
+   "thuan": "Mọi việc chưa rõ ràng và cảm xúc, giấc mơ hoặc nỗi sợ có thể làm hình ảnh bị méo đi. Hãy đi chậm, lắng nghe trực giác nhưng kiểm chứng trước khi tin vào điều mình tưởng tượng.",
+   "nguoc": "Một điều mơ hồ đang dần sáng tỏ, dù lo âu vẫn có thể khiến bạn hiểu sai tín hiệu. Sự thật cần được xác nhận bằng dữ kiện thay vì suy đoán kéo dài.",
+   "yDien": "Hãy bước chậm trong sương mù và kiểm chứng từng dấu hiệu trước khi kết luận.",
+   "tinhYeu": "Mối quan hệ dễ bị ảnh hưởng bởi hiểu lầm nếu hai người không nói rõ cảm xúc và kỳ vọng.",
+   "suNghiep": "Thông tin công việc chưa minh bạch, vì vậy đừng vội ký kết hoặc quyết định lớn khi còn nhiều điểm mờ."
+  },
+  {
+   "id": 19,
+   "ten": "Mặt Trời",
+   "nhom": "Trọng",
+   "so": 19,
+   "tuKhoa": [
+    "niềm vui",
+    "rõ ràng",
+    "thành công",
+    "sức sống"
+   ],
+   "tuKhoaNguoc": [
+    "lạc quan quá mức",
+    "thiếu rõ ràng",
+    "niềm vui bị che mờ",
+    "tự mãn"
+   ],
+   "thuan": "Lá bài mang năng lượng sáng rõ, vui tươi và cảm giác mọi việc đang hiện ra đúng như bản chất. Đây là thời điểm thuận lợi để thể hiện bản thân, ăn mừng tiến bộ và chia sẻ niềm vui.",
+   "nguoc": "Niềm vui có thể bị che mờ bởi kỳ vọng quá cao, sự tự mãn hoặc điều chưa được nói rõ. Hãy giữ tinh thần tích cực nhưng vẫn nhìn thực tế một cách tỉnh táo.",
+   "yDien": "Hãy đón nhận ánh sáng và chia sẻ thành quả, nhưng đừng quên giữ đôi chân trên mặt đất.",
+   "tinhYeu": "Tình cảm ấm áp, thẳng thắn và vui vẻ giúp hai người gần nhau hơn.",
+   "suNghiep": "Sự ghi nhận, kết quả tốt hoặc cơ hội tỏa sáng có thể đến khi bạn làm việc minh bạch và tự tin."
+  },
+  {
+   "id": 20,
+   "ten": "Phán Xét",
+   "nhom": "Trọng",
+   "so": 20,
+   "tuKhoa": [
+    "thức tỉnh",
+    "tái sinh",
+    "lời gọi nội tâm",
+    "tha thứ"
+   ],
+   "tuKhoaNguoc": [
+    "tự trách",
+    "trì hoãn thay đổi",
+    "sợ đối diện quá khứ",
+    "chưa sẵn sàng"
+   ],
+   "thuan": "Một lời gọi sâu bên trong thúc giục bạn nhìn lại quá khứ, tha thứ và bước sang phiên bản trưởng thành hơn. Lá bài nhấn mạnh sự thức tỉnh và lựa chọn sống đúng với điều mình đã hiểu ra.",
+   "nguoc": "Sự tự trách hoặc sợ hãi có thể khiến bạn trì hoãn quyết định quan trọng. Hãy học từ quá khứ thay vì để nó định nghĩa toàn bộ tương lai.",
+   "yDien": "Hãy tha thứ cho điều đã qua và chọn bước đi phù hợp với con người hiện tại của bạn.",
+   "tinhYeu": "Một mối quan hệ cũ hoặc bài học tình cảm có thể quay lại để được khép lại, chữa lành hoặc bắt đầu khác đi.",
+   "suNghiep": "Đây là lúc đánh giá lại con đường nghề nghiệp và trả lời lời gọi của công việc thật sự có ý nghĩa."
+  },
+  {
+   "id": 21,
+   "ten": "Thế Giới",
+   "nhom": "Trọng",
+   "so": 21,
+   "tuKhoa": [
+    "hoàn thành",
+    "trọn vẹn",
+    "hội nhập",
+    "thành tựu"
+   ],
+   "tuKhoaNguoc": [
+    "chưa khép lại",
+    "thiếu trọn vẹn",
+    "trì hoãn kết thúc",
+    "mắc kẹt ở bước cuối"
+   ],
+   "thuan": "Một chu kỳ lớn đang đi tới sự hoàn thành và cảm giác trọn vẹn sau nhiều trải nghiệm. Lá bài cũng mở ra khả năng hòa nhập rộng hơn, như bước ra thế giới với vị thế tự tin hơn.",
+   "nguoc": "Mọi việc gần xong nhưng vẫn còn một phần chưa khép lại khiến bạn chưa thật sự nhẹ nhõm. Hãy hoàn thành bước cuối hoặc thừa nhận điều còn thiếu trước khi bắt đầu chu kỳ mới.",
+   "yDien": "Hãy khép lại chu kỳ này một cách trọn vẹn rồi mới mở cánh cửa tiếp theo.",
+   "tinhYeu": "Mối quan hệ có thể đạt cảm giác gắn bó trọn vẹn khi hai người cùng trưởng thành và tôn trọng hành trình riêng.",
+   "suNghiep": "Một dự án hoặc giai đoạn nghề nghiệp có thể hoàn tất tốt đẹp, mở đường cho tầm nhìn lớn hơn."
+  },
+  {
+   "id": 22,
+   "ten": "Át Gậy",
+   "nhom": "Gậy",
+   "so": 1,
+   "tuKhoa": [
+    "khởi đầu",
+    "cảm hứng",
+    "đam mê",
+    "cơ hội"
+   ],
+   "tuKhoaNguoc": [
+    "chậm khởi động",
+    "thiếu lửa",
+    "trì hoãn",
+    "hướng đi mờ"
+   ],
+   "thuan": "Một tia lửa mới xuất hiện, khơi dậy hứng thú và thôi thúc bạn bắt tay vào việc. Đây là thời điểm tốt để gieo hạt cho một dự án, một ý tưởng hoặc một hành trình còn đang thai nghén.",
+   "nguoc": "Cảm hứng đến rồi lại tắt, khiến kế hoạch mãi chưa thành hình. Có thể bạn đang chờ điều kiện hoàn hảo, trong khi điều cần nhất lúc này là một bước đầu tiên đủ rõ ràng.",
+   "yDien": "Hãy bắt đầu bằng một hành động nhỏ nhưng thật, đừng để cảm hứng nguội đi vì chờ đợi.",
+   "tinhYeu": "Một rung động mới hoặc sức hút trở lại có thể làm mối quan hệ thêm ấm và nhiều sinh khí.",
+   "suNghiep": "Một cơ hội, ý tưởng hoặc vai trò mới đang mở ra và cần bạn chủ động nắm lấy."
+  },
+  {
+   "id": 23,
+   "ten": "Hai Gậy",
+   "nhom": "Gậy",
+   "so": 2,
+   "tuKhoa": [
+    "lựa chọn",
+    "tầm nhìn",
+    "kế hoạch",
+    "mở rộng"
+   ],
+   "tuKhoaNguoc": [
+    "do dự",
+    "sợ rủi ro",
+    "kế hoạch bế tắc",
+    "thu mình"
+   ],
+   "thuan": "Bạn đã có nền tảng ban đầu và đang nhìn xa hơn về những khả năng phía trước. Lá bài gợi ý việc lập kế hoạch, cân nhắc hướng đi và dám nghĩ tới một không gian rộng lớn hơn hiện tại.",
+   "nguoc": "Sự chần chừ khiến bạn đứng mãi ở ngã rẽ, nhìn thấy cơ hội nhưng chưa dám bước tới. Nỗi sợ mất an toàn có thể đang giữ bạn trong vùng quen thuộc lâu hơn cần thiết.",
+   "yDien": "Hãy chọn một hướng, đặt mốc thời gian cụ thể và kiểm chứng bằng hành động thay vì suy nghĩ vòng quanh.",
+   "tinhYeu": "Hai người có thể cần bàn rõ về hướng đi chung, thay vì chỉ để cảm xúc tự dẫn đường.",
+   "suNghiep": "Đây là lúc hoạch định bước mở rộng tiếp theo và chọn thị trường, dự án hoặc mục tiêu xứng đáng."
+  },
+  {
+   "id": 24,
+   "ten": "Ba Gậy",
+   "nhom": "Gậy",
+   "so": 3,
+   "tuKhoa": [
+    "tiến triển",
+    "chờ kết quả",
+    "mở rộng",
+    "tự tin"
+   ],
+   "tuKhoaNguoc": [
+    "chậm trễ",
+    "kỳ vọng hụt",
+    "tầm nhìn hẹp",
+    "thiếu phối hợp"
+   ],
+   "thuan": "Những gì bạn đã khởi xướng đang bắt đầu chuyển động và có dấu hiệu đi xa hơn dự tính ban đầu. Hãy giữ tầm nhìn rộng, chuẩn bị đón cơ hội mới và tin vào đà tiến đang hình thành.",
+   "nguoc": "Kết quả đến chậm hơn mong đợi hoặc kế hoạch gặp trở ngại ngoài dự kiến. Bạn có thể cần xem lại cách phối hợp, phạm vi mục tiêu và những giả định ban đầu.",
+   "yDien": "Đừng chỉ chờ đợi thụ động; hãy chủ động kiểm tra, kết nối và mở thêm đường cho cơ hội đến.",
+   "tinhYeu": "Mối quan hệ có thể bước sang giai đoạn cởi mở hơn nếu cả hai cùng hướng về một tương lai rõ ràng.",
+   "suNghiep": "Dự án có tiềm năng mở rộng, nhưng cần theo dõi tiến độ và chuẩn bị phương án khi phản hồi chậm."
+  },
+  {
+   "id": 25,
+   "ten": "Bốn Gậy",
+   "nhom": "Gậy",
+   "so": 4,
+   "tuKhoa": [
+    "ăn mừng",
+    "ổn định",
+    "sum họp",
+    "thành quả"
+   ],
+   "tuKhoaNguoc": [
+    "bất ổn",
+    "mâu thuẫn nhà cửa",
+    "chưa trọn vẹn",
+    "trì hoãn lễ vui"
+   ],
+   "thuan": "Một cột mốc đáng mừng xuất hiện, mang theo cảm giác ổn định, sum họp và được ghi nhận. Đây là lúc tận hưởng thành quả, củng cố mái ấm hoặc nền tảng chung trước khi đi tiếp.",
+   "nguoc": "Niềm vui có thể bị gián đoạn bởi bất đồng trong gia đình, đội nhóm hoặc chuyện nhà cửa. Một nền tảng tưởng đã vững vẫn cần được sửa chữa và thống nhất lại.",
+   "yDien": "Hãy ăn mừng đúng lúc, nhưng cũng dành thời gian làm cho nền tảng hiện tại thật sự vững vàng.",
+   "tinhYeu": "Không khí gắn kết, cam kết hoặc một dịp vui chung có thể làm tình cảm thêm bền chặt.",
+   "suNghiep": "Một thành quả tập thể đáng được ghi nhận, đồng thời là dịp củng cố văn hóa và sự phối hợp trong nhóm."
+  },
+  {
+   "id": 26,
+   "ten": "Năm Gậy",
+   "nhom": "Gậy",
+   "so": 5,
+   "tuKhoa": [
+    "cạnh tranh",
+    "xung đột",
+    "thử thách",
+    "va chạm ý kiến"
+   ],
+   "tuKhoaNguoc": [
+    "hòa giải",
+    "tránh đối đầu",
+    "căng thẳng ngầm",
+    "mệt mỏi vì tranh giành"
+   ],
+   "thuan": "Nhiều ý kiến, tham vọng hoặc lợi ích đang va chạm, tạo nên không khí cạnh tranh gay gắt. Nếu giữ được tỉnh táo, đây cũng là cơ hội rèn bản lĩnh và làm rõ ai thật sự phù hợp với vị trí nào.",
+   "nguoc": "Căng thẳng có thể đang giảm xuống, hoặc ngược lại bị nén lại thành mâu thuẫn ngầm khó nói. Bạn cần chọn cách giải quyết thẳng thắn thay vì né tránh rồi để mọi thứ bùng lên sau.",
+   "yDien": "Đừng lao vào mọi cuộc tranh; hãy chọn trận quan trọng và giữ mục tiêu chung trong tầm mắt.",
+   "tinhYeu": "Những khác biệt nhỏ dễ thành tranh cãi nếu cả hai chỉ muốn thắng thay vì hiểu nhau.",
+   "suNghiep": "Môi trường làm việc có cạnh tranh hoặc bất đồng; hãy bảo vệ quan điểm bằng dữ kiện và thái độ chuyên nghiệp."
+  },
+  {
+   "id": 27,
+   "ten": "Sáu Gậy",
+   "nhom": "Gậy",
+   "so": 6,
+   "tuKhoa": [
+    "chiến thắng",
+    "ghi nhận",
+    "tự hào",
+    "dẫn đầu"
+   ],
+   "tuKhoaNguoc": [
+    "thiếu ghi nhận",
+    "tự mãn",
+    "thất thế",
+    "áp lực danh tiếng"
+   ],
+   "thuan": "Nỗ lực của bạn có cơ hội được nhìn nhận, mang lại cảm giác tự hào và vị thế tốt hơn. Lá bài khuyến khích bước ra ánh sáng, nhận phần thưởng xứng đáng và truyền cảm hứng cho người khác.",
+   "nguoc": "Thành công có thể đến chậm, bị lu mờ hoặc không được công nhận như kỳ vọng. Cũng cần cảnh giác với sự tự mãn khiến bạn xem nhẹ những thử thách còn ở phía trước.",
+   "yDien": "Hãy nhận ghi nhận một cách khiêm tốn và dùng đà thắng này để đặt mục tiêu tiếp theo.",
+   "tinhYeu": "Sự trân trọng và tự hào về nhau giúp mối quan hệ thêm tự tin, miễn là không biến thành phô trương.",
+   "suNghiep": "Một kết quả tốt, lời khen hoặc cơ hội thăng tiến có thể xuất hiện sau giai đoạn cố gắng bền bỉ."
+  },
+  {
+   "id": 28,
+   "ten": "Bảy Gậy",
+   "nhom": "Gậy",
+   "so": 7,
+   "tuKhoa": [
+    "bảo vệ lập trường",
+    "kiên trì",
+    "thách thức",
+    "giữ vị thế"
+   ],
+   "tuKhoaNguoc": [
+    "quá tải",
+    "buông xuôi",
+    "thiếu tự tin",
+    "phòng thủ quá mức"
+   ],
+   "thuan": "Bạn đang ở vị thế phải bảo vệ thành quả, quan điểm hoặc ranh giới của mình trước nhiều áp lực. Sự kiên định và chuẩn bị kỹ sẽ giúp bạn giữ được chỗ đứng mà không cần phản ứng bốc đồng.",
+   "nguoc": "Áp lực kéo dài có thể làm bạn mệt mỏi, dao động hoặc muốn bỏ cuộc giữa chừng. Hãy xem lại điều gì thật sự đáng giữ và điều gì chỉ đang tiêu hao sức lực.",
+   "yDien": "Giữ vững điều cốt lõi, chọn điểm tựa chắc chắn và đừng tiêu hao sức vào mọi hướng tấn công.",
+   "tinhYeu": "Cần bảo vệ ranh giới cá nhân nhưng vẫn lắng nghe, tránh biến mọi khác biệt thành cuộc đối đầu.",
+   "suNghiep": "Bạn có thể phải bảo vệ đề xuất, vị trí hoặc thành quả trước ý kiến trái chiều và cạnh tranh."
+  },
+  {
+   "id": 29,
+   "ten": "Tám Gậy",
+   "nhom": "Gậy",
+   "so": 8,
+   "tuKhoa": [
+    "tốc độ",
+    "tin tức",
+    "chuyển động",
+    "đột phá"
+   ],
+   "tuKhoaNguoc": [
+    "chậm trễ",
+    "rối nhịp",
+    "tin tức gây nhiễu",
+    "hành động vội"
+   ],
+   "thuan": "Mọi việc tăng tốc, tin tức hoặc cơ hội có thể đến dồn dập và mở ra bước chuyển rõ rệt. Hãy sẵn sàng phản ứng nhanh, nhưng vẫn giữ hướng đi đủ rõ để không bị cuốn theo quán tính.",
+   "nguoc": "Tiến độ bị chậm, thông tin rối hoặc kế hoạch lệch nhịp khiến bạn khó nắm bắt tình hình. Sự vội vàng lúc này dễ tạo thêm sai sót hơn là giúp việc đi nhanh hơn.",
+   "yDien": "Hãy tận dụng đà tiến, đồng thời kiểm tra lại thông tin quan trọng trước khi quyết định lớn.",
+   "tinhYeu": "Một cuộc trò chuyện, chuyến đi hoặc diễn biến bất ngờ có thể làm tình cảm chuyển động nhanh hơn.",
+   "suNghiep": "Dự án bước vào giai đoạn gấp rút; ưu tiên rõ ràng và giao tiếp nhanh sẽ quyết định hiệu quả."
+  },
+  {
+   "id": 30,
+   "ten": "Chín Gậy",
+   "nhom": "Gậy",
+   "so": 9,
+   "tuKhoa": [
+    "bền bỉ",
+    "phòng vệ",
+    "kinh nghiệm",
+    "gần đích"
+   ],
+   "tuKhoaNguoc": [
+    "kiệt sức",
+    "đa nghi",
+    "cố chấp",
+    "khó buông phòng thủ"
+   ],
+   "thuan": "Sau nhiều va chạm, bạn vẫn đứng vững và chỉ còn một chặng nữa để hoàn thành mục tiêu. Kinh nghiệm cũ giúp bạn cảnh giác hơn, nhưng đừng để nó biến thành nỗi sợ mọi điều mới.",
+   "nguoc": "Sự mệt mỏi và tâm thế luôn đề phòng có thể khiến bạn khép mình hoặc phản ứng quá mức. Có lúc cần nghỉ ngơi, nhờ hỗ trợ và phân biệt nguy cơ thật với bóng ma của quá khứ.",
+   "yDien": "Hãy giữ sức cho chặng cuối, củng cố điểm yếu thật sự và cho phép mình được hỗ trợ.",
+   "tinhYeu": "Vết thương cũ có thể khiến bạn khó tin tưởng, dù người trước mặt không phải nguyên nhân của nó.",
+   "suNghiep": "Giai đoạn cuối của dự án đòi hỏi sức bền; hãy bảo vệ thành quả nhưng tránh ôm hết việc một mình."
+  },
+  {
+   "id": 31,
+   "ten": "Mười Gậy",
+   "nhom": "Gậy",
+   "so": 10,
+   "tuKhoa": [
+    "gánh nặng",
+    "trách nhiệm",
+    "quá tải",
+    "nỗ lực cuối"
+   ],
+   "tuKhoaNguoc": [
+    "buông bớt",
+    "chia sẻ việc",
+    "kiệt quệ",
+    "ôm đồm"
+   ],
+   "thuan": "Bạn đang mang quá nhiều trách nhiệm cùng lúc, đến mức thành quả phía trước bị che khuất bởi sự nặng nề hiện tại. Lá bài nhắc rằng sức bền có giới hạn và không phải gánh nào cũng thuộc về bạn.",
+   "nguoc": "Đã đến lúc giảm tải, ủy quyền hoặc từ chối những việc không còn phù hợp. Nếu tiếp tục ôm đồm vì thói quen hoặc sĩ diện, sự kiệt quệ sẽ làm giảm chất lượng mọi việc.",
+   "yDien": "Hãy đặt xuống ít nhất một gánh không cần thiết và chỉ giữ những trách nhiệm thật sự thuộc về bạn.",
+   "tinhYeu": "Một người đang gánh quá nhiều trong mối quan hệ; cần chia sẻ trách nhiệm và nói rõ giới hạn.",
+   "suNghiep": "Khối lượng công việc vượt quá sức chứa, cần ưu tiên lại, đàm phán hạn chót hoặc nhờ thêm nguồn lực."
+  },
+  {
+   "id": 32,
+   "ten": "Tiểu Đồng Gậy",
+   "nhom": "Gậy",
+   "so": 11,
+   "tuKhoa": [
+    "hào hứng",
+    "khám phá",
+    "tin mới",
+    "tò mò"
+   ],
+   "tuKhoaNguoc": [
+    "thiếu tập trung",
+    "bốc đồng",
+    "tin chưa rõ",
+    "nhanh chán"
+   ],
+   "thuan": "Một nguồn cảm hứng trẻ trung xuất hiện, thúc đẩy bạn học điều mới, thử sức hoặc đón nhận tin tức thú vị. Sự tò mò lúc này là nhiên liệu tốt, miễn là bạn biến nó thành trải nghiệm thật.",
+   "nguoc": "Hứng thú dễ bùng lên rồi tắt nhanh, khiến việc học hoặc kế hoạch bị bỏ dở. Tin tức nhận được cũng cần kiểm chứng trước khi hành động theo cảm xúc nhất thời.",
+   "yDien": "Hãy giữ tinh thần khám phá, nhưng chọn một hướng và đi đủ lâu để thấy kết quả.",
+   "tinhYeu": "Một cuộc gặp gỡ vui vẻ, lời nhắn bất ngờ hoặc cảm xúc mới mẻ có thể làm trái tim xao động.",
+   "suNghiep": "Cơ hội học hỏi, thử vai trò mới hoặc nhận tin về dự án đang đến; hãy chủ động tìm hiểu thêm."
+  },
+  {
+   "id": 33,
+   "ten": "Tráng Sĩ Gậy",
+   "nhom": "Gậy",
+   "so": 12,
+   "tuKhoa": [
+    "xông pha",
+    "phiêu lưu",
+    "quyết liệt",
+    "hành động nhanh"
+   ],
+   "tuKhoaNguoc": [
+    "liều lĩnh",
+    "nóng vội",
+    "thiếu kiên nhẫn",
+    "hướng đi thất thường"
+   ],
+   "thuan": "Năng lượng hành động đang rất mạnh, thôi thúc bạn lao về phía mục tiêu với sự tự tin và khát khao trải nghiệm. Đây là lá của chuyến đi, quyết định táo bạo và tinh thần không ngại thử thách.",
+   "nguoc": "Sự nóng vội có thể biến lòng dũng cảm thành liều lĩnh, khiến bạn bỏ qua rủi ro và hậu quả. Cần chậm lại một nhịp để kiểm tra hướng đi trước khi tăng tốc.",
+   "yDien": "Hãy hành động quyết liệt, nhưng mang theo kế hoạch dự phòng và tôn trọng giới hạn an toàn.",
+   "tinhYeu": "Sức hút mạnh và cảm xúc nồng nhiệt dễ tạo bước tiến nhanh, nhưng cần tránh hứa hẹn khi chưa chắc chắn.",
+   "suNghiep": "Một bước đi táo bạo, chuyến công tác hoặc thay đổi nhanh có thể mở ra cơ hội nếu được chuẩn bị đủ."
+  },
+  {
+   "id": 34,
+   "ten": "Hoàng Hậu Gậy",
+   "nhom": "Gậy",
+   "so": 13,
+   "tuKhoa": [
+    "tự tin",
+    "ấm áp",
+    "sức hút",
+    "độc lập"
+   ],
+   "tuKhoaNguoc": [
+    "ghen tuông",
+    "thiếu tự tin",
+    "kiểm soát",
+    "mệt mỏi vì phải tỏa sáng"
+   ],
+   "thuan": "Bạn tỏa ra sự tự tin, ấm áp và khả năng truyền cảm hứng cho người xung quanh. Lá bài gợi ý sống thật với đam mê của mình, chăm sóc bản thân và dẫn dắt bằng sức hút tự nhiên thay vì ép buộc.",
+   "nguoc": "Sự tự tin có thể bị che mờ bởi ghen tuông, so sánh hoặc nhu cầu kiểm soát. Cũng có lúc bạn mệt vì luôn phải mạnh mẽ và rực rỡ trước mắt người khác.",
+   "yDien": "Hãy nuôi dưỡng ngọn lửa của chính mình trước, rồi chia sẻ hơi ấm ấy một cách tự nhiên.",
+   "tinhYeu": "Sự quyến rũ và chân thành giúp tình cảm thêm nồng ấm, miễn là tôn trọng không gian riêng của nhau.",
+   "suNghiep": "Khả năng kết nối, thuyết trình hoặc dẫn dắt đội nhóm đang là lợi thế nổi bật của bạn."
+  },
+  {
+   "id": 35,
+   "ten": "Quân Vương Gậy",
+   "nhom": "Gậy",
+   "so": 14,
+   "tuKhoa": [
+    "lãnh đạo",
+    "tầm nhìn",
+    "bản lĩnh",
+    "truyền cảm hứng"
+   ],
+   "tuKhoaNguoc": [
+    "độc đoán",
+    "nóng tính",
+    "tham vọng quá mức",
+    "thiếu kiên nhẫn"
+   ],
+   "thuan": "Một hình mẫu lãnh đạo có tầm nhìn, dám quyết và biết biến đam mê thành hành động lớn. Lá bài khuyến khích bạn đứng mũi chịu sào, định hướng rõ ràng và khơi dậy tinh thần cho tập thể.",
+   "nguoc": "Tham vọng và cá tính mạnh có thể trượt thành độc đoán, nóng nảy hoặc áp đặt người khác. Quyền lực lúc này cần được cân bằng bằng lắng nghe và trách nhiệm.",
+   "yDien": "Hãy dẫn đường bằng tầm nhìn và gương mẫu, không chỉ bằng mệnh lệnh.",
+   "tinhYeu": "Sự chủ động và bảo vệ tạo cảm giác an toàn, nhưng cần tránh kiểm soát hoặc quyết thay người kia.",
+   "suNghiep": "Vai trò lãnh đạo, khởi nghiệp hoặc dẫn dắt dự án lớn phù hợp với năng lượng hiện tại của bạn."
+  },
+  {
+   "id": 36,
+   "ten": "Át Chén",
+   "nhom": "Chén",
+   "so": 1,
+   "tuKhoa": [
+    "khởi đầu cảm xúc",
+    "yêu thương",
+    "trực giác",
+    "chữa lành"
+   ],
+   "tuKhoaNguoc": [
+    "khép lòng",
+    "cạn cảm xúc",
+    "kìm nén",
+    "mất kết nối"
+   ],
+   "thuan": "Một dòng cảm xúc mới đang mở ra, mang theo sự dịu dàng và khả năng đón nhận yêu thương. Đây là lúc lắng nghe trái tim, tha thứ cho điều cũ và cho phép mình bắt đầu lại bằng tâm thế trong trẻo hơn.",
+   "nguoc": "Cảm xúc có thể đang bị nén lại khiến bạn khó mở lòng hoặc khó cảm nhận niềm vui. Hãy chăm sóc nhu cầu bên trong trước khi mong chờ sự lấp đầy từ người khác.",
+   "yDien": "Hãy mở lòng đón nhận, nhưng vẫn giữ sự tỉnh táo để phân biệt rung động thật với mong muốn nhất thời.",
+   "tinhYeu": "Một tình cảm mới hoặc sự hồi sinh ấm áp trong mối quan hệ đang có cơ hội nảy nở.",
+   "suNghiep": "Công việc thuận lợi khi bạn làm bằng cảm hứng, sự đồng cảm và niềm yêu thích thật sự."
+  },
+  {
+   "id": 37,
+   "ten": "Hai Chén",
+   "nhom": "Chén",
+   "so": 2,
+   "tuKhoa": [
+    "kết nối",
+    "đồng điệu",
+    "tin cậy",
+    "hòa hợp"
+   ],
+   "tuKhoaNguoc": [
+    "lệch nhịp",
+    "hiểu lầm",
+    "mất cân bằng",
+    "xa cách"
+   ],
+   "thuan": "Hai phía đang tìm thấy điểm chung và có thể gặp nhau bằng sự tôn trọng, lắng nghe. Mối liên kết này lớn lên nhờ trao đổi thẳng thắn và thiện chí từ cả hai bên.",
+   "nguoc": "Sự đồng điệu đang giảm đi vì kỳ vọng khác nhau hoặc những điều chưa được nói rõ. Nếu cứ im lặng, khoảng cách nhỏ có thể thành vết nứt khó hàn gắn.",
+   "yDien": "Hãy nói rõ nhu cầu của mình và lắng nghe người đối diện thay vì đoán ý nhau.",
+   "tinhYeu": "Tình cảm có nền tảng tốt khi hai người biết chia sẻ và đáp lại nhau một cách cân bằng.",
+   "suNghiep": "Hợp tác, đàm phán hoặc bắt tay với đối tác phù hợp sẽ mang lại kết quả tích cực."
+  },
+  {
+   "id": 38,
+   "ten": "Ba Chén",
+   "nhom": "Chén",
+   "so": 3,
+   "tuKhoa": [
+    "bạn bè",
+    "sum họp",
+    "niềm vui",
+    "sẻ chia"
+   ],
+   "tuKhoaNguoc": [
+    "thị phi",
+    "thừa thãi",
+    "rạn nứt nhóm",
+    "cô lập"
+   ],
+   "thuan": "Niềm vui được nhân lên khi bạn ở bên những người thật lòng quý mến và nâng đỡ mình. Đây là dấu hiệu của tình bạn, sự đoàn tụ và những khoảnh khắc đáng ăn mừng.",
+   "nguoc": "Không khí vui vẻ có thể che giấu sự so bì, lời ra tiếng vào hoặc cảm giác bị đứng ngoài cuộc. Hãy chọn lọc các mối quan hệ và tránh sa đà vào những cuộc vui làm mình mệt mỏi.",
+   "yDien": "Hãy trân trọng những người mang lại niềm vui lành mạnh và biết dừng lại trước sự quá đà.",
+   "tinhYeu": "Tình cảm thêm gắn kết nhờ bạn bè, gia đình hoặc những trải nghiệm vui vẻ cùng nhau.",
+   "suNghiep": "Làm việc nhóm và tinh thần hỗ trợ lẫn nhau giúp công việc tiến triển nhẹ nhàng hơn."
+  },
+  {
+   "id": 39,
+   "ten": "Bốn Chén",
+   "nhom": "Chén",
+   "so": 4,
+   "tuKhoa": [
+    "chán nản",
+    "thờ ơ",
+    "suy ngẫm",
+    "bỏ lỡ cơ hội"
+   ],
+   "tuKhoaNguoc": [
+    "tỉnh thức",
+    "mở lòng trở lại",
+    "nhận ra cơ hội",
+    "thoát trì trệ"
+   ],
+   "thuan": "Bạn có thể đang mệt mỏi, chán nản hoặc không còn hứng thú với những gì trước mắt. Khi tâm trí khép lại, một cơ hội tốt cũng dễ bị xem nhẹ hoặc bỏ qua.",
+   "nguoc": "Sự trì trệ bắt đầu tan đi và bạn dần nhận ra điều mình thật sự cần. Đây là lúc bước ra khỏi vùng an toàn cảm xúc để đón nhận khả năng mới.",
+   "yDien": "Hãy nghỉ ngơi để hồi phục, rồi chủ động nhìn lại những cơ hội mình từng bỏ qua.",
+   "tinhYeu": "Mối quan hệ cần sự tươi mới, nếu không cảm giác nhàm chán sẽ làm hai người xa nhau.",
+   "suNghiep": "Đừng vội từ chối một đề nghị chỉ vì đang thiếu động lực, hãy xem xét nó bằng góc nhìn mới."
+  },
+  {
+   "id": 40,
+   "ten": "Năm Chén",
+   "nhom": "Chén",
+   "so": 5,
+   "tuKhoa": [
+    "mất mát",
+    "tiếc nuối",
+    "buồn bã",
+    "chưa buông bỏ"
+   ],
+   "tuKhoaNguoc": [
+    "chấp nhận",
+    "hồi phục",
+    "tha thứ",
+    "nhìn về phía trước"
+   ],
+   "thuan": "Một mất mát hoặc điều không như ý đang khiến bạn nặng lòng và khó thôi tiếc nuối. Dù vậy, vẫn còn những điều quý giá ở lại nếu bạn chịu ngẩng lên nhìn quanh.",
+   "nguoc": "Bạn đang dần chấp nhận chuyện đã qua và học cách đặt nỗi buồn xuống. Sự tha thứ cho người khác hoặc cho chính mình sẽ mở đường cho giai đoạn nhẹ nhõm hơn.",
+   "yDien": "Hãy cho phép mình buồn, nhưng đừng để quá khứ che mất những gì vẫn còn trong tay.",
+   "tinhYeu": "Cần thời gian chữa lành sau tổn thương trước khi có thể tin tưởng và yêu thương trở lại.",
+   "suNghiep": "Một kế hoạch không thành không có nghĩa là mọi cánh cửa đều khép lại, hãy tận dụng phần còn lại."
+  },
+  {
+   "id": 41,
+   "ten": "Sáu Chén",
+   "nhom": "Chén",
+   "so": 6,
+   "tuKhoa": [
+    "kỷ niệm",
+    "tuổi thơ",
+    "người cũ",
+    "ấm áp"
+   ],
+   "tuKhoaNguoc": [
+    "sống trong quá khứ",
+    "lý tưởng hóa",
+    "khó trưởng thành",
+    "mắc kẹt"
+   ],
+   "thuan": "Kỷ niệm đẹp và những mối thân quen xưa cũ mang lại cảm giác an toàn, ấm áp. Sự hồn nhiên, tử tế và chân thành là món quà đáng quý trong giai đoạn này.",
+   "nguoc": "Bạn có thể đang nhớ quá khứ đến mức khó sống trọn với hiện tại. Hãy phân biệt điều thật sự tốt đẹp với hình ảnh đã được ký ức tô hồng.",
+   "yDien": "Hãy giữ kỷ niệm như nguồn ấm áp, đừng biến nó thành nơi trốn tránh hiện tại.",
+   "tinhYeu": "Người cũ hoặc kỷ niệm chung có thể quay lại trong tâm trí, nhưng cần nhìn rõ hiện tại trước khi quyết định.",
+   "suNghiep": "Kinh nghiệm cũ và mối quan hệ quen biết có thể giúp ích, miễn là bạn không ngại cách làm mới."
+  },
+  {
+   "id": 42,
+   "ten": "Bảy Chén",
+   "nhom": "Chén",
+   "so": 7,
+   "tuKhoa": [
+    "ảo tưởng",
+    "nhiều lựa chọn",
+    "mơ mộng",
+    "phân vân"
+   ],
+   "tuKhoaNguoc": [
+    "tỉnh táo",
+    "rõ ràng",
+    "chọn lựa thực tế",
+    "thoát mơ hồ"
+   ],
+   "thuan": "Trước mắt có nhiều khả năng hấp dẫn nhưng không phải điều nào cũng thật hoặc phù hợp. Cảm xúc và trí tưởng tượng đang mạnh, vì thế cần kiểm chứng trước khi đặt niềm tin.",
+   "nguoc": "Làn sương mơ hồ dần tan và bạn bắt đầu thấy rõ điều gì khả thi. Đây là lúc thu hẹp lựa chọn, đặt ưu tiên và hành động cụ thể.",
+   "yDien": "Hãy viết ra các lựa chọn, kiểm tra điều kiện thực tế rồi mới quyết định.",
+   "tinhYeu": "Đừng yêu một hình ảnh lý tưởng trong đầu, hãy nhìn con người thật và hành động thật của đối phương.",
+   "suNghiep": "Có nhiều hướng đi nhưng nguồn lực có hạn, vì vậy cần chọn mục tiêu rõ ràng nhất để tập trung."
+  },
+  {
+   "id": 43,
+   "ten": "Tám Chén",
+   "nhom": "Chén",
+   "so": 8,
+   "tuKhoa": [
+    "rời bỏ",
+    "tìm ý nghĩa",
+    "buông điều cũ",
+    "hành trình nội tâm"
+   ],
+   "tuKhoaNguoc": [
+    "ngại rời đi",
+    "bám víu",
+    "sợ thay đổi",
+    "quay lại điều cũ"
+   ],
+   "thuan": "Bạn nhận ra điều từng gắn bó không còn nuôi dưỡng mình như trước và muốn tìm một hướng sống sâu sắc hơn. Việc rời đi có thể buồn, nhưng cần thiết để trưởng thành.",
+   "nguoc": "Bạn biết mình không còn hạnh phúc nhưng vẫn chần chừ vì sợ mất mát hoặc sợ bắt đầu lại. Sự bám víu kéo dài chỉ làm cảm giác trống rỗng sâu thêm.",
+   "yDien": "Hãy thành thật với cảm giác của mình và chuẩn bị kế hoạch trước khi bước đi.",
+   "tinhYeu": "Một mối quan hệ thiếu sự đáp lại có thể cần được buông xuống để bảo vệ lòng tự trọng.",
+   "suNghiep": "Đã đến lúc cân nhắc rời khỏi môi trường không còn phù hợp để tìm con đường có ý nghĩa hơn."
+  },
+  {
+   "id": 44,
+   "ten": "Chín Chén",
+   "nhom": "Chén",
+   "so": 9,
+   "tuKhoa": [
+    "mãn nguyện",
+    "ước nguyện",
+    "hưởng thụ",
+    "tự tin"
+   ],
+   "tuKhoaNguoc": [
+    "tham cầu",
+    "trống rỗng",
+    "tự mãn",
+    "chưa thỏa mãn"
+   ],
+   "thuan": "Bạn đang ở gần điều mình mong muốn và có lý do để cảm thấy hài lòng, tự tin. Niềm vui này xứng đáng được tận hưởng sau những nỗ lực và chờ đợi.",
+   "nguoc": "Điều đạt được có thể chưa lấp đầy cảm giác thiếu thốn bên trong như bạn kỳ vọng. Hãy xem lại mong muốn của mình để tránh chạy theo sự thỏa mãn ngắn hạn.",
+   "yDien": "Hãy biết ơn điều mình có và chia sẻ niềm vui thay vì chỉ giữ cho riêng mình.",
+   "tinhYeu": "Tình cảm mang lại cảm giác được yêu thương, trân trọng và khá viên mãn.",
+   "suNghiep": "Thành quả đáng ghi nhận đang đến gần, nhưng vẫn nên giữ sự khiêm tốn và tiếp tục vun đắp."
+  },
+  {
+   "id": 45,
+   "ten": "Mười Chén",
+   "nhom": "Chén",
+   "so": 10,
+   "tuKhoa": [
+    "hạnh phúc gia đình",
+    "viên mãn",
+    "bình yên",
+    "gắn kết"
+   ],
+   "tuKhoaNguoc": [
+    "bất hòa",
+    "kỳ vọng quá cao",
+    "rạn nứt gia đình",
+    "thiếu hòa hợp"
+   ],
+   "thuan": "Sự gắn kết, bình yên và cảm giác thuộc về nhau đang hiện diện rõ rệt. Đây là hình ảnh của mái ấm, tình thân và hạnh phúc được xây bằng sự quan tâm bền bỉ.",
+   "nguoc": "Bề ngoài yên ấm có thể che giấu bất đồng hoặc kỳ vọng chưa được đáp ứng trong gia đình và quan hệ thân thiết. Cần đối thoại chân thành thay vì cố giữ hình ảnh hoàn hảo.",
+   "yDien": "Hãy vun đắp hạnh phúc bằng những hành động nhỏ, đều đặn và chân thành mỗi ngày.",
+   "tinhYeu": "Mối quan hệ có tiềm năng bền vững khi hai người cùng hướng về sự ổn định và chăm sóc lẫn nhau.",
+   "suNghiep": "Môi trường làm việc hài hòa và sự ủng hộ từ tập thể giúp bạn yên tâm phát triển."
+  },
+  {
+   "id": 46,
+   "ten": "Tiểu Đồng Chén",
+   "nhom": "Chén",
+   "so": 11,
+   "tuKhoa": [
+    "tin vui cảm xúc",
+    "nhạy cảm",
+    "sáng tạo",
+    "tò mò"
+   ],
+   "tuKhoaNguoc": [
+    "nhạy cảm quá mức",
+    "tin đồn",
+    "thiếu chín chắn",
+    "mơ mộng"
+   ],
+   "thuan": "Một thông điệp dịu dàng, lời mời hoặc ý tưởng sáng tạo có thể xuất hiện bất ngờ. Tâm hồn cởi mở và trực giác tinh tế giúp bạn nhận ra điều đẹp đẽ trong những điều nhỏ bé.",
+   "nguoc": "Cảm xúc dễ bị tác động khiến bạn phản ứng vội hoặc tin vào điều chưa rõ ràng. Hãy kiểm chứng thông tin và cho mình thời gian trưởng thành trong cách biểu đạt.",
+   "yDien": "Hãy lắng nghe trực giác, nhưng đừng để cảm xúc nhất thời thay thế sự kiểm chứng.",
+   "tinhYeu": "Một lời tỏ tình, tin nhắn ngọt ngào hoặc sự quan tâm hồn nhiên có thể làm tim bạn rung động.",
+   "suNghiep": "Ý tưởng mới và cách tiếp cận giàu cảm hứng sẽ có ích nếu được phát triển nghiêm túc."
+  },
+  {
+   "id": 47,
+   "ten": "Tráng Sĩ Chén",
+   "nhom": "Chén",
+   "so": 12,
+   "tuKhoa": [
+    "lãng mạn",
+    "theo đuổi lý tưởng",
+    "đề nghị",
+    "dịu dàng"
+   ],
+   "tuKhoaNguoc": [
+    "thất hứa",
+    "mơ mộng thiếu thực tế",
+    "né tránh",
+    "cảm xúc thất thường"
+   ],
+   "thuan": "Một lời đề nghị chân thành hoặc sự theo đuổi bằng trái tim đang hướng về phía bạn. Năng lượng này đẹp ở sự lãng mạn, nhưng vẫn cần hành động cụ thể để thành hiện thực.",
+   "nguoc": "Lời nói ngọt ngào có thể không đi cùng cam kết hoặc trách nhiệm tương xứng. Hãy nhìn vào hành vi lặp lại thay vì chỉ tin vào cảm xúc bộc phát.",
+   "yDien": "Hãy đón nhận sự chân thành bằng trái tim, đồng thời kiểm chứng bằng hành động.",
+   "tinhYeu": "Tình cảm có sức hút lãng mạn, song cần sự rõ ràng để tránh hiểu lầm và kỳ vọng lệch nhau.",
+   "suNghiep": "Một đề xuất sáng tạo đáng cân nhắc, miễn là kế hoạch thực hiện đủ thực tế."
+  },
+  {
+   "id": 48,
+   "ten": "Hoàng Hậu Chén",
+   "nhom": "Chén",
+   "so": 13,
+   "tuKhoa": [
+    "đồng cảm",
+    "trực giác sâu",
+    "nuôi dưỡng",
+    "dịu dàng"
+   ],
+   "tuKhoaNguoc": [
+    "quá nhạy cảm",
+    "hy sinh quá mức",
+    "phụ thuộc cảm xúc",
+    "khép kín"
+   ],
+   "thuan": "Sự đồng cảm và trực giác sâu sắc giúp bạn thấu hiểu điều người khác chưa nói thành lời. Bạn có khả năng nuôi dưỡng, chữa lành và tạo cảm giác an toàn bằng sự dịu dàng.",
+   "nguoc": "Bạn có thể đang gánh cảm xúc của người khác đến mức quên mất nhu cầu của chính mình. Khi ranh giới mờ đi, sự nhạy cảm dễ biến thành mệt mỏi và tủi thân.",
+   "yDien": "Hãy tin vào trực giác, nhưng cũng đặt ranh giới để bảo vệ năng lượng của mình.",
+   "tinhYeu": "Tình yêu bền đẹp khi sự chăm sóc được trao đi và nhận lại một cách cân bằng.",
+   "suNghiep": "Công việc cần lắng nghe, tư vấn, sáng tạo hoặc chăm sóc con người sẽ phát huy thế mạnh của bạn."
+  },
+  {
+   "id": 49,
+   "ten": "Quân Vương Chén",
+   "nhom": "Chén",
+   "so": 14,
+   "tuKhoa": [
+    "điềm tĩnh",
+    "chín chắn cảm xúc",
+    "bao dung",
+    "lãnh đạo bằng trái tim"
+   ],
+   "tuKhoaNguoc": [
+    "kìm nén",
+    "thao túng cảm xúc",
+    "lạnh lùng",
+    "bất ổn nội tâm"
+   ],
+   "thuan": "Bạn có khả năng giữ bình tĩnh giữa sóng gió và xử lý vấn đề bằng sự bao dung, chín chắn. Sự vững vàng này giúp người khác tin cậy và cảm thấy được nâng đỡ.",
+   "nguoc": "Cảm xúc bị nén chặt có thể biểu hiện thành lạnh lùng, khó gần hoặc kiểm soát người khác. Cần đối diện với bất ổn bên trong thay vì che giấu bằng vẻ điềm tĩnh.",
+   "yDien": "Hãy làm chủ cảm xúc bằng sự thành thật với chính mình, không phải bằng cách kìm nén.",
+   "tinhYeu": "Mối quan hệ cần một người đủ trưởng thành để lắng nghe, bao dung và giữ lời hứa.",
+   "suNghiep": "Phong thái điềm đạm và khả năng hòa giải giúp bạn dẫn dắt tập thể qua giai đoạn căng thẳng."
+  },
+  {
+   "id": 50,
+   "ten": "Át Kiếm",
+   "nhom": "Kiếm",
+   "so": 1,
+   "tuKhoa": [
+    "sáng tỏ",
+    "sự thật",
+    "đột phá tư duy",
+    "quyết định"
+   ],
+   "tuKhoaNguoc": [
+    "mơ hồ",
+    "hiểu lầm",
+    "vội kết luận",
+    "lời nói gây tổn thương"
+   ],
+   "thuan": "Một nhận thức rõ ràng có thể cắt qua sự rối ren và giúp bạn gọi đúng tên vấn đề. Đây là lúc dùng lý trí, bằng chứng và lời nói thẳng thắn để mở một hướng đi mới.",
+   "nguoc": "Thông tin chưa đầy đủ hoặc cách diễn đạt thiếu cẩn trọng có thể khiến sự thật bị bóp méo. Hãy chậm lại trước khi kết luận, đặc biệt khi cảm xúc đang làm suy nghĩ trở nên sắc lạnh.",
+   "yDien": "Hãy kiểm chứng dữ kiện rồi nói rõ điều cần nói bằng ngôn từ bình tĩnh.",
+   "tinhYeu": "Một cuộc trò chuyện thành thật có thể làm rõ điều cả hai đang né tránh.",
+   "suNghiep": "Ý tưởng hoặc quyết định dứt khoát của bạn có khả năng tháo gỡ một nút thắt quan trọng."
+  },
+  {
+   "id": 51,
+   "ten": "Hai Kiếm",
+   "nhom": "Kiếm",
+   "so": 2,
+   "tuKhoa": [
+    "bế tắc",
+    "lựa chọn khó",
+    "né tránh",
+    "cân nhắc"
+   ],
+   "tuKhoaNguoc": [
+    "quyết định bị trì hoãn",
+    "thông tin lộ diện",
+    "quá tải",
+    "phá vỡ thế cân bằng"
+   ],
+   "thuan": "Bạn có thể đang đứng giữa hai khả năng và chưa muốn nhìn thẳng vào cái giá của mỗi lựa chọn. Sự im lặng giúp tránh xung đột trước mắt nhưng cũng khiến vấn đề tiếp tục treo lơ lửng.",
+   "nguoc": "Thế bế tắc bắt đầu nứt ra khi một dữ kiện mới xuất hiện hoặc áp lực buộc bạn phải chọn. Dù chưa thấy phương án hoàn hảo, việc tiếp tục trì hoãn có thể gây mệt mỏi hơn một quyết định có cân nhắc.",
+   "yDien": "Mở mắt nhìn vào điều khiến bạn khó chịu nhất, vì đó thường là dữ kiện còn thiếu.",
+   "tinhYeu": "Cả hai có thể đang giữ khoảng cách vì chưa sẵn sàng nói ra nhu cầu thật của mình.",
+   "suNghiep": "Hãy so sánh các phương án bằng tiêu chí cụ thể thay vì chờ cảm giác chắc chắn tuyệt đối."
+  },
+  {
+   "id": 52,
+   "ten": "Ba Kiếm",
+   "nhom": "Kiếm",
+   "so": 3,
+   "tuKhoa": [
+    "tổn thương",
+    "sự thật đau lòng",
+    "chia ly",
+    "buồn đau"
+   ],
+   "tuKhoaNguoc": [
+    "hồi phục",
+    "tha thứ",
+    "nỗi đau còn âm ỉ",
+    "giải tỏa"
+   ],
+   "thuan": "Một sự thật, lời nói hoặc biến cố có thể chạm đúng vào điểm yếu và để lại cảm giác đau nhói. Nỗi buồn cần được thừa nhận thay vì phủ nhận, bởi hiểu rõ nguyên nhân là bước đầu để vết thương khép lại.",
+   "nguoc": "Quá trình hồi phục đang diễn ra, dù ký ức cũ đôi khi vẫn khiến bạn chùng xuống. Việc buông bỏ oán trách không có nghĩa là phủ nhận tổn thương, mà là không để nó tiếp tục điều khiển hiện tại.",
+   "yDien": "Cho phép mình buồn, đồng thời tránh đưa ra quyết định lớn khi vết thương còn đang nhói.",
+   "tinhYeu": "Sự thất vọng hoặc khoảng cách cảm xúc cần được nói ra nhẹ nhàng trước khi biến thành vết nứt sâu hơn.",
+   "suNghiep": "Một phản hồi thẳng thắn có thể khó nghe nhưng giúp bạn sửa đúng điểm yếu của kế hoạch."
+  },
+  {
+   "id": 53,
+   "ten": "Bốn Kiếm",
+   "nhom": "Kiếm",
+   "so": 4,
+   "tuKhoa": [
+    "nghỉ ngơi",
+    "hồi phục",
+    "tĩnh lặng",
+    "suy ngẫm"
+   ],
+   "tuKhoaNguoc": [
+    "kiệt sức",
+    "bồn chồn",
+    "trì hoãn hồi phục",
+    "quay lại hành động"
+   ],
+   "thuan": "Tâm trí cần một khoảng lặng sau giai đoạn căng thẳng, tranh luận hoặc suy nghĩ quá mức. Nghỉ ngơi lúc này không phải bỏ cuộc, mà là cách tích lũy lại sự sáng suốt trước bước tiếp theo.",
+   "nguoc": "Bạn có thể đã nghỉ quá lâu trong trạng thái né tránh hoặc chưa thật sự hồi phục vì đầu óc vẫn không ngừng hoạt động. Hãy phân biệt nhu cầu nghỉ ngơi với nỗi sợ phải đối diện lại vấn đề.",
+   "yDien": "Hãy chủ động tạo thời gian không tranh luận, không quyết định và không tiếp nhận thêm thông tin.",
+   "tinhYeu": "Một khoảng lặng tôn trọng lẫn nhau có thể giúp cảm xúc lắng xuống trước cuộc trò chuyện quan trọng.",
+   "suNghiep": "Tạm dừng để rà soát và nạp lại năng lượng sẽ hiệu quả hơn việc cố làm trong trạng thái kiệt sức."
+  },
+  {
+   "id": 54,
+   "ten": "Năm Kiếm",
+   "nhom": "Kiếm",
+   "so": 5,
+   "tuKhoa": [
+    "xung đột",
+    "thắng thua",
+    "tự ái",
+    "chiến thắng rỗng"
+   ],
+   "tuKhoaNguoc": [
+    "hòa giải",
+    "buông bỏ tranh chấp",
+    "hối tiếc",
+    "học từ thất bại"
+   ],
+   "thuan": "Cuộc tranh chấp có thể biến thành cuộc đấu cái tôi, nơi người thắng cũng phải trả giá bằng niềm tin và quan hệ. Cần tự hỏi mục tiêu thật sự là giải quyết vấn đề hay chỉ chứng minh mình đúng.",
+   "nguoc": "Bạn có cơ hội hạ nhiệt xung đột, nhận phần trách nhiệm của mình và tìm một lối ra ít tổn thương hơn. Buông một cuộc tranh cãi không đồng nghĩa với yếu thế nếu nó bảo vệ điều quan trọng hơn.",
+   "yDien": "Trước khi phản công, hãy cân nhắc xem chiến thắng này có đáng với hậu quả của nó hay không.",
+   "tinhYeu": "Những lời hơn thua có thể để lại vết xước lâu hơn chính nguyên nhân ban đầu của cuộc cãi vã.",
+   "suNghiep": "Hãy tránh dùng thủ đoạn hoặc áp lực chỉ để giành phần thắng ngắn hạn trong tập thể."
+  },
+  {
+   "id": 55,
+   "ten": "Sáu Kiếm",
+   "nhom": "Kiếm",
+   "so": 6,
+   "tuKhoa": [
+    "chuyển tiếp",
+    "rời khỏi khó khăn",
+    "hồi phục dần",
+    "hành trình"
+   ],
+   "tuKhoaNguoc": [
+    "khó buông bỏ",
+    "trì hoãn thay đổi",
+    "vướng mắc cũ",
+    "chưa sẵn sàng"
+   ],
+   "thuan": "Bạn đang dần rời khỏi vùng sóng gió để tiến tới một trạng thái yên ổn và rõ ràng hơn. Quá trình chuyển đổi có thể chậm, nhưng mỗi bước xa khỏi nguyên nhân gây đau đều có ý nghĩa.",
+   "nguoc": "Một phần trong bạn muốn đi tiếp, trong khi phần khác vẫn bị kéo lại bởi thói quen, ký ức hoặc nỗi sợ chưa có tên. Hãy xử lý hành trang cảm xúc còn sót lại thay vì ép mình phải quên ngay lập tức.",
+   "yDien": "Hãy chọn hướng đi giúp tâm trí được yên, dù tốc độ tiến lên chưa nhanh như mong muốn.",
+   "tinhYeu": "Quan hệ có thể cần một giai đoạn chữa lành hoặc một khoảng cách lành mạnh để tìm lại sự bình yên.",
+   "suNghiep": "Việc chuyển vai trò, dự án hoặc môi trường có thể mở ra nhịp làm việc nhẹ nhàng hơn."
+  },
+  {
+   "id": 56,
+   "ten": "Bảy Kiếm",
+   "nhom": "Kiếm",
+   "so": 7,
+   "tuKhoa": [
+    "chiến lược",
+    "kín đáo",
+    "khôn khéo",
+    "tự bảo vệ"
+   ],
+   "tuKhoaNguoc": [
+    "bí mật bị lộ",
+    "thiếu trung thực",
+    "tự lừa dối",
+    "quay lại đối diện"
+   ],
+   "thuan": "Tình huống đòi hỏi sự khéo léo, quan sát kỹ và không nhất thiết phải bộc lộ toàn bộ kế hoạch. Tuy vậy, ranh giới giữa chiến lược thông minh và hành vi thiếu minh bạch cần được giữ thật rõ.",
+   "nguoc": "Một điều bị che giấu có thể sắp lộ ra, hoặc chính bạn đang tự thuyết phục mình bằng lý do không hoàn toàn thật. Đối diện thẳng thắn lúc này có thể khó chịu nhưng giúp tránh hậu quả lớn hơn.",
+   "yDien": "Hành động kín đáo khi cần, nhưng đừng đánh đổi uy tín lâu dài cho lợi ích trước mắt.",
+   "tinhYeu": "Sự thiếu minh bạch, dù nhỏ, cũng có thể làm niềm tin bị bào mòn theo thời gian.",
+   "suNghiep": "Hãy bảo vệ ý tưởng và dữ liệu của mình, đồng thời tránh giành lợi thế bằng cách gây hiểu lầm cho người khác."
+  },
+  {
+   "id": 57,
+   "ten": "Tám Kiếm",
+   "nhom": "Kiếm",
+   "so": 8,
+   "tuKhoa": [
+    "bị mắc kẹt",
+    "sợ hãi",
+    "tự giới hạn",
+    "thiếu lựa chọn"
+   ],
+   "tuKhoaNguoc": [
+    "giải phóng",
+    "nhìn rõ lối ra",
+    "lấy lại quyền chủ động",
+    "vượt qua nỗi sợ"
+   ],
+   "thuan": "Bạn có thể cảm thấy bị bao vây bởi hoàn cảnh, ý kiến của người khác hoặc chính những niềm tin giới hạn của mình. Cảm giác không có lối thoát là thật, nhưng chưa chắc mọi cánh cửa đều đã đóng.",
+   "nguoc": "Một góc nhìn mới giúp bạn nhận ra mình vẫn còn quyền lựa chọn và khả năng tự tháo gỡ. Bước đi đầu tiên có thể nhỏ, nhưng nó đủ để phá vỡ cảm giác bất lực kéo dài.",
+   "yDien": "Liệt kê điều bạn vẫn kiểm soát được và bắt đầu từ hành động nhỏ nhất trong số đó.",
+   "tinhYeu": "Nỗi sợ bị tổn thương có thể khiến bạn tự thu mình ngay cả khi đối phương chưa thật sự gây áp lực.",
+   "suNghiep": "Hãy tách giới hạn thật của công việc khỏi những giả định bi quan đang làm bạn chùn bước."
+  },
+  {
+   "id": 58,
+   "ten": "Chín Kiếm",
+   "nhom": "Kiếm",
+   "so": 9,
+   "tuKhoa": [
+    "lo âu",
+    "mất ngủ",
+    "ám ảnh",
+    "tự trách"
+   ],
+   "tuKhoaNguoc": [
+    "giảm lo âu",
+    "đối diện nỗi sợ",
+    "hồi phục tinh thần",
+    "tìm sự hỗ trợ"
+   ],
+   "thuan": "Những suy nghĩ lặp đi lặp lại có thể phóng đại nguy cơ và khiến đêm dài hơn bình thường. Nỗi lo cần được đưa ra ánh sáng bằng dữ kiện, sự chia sẻ và những bước xử lý cụ thể.",
+   "nguoc": "Áp lực tinh thần bắt đầu dịu xuống khi bạn gọi đúng tên nỗi sợ và không còn giữ mọi thứ trong đầu. Sự hồi phục có thể chưa trọn vẹn, nhưng bạn đang lấy lại khả năng nhìn vấn đề đúng kích thước của nó.",
+   "yDien": "Viết nỗi lo thành từng việc cụ thể, xử lý phần làm được và tìm người tin cậy để chia sẻ phần còn lại.",
+   "tinhYeu": "Lo lắng thầm lặng dễ biến thành suy diễn, vì vậy hãy hỏi trực tiếp thay vì tự kết luận về tình cảm của đối phương.",
+   "suNghiep": "Đừng để một sai sót hoặc áp lực deadline chiếm toàn bộ đánh giá của bạn về năng lực bản thân."
+  },
+  {
+   "id": 59,
+   "ten": "Mười Kiếm",
+   "nhom": "Kiếm",
+   "so": 10,
+   "tuKhoa": [
+    "kết thúc đau đớn",
+    "chạm đáy",
+    "sụp đổ",
+    "buông bỏ"
+   ],
+   "tuKhoaNguoc": [
+    "hồi sinh",
+    "vượt qua khủng hoảng",
+    "kết thúc bị kéo dài",
+    "học bài học"
+   ],
+   "thuan": "Một giai đoạn, niềm tin hoặc cách làm cũ có thể đã đi đến giới hạn và không còn khả năng tiếp tục như trước. Dù đau đớn, sự kết thúc rõ ràng giúp bạn ngừng níu giữ điều chỉ còn gây tổn thương.",
+   "nguoc": "Bạn đang dần đứng dậy sau một cú ngã hoặc nhận ra mình không cần tiếp tục chịu đựng tình trạng cũ. Hãy rút ra bài học cần thiết rồi khép lại chương này bằng hành động cụ thể.",
+   "yDien": "Đừng cố cứu điều đã kết thúc; hãy dành sức cho quá trình hồi phục và khởi đầu tiếp theo.",
+   "tinhYeu": "Một mối quan hệ hoặc kỳ vọng đã cạn sức sống cần được nhìn nhận trung thực để cả hai có thể hồi phục.",
+   "suNghiep": "Dự án hay hướng đi không còn hiệu quả nên được kết thúc có trách nhiệm thay vì kéo dài trong mệt mỏi."
+  },
+  {
+   "id": 60,
+   "ten": "Tiểu Đồng Kiếm",
+   "nhom": "Kiếm",
+   "so": 11,
+   "tuKhoa": [
+    "tò mò",
+    "quan sát",
+    "học hỏi",
+    "giao tiếp sắc bén"
+   ],
+   "tuKhoaNguoc": [
+    "tin đồn",
+    "nói vội",
+    "thiếu tập trung",
+    "phòng thủ"
+   ],
+   "thuan": "Một câu hỏi mới, thông tin mới hoặc ý tưởng táo bạo đang kích thích trí tò mò của bạn. Hãy quan sát kỹ, học nhanh và kiểm chứng trước khi biến nhận định ban đầu thành kết luận.",
+   "nguoc": "Lời nói vội vàng, tin chưa kiểm chứng hoặc thái độ quá phòng thủ có thể tạo ra hiểu lầm không đáng có. Bạn cần lắng nghe trọn vẹn hơn trước khi phản biện.",
+   "yDien": "Hãy tò mò như người học việc và thận trọng như người kiểm chứng thông tin.",
+   "tinhYeu": "Sự thẳng thắn là tốt, nhưng cách đặt câu hỏi nhẹ nhàng sẽ giúp đối phương dễ mở lòng hơn.",
+   "suNghiep": "Tinh thần học hỏi và khả năng đặt câu hỏi đúng có thể giúp bạn nổi bật trong môi trường mới."
+  },
+  {
+   "id": 61,
+   "ten": "Tráng Sĩ Kiếm",
+   "nhom": "Kiếm",
+   "so": 12,
+   "tuKhoa": [
+    "quyết đoán",
+    "tốc độ",
+    "tham vọng",
+    "hành động trực diện"
+   ],
+   "tuKhoaNguoc": [
+    "bốc đồng",
+    "hiếu thắng",
+    "thiếu kiên nhẫn",
+    "hành động thiếu suy xét"
+   ],
+   "thuan": "Bạn có động lực mạnh để lao thẳng vào mục tiêu và nói rõ điều mình muốn. Tốc độ này tạo lợi thế khi đi cùng một kế hoạch đủ chắc và khả năng lắng nghe phản hồi.",
+   "nguoc": "Sự nóng vội hoặc ham muốn thắng nhanh có thể khiến bạn bỏ qua rủi ro và cảm xúc của người liên quan. Chậm lại một nhịp không làm mất khí thế, mà giúp hành động trúng đích hơn.",
+   "yDien": "Hãy giữ tốc độ trong hành động nhưng dành thêm thời gian cho việc suy xét trước khi xuất phát.",
+   "tinhYeu": "Cách bày tỏ trực tiếp có thể tạo sức hút, nhưng đừng biến cuộc trò chuyện thành cuộc tranh luận phải thắng.",
+   "suNghiep": "Một bước tiến táo bạo có thể mở đường, miễn là bạn đã kiểm tra kỹ dữ kiện và hậu quả."
+  },
+  {
+   "id": 62,
+   "ten": "Hoàng Hậu Kiếm",
+   "nhom": "Kiếm",
+   "so": 13,
+   "tuKhoa": [
+    "sáng suốt",
+    "độc lập",
+    "ranh giới",
+    "trung thực"
+   ],
+   "tuKhoaNguoc": [
+    "lạnh lùng",
+    "phán xét",
+    "khó mở lòng",
+    "lời nói sắc cạnh"
+   ],
+   "thuan": "Kinh nghiệm giúp bạn nhìn vấn đề tỉnh táo, phân biệt cảm xúc với sự thật và giữ ranh giới cần thiết. Sự thẳng thắn của bạn có giá trị nhất khi đi cùng lòng trắc ẩn và khả năng lắng nghe.",
+   "nguoc": "Nỗi đau cũ có thể khiến bạn dựng hàng rào quá cao hoặc dùng lý trí để tránh mọi cảm xúc. Hãy kiểm tra xem sự bảo vệ hiện tại còn cần thiết hay đang ngăn bạn nhận sự hỗ trợ chân thành.",
+   "yDien": "Giữ đầu óc sáng suốt nhưng đừng để sự sắc bén làm mất đi sự ấm áp trong lời nói.",
+   "tinhYeu": "Bạn cần một mối quan hệ tôn trọng sự độc lập, đồng thời vẫn cho phép cả hai thể hiện mặt mềm yếu.",
+   "suNghiep": "Khả năng phân tích và nói rõ tiêu chuẩn giúp bạn xử lý tình huống phức tạp một cách công bằng."
+  },
+  {
+   "id": 63,
+   "ten": "Quân Vương Kiếm",
+   "nhom": "Kiếm",
+   "so": 14,
+   "tuKhoa": [
+    "tư duy chiến lược",
+    "công bằng",
+    "kỷ luật",
+    "quyền uy trí tuệ"
+   ],
+   "tuKhoaNguoc": [
+    "cứng nhắc",
+    "lạm quyền",
+    "thiếu đồng cảm",
+    "quyết định thiên lệch"
+   ],
+   "thuan": "Bạn được mời gọi dùng lý trí, nguyên tắc và tầm nhìn dài hạn để đưa ra quyết định có trách nhiệm. Quyền uy bền vững đến từ sự công bằng, minh bạch và khả năng giải thích rõ lý do của mình.",
+   "nguoc": "Sự cứng nhắc hoặc mong muốn kiểm soát có thể khiến quyết định trở nên lạnh lùng và thiếu cân nhắc con người. Hãy rà soát lại thiên kiến cá nhân trước khi áp đặt một kết luận lên người khác.",
+   "yDien": "Hãy dùng trí tuệ để tạo trật tự công bằng, không phải để thắng mọi cuộc tranh luận.",
+   "tinhYeu": "Sự rõ ràng về cam kết và ranh giới giúp quan hệ ổn định, nhưng vẫn cần không gian cho cảm xúc.",
+   "suNghiep": "Vai trò lãnh đạo đòi hỏi bạn quyết đoán dựa trên dữ kiện, đồng thời chịu trách nhiệm về tác động của quyết định."
+  },
+  {
+   "id": 64,
+   "ten": "Át Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 1,
+   "tuKhoa": [
+    "khởi đầu vật chất",
+    "cơ hội mới",
+    "nền tảng",
+    "gieo hạt"
+   ],
+   "tuKhoaNguoc": [
+    "bỏ lỡ cơ hội",
+    "thiếu chuẩn bị",
+    "chậm bắt đầu",
+    "kế hoạch lỏng lẻo"
+   ],
+   "thuan": "Một cơ hội thực tế đang mở ra để xây dựng thu nhập, kỹ năng hoặc nền tảng ổn định hơn. Hãy nắm lấy bước đầu tiên bằng hành động cụ thể thay vì chỉ chờ điều kiện hoàn hảo.",
+   "nguoc": "Cơ hội có thể bị bỏ lỡ vì thiếu chuẩn bị hoặc chưa sẵn sàng cam kết với việc cần làm. Cần rà lại nguồn lực và biến ý định thành một kế hoạch khả thi hơn.",
+   "yDien": "Hãy gieo hạt ngay hôm nay và chăm sóc nó bằng kỷ luật đều đặn.",
+   "tinhYeu": "Tình cảm có cơ hội phát triển bền vững nếu hai người cùng chăm chút những điều thiết thực trong đời sống chung.",
+   "suNghiep": "Đây là thời điểm thuận lợi để bắt đầu dự án, công việc hoặc khoản đầu tư có nền tảng rõ ràng."
+  },
+  {
+   "id": 65,
+   "ten": "Hai Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 2,
+   "tuKhoa": [
+    "cân bằng",
+    "linh hoạt",
+    "quản lý nguồn lực",
+    "thích ứng"
+   ],
+   "tuKhoaNguoc": [
+    "quá tải",
+    "mất cân bằng",
+    "chi tiêu rối",
+    "thiếu ưu tiên"
+   ],
+   "thuan": "Bạn đang phải xoay xở nhiều trách nhiệm cùng lúc và cần giữ nhịp linh hoạt để không đánh rơi điều quan trọng. Sự thích ứng khéo léo sẽ giúp nguồn lực hiện có phát huy hiệu quả hơn.",
+   "nguoc": "Việc ôm đồm quá nhiều khiến tài chính, thời gian hoặc sức khỏe dễ bị xáo trộn. Hãy cắt bớt cam kết không cần thiết và sắp xếp lại thứ tự ưu tiên.",
+   "yDien": "Đừng cố giữ mọi thứ cùng lúc, hãy chọn điều cần ưu tiên nhất trong giai đoạn này.",
+   "tinhYeu": "Hai người cần cân bằng giữa tình cảm, công việc và nhu cầu cá nhân để tránh cảm giác bị bỏ quên.",
+   "suNghiep": "Công việc đòi hỏi khả năng điều phối nhiều đầu việc và điều chỉnh ngân sách một cách linh hoạt."
+  },
+  {
+   "id": 66,
+   "ten": "Ba Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 3,
+   "tuKhoa": [
+    "hợp tác",
+    "tay nghề",
+    "xây dựng",
+    "ghi nhận"
+   ],
+   "tuKhoaNguoc": [
+    "thiếu phối hợp",
+    "làm việc rời rạc",
+    "chưa được công nhận",
+    "kỹ năng chưa vững"
+   ],
+   "thuan": "Sự hợp tác và tay nghề đang tạo nên một kết quả có giá trị lâu dài. Khi mỗi người đóng góp đúng phần của mình, công việc chung sẽ vững chắc và được ghi nhận.",
+   "nguoc": "Thiếu phối hợp hoặc tiêu chuẩn chưa thống nhất có thể làm giảm chất lượng của thành quả chung. Cần lắng nghe chuyên môn của nhau và làm rõ trách nhiệm ngay từ đầu.",
+   "yDien": "Hãy hợp tác cởi mở và để chất lượng công việc nói thay cho bạn.",
+   "tinhYeu": "Mối quan hệ phát triển tốt khi hai người cùng xây dựng niềm tin bằng hành động và sự tôn trọng lẫn nhau.",
+   "suNghiep": "Làm việc nhóm, học hỏi từ người có kinh nghiệm và trau dồi tay nghề sẽ mở ra cơ hội thăng tiến."
+  },
+  {
+   "id": 67,
+   "ten": "Bốn Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 4,
+   "tuKhoa": [
+    "giữ gìn",
+    "tiết kiệm",
+    "an toàn",
+    "kiểm soát"
+   ],
+   "tuKhoaNguoc": [
+    "keo kiệt",
+    "sợ mất mát",
+    "bám giữ",
+    "thiếu linh hoạt"
+   ],
+   "thuan": "Bạn đang chú trọng bảo vệ tiền bạc, tài sản hoặc vị thế đã gây dựng được. Sự thận trọng này giúp tạo cảm giác an toàn, nhưng cũng cần chừa khoảng cho sự phát triển.",
+   "nguoc": "Nỗi sợ mất mát có thể khiến bạn bám giữ quá chặt và bỏ lỡ cơ hội tốt hơn. Hãy phân biệt giữa tiết kiệm hợp lý và việc tự giới hạn bản thân vì lo lắng.",
+   "yDien": "Giữ nền tảng vững chắc, đồng thời học cách buông lỏng khi sự an toàn đã đủ.",
+   "tinhYeu": "Tình cảm cần sự tin tưởng và sẻ chia thay vì kiểm soát hoặc giữ khoảng cách để tự bảo vệ.",
+   "suNghiep": "Quản lý ngân sách chặt chẽ là cần thiết, nhưng đừng vì quá dè dặt mà trì hoãn khoản đầu tư xứng đáng."
+  },
+  {
+   "id": 68,
+   "ten": "Năm Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 5,
+   "tuKhoa": [
+    "thiếu thốn",
+    "khó khăn",
+    "bị bỏ rơi",
+    "cần hỗ trợ"
+   ],
+   "tuKhoaNguoc": [
+    "hồi phục",
+    "tìm thấy giúp đỡ",
+    "vượt qua thiếu thốn",
+    "hy vọng trở lại"
+   ],
+   "thuan": "Giai đoạn này có thể mang theo áp lực về tiền bạc, sức khỏe hoặc cảm giác không được nâng đỡ. Dù khó khăn là thật, vẫn có nguồn hỗ trợ gần hơn bạn nghĩ nếu chủ động tìm đến.",
+   "nguoc": "Tình hình đang dần sáng hơn khi bạn tìm được sự giúp đỡ hoặc cách xoay xở mới. Hãy tiếp tục củng cố nền tảng và đừng ngại nhận hỗ trợ để hồi phục.",
+   "yDien": "Đừng chịu đựng một mình, hãy tìm đúng nơi có thể giúp bạn vượt qua giai đoạn khó.",
+   "tinhYeu": "Hai người có thể cảm thấy xa cách vì áp lực đời sống, nên sự đồng hành chân thành lúc này đặc biệt quan trọng.",
+   "suNghiep": "Thu nhập hoặc công việc có thể gặp trắc trở, vì vậy cần tìm phương án dự phòng và tận dụng mạng lưới hỗ trợ."
+  },
+  {
+   "id": 69,
+   "ten": "Sáu Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 6,
+   "tuKhoa": [
+    "cho đi",
+    "nhận lại",
+    "chia sẻ",
+    "cân bằng lợi ích"
+   ],
+   "tuKhoaNguoc": [
+    "cho nhận lệch",
+    "phụ thuộc",
+    "bất công",
+    "kiểm soát bằng tiền"
+   ],
+   "thuan": "Sự chia sẻ công bằng đang giúp nguồn lực lưu thông và tạo cảm giác an tâm cho các bên liên quan. Cho đi đúng lúc hoặc đón nhận sự giúp đỡ một cách trân trọng đều có thể mở ra điều tốt đẹp.",
+   "nguoc": "Quan hệ cho và nhận có thể đang lệch, khiến một bên cảm thấy mắc nợ hoặc bị kiểm soát. Cần minh bạch về điều kiện, giới hạn và sự công bằng trong mọi hỗ trợ.",
+   "yDien": "Hãy chia sẻ trong khả năng của mình và giữ sự công bằng cho cả người cho lẫn người nhận.",
+   "tinhYeu": "Tình cảm bền hơn khi hai người biết cho đi và đón nhận một cách cân bằng, không tính toán thiệt hơn.",
+   "suNghiep": "Hỗ trợ tài chính, cố vấn hoặc chia sẻ cơ hội có thể mang lại lợi ích nếu được thực hiện minh bạch."
+  },
+  {
+   "id": 70,
+   "ten": "Bảy Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 7,
+   "tuKhoa": [
+    "kiên nhẫn",
+    "đánh giá",
+    "chờ thành quả",
+    "đầu tư dài hạn"
+   ],
+   "tuKhoaNguoc": [
+    "nóng vội",
+    "thất vọng",
+    "đầu tư sai hướng",
+    "thiếu kiên trì"
+   ],
+   "thuan": "Bạn đã bỏ công sức vào một việc dài hạn và đang chờ thành quả chín muồi. Đây là lúc đánh giá tiến độ một cách tỉnh táo thay vì vội vàng thay đổi hướng đi.",
+   "nguoc": "Sự chờ đợi kéo dài có thể gây thất vọng hoặc cho thấy nguồn lực đang đặt chưa đúng chỗ. Hãy xem lại chiến lược và điều chỉnh trước khi tiếp tục đầu tư thêm.",
+   "yDien": "Hãy kiên nhẫn với quá trình, nhưng đừng ngại sửa hướng khi số liệu cho thấy cần thay đổi.",
+   "tinhYeu": "Mối quan hệ cần thời gian và sự chăm sóc đều đặn để thấy rõ nó có thể đi xa đến đâu.",
+   "suNghiep": "Kết quả công việc đến chậm nhưng có thể bền vững nếu bạn kiên trì và biết điều chỉnh phương pháp."
+  },
+  {
+   "id": 71,
+   "ten": "Tám Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 8,
+   "tuKhoa": [
+    "rèn luyện",
+    "chăm chỉ",
+    "tay nghề",
+    "tiến bộ đều"
+   ],
+   "tuKhoaNguoc": [
+    "làm qua loa",
+    "chán nản",
+    "thiếu tập trung",
+    "kỹ năng trì trệ"
+   ],
+   "thuan": "Sự chăm chỉ và luyện tập đều đặn đang giúp bạn nâng cao tay nghề từng bước. Thành quả đến từ việc chú tâm vào chất lượng của từng việc nhỏ.",
+   "nguoc": "Thiếu tập trung hoặc làm việc qua loa có thể khiến tiến bộ chậm lại. Hãy quay về những kỹ năng nền tảng và tạo nhịp rèn luyện rõ ràng hơn.",
+   "yDien": "Hãy làm tốt việc trước mắt và để sự tiến bộ tích lũy theo thời gian.",
+   "tinhYeu": "Tình cảm được vun đắp bằng những hành động nhỏ, đều đặn và sự hiện diện thật sự dành cho nhau.",
+   "suNghiep": "Đầu tư vào học nghề, thực hành và hoàn thiện chi tiết sẽ giúp bạn trở nên đáng tin cậy hơn."
+  },
+  {
+   "id": 72,
+   "ten": "Chín Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 9,
+   "tuKhoa": [
+    "tự chủ",
+    "thành quả",
+    "sung túc",
+    "tận hưởng"
+   ],
+   "tuKhoaNguoc": [
+    "phụ thuộc",
+    "hưởng thụ quá mức",
+    "thiếu tự chủ",
+    "thành quả chưa vững"
+   ],
+   "thuan": "Bạn đang ở vị thế tự chủ hơn nhờ công sức và sự kỷ luật của chính mình. Đây là lúc tận hưởng thành quả một cách xứng đáng mà vẫn giữ nền tảng ổn định.",
+   "nguoc": "Cảm giác sung túc có thể chưa vững nếu còn phụ thuộc vào người khác hoặc chi tiêu vượt khả năng. Cần củng cố tính tự chủ và quản lý tài sản tỉnh táo hơn.",
+   "yDien": "Hãy tận hưởng thành quả của mình nhưng vẫn giữ kỷ luật để sự đủ đầy được bền lâu.",
+   "tinhYeu": "Sự độc lập và tự tin giúp bạn bước vào tình cảm với tâm thế thoải mái, không cần dựa dẫm để cảm thấy đủ đầy.",
+   "suNghiep": "Công việc có thể mang lại thu nhập và vị thế tốt nhờ năng lực đã được chứng minh."
+  },
+  {
+   "id": 73,
+   "ten": "Mười Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 10,
+   "tuKhoa": [
+    "gia sản",
+    "bền vững",
+    "gia đình",
+    "thịnh vượng dài lâu"
+   ],
+   "tuKhoaNguoc": [
+    "tranh chấp tài sản",
+    "nền tảng lung lay",
+    "gánh nặng gia đình",
+    "thiếu gắn kết"
+   ],
+   "thuan": "Sự ổn định dài lâu đang được xây dựng cho bản thân, gia đình hoặc cộng đồng của bạn. Những giá trị và nguồn lực được vun đắp hôm nay có thể trở thành nền tảng cho nhiều năm sau.",
+   "nguoc": "Vấn đề tài sản, trách nhiệm gia đình hoặc sự thiếu gắn kết có thể làm nền tảng chung lung lay. Cần minh bạch, thỏa thuận rõ ràng và đặt lợi ích lâu dài lên trên tranh hơn thua trước mắt.",
+   "yDien": "Hãy xây dựng cho tương lai bằng những quyết định bền vững và có trách nhiệm với người thân.",
+   "tinhYeu": "Mối quan hệ hướng tới cam kết bền vững và đời sống chung ổn định nếu hai người cùng chung giá trị.",
+   "suNghiep": "Đây là dấu hiệu thuận lợi cho kế hoạch dài hạn, tài sản tích lũy và sự nghiệp có nền móng chắc chắn."
+  },
+  {
+   "id": 74,
+   "ten": "Tiểu Đồng Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 11,
+   "tuKhoa": [
+    "học hỏi",
+    "tin tức thực tế",
+    "khởi đầu chăm chỉ",
+    "cơ hội học nghề"
+   ],
+   "tuKhoaNguoc": [
+    "thiếu tập trung",
+    "trì hoãn học tập",
+    "tin tức chậm",
+    "kế hoạch chưa chín"
+   ],
+   "thuan": "Một cơ hội học hỏi hoặc tin tức thực tế có thể mở ra hướng đi mới về công việc và tài chính. Thái độ chăm chỉ, tò mò và sẵn sàng bắt đầu từ việc nhỏ sẽ giúp bạn tiến xa.",
+   "nguoc": "Việc học hoặc kế hoạch mới có thể bị trì hoãn vì thiếu tập trung và chưa đủ kiên nhẫn. Hãy biến mục tiêu thành những bước nhỏ dễ thực hiện mỗi ngày.",
+   "yDien": "Hãy học bằng hành động và đừng xem nhẹ những bước khởi đầu nhỏ.",
+   "tinhYeu": "Tình cảm có thể bắt đầu từ sự chân thành, quan tâm thiết thực và mong muốn cùng nhau trưởng thành.",
+   "suNghiep": "Học kỹ năng mới, thực tập hoặc nhận nhiệm vụ nền tảng sẽ tạo bàn đạp tốt cho sự nghiệp."
+  },
+  {
+   "id": 75,
+   "ten": "Tráng Sĩ Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 12,
+   "tuKhoa": [
+    "bền bỉ",
+    "trách nhiệm",
+    "kiên định",
+    "làm đến nơi"
+   ],
+   "tuKhoaNguoc": [
+    "cứng nhắc",
+    "chậm chạp",
+    "thiếu linh hoạt",
+    "mắc kẹt thói quen"
+   ],
+   "thuan": "Sự bền bỉ và tinh thần trách nhiệm giúp bạn tiến từng bước chắc chắn tới mục tiêu. Dù nhịp độ không nhanh, cách làm đến nơi đến chốn sẽ tạo kết quả đáng tin cậy.",
+   "nguoc": "Sự cứng nhắc hoặc bám vào thói quen cũ có thể khiến công việc chậm lại và thiếu sinh khí. Cần linh hoạt hơn mà vẫn giữ cam kết với điều quan trọng.",
+   "yDien": "Cứ đi chắc từng bước, nhưng hãy sẵn sàng điều chỉnh khi hoàn cảnh thay đổi.",
+   "tinhYeu": "Tình cảm được thể hiện qua sự chung thủy, đáng tin và những hành động chăm sóc cụ thể.",
+   "suNghiep": "Bạn phù hợp với nhiệm vụ cần độ chính xác, kiên nhẫn và khả năng theo đuổi mục tiêu dài hạn."
+  },
+  {
+   "id": 76,
+   "ten": "Hoàng Hậu Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 13,
+   "tuKhoa": [
+    "nuôi dưỡng",
+    "thực tế",
+    "ấm áp",
+    "quản lý khéo"
+   ],
+   "tuKhoaNguoc": [
+    "bỏ bê bản thân",
+    "lo toan quá mức",
+    "thiếu ổn định",
+    "kiểm soát đời sống"
+   ],
+   "thuan": "Bạn có khả năng tạo cảm giác ấm áp, đủ đầy và ổn định cho bản thân cùng những người xung quanh. Sự thực tế kết hợp với lòng chăm sóc giúp nguồn lực được dùng đúng chỗ.",
+   "nguoc": "Việc lo toan cho mọi người có thể khiến bạn bỏ bê sức khỏe và nhu cầu của chính mình. Hãy cân bằng giữa chăm sóc người khác với việc giữ nền tảng cá nhân vững vàng.",
+   "yDien": "Hãy chăm sóc đời sống quanh mình bằng sự ấm áp, đồng thời đừng quên chăm sóc chính mình.",
+   "tinhYeu": "Tình cảm trở nên ấm áp khi hai người biết chăm sóc nhau bằng sự quan tâm thiết thực và tôn trọng không gian riêng.",
+   "suNghiep": "Khả năng quản lý nguồn lực, tạo môi trường ổn định và hỗ trợ đội nhóm là thế mạnh nổi bật lúc này."
+  },
+  {
+   "id": 77,
+   "ten": "Quân Vương Tiền",
+   "nhom": "Đồng Tiền",
+   "so": 14,
+   "tuKhoa": [
+    "thành đạt",
+    "quản trị",
+    "vững vàng",
+    "tạo dựng giá trị"
+   ],
+   "tuKhoaNguoc": [
+    "tham lam",
+    "cố chấp",
+    "quản lý kém",
+    "chạy theo vật chất"
+   ],
+   "thuan": "Bạn đang thể hiện khả năng quản trị nguồn lực và tạo dựng giá trị bền vững bằng kinh nghiệm thực tế. Sự điềm tĩnh, kỷ luật và tầm nhìn dài hạn giúp nền tảng tài chính thêm vững chắc.",
+   "nguoc": "Việc quá chú trọng tiền bạc hoặc giữ quyền kiểm soát có thể làm giảm sự linh hoạt và uy tín. Cần quản lý minh bạch hơn và nhớ rằng giá trị con người không chỉ nằm ở tài sản.",
+   "yDien": "Hãy dùng thành công để tạo giá trị lâu dài và giữ sự công bằng trong mọi quyết định.",
+   "tinhYeu": "Tình cảm có thể ổn định và đáng tin khi sự bảo bọc đi cùng tôn trọng, không biến thành kiểm soát.",
+   "suNghiep": "Đây là thời điểm phù hợp để lãnh đạo, đầu tư dài hạn hoặc củng cố vị thế nghề nghiệp bằng kết quả thực chất."
+  }
+ ]
+}

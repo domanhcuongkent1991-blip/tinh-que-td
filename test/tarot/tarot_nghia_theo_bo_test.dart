@@ -6,13 +6,14 @@ import 'package:tinhque/tarot/model/tarot_card.dart';
 
 /// Nghĩa lá theo từng bộ:
 /// - RWS 1910 (không có nghiaFile) → nghĩa chung, tên "Người Ngốc".
-/// - Sơ Khai + Hàng Trống Thăng Long (có nghiaFile) → nghĩa riêng,
+/// - Sơ Khai + Hàng Trống Thăng Long + Con đường Tơ lụa (có nghiaFile)
+///   → nghĩa riêng,
 ///   tên "Kẻ Khờ". Bộ Thái Dương đã gỡ theo duyệt của chủ nhân.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late List<TarotDeck> decks;
-  const boViet = ['so_khai', 'hang_trong_thang_long'];
+  const boNghiaRieng = ['so_khai', 'hang_trong_thang_long', 'silk_road_tarot'];
 
   setUpAll(() async {
     rootBundle.clear();
@@ -25,16 +26,16 @@ void main() {
     TarotDeckRepository.instance.invalidate();
   });
 
-  test('có 3 bộ đóng gói: RWS mặc định + Sơ Khai + Hàng Trống Thăng Long', () {
+  test('có 4 bộ đóng gói: RWS mặc định + Sơ Khai + Hàng Trống Thăng Long + Con đường Tơ lụa', () {
     final ids = decks.map((d) => d.id).toList();
     expect(ids, contains(kDeckMacDinh));
-    expect(ids, containsAll(boViet));
+    expect(ids, containsAll(boNghiaRieng));
     expect(ids, isNot(contains('thai_duong')));
     // Bộ mặc định luôn đứng đầu.
     expect(decks.first.id, kDeckMacDinh);
   });
 
-  for (final deckId in boViet) {
+  for (final deckId in boNghiaRieng) {
     group(deckId, () {
       late TarotDeck deck;
       setUpAll(() => deck = decks.firstWhere((d) => d.id == deckId));
@@ -52,7 +53,7 @@ void main() {
         expect(la0.card.ten, 'Kẻ Khờ');
         expect(la0.card.thuan, isNotEmpty);
         expect(la0.card.nguoc, isNotEmpty);
-        // Bộ Việt có thêm góc nhìn tình yêu/sự nghiệp.
+        // Bộ nghĩa riêng có thêm góc nhìn tình yêu/sự nghiệp.
         expect(la0.card.tinhYeu, isNotNull);
         expect(la0.card.tinhYeu, isNotEmpty);
         expect(la0.card.suNghiep, isNotNull);

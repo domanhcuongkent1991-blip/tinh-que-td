@@ -13,6 +13,7 @@ bên dưới KHÔNG thuộc Apache-2.0 mà theo giấy phép riêng của từng
 | Dịch nghĩa thoán từ (giaiThuong) | translations/ | Đã dịch lại từ Legge 1899 + Hán văn Chu Dịch (public domain), 12/12/2026 — translations/que_64_giai_thuong_legge_vi.json | — |
 | Ảnh Tarot Waite–Smith 1910 | assets/tarot/decks/rws_1910/ | Public domain | Pamela Colman Smith (1878–1951) |
 | Bộ Sơ Khai / Hàng Trống Thăng Long | assets/tarot/decks/so_khai/, hang_trong_thang_long/ | Ảnh do AI tạo theo lệnh của chủ nhân dự án | Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md |
+| Bộ Con đường Tơ lụa (Silk Road Tarot) | assets/tarot/decks/silk_road_tarot/ | Ảnh do AI tạo theo lệnh của chủ nhân dự án, đội dự án sản xuất 12/12/2026 | Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-silk-road-tarot.md |
 | Nghĩa Tarot 78 lá | assets/data/tarot/laconthe_78_vi.json | Tự viết (Tinh Quẻ) | — |
 | Diễn giải Kỳ Môn (40 mục + 2 cách cục) | assets/data/kymon/ | Tự viết (Tinh Quẻ) | — |
 | Thập Can Khắc Ứng Kỳ Môn (81 tổ hợp) | lib/kymon/data/kymon_thap_can_khac_ung.dart | Tên cách: thuật ngữ truyền thống theo sách cổ; ý chính tự viết lại (Tinh Quẻ) | Nguồn đối chiếu: docs/nghien-cuu/thap-can-khac-ung-tra-cuu.md |

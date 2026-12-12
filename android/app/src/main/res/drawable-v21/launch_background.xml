@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash: nền chàm đêm trùng nền icon cổ thụ + bát quái, icon ở giữa.
+<!-- Splash: nền kem giấy dó trùng nền icon mặt trời tròn đỏ giữa bát quái, icon ở giữa.
      Dùng item drawable (không dùng thẻ bitmap) vì từ API 26
      @mipmap/ic_launcher là adaptive-icon XML, bitmap sẽ crash khi inflate. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#1B2A4A" />
+            <solid android:color="#F3E9D2" />
         </shape>
     </item>
     <item

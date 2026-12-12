@@ -84,7 +84,7 @@ void main() {
   // Nội dung Ngô Tất Tố phải nạp ngoài fake-async zone (xem helpers/ngtt_preload.dart).
   setUpAll(preloadNgtt);
 
-  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 14 mục', (WidgetTester tester) async {
+  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 15 mục', (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
     await tester.pumpWidget(ProviderScope(
@@ -134,7 +134,7 @@ void main() {
 
     final credit = DataCreditsPage.credits;
 
-    expect(credit.length, 14, reason: 'phải đúng 14 mục');
+    expect(credit.length, 15, reason: 'phải đúng 15 mục');
 
     // CC BY 4.0
     expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,
@@ -168,8 +168,8 @@ void main() {
     // Bộ Waite–Smith 1910: public domain, tên mới
     final waite = credit.firstWhere((c) => c.ten.contains('Waite–Smith'));
     expect(waite.license, contains('Public domain'));
-    // 2 bộ Việt: ảnh do AI tạo, không ghi "tự thiết kế"
-    for (final tenBo in ['Sơ Khai', 'Hàng Trống Thăng Long']) {
+    // 2 bộ Việt + Con đường Tơ lụa: ảnh do AI tạo, không ghi "tự thiết kế"
+    for (final tenBo in ['Sơ Khai', 'Hàng Trống Thăng Long', 'Silk Road']) {
       final bo = credit.firstWhere((c) => c.ten.contains(tenBo));
       expect(bo.license, contains('AI tạo'), reason: tenBo);
       expect(bo.license.toLowerCase(), isNot(contains('tự thiết kế')),

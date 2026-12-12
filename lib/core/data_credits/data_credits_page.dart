@@ -22,7 +22,7 @@ class DataCredit {
   final String url;
 }
 
-/// Màn "Nguồn dữ liệu" — liệt kê đúng 14 nguồn app thực sự dùng.
+/// Màn "Nguồn dữ liệu" — liệt kê đúng 15 nguồn app thực sự dùng.
 ///
 /// Khai báo ở đây (không đọc file runtime) để test ghim được số mục và
 /// license; nguồn gốc chi tiết nằm ở `data_sources/CREDITS.md` (ngoài git).
@@ -32,7 +32,7 @@ class DataCreditsPage extends StatelessWidget {
   static Route<DataCreditsPage> route() =>
       MaterialPageRoute(builder: (_) => const DataCreditsPage());
 
-  /// Đúng 14 mục — thứ tự cố định để test ghim được.
+  /// Đúng 15 mục — thứ tự cố định để test ghim được.
   static const List<DataCredit> credits = [
     DataCredit(
       ten: 'Nhat Nguyệt — dữ liệu Kinh Dịch và âm lịch (nhatnguyet.org)',
@@ -127,6 +127,17 @@ class DataCreditsPage extends StatelessWidget {
           'Ảnh 78 lá + mặt lưng + nghĩa lá kèm theo bộ bài Việt '
           'Hàng Trống Thăng Long.',
       url: 'Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md',
+    ),
+    DataCredit(
+      ten: 'Bộ bài Con đường Tơ lụa — Silk Road Tarot (ảnh do AI tạo)',
+      license:
+          'Ảnh do AI tạo theo lệnh của chủ nhân dự án, đội dự án sản xuất '
+          '12/12/2026; hồ sơ nguồn gốc: '
+          'docs/nghien-cuu/ho-so-silk-road-tarot.md',
+      dungCho:
+          'Ảnh 78 lá + mặt lưng + nghĩa tiếng Việt kèm theo bộ '
+          'Con đường Tơ lụa (Silk Road Tarot).',
+      url: 'Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-silk-road-tarot.md',
     ),
     DataCredit(
       ten: 'Nghĩa Tarot 78 lá + diễn giải Tử Vi phụ tinh + diễn giải Kỳ Môn + Thập Can Khắc Ứng (tự viết)',

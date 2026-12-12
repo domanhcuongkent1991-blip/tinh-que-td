@@ -92,6 +92,10 @@ flutter:
     - assets/tarot/decks/so_khai/cards/
     - assets/tarot/decks/hang_trong_thang_long/
     - assets/tarot/decks/hang_trong_thang_long/cards/
+    # Bộ Con đường Tơ lụa (Silk Road Tarot) — 78 lá + mặt lưng 640×960,
+    # nghĩa tiếng Việt dùng chung theo id lá (meanings.json, ghi rõ trong gói bàn giao)
+    - assets/tarot/decks/silk_road_tarot/
+    - assets/tarot/decks/silk_road_tarot/cards/
 
   # Fonts bundle — design doc mục 11: Cormorant (display, đủ glyph VI
   # đã xác minh) + Inter (body). Variable font từ google/fonts, seal ở
@@ -105,15 +109,16 @@ flutter:
         - asset: "assets/fonts/Inter[opsz,wght].ttf"
 
 
-# Sinh icon (flutter_launcher_icons 0.14.4, MIT) — đã áp mẫu 1 cổ thụ +
-# bát quái phía sau (chủ nhân chọn 12/12/2026), nguồn tại
-# docs/nghien-cuu/mau-icon-cay-bat-quai/mau-01-co-thu*.png.
-# Sinh lại: `dart run flutter_launcher_icons`. Foreground đã có lề vùng
-# an toàn sẵn (nội dung ~61%×64%) nên inset 0, tránh thu nhỏ thêm.
+# Sinh icon (flutter_launcher_icons 0.14.4, MIT) — đã áp mẫu 1 mặt trời
+# tròn đỏ giữa bát quái (chủ nhân chọn 12/12/2026, thay mẫu cổ thụ),
+# nguồn tại docs/nghien-cuu/mau-icon-mat-troi-bat-quai/mau-01-tron-do*.png.
+# Sinh lại: `dart run flutter_launcher_icons`. Nội dung foreground
+# ~63%×63% vượt vòng an toàn mặt nạ tròn 61,1% nên inset 5 để bát quái
+# không bị cắt đầu hào trên launcher mặt nạ tròn (soát bug 12/12/2026).
 flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/icon/icon-nguon.png"
   adaptive_icon_background: "assets/icon/icon-nen.png"
   adaptive_icon_foreground: "assets/icon/icon-tien-canh.png"
-  adaptive_icon_foreground_inset: 0
+  adaptive_icon_foreground_inset: 5

@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.0-2005+2005
 
 environment:
   sdk: ^3.14.0
@@ -45,6 +45,10 @@ dependencies:
   path_provider: ^2.1.6
   # Engine Tử Vi — thuần Dart, MPL-2.0 (kéo ephemeris_lite); lý do chọn: spec 2026-12-05-tuvi-design.md
   ziwei_core: ^1.1.0
+  # Kỳ Môn Độn Giáp — khai báo trực tiếp ephemeris_lite để tính thời điểm
+  # tiết khí (đã duyệt phỏng vấn 11/12/2026 câu 8); trước đây chỉ có dạng
+  # bắc cầu qua ziwei_core. MPL-2.0.
+  ephemeris_lite: ^1.1.0
 
 dev_dependencies:
   flutter_test:
@@ -79,6 +83,8 @@ flutter:
     - assets/tarot/decks/rws_1910/
     # Diễn giải offline Tử Vi đợt 1 — sinh bởi tools/build_tuvi_dien_giai.py
     - assets/data/tuvi/dien_giai.json
+    # Diễn giải Kỳ Môn Độn Giáp đợt 1 — tự viết, nhãn "tham khảo"
+    - assets/data/kymon/
     - assets/tarot/decks/rws_1910/cards/
     # Bộ Sơ Khai + Hàng Trống Thăng Long — 78 lá + nghĩa riêng theo bộ
     - assets/tarot/decks/so_khai/

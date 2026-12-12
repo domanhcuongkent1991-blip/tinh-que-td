@@ -26,7 +26,7 @@ class HistoryEntry {
 
   final int id;
 
-  /// Phân loại module: 'kinhdich' | 'tarot' | 'tuvi'.
+  /// Phân loại module: 'kinhdich' | 'tarot' | 'tuvi' | 'kymon'.
   final String phanLoai;
 
   final DateTime ngayGio;

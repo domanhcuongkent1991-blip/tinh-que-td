@@ -1,21 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../theme/app_theme.dart';
 
-/// Khung điều hướng 4 tab (Kinh Dịch / Tarot / Tử Vi / Lịch sử) —
+/// Khung điều hướng 5 tab (Kinh Dịch / Tarot / Tử Vi / Kỳ Môn / Lịch sử) —
 /// GoRouter `StatefulShellRoute.indexedStack`. Settings là route riêng qua appbar.
 class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
-
-  static const _tabs = [
-    ('Kinh Dịch', Icons.filter_6),
-    ('Tarot', Icons.style),
-    ('Tử Vi', Icons.auto_awesome),
-    ('Lịch sử', Icons.history),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -29,19 +24,107 @@ class MainShell extends StatelessWidget {
         decoration: BoxDecoration(gradient: gradient),
         child: SafeArea(child: shell),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: MainNavBar(
         selectedIndex: shell.currentIndex,
         onDestinationSelected: (i) =>
             shell.goBranch(i, initialLocation: i == shell.currentIndex),
-        destinations: [
-          for (final (tieuDe, icon) in _tabs)
-            NavigationDestination(
-              icon: Icon(icon),
-              selectedIcon: Icon(icon, fill: 1),
-              label: tieuDe,
-            ),
-        ],
       ),
+    );
+  }
+}
+
+/// Thanh điều hướng dưới 5 mục — tách riêng khỏi [MainShell] để test được
+/// độc lập (không cần dựng cả GoRouter shell).
+///
+/// Nhãn tự co chữ vừa ô khi màn hẹp / cỡ chữ hệ thống lớn (lỗi D3 đối
+/// chiếu 12/12/2026: "Lịch sử" bị cắt mép phải trên máy chủ nhân, nghi cỡ
+/// chữ hệ thống lớn). Số đo font Inter thật, nhãn dài nhất "Kinh Dịch"
+/// đậm 12sp: 55,6dp ở cỡ chữ 1,0 và 72,2dp ở 1,3 — vượt ô 64dp của màn
+/// 320dp (320/5) và sát ô 72dp của màn 360dp, nên nhãn bị ngắt/cắt.
+/// Cách sửa: đo nhãn dài nhất bằng chính style của theme rồi giảm cỡ chữ
+/// nhãn vừa đủ để nhãn dài nhất lọt ô (chừa 2dp mỗi bên); màn rộng / cỡ
+/// chữ thường thì giữ nguyên 12sp của theme, không co oan. Icon, màu,
+/// độ đậm giữ nguyên theo theme.
+class MainNavBar extends StatelessWidget {
+  const MainNavBar({
+    super.key,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  static const _tabs = [
+    ('Kinh Dịch', Icons.filter_6),
+    ('Tarot', Icons.style),
+    ('Tử Vi', Icons.auto_awesome),
+    ('Kỳ Môn', Icons.explore),
+    ('Lịch sử', Icons.history),
+  ];
+
+  /// NavigationBar tự kẹp tỉ lệ chữ nhãn tối đa 1,3 (hằng số nội bộ
+  /// `_kMaxLabelTextScaleFactor` của material_ui) — đo nhãn cũng kẹp
+  /// cùng mức để số đo khớp chữ thật sẽ vẽ.
+  static const _tiLeChuNhanToiDa = 1.3;
+
+  /// Lề chừa mỗi bên nhãn trong ô, tránh chữ sát mép ô/mép màn hình.
+  static const _leNgangNhan = 2.0;
+
+  /// Cỡ chữ nhãn vừa ô: cỡ gốc của theme, chỉ giảm khi nhãn dài nhất
+  /// (đo bằng style đậm của mục đang chọn — style rộng nhất) không lọt
+  /// bề ngang một ô. Không giảm dưới 8,5sp để nhãn còn đọc được; ở
+  /// 320dp + cỡ chữ 1,3 cỡ tính ra ≈10sp (hiệu dụng ≈13sp) nên sàn
+  /// này không chạm trong phạm vi đã chốt.
+  double _coChuNhan(BuildContext context, double beNgangThanh) {
+    final kieuChon = Theme.of(context).navigationBarTheme.labelTextStyle
+        ?.resolve({WidgetState.selected});
+    final coGoc = kieuChon?.fontSize ?? 12;
+    if (!beNgangThanh.isFinite || beNgangThanh <= 0) return coGoc;
+
+    final beNgangO = beNgangThanh / _tabs.length - _leNgangNhan * 2;
+    if (beNgangO <= 0) return coGoc;
+
+    final tiLeChu = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: _tiLeChuNhanToiDa);
+    var rongNhat = 0.0;
+    for (final (tieuDe, _) in _tabs) {
+      final doChu = TextPainter(
+        text: TextSpan(text: tieuDe, style: kieuChon),
+        textDirection: Directionality.of(context),
+        textScaler: tiLeChu,
+      )..layout();
+      rongNhat = math.max(rongNhat, doChu.width);
+      doChu.dispose();
+    }
+    if (rongNhat <= beNgangO) return coGoc;
+    return math.max(8.5, coGoc * beNgangO / rongNhat);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final kieuNhanGoc = Theme.of(context).navigationBarTheme.labelTextStyle;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final coChu = _coChuNhan(context, constraints.maxWidth);
+        return NavigationBar(
+          selectedIndex: selectedIndex,
+          onDestinationSelected: onDestinationSelected,
+          // Chỉ ghi đè cỡ chữ; màu/độ đậm/font vẫn lấy từ theme.
+          labelTextStyle: WidgetStateProperty.resolveWith(
+            (states) => kieuNhanGoc?.resolve(states)?.copyWith(fontSize: coChu),
+          ),
+          labelPadding: const EdgeInsets.only(top: 4),
+          destinations: [
+            for (final (tieuDe, icon) in _tabs)
+              NavigationDestination(
+                icon: Icon(icon),
+                selectedIcon: Icon(icon, fill: 1),
+                label: tieuDe,
+              ),
+          ],
+        );
+      },
     );
   }
 }

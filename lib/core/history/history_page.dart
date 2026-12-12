@@ -12,6 +12,8 @@ import 'package:tinhque/tarot/model/tarot_history.dart';
 import 'package:tinhque/tarot/pages/tarot_history_detail_page.dart';
 import 'package:tinhque/tuvi/pages/la_so_page.dart';
 
+import 'package:tinhque/kymon/pages/widgets/ky_mon_history_card.dart';
+
 import 'history_provider.dart';
 import 'history_repository.dart';
 
@@ -19,6 +21,7 @@ const _loaiLichSu = <String, String>{
   'kinhdich': 'Kinh Dịch',
   'tarot': 'Tarot',
   'tuvi': 'Tử Vi',
+  'kymon': 'Kỳ Môn',
 };
 
 /// Tab Lịch sử — danh sách lượt gieo đã lưu, mới nhất trước.
@@ -83,6 +86,7 @@ class HistoryPage extends ConsumerWidget {
                           switch (phanLoai) {
                             'kinhdich' => 'Chưa có lượt gieo nào.\nGieo quẻ xong sẽ tự lưu ở đây.',
                             'tarot' => 'Chưa có lượt rút nào.\nRút và lật bài xong sẽ tự lưu ở đây.',
+                            'kymon' => 'Chưa có bàn nào.\nLập bàn Kỳ Môn xong sẽ tự lưu ở đây.',
                             _ => 'Chưa có bản ghi nào ở mục này.',
                           },
                           textAlign: TextAlign.center,
@@ -119,6 +123,8 @@ class HistoryPage extends ConsumerWidget {
                               return switch (entry.phanLoai) {
                                 'tuvi' => _TuViCard(entry: entry),
                                 'tarot' => _TarotCard(entry: entry),
+                                // Mở lại bàn đã lưu, KHÔNG tính lại.
+                                'kymon' => KyMonHistoryCard(entry: entry),
                                 _ => _HistoryCard(entry: entry),
                               };
                             },

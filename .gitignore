@@ -74,3 +74,7 @@ assets/data/kinh_dich/ngtt/
 
 # Kho gói Tarot gốc tải về — không commit
 kho-tarot/
+
+# Artefact build/test sinh ra — không commit (quy trình v2, 12/12/2026)
+android/build/
+test/**/failures/

@@ -22,7 +22,7 @@ class DataCredit {
   final String url;
 }
 
-/// Màn "Nguồn dữ liệu" — liệt kê đúng 8 nguồn app thực sự dùng.
+/// Màn "Nguồn dữ liệu" — liệt kê đúng 9 nguồn app thực sự dùng.
 ///
 /// Khai báo ở đây (không đọc file runtime) để test ghim được số mục và
 /// license; nguồn gốc chi tiết nằm ở `data_sources/CREDITS.md` (ngoài git).
@@ -32,7 +32,7 @@ class DataCreditsPage extends StatelessWidget {
   static Route<DataCreditsPage> route() =>
       MaterialPageRoute(builder: (_) => const DataCreditsPage());
 
-  /// Đúng 8 mục — thứ tự cố định để test ghim được.
+  /// Đúng 9 mục — thứ tự cố định để test ghim được.
   static const List<DataCredit> credits = [
     DataCredit(
       ten: 'Nhat Nguyệt (HuggingFace)',
@@ -86,6 +86,12 @@ class DataCreditsPage extends StatelessWidget {
       license: 'MPL-2.0',
       dungCho: 'Engine lập lá số Tử Vi và tính lịch thiên văn đi kèm.',
       url: 'https://pub.dev/packages/ziwei_core',
+    ),
+    DataCredit(
+      ten: 'Kỳ Môn Độn Giáp — thuật toán Chuyển Bàn – Sách Bổ',
+      license: 'Tự viết; đối chiếu bảng cục với arc119226/qimen_dunjia (MIT)',
+      dungCho: 'Lập bàn Kỳ Môn thời gia; đối chiếu 12 bàn lấy từ tuvivietnam.vn.',
+      url: 'https://github.com/arc119226/qimen_dunjia',
     ),
   ];
 

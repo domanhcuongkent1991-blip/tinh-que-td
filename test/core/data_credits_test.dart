@@ -84,7 +84,7 @@ void main() {
   // Nội dung Ngô Tất Tố phải nạp ngoài fake-async zone (xem helpers/ngtt_preload.dart).
   setUpAll(preloadNgtt);
 
-  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 8 mục', (WidgetTester tester) async {
+  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 9 mục', (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
     await tester.pumpWidget(ProviderScope(
@@ -134,7 +134,7 @@ void main() {
 
     final credit = DataCreditsPage.credits;
 
-    expect(credit.length, 8, reason: 'phải đúng 8 mục');
+    expect(credit.length, 9, reason: 'phải đúng 9 mục');
 
     // CC BY 4.0
     expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,

@@ -1,22 +1,94 @@
-# Quy trình nhanh Tinh Quẻ (chủ nhân duyệt 09/12/2026)
+# Quy trình làm việc Tinh Quẻ — bản 2 (chủ nhân duyệt 12/12/2026)
 
-Áp dụng từ đợt sau đợt 2. Mục tiêu: giảm thời gian đợt nhiều module
-(ước lượng 56 → 25–35 phút) mà giữ nguyên cổng chất lượng.
+Thay quy trình nhanh bản 1 (09/12/2026). Căn cứ rà soát:
+`ra-soat-quy-trinh-2026-12-12.md`. Áp dụng cho mọi chuyến code/tính năng
+của Tinh Quẻ; chuyến nhỏ một module được rút gọn làn nhưng không bỏ cổng.
 
-1. **Đóng băng brief trước khi giao:** tối đa 3 mục chính, module/file
-   từng mục, quyết định đã chốt, ngoài phạm vi, test hồi quy bắt buộc,
-   chỉ build một APK cuối. Yêu cầu mới giữa chừng vào đợt sau, trừ lỗi
-   chặn/sai dữ liệu/bảo mật.
-2. **Chia 2–3 làn song song theo vùng file:** mỗi làn chỉ sửa vùng của
-   mình, file dùng chung chỉ một làn sở hữu. Không quá 3 làn sửa code.
-3. **Test hẹp từng làn:** test hồi quy mục sửa + test module liên quan.
+## Các cổng theo thứ tự
+
+1. **Phỏng vấn chốt quyết** (skill `decision_interview`): hỏi từng câu
+   kèm đề xuất + nút bấm, ghi biên bản quyết ngay. Quyết phát sinh giữa
+   chuyến ghi thành **brief bổ sung có phiên bản**, không chỉ gửi tin
+   nhắn nối.
+2. **Tra cứu dữ liệu nguồn trước khi đề xuất:** dữ liệu/định nghĩa chuyên
+   môn đặc thù (Kỳ Môn, Tử Vi, Kinh Dịch, Tarot…) phải tra nguồn bên
+   ngoài trước khi đề xuất hay chốt cách tính/cách gọi; không tự suy
+   định nghĩa từ logic nội bộ. Đề xuất kèm nguồn đối chiếu + mức chắc
+   chắn. (Bài học Phản Ngâm 12/12/2026.)
+3. **Mẫu duyệt trước khi code giao diện** (skill `uxui-pro-max`): vẽ mẫu,
+   chủ nhân duyệt rồi mới code. Mẫu phải kiểm ở màn 320dp và cỡ chữ hệ
+   thống 1,3× — mẫu tĩnh cỡ chữ mặc định chưa đủ (bài học bàn Kỳ Môn
+   gãy dòng trên điện thoại thật).
+4. **Đóng băng brief, chia làn:** tối đa 3 mục chính, module/file từng
+   mục, quyết đã chốt, ngoài phạm vi, test hồi quy bắt buộc. Chia 2–3
+   làn song song theo vùng file, file dùng chung chỉ một làn sở hữu.
+   Yêu cầu mới giữa chừng vào brief bổ sung có phiên bản hoặc đợt sau,
+   trừ lỗi chặn/sai dữ liệu/bảo mật.
+5. **Test hẹp từng làn:** test hồi quy mục sửa + test module liên quan.
    Không test toàn bộ, không build trong lúc làm.
-4. **Một người tích hợp:** đọc diff, analyze, test toàn bộ một lần,
-   build một APK cuối, kiểm dung lượng/mã băm/chữ ký, bàn giao test
-   một thể trên điện thoại thật.
-5. **Đo thời gian từng công đoạn** mỗi đợt một dòng; đánh giá lại sau
-   2–3 đợt.
+6. **Tích hợp + đóng băng mốc:** một người tích hợp đọc diff, analyze,
+   test toàn bộ một lần. Xong tích hợp thì **commit nội bộ đóng băng
+   mốc** (chủ nhân duyệt 12/12/2026) để soát bug/đối chiếu làm trên bản
+   cố định. Không đẩy GitHub khi chủ nhân chưa duyệt; push vẫn theo
+   cổng riêng (test thực tế đạt + chủ nhân duyệt, một gói duy nhất).
+7. **Soát bug độc lập sau mỗi chuyến code:** đội soát riêng một lượt
+   toàn diện trên mốc đóng băng — analyze/test, rà code thay đổi gần
+   nhất, từng module, dữ liệu, trường hợp biên, ghi công tài sản mới.
+   Báo cáo theo mức nghiêm trọng (chặn phát hành / nên sửa / nhỏ).
+   Đội soát chỉ tìm/báo cáo, không tự sửa cùng lượt; **bug chặn phát
+   hành sửa trước khi bàn giao**, sửa theo thứ tự chủ nhân duyệt danh
+   sách bug. (Test xanh không thay được soát độc lập — 12/12/2026 test
+   493/0 mà vẫn còn 3 bug chặn phát hành.)
+8. **Đối chiếu web tại thời điểm cố định trước bàn giao** (skill
+   `doi-chieu-web-vector`): lập quẻ/lá số/bàn trên trang chuẩn
+   (tuvivietnam.vn; Kỳ Môn: phongthuythanglong.vn) tại một thời điểm cố
+   định, so từng cung/hào/sao với app tại đúng thời điểm đó, phân loại
+   lệch (lỗi tính toán / lỗi hiển thị / khác quy ước đã chốt), sửa và
+   đối chiếu lại tới khi ổn định mới bàn giao. Trang dùng form JS mà
+   đội code không tự lập được thì dừng, báo điểm chặn + đầu vào cần lập
+   để phiên chính chạy trình duyệt thật — không tự bịa kết quả web,
+   không bỏ qua cổng.
+9. **Build một bản duy nhất, đánh số rõ ràng:** chỉ một APK cuối
+   (skill `android_offline_build`), tăng cả `versionName` theo mã bản
+   (vd `1.0.0-2005`) lẫn `versionCode`, vì versionCode không hiện trên
+   điện thoại. Kiểm APK bằng aapt2 + apksigner, đối chiếu mã băm.
+10. **Checklist bàn giao cố định** (mục dưới) + **log đo mỗi chuyến**:
+    một dòng thời gian từng công đoạn + skill đã kích hoạt, ghi vào
+    `~/workspace/skill-log/`. Không có log thì không đánh giá được hiệu
+    quả quy trình/skill.
 
-Không cắt: test hồi quy lỗi thật, test toàn bộ cuối, kiểm chứng điện
-thoại thật, đối chiếu dữ liệu đặc thù, phản biện quyết định khó đảo
-ngược, đọc diff tích hợp, kiểm APK cuối.
+## Checklist bàn giao
+
+- [ ] versionName + versionCode + ngày giờ build
+- [ ] Dung lượng byte + SHA-256 của APK, đã kiểm aapt2/apksigner
+- [ ] Bảng đối chiếu web sau sửa (khớp/lệch từng module)
+- [ ] Báo cáo soát bug: bug chặn còn mở (kỳ vọng 0), bug nên sửa/nhỏ
+      còn lại ghi rõ để đợt sau
+- [ ] Ghi công tài sản mới (icon/font/ảnh/dữ liệu) đã vào Credits +
+      NOTICE trong cùng chuyến thêm tài sản
+- [ ] Mục chưa kiểm trên điện thoại thật ghi rõ CHƯA KIỂM
+- [ ] Log đo thời gian + skill của chuyến đã ghi
+
+## Quy tắc kèm theo
+
+- **Ghi công khi thêm tài sản:** thêm icon/font/ảnh/dữ liệu mới thì
+  cùng chuyến phải thêm mục Credits + NOTICE; đội soát bug kiểm mục
+  này như một dòng cố định. (Bài học hình ngựa Font Awesome CC BY 4.0
+  sót ghi công, 12/12/2026.)
+- **Mẫu AI JSON + lịch sử** (skill `ai-json-lich-su`): mọi module gọi
+  AI đều theo cùng mẫu chống lộ JSON thô, không lưu kết quả lỗi, mở
+  lại lịch sử hiện đủ, chống bấm đúp/ghi đè.
+- **Luật 3 lần thành skill:** việc lặp lại từ 3 lần trở lên mà có bước
+  đáng lưu thì đóng gói thành skill trong `~/workspace/custom-skills/`,
+  báo chủ nhân một câu ngắn.
+- **Không nạp thêm skill/plugin ngoài** cho tới khi có quyết mới
+  (chủ nhân chốt 12/12/2026): cần thì nạp chọn lẻ sau rà soát an toàn,
+  không cài nguyên kho lớn, cấm `codec-review`.
+- **Một nguồn chuẩn cho từng loại sự thật:** quyết đã chốt ở biên bản
+  phỏng vấn, trạng thái hiện tại ở mục trạng thái `~/MEMORY.md`, bài
+  học vận hành ở `~/AGENTS.md`; docs nghiên cứu chỉ chứa bằng chứng.
+
+Không cắt: tra cứu dữ liệu trước khi đề xuất, mẫu duyệt giao diện,
+test hồi quy lỗi thật, test toàn bộ cuối, soát bug độc lập, đối chiếu
+web trước bàn giao, kiểm chứng điện thoại thật, phản biện quyết định
+khó đảo ngược, đọc diff tích hợp, kiểm APK cuối.

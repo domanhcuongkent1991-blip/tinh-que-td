@@ -1,0 +1,211 @@
+{
+  "_luuY": "Đồng bộ tích hợp cuối 11/12/2026: dauHieu khớp chuẩn vàng ban_trang_12.json (cung 4 dịch mã theo chi ngày Mùi→Tỵ, cung 6 không vong theo tuần giờ Tuất/Hợi); goiYHuong/goiYGio tính thật bằng KyMonGoiY (Khảm 1 +3, Đoài 7 +3, Khôn 2 +2 — hòa điểm lấy cung số nhỏ trước nên Ly 9 (+2) không vào top 3; 3 khung giờ đầu đều +5 nên lấy khung sớm trước); cachCuc rỗng: theo định nghĩa Phản Ngâm chuẩn (sao/môn đến cung đối diện cung gốc, đổi 12/12/2026) bàn B7 không có Phục/Phản Ngâm — 4 mục can khắc cũ không còn gọi là Phản Ngâm. Test đồng bộ: kymon_fixture_dong_bo_test.dart.",
+  "_nguon": "Bàn B7 — ảnh mẫu chủ nhân gửi 11/12/2026 16:51, đọc trong docs/nghien-cuu/ky-mon-don-giap.md §1.1. Bàn khớp 100% thuật toán spec §7.2. Phần 'ban' theo đúng format KyMonBan.fromJson của làn A; 'cachCuc'/'goiYHuong'/'goiYGio' là dữ liệu thật tính bằng logic đợt 1.",
+  "amDan": true,
+  "cachCuc": [],
+  "canGiua": "quy",
+  "cuc": 1,
+  "cung": [
+    {
+      "canDiaBan": "mau",
+      "canGiuaGui": null,
+      "canThienBan": "canh",
+      "coThienCam": false,
+      "dauHieu": [],
+      "monDiaBan": "huu",
+      "monThienBan": "do",
+      "soCung": 1,
+      "than": "cuuThien",
+      "tinhDiaBan": "thienBong",
+      "tinhThienBan": "thienNham"
+    },
+    {
+      "canDiaBan": "at",
+      "canGiuaGui": null,
+      "canThienBan": "tan",
+      "coThienCam": false,
+      "dauHieu": [
+        "trucSu"
+      ],
+      "monDiaBan": "tu",
+      "monThienBan": "huu",
+      "soCung": 2,
+      "than": "thaiAm",
+      "tinhDiaBan": "thienNhue",
+      "tinhThienBan": "thienTru"
+    },
+    {
+      "canDiaBan": "binh",
+      "canGiuaGui": null,
+      "canThienBan": "dinh",
+      "coThienCam": false,
+      "dauHieu": [],
+      "monDiaBan": "thuong",
+      "monThienBan": "tu",
+      "soCung": 3,
+      "than": "huyenVu",
+      "tinhDiaBan": "thienXung",
+      "tinhThienBan": "thienPhu"
+    },
+    {
+      "canDiaBan": "dinh",
+      "canGiuaGui": null,
+      "canThienBan": "ky",
+      "coThienCam": false,
+      "dauHieu": [
+        "dichMa"
+      ],
+      "monDiaBan": "do",
+      "monThienBan": "kinh",
+      "soCung": 4,
+      "than": "bachHo",
+      "tinhDiaBan": "thienPhu",
+      "tinhThienBan": "thienAnh"
+    },
+    {
+      "canDiaBan": "quy",
+      "canGiuaGui": null,
+      "canThienBan": null,
+      "coThienCam": false,
+      "dauHieu": [],
+      "monDiaBan": null,
+      "monThienBan": null,
+      "soCung": 5,
+      "than": null,
+      "tinhDiaBan": null,
+      "tinhThienBan": null
+    },
+    {
+      "canDiaBan": "nham",
+      "canGiuaGui": null,
+      "canThienBan": "mau",
+      "coThienCam": false,
+      "dauHieu": [
+        "trucPhu",
+        "khongVong"
+      ],
+      "monDiaBan": "khai",
+      "monThienBan": "thuong",
+      "soCung": 6,
+      "than": "trucPhu",
+      "tinhDiaBan": "thienTam",
+      "tinhThienBan": "thienBong"
+    },
+    {
+      "canDiaBan": "tan",
+      "canGiuaGui": null,
+      "canThienBan": "nham",
+      "coThienCam": false,
+      "dauHieu": [],
+      "monDiaBan": "kinh",
+      "monThienBan": "sinh",
+      "soCung": 7,
+      "than": "dangXa",
+      "tinhDiaBan": "thienTru",
+      "tinhThienBan": "thienTam"
+    },
+    {
+      "canDiaBan": "canh",
+      "canGiuaGui": null,
+      "canThienBan": "binh",
+      "coThienCam": false,
+      "dauHieu": [],
+      "monDiaBan": "sinh",
+      "monThienBan": "canh",
+      "soCung": 8,
+      "than": "cuuDia",
+      "tinhDiaBan": "thienNham",
+      "tinhThienBan": "thienXung"
+    },
+    {
+      "canDiaBan": "ky",
+      "canGiuaGui": "quy",
+      "canThienBan": "at",
+      "coThienCam": true,
+      "dauHieu": [],
+      "monDiaBan": "canh",
+      "monThienBan": "khai",
+      "soCung": 9,
+      "than": "lucHop",
+      "tinhDiaBan": "thienAnh",
+      "tinhThienBan": "thienNhue"
+    }
+  ],
+  "cungGio": 6,
+  "cungTrucPhu": 1,
+  "cungTrucSu": 2,
+  "gioGiaoTiet": "2026-12-07T09:52:03+07:00",
+  "goiYGio": [
+    {
+      "giaiThich": "Hướng tốt nhất Bắc.",
+      "tieuDe": "Giờ Tý (23:00–01:00)"
+    },
+    {
+      "giaiThich": "Hướng tốt nhất Tây Nam.",
+      "tieuDe": "Giờ Sửu (01:00–03:00)"
+    },
+    {
+      "giaiThich": "Hướng tốt nhất Đông.",
+      "tieuDe": "Giờ Dần (03:00–05:00)"
+    }
+  ],
+  "goiYHuong": [
+    {
+      "giaiThich": "Cửa Đỗ; Thần Cửu Thiên; Sao Thiên Nhậm.",
+      "tieuDe": "Hướng Bắc (Khảm 1)"
+    },
+    {
+      "giaiThich": "Cửa Sinh; Thần Đằng Xà; Sao Thiên Tâm.",
+      "tieuDe": "Hướng Tây (Đoài 7)"
+    },
+    {
+      "giaiThich": "Cửa Hưu; Thần Thái Âm; Sao Thiên Trụ; Can thiên Tân khắc can địa Ất.",
+      "tieuDe": "Hướng Tây Nam (Khôn 2)"
+    }
+  ],
+  "input": {
+    "moTaViec": "",
+    "nhomViec": "",
+    "thoiDiem": "2026-12-11T16:51:11+07:00"
+  },
+  "khongVong": [
+    [
+      2,
+      3
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      10,
+      11
+    ]
+  ],
+  "nguyen": "ha",
+  "tiet": "daiTuyet",
+  "truGio": {
+    "can": "nham",
+    "chi": 8
+  },
+  "truNam": {
+    "can": "binh",
+    "chi": 6
+  },
+  "truNgay": {
+    "can": "ky",
+    "chi": 7
+  },
+  "truThang": {
+    "can": "canh",
+    "chi": 0
+  },
+  "truc": "mau",
+  "trucPhuTinh": "thienBong",
+  "trucSuGui": false,
+  "trucSuMon": "huu"
+}

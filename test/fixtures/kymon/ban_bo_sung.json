@@ -1,0 +1,1028 @@
+{
+ "_credit": "6 ban vector bo sung lan B (11–12/12/2026): V6–V10 tinh tay doc lap theo spec SS12 + doi chieu oracle MIT; L1 la vi du cong bo co san. Khong lay truc tiep tu tuvivietnam.vn (trang dung form JS, fetch text khong trich duoc ban) — xem ghi chu nguon tung ban.",
+ "_luuY": "Dich Ma theo CHI NGAY (thiet ke SS2). Ma tinh cua oracle Node theo chi gio nen khong dung de doi chieu dauHieu dichMa. Tru thang V9 theo dung thoi diem giao tiet that.",
+ "bang": [
+  {
+   "id": "V6",
+   "thoiDiem": "2027-01-11T12:00:00",
+   "batTu": [
+    "Bính Ngọ",
+    "Tân Sửu",
+    "Canh Dần",
+    "Nhâm Ngọ"
+   ],
+   "khongVong": [
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Thìn",
+     "Tỵ"
+    ],
+    [
+     "Ngọ",
+     "Mùi"
+    ],
+    [
+     "Thân",
+     "Dậu"
+    ]
+   ],
+   "tiet": "tieuHan",
+   "nguyen": "ha",
+   "amDan": false,
+   "cuc": 5,
+   "canGiua": "mau",
+   "cungTrucPhu": 6,
+   "cungGio": 9,
+   "cungTrucSu": 2,
+   "trucSuGui": true,
+   "trucSuMon": "khai",
+   "trucPhuTinh": "thienTam",
+   "nhanTrucPhu": "Trực phù: Thiên Tâm Lạc Cung 9",
+   "nhanTrucSu": "Trực sử: Khai Môn Lạc Cung 2",
+   "cung": [
+    {
+     "soCung": 1,
+     "than": "bachHo",
+     "monThienBan": "thuong",
+     "canThienBan": "at",
+     "tinhThienBan": "thienPhu",
+     "coThienCam": false,
+     "canDiaBan": "quy",
+     "tinhDiaBan": "thienBong",
+     "monDiaBan": "huu",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 2,
+     "than": "dangXa",
+     "monThienBan": "khai",
+     "canThienBan": "quy",
+     "tinhThienBan": "thienBong",
+     "coThienCam": false,
+     "canDiaBan": "dinh",
+     "tinhDiaBan": "thienNhue",
+     "monDiaBan": "tu",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucSu",
+      "khongVong",
+      "dichMa"
+     ]
+    },
+    {
+     "soCung": 3,
+     "than": "cuuDia",
+     "monThienBan": "canh",
+     "canThienBan": "dinh",
+     "tinhThienBan": "thienNhue",
+     "coThienCam": true,
+     "canDiaBan": "binh",
+     "tinhDiaBan": "thienXung",
+     "monDiaBan": "thuong",
+     "canGiuaGui": "mau",
+     "dauHieu": []
+    },
+    {
+     "soCung": 4,
+     "than": "cuuThien",
+     "monThienBan": "tu",
+     "canThienBan": "canh",
+     "tinhThienBan": "thienTru",
+     "coThienCam": false,
+     "canDiaBan": "at",
+     "tinhDiaBan": "thienPhu",
+     "monDiaBan": "do",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 5,
+     "than": null,
+     "monThienBan": null,
+     "canThienBan": null,
+     "tinhThienBan": null,
+     "coThienCam": false,
+     "canDiaBan": "mau",
+     "tinhDiaBan": null,
+     "monDiaBan": null,
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 6,
+     "than": "lucHop",
+     "monThienBan": "sinh",
+     "canThienBan": "binh",
+     "tinhThienBan": "thienXung",
+     "coThienCam": false,
+     "canDiaBan": "ky",
+     "tinhDiaBan": "thienTam",
+     "monDiaBan": "khai",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 7,
+     "than": "thaiAm",
+     "monThienBan": "huu",
+     "canThienBan": "tan",
+     "tinhThienBan": "thienNham",
+     "coThienCam": false,
+     "canDiaBan": "canh",
+     "tinhDiaBan": "thienTru",
+     "monDiaBan": "kinh",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "khongVong"
+     ]
+    },
+    {
+     "soCung": 8,
+     "than": "huyenVu",
+     "monThienBan": "do",
+     "canThienBan": "nham",
+     "tinhThienBan": "thienAnh",
+     "coThienCam": false,
+     "canDiaBan": "tan",
+     "tinhDiaBan": "thienNham",
+     "monDiaBan": "sinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 9,
+     "than": "trucPhu",
+     "monThienBan": "kinh",
+     "canThienBan": "ky",
+     "tinhThienBan": "thienTam",
+     "coThienCam": false,
+     "canDiaBan": "nham",
+     "tinhDiaBan": "thienAnh",
+     "monDiaBan": "canh",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucPhu"
+     ]
+    }
+   ],
+   "nguon": "Vector bo sung lan B — duong cuc, Z = 5 (truc su roi trung cung, gui 2). Tinh tay doc lap theo spec SS12 + doi chieu oracle qimen-dunjia-engine v1.1.0 (MIT, chaibu) 100%. Tieu Han giao 05/01/2027 21:09:57 GMT+7 (ky-mon SS20, da kiem bang kinh do mat troi); gio xem cach giao > 5 ngay, khong roi vung ranh gioi.",
+   "tinhTay": "P=6 F=9 Znguyen=5 g'=8 s1=5 s2=6 phuDauChi=Sửu xun=1"
+  },
+  {
+   "id": "V7",
+   "thoiDiem": "2026-12-02T04:00:00",
+   "batTu": [
+    "Bính Ngọ",
+    "Kỷ Hợi",
+    "Canh Tuất",
+    "Mậu Dần"
+   ],
+   "khongVong": [
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Thìn",
+     "Tỵ"
+    ],
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Thân",
+     "Dậu"
+    ]
+   ],
+   "tiet": "tieuTuyet",
+   "nguyen": "thuong",
+   "amDan": true,
+   "cuc": 5,
+   "canGiua": "mau",
+   "cungTrucPhu": 4,
+   "cungGio": 5,
+   "cungTrucSu": 9,
+   "trucSuGui": false,
+   "trucSuMon": "do",
+   "trucPhuTinh": "thienPhu",
+   "nhanTrucPhu": "Trực phù: Thiên Phụ Lạc Cung 5",
+   "nhanTrucSu": "Trực sử: Đỗ Môn Lạc Cung 9",
+   "cung": [
+    {
+     "soCung": 1,
+     "than": "huyenVu",
+     "monThienBan": "khai",
+     "canThienBan": "binh",
+     "tinhThienBan": "thienTru",
+     "coThienCam": false,
+     "canDiaBan": "nham",
+     "tinhDiaBan": "thienBong",
+     "monDiaBan": "huu",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 2,
+     "than": "trucPhu",
+     "monThienBan": "canh",
+     "canThienBan": "ky",
+     "tinhThienBan": "thienPhu",
+     "coThienCam": false,
+     "canDiaBan": "tan",
+     "tinhDiaBan": "thienNhue",
+     "monDiaBan": "tu",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucPhu",
+      "khongVong",
+      "dichMa"
+     ]
+    },
+    {
+     "soCung": 3,
+     "than": "lucHop",
+     "monThienBan": "sinh",
+     "canThienBan": "nham",
+     "tinhThienBan": "thienBong",
+     "coThienCam": false,
+     "canDiaBan": "canh",
+     "tinhDiaBan": "thienXung",
+     "monDiaBan": "thuong",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 4,
+     "than": "thaiAm",
+     "monThienBan": "thuong",
+     "canThienBan": "dinh",
+     "tinhThienBan": "thienNham",
+     "coThienCam": false,
+     "canDiaBan": "ky",
+     "tinhDiaBan": "thienPhu",
+     "monDiaBan": "do",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 5,
+     "than": null,
+     "monThienBan": null,
+     "canThienBan": null,
+     "tinhThienBan": null,
+     "coThienCam": false,
+     "canDiaBan": "mau",
+     "tinhDiaBan": null,
+     "monDiaBan": null,
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 6,
+     "than": "cuuDia",
+     "monThienBan": "kinh",
+     "canThienBan": "tan",
+     "tinhThienBan": "thienNhue",
+     "coThienCam": true,
+     "canDiaBan": "at",
+     "tinhDiaBan": "thienTam",
+     "monDiaBan": "khai",
+     "canGiuaGui": "mau",
+     "dauHieu": []
+    },
+    {
+     "soCung": 7,
+     "than": "cuuThien",
+     "monThienBan": "tu",
+     "canThienBan": "quy",
+     "tinhThienBan": "thienAnh",
+     "coThienCam": false,
+     "canDiaBan": "binh",
+     "tinhDiaBan": "thienTru",
+     "monDiaBan": "kinh",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "khongVong"
+     ]
+    },
+    {
+     "soCung": 8,
+     "than": "bachHo",
+     "monThienBan": "huu",
+     "canThienBan": "at",
+     "tinhThienBan": "thienTam",
+     "coThienCam": false,
+     "canDiaBan": "dinh",
+     "tinhDiaBan": "thienNham",
+     "monDiaBan": "sinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 9,
+     "than": "dangXa",
+     "monThienBan": "do",
+     "canThienBan": "canh",
+     "tinhThienBan": "thienXung",
+     "coThienCam": false,
+     "canDiaBan": "quy",
+     "tinhDiaBan": "thienAnh",
+     "monDiaBan": "canh",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucSu"
+     ]
+    }
+   ],
+   "nguon": "Vector bo sung lan B — am cuc, F = 5 (can gio roi trung cung), vector doc lap thu hai sau V3 (V3: am 8, P = 6; day: am 5, P = 4, gio Mau Dan). Tinh tay doc lap theo spec SS12 + doi chieu oracle qimen-dunjia-engine v1.1.0 (MIT, chaibu) 100%.",
+   "tinhTay": "P=4 F=5 Znguyen=9 g'=4 s1=2 s2=1 phuDauChi=Dậu xun=1"
+  },
+  {
+   "id": "V8",
+   "thoiDiem": "2026-12-03T12:00:00",
+   "batTu": [
+    "Bính Ngọ",
+    "Kỷ Hợi",
+    "Tân Hợi",
+    "Giáp Ngọ"
+   ],
+   "khongVong": [
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Thìn",
+     "Tỵ"
+    ],
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Thìn",
+     "Tỵ"
+    ]
+   ],
+   "tiet": "tieuTuyet",
+   "nguyen": "thuong",
+   "amDan": true,
+   "cuc": 5,
+   "canGiua": "mau",
+   "cungTrucPhu": 2,
+   "cungGio": 2,
+   "cungTrucSu": 2,
+   "trucSuGui": false,
+   "trucSuMon": "tu",
+   "trucPhuTinh": "thienNhue",
+   "nhanTrucPhu": "Trực phù: Thiên Nhuế Lạc Cung 2",
+   "nhanTrucSu": "Trực sử: Tử Môn Lạc Cung 2",
+   "cung": [
+    {
+     "soCung": 1,
+     "than": "huyenVu",
+     "monThienBan": "huu",
+     "canThienBan": "nham",
+     "tinhThienBan": "thienBong",
+     "coThienCam": false,
+     "canDiaBan": "nham",
+     "tinhDiaBan": "thienBong",
+     "monDiaBan": "huu",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 2,
+     "than": "trucPhu",
+     "monThienBan": "tu",
+     "canThienBan": "tan",
+     "tinhThienBan": "thienNhue",
+     "coThienCam": true,
+     "canDiaBan": "tan",
+     "tinhDiaBan": "thienNhue",
+     "monDiaBan": "tu",
+     "canGiuaGui": "mau",
+     "dauHieu": [
+      "trucPhu",
+      "trucSu"
+     ]
+    },
+    {
+     "soCung": 3,
+     "than": "lucHop",
+     "monThienBan": "thuong",
+     "canThienBan": "canh",
+     "tinhThienBan": "thienXung",
+     "coThienCam": false,
+     "canDiaBan": "canh",
+     "tinhDiaBan": "thienXung",
+     "monDiaBan": "thuong",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 4,
+     "than": "thaiAm",
+     "monThienBan": "do",
+     "canThienBan": "ky",
+     "tinhThienBan": "thienPhu",
+     "coThienCam": false,
+     "canDiaBan": "ky",
+     "tinhDiaBan": "thienPhu",
+     "monDiaBan": "do",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "khongVong",
+      "dichMa"
+     ]
+    },
+    {
+     "soCung": 5,
+     "than": null,
+     "monThienBan": null,
+     "canThienBan": null,
+     "tinhThienBan": null,
+     "coThienCam": false,
+     "canDiaBan": "mau",
+     "tinhDiaBan": null,
+     "monDiaBan": null,
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 6,
+     "than": "cuuDia",
+     "monThienBan": "khai",
+     "canThienBan": "at",
+     "tinhThienBan": "thienTam",
+     "coThienCam": false,
+     "canDiaBan": "at",
+     "tinhDiaBan": "thienTam",
+     "monDiaBan": "khai",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 7,
+     "than": "cuuThien",
+     "monThienBan": "kinh",
+     "canThienBan": "binh",
+     "tinhThienBan": "thienTru",
+     "coThienCam": false,
+     "canDiaBan": "binh",
+     "tinhDiaBan": "thienTru",
+     "monDiaBan": "kinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 8,
+     "than": "bachHo",
+     "monThienBan": "sinh",
+     "canThienBan": "dinh",
+     "tinhThienBan": "thienNham",
+     "coThienCam": false,
+     "canDiaBan": "dinh",
+     "tinhDiaBan": "thienNham",
+     "monDiaBan": "sinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 9,
+     "than": "dangXa",
+     "monThienBan": "canh",
+     "canThienBan": "quy",
+     "tinhThienBan": "thienAnh",
+     "coThienCam": false,
+     "canDiaBan": "quy",
+     "tinhDiaBan": "thienAnh",
+     "monDiaBan": "canh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    }
+   ],
+   "nguon": "Vector bo sung lan B — gio can Giap ban ngay (Giap Ngo 12:00, g' = 0, Z = P, s1 = s2 = 0, ban phuc ngam toan ban). Tinh tay doc lap theo spec SS12 + doi chieu oracle qimen-dunjia-engine v1.1.0 (MIT, chaibu) 100%.",
+   "tinhTay": "P=2 F=2 Znguyen=2 g'=0 s1=0 s2=0 phuDauChi=Dậu xun=3"
+  },
+  {
+   "id": "V9",
+   "thoiDiem": "2026-06-05T21:30:00",
+   "batTu": [
+    "Bính Ngọ",
+    "Quý Tỵ",
+    "Canh Tuất",
+    "Đinh Hợi"
+   ],
+   "khongVong": [
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Ngọ",
+     "Mùi"
+    ],
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Ngọ",
+     "Mùi"
+    ]
+   ],
+   "tiet": "tieuMan",
+   "nguyen": "thuong",
+   "amDan": false,
+   "cuc": 5,
+   "canGiua": "mau",
+   "cungTrucPhu": 7,
+   "cungGio": 2,
+   "cungTrucSu": 1,
+   "trucSuGui": false,
+   "trucSuMon": "kinh",
+   "trucPhuTinh": "thienTru",
+   "nhanTrucPhu": "Trực phù: Thiên Trụ Lạc Cung 2",
+   "nhanTrucSu": "Trực sử: Kinh Môn Lạc Cung 1",
+   "cung": [
+    {
+     "soCung": 1,
+     "than": "lucHop",
+     "monThienBan": "kinh",
+     "canThienBan": "tan",
+     "tinhThienBan": "thienNham",
+     "coThienCam": false,
+     "canDiaBan": "quy",
+     "tinhDiaBan": "thienBong",
+     "monDiaBan": "huu",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucSu"
+     ]
+    },
+    {
+     "soCung": 2,
+     "than": "trucPhu",
+     "monThienBan": "do",
+     "canThienBan": "canh",
+     "tinhThienBan": "thienTru",
+     "coThienCam": false,
+     "canDiaBan": "dinh",
+     "tinhDiaBan": "thienNhue",
+     "monDiaBan": "tu",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucPhu",
+      "khongVong",
+      "dichMa"
+     ]
+    },
+    {
+     "soCung": 3,
+     "than": "huyenVu",
+     "monThienBan": "huu",
+     "canThienBan": "at",
+     "tinhThienBan": "thienPhu",
+     "coThienCam": false,
+     "canDiaBan": "binh",
+     "tinhDiaBan": "thienXung",
+     "monDiaBan": "thuong",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 4,
+     "than": "cuuDia",
+     "monThienBan": "sinh",
+     "canThienBan": "nham",
+     "tinhThienBan": "thienAnh",
+     "coThienCam": false,
+     "canDiaBan": "at",
+     "tinhDiaBan": "thienPhu",
+     "monDiaBan": "do",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 5,
+     "than": null,
+     "monThienBan": null,
+     "canThienBan": null,
+     "tinhThienBan": null,
+     "coThienCam": false,
+     "canDiaBan": "mau",
+     "tinhDiaBan": null,
+     "monDiaBan": null,
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 6,
+     "than": "thaiAm",
+     "monThienBan": "tu",
+     "canThienBan": "quy",
+     "tinhThienBan": "thienBong",
+     "coThienCam": false,
+     "canDiaBan": "ky",
+     "tinhDiaBan": "thienTam",
+     "monDiaBan": "khai",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 7,
+     "than": "dangXa",
+     "monThienBan": "canh",
+     "canThienBan": "ky",
+     "tinhThienBan": "thienTam",
+     "coThienCam": false,
+     "canDiaBan": "canh",
+     "tinhDiaBan": "thienTru",
+     "monDiaBan": "kinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 8,
+     "than": "bachHo",
+     "monThienBan": "khai",
+     "canThienBan": "binh",
+     "tinhThienBan": "thienXung",
+     "coThienCam": false,
+     "canDiaBan": "tan",
+     "tinhDiaBan": "thienNham",
+     "monDiaBan": "sinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 9,
+     "than": "cuuThien",
+     "monThienBan": "thuong",
+     "canThienBan": "dinh",
+     "tinhThienBan": "thienNhue",
+     "coThienCam": true,
+     "canDiaBan": "nham",
+     "tinhDiaBan": "thienAnh",
+     "monDiaBan": "canh",
+     "canGiuaGui": "mau",
+     "dauHieu": [
+      "khongVong"
+     ]
+    }
+   ],
+   "nguon": "Vector bo sung lan B — ranh gioi tiet khi, TRUOC giao Mang Chung 05/06/2026 22:48 GMT+7 (ky-mon SS3.2: 15:48 UTC = 22:48 GMT+7; oracle jqRange 23:48 gio Bac Kinh). 21:30 cach giao 78 phut, van Tieu Man thuong nguyen duong 5. Tru thang Quy Ty (theo dung thoi diem giao tiet that, spec SS10.1): oracle lunar-javascript doi tru thang tu 00:00 ngay giao tiet nen ghi Giap Ngo — day la gioi han ngay cua oracle, khong phai loi engine; da kiem bang tay + quy tac spec. Doi chieu oracle bang cach dich +1h (Node 22:30, cung khoi Hoi), khop 100% tru tru thang.",
+   "tinhTay": "P=7 F=2 Znguyen=1 g'=3 s1=7 s2=2 phuDauChi=Dậu xun=2"
+  },
+  {
+   "id": "V10",
+   "thoiDiem": "2026-06-05T23:30:00",
+   "batTu": [
+    "Bính Ngọ",
+    "Giáp Ngọ",
+    "Tân Hợi",
+    "Mậu Tý"
+   ],
+   "khongVong": [
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Thìn",
+     "Tỵ"
+    ],
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Ngọ",
+     "Mùi"
+    ]
+   ],
+   "tiet": "mangChung",
+   "nguyen": "thuong",
+   "amDan": false,
+   "cuc": 6,
+   "canGiua": "at",
+   "cungTrucPhu": 8,
+   "cungGio": 6,
+   "cungTrucSu": 3,
+   "trucSuGui": false,
+   "trucSuMon": "sinh",
+   "trucPhuTinh": "thienNham",
+   "nhanTrucPhu": "Trực phù: Thiên Nhậm Lạc Cung 6",
+   "nhanTrucSu": "Trực sử: Sinh Môn Lạc Cung 3",
+   "cung": [
+    {
+     "soCung": 1,
+     "than": "dangXa",
+     "monThienBan": "khai",
+     "canThienBan": "dinh",
+     "tinhThienBan": "thienXung",
+     "coThienCam": false,
+     "canDiaBan": "nham",
+     "tinhDiaBan": "thienBong",
+     "monDiaBan": "huu",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 2,
+     "than": "cuuDia",
+     "monThienBan": "canh",
+     "canThienBan": "mau",
+     "tinhThienBan": "thienTam",
+     "coThienCam": false,
+     "canDiaBan": "quy",
+     "tinhDiaBan": "thienNhue",
+     "monDiaBan": "tu",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "khongVong"
+     ]
+    },
+    {
+     "soCung": 3,
+     "than": "lucHop",
+     "monThienBan": "sinh",
+     "canThienBan": "tan",
+     "tinhThienBan": "thienAnh",
+     "coThienCam": false,
+     "canDiaBan": "dinh",
+     "tinhDiaBan": "thienXung",
+     "monDiaBan": "thuong",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucSu"
+     ]
+    },
+    {
+     "soCung": 4,
+     "than": "bachHo",
+     "monThienBan": "thuong",
+     "canThienBan": "quy",
+     "tinhThienBan": "thienNhue",
+     "coThienCam": true,
+     "canDiaBan": "binh",
+     "tinhDiaBan": "thienPhu",
+     "monDiaBan": "do",
+     "canGiuaGui": "at",
+     "dauHieu": [
+      "dichMa"
+     ]
+    },
+    {
+     "soCung": 5,
+     "than": null,
+     "monThienBan": null,
+     "canThienBan": null,
+     "tinhThienBan": null,
+     "coThienCam": false,
+     "canDiaBan": "at",
+     "tinhDiaBan": null,
+     "monDiaBan": null,
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 6,
+     "than": "trucPhu",
+     "monThienBan": "kinh",
+     "canThienBan": "canh",
+     "tinhThienBan": "thienNham",
+     "coThienCam": false,
+     "canDiaBan": "mau",
+     "tinhDiaBan": "thienTam",
+     "monDiaBan": "khai",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucPhu"
+     ]
+    },
+    {
+     "soCung": 7,
+     "than": "cuuThien",
+     "monThienBan": "tu",
+     "canThienBan": "nham",
+     "tinhThienBan": "thienBong",
+     "coThienCam": false,
+     "canDiaBan": "ky",
+     "tinhDiaBan": "thienTru",
+     "monDiaBan": "kinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 8,
+     "than": "thaiAm",
+     "monThienBan": "huu",
+     "canThienBan": "binh",
+     "tinhThienBan": "thienPhu",
+     "coThienCam": false,
+     "canDiaBan": "canh",
+     "tinhDiaBan": "thienNham",
+     "monDiaBan": "sinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 9,
+     "than": "huyenVu",
+     "monThienBan": "do",
+     "canThienBan": "ky",
+     "tinhThienBan": "thienTru",
+     "coThienCam": false,
+     "canDiaBan": "tan",
+     "tinhDiaBan": "thienAnh",
+     "monDiaBan": "canh",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "khongVong"
+     ]
+    }
+   ],
+   "nguon": "Vector bo sung lan B — ranh gioi tiet khi, SAU giao Mang Chung 05/06/2026 22:48 GMT+7 (42 phut sau giao). 23:30 thuoc ngay 06/06 (doi ngay 23:00), Mang Chung thuong nguyen duong 6. Doi chieu oracle bang cach dich +1h (Node 06/06 00:30, cung khoi Ty ngay 06/06, bat tu khop nhau chung minh phep dich hop le), khop 100%. Cap V9/V10 chung minh Chiet Bo doi cuc dung khoanh khac giao tiet.",
+   "tinhTay": "P=8 F=6 Znguyen=3 g'=4 s1=6 s2=1 phuDauChi=Dậu xun=2"
+  },
+  {
+   "id": "L1",
+   "thoiDiem": "2026-03-24T12:00:00",
+   "batTu": [
+    "Bính Ngọ",
+    "Tân Mão",
+    "Đinh Dậu",
+    "Bính Ngọ"
+   ],
+   "khongVong": [
+    [
+     "Dần",
+     "Mão"
+    ],
+    [
+     "Ngọ",
+     "Mùi"
+    ],
+    [
+     "Thìn",
+     "Tỵ"
+    ],
+    [
+     "Dần",
+     "Mão"
+    ]
+   ],
+   "tiet": "xuanPhan",
+   "nguyen": "thuong",
+   "amDan": false,
+   "cuc": 3,
+   "canGiua": "canh",
+   "cungTrucPhu": 7,
+   "cungGio": 1,
+   "cungTrucSu": 9,
+   "trucSuGui": false,
+   "trucSuMon": "kinh",
+   "trucPhuTinh": "thienTru",
+   "nhanTrucPhu": "Trực phù: Thiên Trụ Lạc Cung 1",
+   "nhanTrucSu": "Trực sử: Kinh Môn Lạc Cung 9",
+   "cung": [
+    {
+     "soCung": 1,
+     "than": "trucPhu",
+     "monThienBan": "thuong",
+     "canThienBan": "nham",
+     "tinhThienBan": "thienTru",
+     "coThienCam": false,
+     "canDiaBan": "binh",
+     "tinhDiaBan": "thienBong",
+     "monDiaBan": "huu",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucPhu"
+     ]
+    },
+    {
+     "soCung": 2,
+     "than": "huyenVu",
+     "monThienBan": "khai",
+     "canThienBan": "ky",
+     "tinhThienBan": "thienPhu",
+     "coThienCam": false,
+     "canDiaBan": "at",
+     "tinhDiaBan": "thienNhue",
+     "monDiaBan": "tu",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 3,
+     "than": "thaiAm",
+     "monThienBan": "canh",
+     "canThienBan": "binh",
+     "tinhThienBan": "thienBong",
+     "coThienCam": false,
+     "canDiaBan": "mau",
+     "tinhDiaBan": "thienXung",
+     "monDiaBan": "thuong",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "khongVong"
+     ]
+    },
+    {
+     "soCung": 4,
+     "than": "lucHop",
+     "monThienBan": "tu",
+     "canThienBan": "quy",
+     "tinhThienBan": "thienNham",
+     "coThienCam": false,
+     "canDiaBan": "ky",
+     "tinhDiaBan": "thienPhu",
+     "monDiaBan": "do",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 5,
+     "than": null,
+     "monThienBan": null,
+     "canThienBan": null,
+     "tinhThienBan": null,
+     "coThienCam": false,
+     "canDiaBan": "canh",
+     "tinhDiaBan": null,
+     "monDiaBan": null,
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 6,
+     "than": "cuuThien",
+     "monThienBan": "sinh",
+     "canThienBan": "at",
+     "tinhThienBan": "thienNhue",
+     "coThienCam": true,
+     "canDiaBan": "tan",
+     "tinhDiaBan": "thienTam",
+     "monDiaBan": "khai",
+     "canGiuaGui": "canh",
+     "dauHieu": [
+      "dichMa"
+     ]
+    },
+    {
+     "soCung": 7,
+     "than": "cuuDia",
+     "monThienBan": "huu",
+     "canThienBan": "dinh",
+     "tinhThienBan": "thienAnh",
+     "coThienCam": false,
+     "canDiaBan": "nham",
+     "tinhDiaBan": "thienTru",
+     "monDiaBan": "kinh",
+     "canGiuaGui": null,
+     "dauHieu": []
+    },
+    {
+     "soCung": 8,
+     "than": "dangXa",
+     "monThienBan": "do",
+     "canThienBan": "tan",
+     "tinhThienBan": "thienTam",
+     "coThienCam": false,
+     "canDiaBan": "quy",
+     "tinhDiaBan": "thienNham",
+     "monDiaBan": "sinh",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "khongVong"
+     ]
+    },
+    {
+     "soCung": 9,
+     "than": "bachHo",
+     "monThienBan": "kinh",
+     "canThienBan": "mau",
+     "tinhThienBan": "thienXung",
+     "coThienCam": false,
+     "canDiaBan": "dinh",
+     "tinhDiaBan": "thienAnh",
+     "monDiaBan": "canh",
+     "canGiuaGui": null,
+     "dauHieu": [
+      "trucSu"
+     ]
+    }
+   ],
+   "nguon": "Vi du cong bo luangiaituvi.net, bai \"Cach lap ban Ky Mon Don Giap tung buoc\" (08/12/2026), gio Ngo 24/03/2026, duong 3 cuc — cung la vi du trong sach Van Van Tu. Tinh tay doc lap theo spec SS12 khop toan bo 6 buoc cua bai (dia ban, tuan thu, thien ban, nhan ban, than ban, khong vong) + doi chieu oracle qimen-dunjia-engine 100%. LUU Y: bai goc tinh Dich Ma theo CHI GIO (Ngo -> Than, cung 2); app theo CHI NGAY (Dau -> Hoi, cung 6) theo thiet ke thong nhat SS2 — khac quy uoc, khong phai sai so.",
+   "tinhTay": "P=7 F=1 Znguyen=9 g'=2 s1=2 s2=6 phuDauChi=Ngọ xun=4"
+  }
+ ]
+}

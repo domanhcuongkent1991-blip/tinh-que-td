@@ -558,15 +558,16 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     final coCung = 22 * t;
     final coChinh = 29 * t;
     final coPhu = 21 * t;
-    // Mục sao phụ: tứ hóa hiện như sao riêng in đậm (kèm độ sáng của
-    // sao gốc như lá mẫu, vd "Hóa Lộc (Đ)"), lưu hóa "L.Hóa..." xám,
-    // sao lưu xám nhạt chữ thường không nghiêng.
+    // Mục sao phụ: tứ hóa hiện như sao riêng in đậm (kèm độ sáng tứ hóa
+    // riêng ở ô đã biết theo web, vd "Hóa Lộc (Đ)"; ô chưa biết tạm theo
+    // độ sáng sao gốc — xem docs/nghien-cuu/bang-do-sang-tu-hoa.md),
+    // lưu hóa "L.Hóa..." xám, sao lưu xám nhạt chữ thường không nghiêng.
     final mucSao = <(String, Color, bool)>[
       for (final s in c.sao)
         for (final h in s.tuHoa)
           (
             '${tenTuHoa[h.index]}'
-                '${s.doSong == null ? '' : ' (${chuDoSong(s.doSong!)})'}',
+                '${(s.doSongTuHoa[h] ?? s.doSong) == null ? '' : ' (${chuDoSong((s.doSongTuHoa[h] ?? s.doSong)!)})'}',
             _mauSao(tenTuHoa[h.index]),
             true,
           ),
@@ -977,7 +978,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                     'Cách an sao: $cachAn'),
       subtitle: s.tuHoa.isEmpty
           ? null
-          : s.tuHoa.map((t) => tenTuHoa[t.index]).join(', '),
+          : s.tuHoa
+              .map((t) => '${tenTuHoa[t.index]}'
+                  '${s.doSongTuHoa[t] == null ? '' : ' (${chuDoSong(s.doSongTuHoa[t]!)})'}')
+              .join(', '),
     );
   }
 

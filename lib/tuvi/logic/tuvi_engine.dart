@@ -179,9 +179,11 @@ abstract final class TuViEngine {
     // Thái Tuế/Tang Môn/Bạch Hổ theo chi năm xem; Lộc Tồn/Kình/Đà theo
     // can năm xem; Thiên Mã theo tam hợp chi năm xem; Thiên Khốc/Thiên Hư
     // theo chi năm xem. Không an lưu Khôi/Việt/Xương/Khúc (trang mẫu
-    // không có). Năm xem = năm sinh thì để trống như tứ hóa lưu.
+    // không có). An đủ cả khi năm xem = năm sinh (web tuvivietnam.vn vẫn
+    // an 9 sao lưu ở lá 12/12/2026 xem 2026 — đối chiếu 12/12/2026 mục
+    // 2.4); chỉ tứ hóa lưu mới để trống khi trùng năm sinh (dưới đây).
     final saoLuuTheoChi = <int, List<String>>{};
-    if (input.namXem != namAm) {
+    {
       final canXem = (input.namXem + 6) % 10;
       final chiXem = (input.namXem - 4) % 12;
       final locLuu = QuyTacViet.locTonViTri[canXem];
@@ -227,11 +229,19 @@ abstract final class TuViEngine {
         final ten = tenSao[entry.key] ?? tenSaoTuAn[entry.key];
         if (ten == null) continue;
         final doSong = QuyTacViet.doSong(entry.key, chi);
+        final tuHoaSao = tuHoaCuaSao[ten] ?? const <TuHoa>{};
         sao.add(TuViSao(
           ten: ten,
           loai: _loaiSao(entry.key),
           doSong: doSong,
-          tuHoa: tuHoaCuaSao[ten] ?? const {},
+          tuHoa: tuHoaSao,
+          // Độ sáng tứ hóa: ô đã quan sát trên web thì theo web, còn lại
+          // tạm theo độ sáng sao gốc (xem QuyTacViet.doSongTuHoaDaBiet và
+          // docs/nghien-cuu/bang-do-sang-tu-hoa.md).
+          doSongTuHoa: {
+            for (final h in tuHoaSao)
+              h: ?(QuyTacViet.doSongTuHoaDaBiet(h, chi) ?? doSong),
+          },
         ));
       }
       return TuViCung(

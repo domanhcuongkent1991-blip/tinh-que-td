@@ -7,6 +7,9 @@ import 'core/nav/main_shell.dart';
 import 'core/settings/settings_page.dart';
 import 'core/theme/app_theme.dart';
 import 'kinhdich/pages/home_page.dart';
+import 'kymon/model/kymon_model.dart';
+import 'kymon/pages/ban_page.dart';
+import 'kymon/pages/kymon_home_page.dart';
 import 'tarot/pages/tarot_home_page.dart';
 import 'tuvi/pages/la_so_page.dart';
 
@@ -44,6 +47,25 @@ GoRouter _taoRouter() {
               GoRoute(
                 path: '/tuvi',
                 builder: (_, _) => const LaSoPage(),
+              ),
+            ],
+          ),
+          // Tab thứ 4: Kỳ Môn (chèn trước Lịch sử).
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/kymon',
+                builder: (_, _) => const KymonHomePage(),
+                routes: [
+                  GoRoute(
+                    path: 'ban',
+                    builder: (context, state) => BanPage(
+                      ban: state.extra is KyMonBan
+                          ? state.extra as KyMonBan
+                          : null,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

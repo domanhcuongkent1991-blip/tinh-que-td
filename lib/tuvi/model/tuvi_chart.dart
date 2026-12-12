@@ -17,6 +17,7 @@ class TuViSao {
     required this.loai,
     this.doSong,
     this.tuHoa = const {},
+    this.doSongTuHoa = const {},
   });
 
   /// Tên tiếng Việt của sao.
@@ -31,11 +32,21 @@ class TuViSao {
   /// Các tứ hóa của sao (thường rỗng).
   final Set<TuHoa> tuHoa;
 
+  /// Độ sáng hiển thị kèm từng tứ hóa của sao (thường rỗng).
+  ///
+  /// Khác [doSong] của sao gốc ở những ô đã quan sát trên web
+  /// tuvivietnam.vn; ô chưa biết tạm bằng [doSong] (sao phụ không có độ
+  /// sáng gốc thì không có mục). Xem `QuyTacViet.doSongTuHoaDaBiet`.
+  final Map<TuHoa, DoSong> doSongTuHoa;
+
   Map<String, dynamic> toJson() => {
         'ten': ten,
         'loai': loai.name,
         'doSong': doSong?.name,
         'tuHoa': tuHoa.map((t) => t.name).toList(),
+        'doSongTuHoa': {
+          for (final e in doSongTuHoa.entries) e.key.name: e.value.name,
+        },
       };
 
   factory TuViSao.fromJson(Map<String, dynamic> json) => TuViSao(
@@ -47,6 +58,14 @@ class TuViSao {
         tuHoa: ((json['tuHoa'] as List?) ?? const [])
             .map((e) => TuHoa.values.byName(e as String))
             .toSet(),
+        // Bản ghi lịch sử cũ chưa có trường này → rỗng, UI tự lùi về
+        // độ sáng sao gốc.
+        doSongTuHoa: {
+          for (final e
+              in ((json['doSongTuHoa'] as Map?) ?? const {}).entries)
+            TuHoa.values.byName(e.key as String):
+                DoSong.values.byName(e.value as String),
+        },
       );
 }
 

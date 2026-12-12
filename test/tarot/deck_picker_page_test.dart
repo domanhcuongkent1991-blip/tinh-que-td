@@ -98,7 +98,7 @@ void main() {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      expect(find.text('Rider–Waite 1910'), findsOneWidget);
+      expect(find.text('Waite–Smith 1910'), findsOneWidget);
       expect(find.text('Bộ bài'), findsOneWidget);
     });
 
@@ -151,14 +151,16 @@ void main() {
       // Hiện có 3 bộ đóng gói sẵn: RWS 1910 + Sơ Khai + Hàng Trống Thăng Long.
       expect(find.text('Có sẵn trong app'), findsNWidgets(3));
       expect(find.text('Public domain'), findsOneWidget);
-      // "Tự thiết kế" xuất hiện ở cả dòng tác giả lẫn license của 2 bộ Việt.
-      expect(find.text('Tự thiết kế'), findsWidgets);
+      // "Ảnh do AI tạo" xuất hiện ở dòng tác giả của 2 bộ Việt.
+      expect(find.text('Ảnh do AI tạo'), findsWidgets);
     });
 
     testWidgets('bộ người dùng thêm xuất hiện, ảnh đọc từ file trên đĩa',
         (tester) async {
       // Bộ `bo_user` đã được tạo sẵn trong `setUp` (ngoài fake-async zone).
       await tester.pumpWidget(wrap());
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Bo cua toi'), 200);
       await tester.pumpAndSettle();
 
       expect(find.text('Bo cua toi'), findsOneWidget);
@@ -235,7 +237,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.text('Rider–Waite 1910'), findsOneWidget);
+      expect(find.text('Waite–Smith 1910'), findsOneWidget);
     });
   });
 
@@ -244,7 +246,7 @@ void main() {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Rider–Waite 1910'));
+      await tester.tap(find.text('Waite–Smith 1910'));
       await tester.pumpAndSettle();
 
       expect(await TarotDeckPreference.load(), kDeckMacDinh);
@@ -280,7 +282,7 @@ void main() {
       expect(find.byType(DeckPickerPage), findsOneWidget);
       expect(navigatorKey.currentState!.canPop(), isTrue);
 
-      await tester.tap(find.text('Rider–Waite 1910'));
+      await tester.tap(find.text('Waite–Smith 1910'));
       await tester.pumpAndSettle();
 
       // Route đã pop → không còn widget DeckPickerPage trong cây.

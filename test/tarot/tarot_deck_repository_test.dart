@@ -156,7 +156,7 @@ void main() {
       final decks = await TarotDeckRepository.instance.load();
       final bundled = decks.firstWhere((d) => d.id == kDeckMacDinh);
 
-      expect(bundled.ten, 'Rider–Waite 1910');
+      expect(bundled.ten, 'Waite–Smith 1910');
       expect(bundled.anhLung, 'back.webp');
       expect(bundled.kichThuocRong, 480);
       expect(bundled.kichThuocCao, 822);

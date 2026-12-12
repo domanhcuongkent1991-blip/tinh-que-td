@@ -255,10 +255,10 @@ Bố cục: lá 1–6 tạo thập tự; lá 7–10 tạo cột dọc bên phả
 
 **[Đã xác minh từ nguồn công khai]**
 
-- Bộ bài do Arthur Edward Waite thiết kế chương trình biểu tượng, Pamela Colman Smith vẽ 78 lá, nhà Rider phát hành lần đầu tháng 12/1909. Bản in lớn/Pam-A thường được ghi 1910; app gọi `Rider–Waite 1910` là phù hợp với bộ scan Pam-A mà manifest khai báo.
+- Bộ bài do Arthur Edward Waite thiết kế chương trình biểu tượng, Pamela Colman Smith vẽ 78 lá, nhà Rider phát hành lần đầu tháng 12/1909. Bản in lớn/Pam-A thường được ghi 1910; app gọi `Waite–Smith 1910` (tên cũ: Rider–Waite 1910, đổi 12/12/2026 vì "Rider-Waite" là nhãn hiệu của U.S. Games Systems) theo bộ scan Pam-A mà manifest khai báo.
 - Smith mất năm 1951, Waite mất năm 1942. Các file scan Pam-A trên Wikimedia Commons được gắn public domain/Public Domain Mark; lý do thường nêu gồm xuất bản trước mốc public domain của Hoa Kỳ và hết hạn ở nước dùng đời tác giả + 70 năm hoặc ngắn hơn.
 - Điều này **không** có nghĩa mọi sản phẩm mang tên Rider-Waite đều tự do sao chép. Bản tô màu lại, mặt lưng, hộp, chữ, logo và phần sáng tạo mới của các bản hiện đại có thể có quyền riêng. Muốn an toàn phải dùng đúng scan lịch sử có nguồn gốc rõ, không lấy ảnh từ bộ thương mại hiện đại rồi ghi public domain.
-- Tên gọi nên ghi đủ **Rider–Waite–Smith** để ghi nhận Smith, dù manifest hiện ghi `Rider–Waite 1910` và tác giả Pamela Colman Smith.
+- Tên gọi nên ghi đủ **Rider–Waite–Smith** để ghi nhận Smith, manifest hiện ghi `Waite–Smith 1910` (tên cũ Rider–Waite 1910) và tác giả Pamela Colman Smith.
 
 **Đối chiếu app:** manifest `rws_1910` ghi nguồn Wikimedia Commons, license Public domain, kích thước 480×822, đủ 78 lá; mặt lưng ghi riêng là Tarot nouveau Grimaud 1898. Mặt lưng là một tác phẩm/nguồn riêng nên cần giữ bằng chứng nguồn/giấy phép riêng, không suy từ giấy phép 78 mặt lá. Repo hiện có spec ghi pipeline và nguồn, nhưng tài liệu này không kiểm chứng từng file ảnh có đúng scan Pam-A hay không.
 
@@ -345,8 +345,8 @@ Trang dữ liệu mở ghi các bảng phát hành CC BY 4.0 và có trích dẫ
 | Trải 1 lá | 1 vị trí rõ | Rút 1 lá tự do | Gần đạt; thiếu nhãn vị trí/câu hỏi |
 | Trải 3 lá | 3 vị trí gán trước | Mặc định rút 3 nhưng không vị trí | Chưa phải trải 3 lá đúng nghĩa |
 | Celtic Cross | 10 vị trí + bố cục thập tự/cột | Rút tối đa 10 nhưng xếp wrap, không vị trí | Chưa có |
-| Nhiều bộ bài | Mỗi bộ có thể có hình/nghĩa riêng | RWS + Thái Dương + bộ người dùng thêm qua manifest | Kiến trúc tốt |
-| Giấy phép hình | Phải theo từng bộ/file | RWS ghi PD; Thái Dương ghi tự thiết kế | RWS cần hồ sơ file; Thái Dương cần khép quyền |
+| Nhiều bộ bài | Mỗi bộ có thể có hình/nghĩa riêng | Waite–Smith 1910 + Thái Dương + bộ người dùng thêm qua manifest | Kiến trúc tốt |
+| Giấy phép hình | Phải theo từng bộ/file | Waite–Smith 1910 ghi PD; Thái Dương ghi tự thiết kế | Waite–Smith 1910 cần hồ sơ file; Thái Dương cần khép quyền |
 
 ---
 

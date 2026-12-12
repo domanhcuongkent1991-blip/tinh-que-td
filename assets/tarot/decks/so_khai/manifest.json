@@ -1,10 +1,10 @@
 {
   "id": "so_khai",
   "ten": "Sơ Khai",
-  "tacGia": "Tự thiết kế",
-  "nguon": "Bộ bài tự thiết kế của chủ nhân",
-  "license": "Tự thiết kế",
-  "tieuLe": "Sơ Khai — bộ Tarot Việt 78 lá, thiết kế riêng. Nghĩa lá kèm theo bộ, độc lập với bộ Rider–Waite.",
+  "tacGia": "Ảnh do AI tạo",
+  "nguon": "Ảnh do AI tạo theo lệnh của chủ nhân dự án",
+  "license": "Ảnh do AI tạo",
+  "tieuLe": "Sơ Khai — bộ Tarot Việt 78 lá, thiết kế riêng. Nghĩa lá kèm theo bộ, độc lập với bộ Waite–Smith.",
   "anhLung": "back.webp",
   "kichThuoc": {
     "rong": 640,

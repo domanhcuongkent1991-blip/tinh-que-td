@@ -20,4 +20,4 @@ làm một thể theo quy trình nhanh, không sửa lẻ từng vấn đề.
    L.Kinh Dương, L.Đà La...), thiếu vòng Trường Sinh + tháng tiểu
    vận ở đáy cung, thiếu màu phân loại sao, thiếu đường tam phương.
 5. Tarot: nghiên cứu thêm các cách trải bài khác nhau (ảnh 13:41
-   ngày 09/12/2026 rút 3 lá bộ Rider–Waite 1910 chưa lật).
+   ngày 09/12/2026 rút 3 lá bộ Waite–Smith 1910 (tên cũ: Rider–Waite 1910) chưa lật).

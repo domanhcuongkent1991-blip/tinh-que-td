@@ -165,6 +165,19 @@ class _SettingsPageState extends State<SettingsPage> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.push(context, DataCreditsPage.route()),
                 ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.description_outlined),
+                  title: const Text('Giấy phép mã nguồn mở'),
+                  subtitle: const Text(
+                      'Giấy phép của các thư viện dùng trong app'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showLicensePage(
+                    context: context,
+                    applicationName: 'Tinh Quẻ',
+                    applicationVersion: '1.0.0-2005',
+                  ),
+                ),
                 const SizedBox(height: 16),
 
                 FilledButton.icon(

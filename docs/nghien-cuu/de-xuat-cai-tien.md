@@ -23,7 +23,7 @@
    trống; nền bắt buộc cho trải bài/AI sau này.
 2. Trải bài có vị trí 1 lá / 3 lá + ô câu hỏi — rút 3 lá hiện chưa phải
    trải 3 lá.
-3. Chuẩn hoá thuật ngữ nghĩa chung bộ mặc định RWS ("Bà" cho Page,
+3. Chuẩn hoá thuật ngữ nghĩa chung bộ mặc định Waite–Smith 1910 (tên cũ: Rider–Waite 1910) ("Bà" cho Page,
    "Nhà Ảo Ranh", "Xe Xa"… lệch phổ biến; sửa rẻ).
 
 **Tử Vi**
@@ -100,7 +100,7 @@ Lá ngược tắt theo quyết 02/12/2026, không coi là lỗi.
 ### Cải tiến trải nghiệm / nội dung
 | Mục | Bằng chứng | Lợi ích / rủi ro | Khó / chi phí | Test | Quyết chủ nhân |
 |---|---|---|---|---|---|
-| U1 Chuẩn hoá thuật ngữ nghĩa chung ⭐ | tarot.md 1.4–1.5: Page="Bà", "Nhà Ảo Ranh", "Xe Xa", "Trọng" thay Ẩn chính; bộ mặc định RWS | Tin cậy nội dung, rẻ; test khoá tên phải cập nhật; nguồn đối chiếu CC BY phải ghi công | Thấp kỹ thuật / 0,5–1 biên tập | Test nội dung + danh sách tên đã chốt | **Có: tên lạ là chủ ý hay lỗi; chốt hệ thuật ngữ** |
+| U1 Chuẩn hoá thuật ngữ nghĩa chung ⭐ | tarot.md 1.4–1.5: Page="Bà", "Nhà Ảo Ranh", "Xe Xa", "Trọng" thay Ẩn chính; bộ mặc định Waite–Smith 1910 | Tin cậy nội dung, rẻ; test khoá tên phải cập nhật; nguồn đối chiếu CC BY phải ghi công | Thấp kỹ thuật / 0,5–1 biên tập | Test nội dung + danh sách tên đã chốt | **Có: tên lạ là chủ ý hay lỗi; chốt hệ thuật ngữ** |
 | U2 Lật từng lá + accessibility | Chỉ lật tất cả; mặt lưng không Semantics; Semantics lá không khai onTap | Đúng nghi thức, dùng TalkBack; gộp state S4 | Thấp-TB / 0,5–1 | Lật từng lá nghĩa hiện dần; ensureSemantics | Không |
 | U3 Ô số lá phản hồi nhất quán | >10 có SnackBar, 0/âm kẹp im lặng, trống thành 3; không formatter | Chip 1/3/5/7/10, hết nhập sai lặng lẽ; gắn trải bài sau | Thấp / 0,5 | Chip rút đúng số; nhập sai có phản hồi | Bỏ nhập tay thì hỏi |
 | U4 Nén ảnh Thái Dương 11 MB | Tổng Tarot 17 MB APK; hiển thị tối đa ~320dp | APK nhẹ vài MB; rủi ro chất lượng | Thấp / 0,5 | Đủ 78 file; xem trực quan vài lá | Duyệt mức nén sau xem mẫu |
@@ -111,7 +111,7 @@ Lá ngược tắt theo quyết 02/12/2026, không coi là lỗi.
 | F1 Trải 1 lá + 3 lá + câu hỏi ⭐ | Rút tự do không vị trí/câu hỏi (tarot.md 3.4, 6, 7.2); nghĩa liệt kê rời | Giá trị cốt lõi Tarot; chạm model/UI/lịch sử, gán vị trí trước khi rút | TB-cao / 2–3 | Đúng số lá/vị trí không đổi khi trộn/đổi bộ; lịch sử mở lại đúng | **Có: danh sách trải đợt đầu + tên vị trí** |
 | F2 Thư viện 78 lá | Chỉ xem chi tiết lá đã rút; nhóm/số lá không hiện UI | Học/tra cứu, tận dụng nghĩa đủ | Thấp-TB / 1 | Lưới đủ 78, lọc/tìm đúng, chi tiết đúng bộ | Không |
 | F3 AI luận giải Tarot | Kinh Dịch có AI, Tarot không; chưa historyId (S1) | Đồng bộ 3 module, tổng hợp quan hệ lá; chi phí/độ trễ API | TB / 1–2 sau S1, tốt sau F1 | Mock AI lưu/đọc lịch sử; lỗi mạng không mất lượt | **Có: duyệt phạm vi AI Tarot** |
-| F4 Hồ sơ giấy phép bộ bài | Thái Dương "Tự thiết kế" cần xác nhận quyền; mặt lưng RWS tác phẩm riêng; tên Rider–Waite–Smith | Gỡ nghẽn phát hành | Thấp / 0,5 + xác nhận | Đối chiếu manifest ↔ hồ sơ | **Có: xác nhận quyền Thái Dương** |
+| F4 Hồ sơ giấy phép bộ bài | Thái Dương "Tự thiết kế" cần xác nhận quyền; mặt lưng Waite–Smith 1910 tác phẩm riêng; tên hiển thị Waite–Smith 1910 (tên cũ Rider–Waite 1910) | Gỡ nghẽn phát hành | Thấp / 0,5 + xác nhận | Đối chiếu manifest ↔ hồ sơ | **Có: xác nhận quyền Thái Dương** |
 
 Ghi chú lá ngược: giữ tắt; Thái Dương có `tuKhoaNguoc` đủ 78 nhưng model
 không nạp — nếu sau này bật thì nạp cùng lúc, chốt tỉ lệ/mô hình nghĩa ngược.

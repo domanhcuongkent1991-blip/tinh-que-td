@@ -5,7 +5,7 @@
 ## Tính năng
 
 - **Kinh Dịch** — gieo quẻ 6 hào, quẻ biến, luận giải; nội dung Ngô Tất Tố (4 tab).
-- **Tarot** — bộ bài RWS 1910 (public domain), Sơ Khai, Hàng Trống Thăng Long + bộ người dùng tự
+- **Tarot** — bộ bài Waite–Smith 1910 (ảnh public domain, Pamela Colman Smith), Sơ Khai, Hàng Trống Thăng Long + bộ người dùng tự
   thêm; nghĩa 78 lá tiếng Việt. Lá ngược hiện đang tắt theo quyết định
   02/12/2026 (nghĩa ngược đã có sẵn, chưa có cài đặt bật). Tarot chưa có
   lịch sử/AI luận giải.
@@ -15,6 +15,22 @@
 - **Lịch sử** — lưu kết quả gieo Kinh Dịch và lá số Tử Vi trong SQLite.
 - **AI** — luận giải sâu cho Kinh Dịch; client OpenAI-compatible; người dùng tự nhập Base URL + API key
   (không nhúng key vào app, bắt buộc HTTPS trừ localhost).
+
+## Giấy phép
+
+- **Mã nguồn** (`lib/`, `test/`, `tools/`): Apache License 2.0 (xem `LICENSE`).
+- **Dữ liệu trong `assets/` mỗi khối theo giấy phép riêng** (xem `NOTICE.md`):
+  - Diễn giải Tử Vi chính tinh: CC BY-NC 4.0 — chỉ dùng phi thương mại; app này
+    phát hành miễn phí, không thu tiền, không quảng cáo.
+  - Kinh Dịch Ngô Tất Tố: public domain (tác giả 1893–1954).
+  - Ảnh Tarot Waite–Smith 1910: public domain (Pamela Colman Smith, 1909–1910).
+  - Bộ Sơ Khai / Hàng Trống Thăng Long: ảnh do AI tạo theo lệnh của chủ nhân
+    dự án; hồ sơ nguồn gốc: `docs/nghien-cuu/ho-so-bo-bai-viet.md`.
+  - Diễn giải Kỳ Môn: tự viết.
+  - Phông Cormorant + Inter: SIL Open Font License 1.1.
+  - Icon ngựa Dịch Mã (Font Awesome Free 6.2.0): CC BY 4.0.
+- **Thư viện phụ thuộc:** xem trang "Giấy phép mã nguồn mở" trong app
+  (Cài đặt → Giấy phép mã nguồn mở).
 
 ## Yêu cầu
 
@@ -63,7 +79,7 @@ lib/
   tarot/       # model, data (deck), pages, controller
 assets/
   data/        # JSON nội dung (một phần sinh từ data_sources/)
-  tarot/decks/ # bộ RWS 1910 (webp, public domain)
+  tarot/decks/ # bộ Waite–Smith 1910 (webp, public domain)
   fonts/       # Cormorant + Inter (đủ glyph tiếng Việt)
 tools/         # script Python sinh dữ liệu
 ```

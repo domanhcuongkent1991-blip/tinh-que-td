@@ -22,7 +22,7 @@ class DataCredit {
   final String url;
 }
 
-/// Màn "Nguồn dữ liệu" — liệt kê đúng 9 nguồn app thực sự dùng.
+/// Màn "Nguồn dữ liệu" — liệt kê đúng 14 nguồn app thực sự dùng.
 ///
 /// Khai báo ở đây (không đọc file runtime) để test ghim được số mục và
 /// license; nguồn gốc chi tiết nằm ở `data_sources/CREDITS.md` (ngoài git).
@@ -32,19 +32,21 @@ class DataCreditsPage extends StatelessWidget {
   static Route<DataCreditsPage> route() =>
       MaterialPageRoute(builder: (_) => const DataCreditsPage());
 
-  /// Đúng 9 mục — thứ tự cố định để test ghim được.
+  /// Đúng 14 mục — thứ tự cố định để test ghim được.
   static const List<DataCredit> credits = [
     DataCredit(
-      ten: 'Nhat Nguyệt (HuggingFace)',
+      ten: 'Nhat Nguyệt — dữ liệu Kinh Dịch và âm lịch (nhatnguyet.org)',
       license: 'CC BY 4.0',
-      dungCho: 'Tên quẻ, tên Hán, nhị phân bottom→top, quái trên/hạ, tượng quẻ, '
+      dungCho:
+          'Tên quẻ, tên Hán, nhị phân bottom→top, quái trên/hạ, tượng quẻ, '
           'lịch âm lịch 1900–2100, mốc Lập Xuân, giờ hoàng đạo.',
       url: 'https://huggingface.co/datasets/nhatnguyet',
     ),
     DataCredit(
       ten: 'opencosmos-ai/iching (GitHub)',
       license: 'CC0',
-      dungCho: 'Hán văn Chú Dịch (Zhōuyì) đối chiếu khi dịch; nguồn 2 dụng hào '
+      dungCho:
+          'Hán văn Chú Dịch (Zhōuyì) đối chiếu khi dịch; nguồn 2 dụng hào '
           'Càn/Khôn cho phase 2.',
       url: 'https://github.com/opencosmos-ai/iching',
     ),
@@ -63,23 +65,27 @@ class DataCreditsPage extends StatelessWidget {
     DataCredit(
       ten: 'Kinh Dịch — Ngô Tất Tố (bản dịch giải)',
       license: 'Public domain (tác giả 1893–1954)',
-      dungCho: 'Lời quẻ, lời hào, tượng hào, thoán truyện, văn ngôn và các tầng '
-          'giải nghĩa cho 64 quẻ.',
+      dungCho:
+          'Lời quẻ, lời hào, tượng hào, thoán truyện, văn ngôn và các tầng '
+          'giải nghĩa cho 64 quẻ. Quyền nhân thân: ghi tên tác giả Ngô Tất Tố.',
       url: 'https://vi.wikisource.org/wiki/Kinh_Dịch',
     ),
     DataCredit(
       ten: 'nhatnguyet/ziwei-knowledge (Hugging Face)',
-      license: 'CC BY-NC 4.0 (phi thương mại)',
-      dungCho: 'Dữ liệu nghĩa sao, độ sáng, tính chất các chính tinh Tử Vi — '
-          'nền đối chiếu khi viết TuViEngine.',
-      url: 'https://huggingface.co/datasets/nhatnguyet',
+      license: 'CC BY-NC 4.0 (phi thương mại — chỉ dùng trong app miễn phí)',
+      dungCho:
+          'Diễn giải chính tinh Tử Vi — 2.016 mục (14 sao × 12 chi × 12 cung), '
+          'lấy nguyên văn từ dataset. App phát hành miễn phí, không thu tiền, '
+          'không quảng cáo, tuân thủ điều kiện phi thương mại.',
+      url: 'https://huggingface.co/datasets/nhatnguyet/ziwei-knowledge',
     ),
     DataCredit(
       ten: 'nhatnguyet 0.4.0 (Python package)',
       license: 'MIT (phần mã); dữ liệu nghĩa sao bên trong CC BY-NC 4.0',
-      dungCho: 'Quy tắc an sao, Đẩu Quân, độ sáng — dùng tạo 12 ca fixture '
+      dungCho:
+          'Quy tắc an sao, Đẩu Quân, độ sáng — dùng tạo 12 ca fixture '
           'đối chiếu cho TuViEngine.',
-      url: 'https://huggingface.co/datasets/nhatnguyet',
+      url: 'https://pypi.org/project/nhatnguyet/',
     ),
     DataCredit(
       ten: 'ziwei_core + ephemeris_lite (pub.dev)',
@@ -90,8 +96,53 @@ class DataCreditsPage extends StatelessWidget {
     DataCredit(
       ten: 'Kỳ Môn Độn Giáp — thuật toán Chuyển Bàn – Sách Bổ',
       license: 'Tự viết; đối chiếu bảng cục với arc119226/qimen_dunjia (MIT)',
-      dungCho: 'Lập bàn Kỳ Môn thời gia; đối chiếu 12 bàn lấy từ tuvivietnam.vn.',
+      dungCho:
+          'Lập bàn Kỳ Môn thời gia; đối chiếu 12 bàn lấy từ tuvivietnam.vn.',
       url: 'https://github.com/arc119226/qimen_dunjia',
+    ),
+    DataCredit(
+      ten: 'Bộ bài Waite–Smith 1910 (Pamela Colman Smith)',
+      license:
+          'Public domain (ảnh gốc 1909–1910; tên "Rider-Waite" là nhãn hiệu '
+          'của U.S. Games Systems, app không dùng tên đó)',
+      dungCho:
+          'Ảnh 78 lá Tarot + mặt lưng Grimaud 1898 trong bộ mặc định. '
+          'Ảnh là scan bản in Pam-A khoảng 1910, nguồn Wikimedia Commons.',
+      url: 'https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck',
+    ),
+    DataCredit(
+      ten: 'Bộ bài Sơ Khai (ảnh do AI tạo)',
+      license:
+          'Ảnh do AI tạo theo lệnh của chủ nhân dự án; '
+          'hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md',
+      dungCho: 'Ảnh 78 lá + mặt lưng + nghĩa lá kèm theo bộ bài Việt Sơ Khai.',
+      url: 'Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md',
+    ),
+    DataCredit(
+      ten: 'Bộ bài Hàng Trống Thăng Long (ảnh do AI tạo)',
+      license:
+          'Ảnh do AI tạo theo lệnh của chủ nhân dự án; '
+          'hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md',
+      dungCho:
+          'Ảnh 78 lá + mặt lưng + nghĩa lá kèm theo bộ bài Việt '
+          'Hàng Trống Thăng Long.',
+      url: 'Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md',
+    ),
+    DataCredit(
+      ten: 'Nghĩa Tarot 78 lá + diễn giải Tử Vi phụ tinh + diễn giải Kỳ Môn (tự viết)',
+      license: 'Tự viết (dự án Tinh Quẻ)',
+      dungCho:
+          'Nghĩa 78 lá Tarot mặc định (assets/data/tarot/laconthe_78_vi.json); '
+          'diễn giải 93 mục sao phụ Tử Vi; diễn giải 40 mục + 2 cách cục Kỳ Môn.',
+      url: '',
+    ),
+    DataCredit(
+      ten: 'Font Awesome Free 6.2.0 — icon "horse" (Fonticons Inc.)',
+      license: 'CC BY 4.0',
+      dungCho:
+          'Hình ngựa vàng dấu hiệu Dịch Mã trên bàn Kỳ Môn Độn Giáp '
+          '(icon "horse" solid, chuyển từ path SVG sang vector Flutter).',
+      url: 'https://fontawesome.com/license/free',
     ),
   ];
 

@@ -1,0 +1,195 @@
+{
+ "_comment": "Bản dịch tiếng Việt thoán từ (卦辭) 64 quẻ, dịch mới ngày 12/12/2026 từ Hán văn Chu Dịch (public domain, bản chép Wikisource tiếng Trung) đối chiếu James Legge, The Yi King, Sacred Books of the East vol. XVI, ấn bản 2 (1899, public domain). Không dùng bản dịch cũ phái sinh từ nguồn còn bản quyền; người dịch không mở/đọc bản cũ. Khóa 1-64 theo thứ tự King Wen. Nguồn chi tiết: data_sources/legge1899/NGUON.md (ngoài git). Chờ chủ nhân duyệt mẫu.",
+ "1": {
+  "giaiThuong": "Kiền là khởi đầu lớn lao, hanh thông khắp nơi. Giữ vững chính đạo bền bỉ thì có lợi."
+ },
+ "2": {
+  "giaiThuong": "Khôn: khởi đầu lớn, hanh thông; bền bỉ như ngựa cái thì lợi. Người quân tử có việc đi xa, đi trước thì lạc lối, theo sau thì tìm được chủ. Lợi về phía tây nam được bạn, phía đông bắc mất bạn; yên giữ chính bền thì tốt lành."
+ },
+ "3": {
+  "giaiThuong": "Truân: khởi đầu lớn, hanh thông, giữ chính bền thì lợi. Chưa nên vội tiến hành việc gì; lợi ở việc dựng chư hầu, lập người đứng đầu."
+ },
+ "4": {
+  "giaiThuong": "Mông: hanh thông. Không phải ta tìm trẻ thơ mờ tối, mà trẻ thơ tìm đến ta; lần bói đầu thì chỉ bảo, hỏi đi hỏi lại là nhờn, nhờn thì không chỉ bảo nữa. Giữ chính bền thì lợi."
+ },
+ "5": {
+  "giaiThuong": "Nhu: có lòng thành tín, sáng rõ hanh thông. Giữ chính bền thì tốt lành; qua sông lớn thì lợi."
+ },
+ "6": {
+  "giaiThuong": "Tụng: có thành tín mà bị ngăn trở; biết lo sợ dè dặt, dừng giữa chừng thì tốt, tranh đến cùng thì xấu. Gặp bậc đại nhân thì lợi, qua sông lớn thì không lợi."
+ },
+ "7": {
+  "giaiThuong": "Sư: giữ chính bền thì lợi. Có bậc trượng phu làm chủ thì tốt lành, không có lỗi."
+ },
+ "8": {
+  "giaiThuong": "Tỷ: tốt lành. Bói lại từ đầu, giữ nguyên vẹn, lâu dài và chính bền thì không lỗi. Phương không yên đến quy phục; kẻ đến sau cùng thì xấu."
+ },
+ "9": {
+  "giaiThuong": "Tiểu Súc: hanh thông. Mây dày mà chưa mưa, từ phía tây ngoại thành của ta kéo đến."
+ },
+ "10": {
+  "giaiThuong": "Lý: giẫm lên đuôi hổ. Hổ không cắn người; hanh thông."
+ },
+ "11": {
+  "giaiThuong": "Thái: nhỏ đi, lớn đến. Tốt lành, hanh thông."
+ },
+ "12": {
+  "giaiThuong": "Bĩ: chẳng phải người chính đáng, không lợi cho quân tử giữ chính bền. Lớn đi, nhỏ đến."
+ },
+ "13": {
+  "giaiThuong": "Đồng Nhân ở nơi đồng nội: hanh thông. Qua sông lớn thì lợi; quân tử giữ chính bền thì lợi."
+ },
+ "14": {
+  "giaiThuong": "Đại Hữu: khởi đầu lớn, hanh thông. Sở hữu lớn lao mà giữ được hanh thông."
+ },
+ "15": {
+  "giaiThuong": "Khiêm: hanh thông. Quân tử khiêm nhường sẽ có kết cục tốt đẹp."
+ },
+ "16": {
+  "giaiThuong": "Dự: lợi ở việc dựng chư hầu. Lợi ở việc xuất quân."
+ },
+ "17": {
+  "giaiThuong": "Tùy: khởi đầu lớn, hanh thông, giữ chính bền thì lợi. Không có lỗi."
+ },
+ "18": {
+  "giaiThuong": "Cổ: khởi đầu lớn, hanh thông; qua sông lớn thì lợi. Trước ngày Giáp ba ngày, sau ngày Giáp ba ngày, cân nhắc kỹ khi sửa việc đã hư hỏng."
+ },
+ "19": {
+  "giaiThuong": "Lâm: khởi đầu lớn, hanh thông, giữ chính bền thì lợi. Đến tháng tám sẽ có điều xấu."
+ },
+ "20": {
+  "giaiThuong": "Quán: đã rửa tay dâng lễ mà chưa dâng vật tế. Có lòng thành tín, dáng vẻ trang nghiêm đáng kính."
+ },
+ "21": {
+  "giaiThuong": "Phệ Hạp: hanh thông. Lợi ở việc xét xử, dùng hình pháp."
+ },
+ "22": {
+  "giaiThuong": "Bí: hanh thông. Tiến hành việc nhỏ thì lợi."
+ },
+ "23": {
+  "giaiThuong": "Bác là bị bóc mòn dần. Lúc này tiến hành việc gì cũng không lợi."
+ },
+ "24": {
+  "giaiThuong": "Phục: hanh thông. Ra vào không bệnh tật, bạn đến không lỗi; đi rồi trở lại theo đạo của mình, bảy ngày thì quay về. Tiến hành việc gì cũng lợi."
+ },
+ "25": {
+  "giaiThuong": "Vô Vọng: khởi đầu lớn, hanh thông, giữ chính bền thì lợi. Nếu chẳng chính đáng thì có tai họa; tiến hành việc gì cũng không lợi."
+ },
+ "26": {
+  "giaiThuong": "Đại Súc: giữ chính bền thì lợi. Không ăn ở nhà thì tốt lành; qua sông lớn thì lợi."
+ },
+ "27": {
+  "giaiThuong": "Di: giữ chính bền thì tốt lành. Xem cách nuôi dưỡng, tự tìm thức ăn cho miệng mình."
+ },
+ "28": {
+  "giaiThuong": "Đại Quá: xà nhà cong võng xuống. Tiến hành việc gì cũng lợi; hanh thông."
+ },
+ "29": {
+  "giaiThuong": "Tập Khảm: có lòng thành tín, giữ lòng như vậy thì hanh thông. Hành động sẽ được đề cao, có công."
+ },
+ "30": {
+  "giaiThuong": "Ly: giữ chính bền thì lợi, hanh thông. Nuôi bò cái thì tốt lành."
+ },
+ "31": {
+  "giaiThuong": "Hàm: hanh thông, giữ chính bền thì lợi. Cưới vợ thì tốt lành."
+ },
+ "32": {
+  "giaiThuong": "Hằng: hanh thông, không lỗi, giữ chính bền thì lợi. Tiến hành việc gì cũng lợi."
+ },
+ "33": {
+  "giaiThuong": "Độn: hanh thông. Giữ chính bền ở mức nhỏ thì lợi."
+ },
+ "34": {
+  "giaiThuong": "Đại Tráng: lớn mạnh mà giữ chính bền thì lợi. Sức lớn phải đi cùng chính đạo."
+ },
+ "35": {
+  "giaiThuong": "Tấn: Khang hầu được ban nhiều ngựa. Một ngày ba lần được tiếp kiến."
+ },
+ "36": {
+  "giaiThuong": "Minh Di: giữ chính bền trong gian nan thì lợi. Ánh sáng bị thương tổn, phải bền chí trong cảnh tối."
+ },
+ "37": {
+  "giaiThuong": "Gia Nhân: người nữ giữ chính bền thì lợi. Việc nhà cần chính đáng, bền bỉ."
+ },
+ "38": {
+  "giaiThuong": "Khuê: việc nhỏ thì tốt lành. Bất đồng mà làm việc nhỏ vẫn tốt."
+ },
+ "39": {
+  "giaiThuong": "Kiển: lợi về phía tây nam, không lợi về phía đông bắc. Gặp bậc đại nhân thì lợi; giữ chính bền thì tốt lành."
+ },
+ "40": {
+  "giaiThuong": "Giải: lợi về phía tây nam. Không có nơi nào phải đi, quay về thì tốt lành; có việc phải đi, đi sớm thì tốt lành."
+ },
+ "41": {
+  "giaiThuong": "Tổn: có lòng thành tín, rất tốt lành, không lỗi, có thể giữ chính bền, tiến hành việc gì cũng lợi. Dùng gì để dâng tế? Hai bát cơm cũng đủ dâng."
+ },
+ "42": {
+  "giaiThuong": "Ích: tiến hành việc gì cũng lợi. Qua sông lớn thì lợi."
+ },
+ "43": {
+  "giaiThuong": "Quải: tuyên bố nơi sân vua, thành tín mà kêu gọi, có nguy hiểm; báo cho ấp của mình, không lợi khi động binh ngay. Tiến hành việc gì cũng lợi."
+ },
+ "44": {
+  "giaiThuong": "Cấu: người nữ mạnh mẽ. Không nên cưới người nữ ấy."
+ },
+ "45": {
+  "giaiThuong": "Tụy: vua đến miếu thờ, gặp bậc đại nhân thì lợi, hanh thông, giữ chính bền thì lợi. Dùng vật tế lớn thì tốt lành; tiến hành việc gì cũng lợi."
+ },
+ "46": {
+  "giaiThuong": "Thăng: khởi đầu lớn, hanh thông. Gặp bậc đại nhân, đừng lo; tiến về phương nam thì tốt lành."
+ },
+ "47": {
+  "giaiThuong": "Khốn: hanh thông, giữ chính bền, bậc đại nhân thì tốt lành, không lỗi. Có lời nói ra sẽ không được tin."
+ },
+ "48": {
+  "giaiThuong": "Tỉnh: đổi ấp chứ không đổi giếng, không mất cũng không được, người đi kẻ đến đều dùng giếng ấy. Gần đến nước mà chưa kéo dây lên khỏi giếng, làm vỡ bình thì xấu."
+ },
+ "49": {
+  "giaiThuong": "Cách: đến ngày đã định mới được tin, khởi đầu lớn, hanh thông, giữ chính bền thì lợi. Hối hận tiêu tan."
+ },
+ "50": {
+  "giaiThuong": "Đỉnh: rất tốt lành, hanh thông. Vạc đỉnh là hình tượng nuôi dưỡng và tế lễ."
+ },
+ "51": {
+  "giaiThuong": "Chấn: hanh thông. Sấm đến làm người sợ hãi, rồi cười nói vui vẻ; sấm động trăm dặm, không làm rơi thìa và chén rượu tế."
+ },
+ "52": {
+  "giaiThuong": "Cấn: dừng ở lưng, không thấy thân mình; đi trong sân, không thấy người. Không có lỗi."
+ },
+ "53": {
+  "giaiThuong": "Tiệm: con gái về nhà chồng thì tốt lành. Giữ chính bền thì lợi."
+ },
+ "54": {
+  "giaiThuong": "Qui Muội: tiến hành thì xấu. Không có gì lợi."
+ },
+ "55": {
+  "giaiThuong": "Phong: hanh thông. Vua đến nơi, đừng lo; nên như mặt trời giữa trưa."
+ },
+ "56": {
+  "giaiThuong": "Lữ: hanh thông nhỏ. Người lữ hành giữ chính bền thì tốt lành."
+ },
+ "57": {
+  "giaiThuong": "Tốn: hanh thông nhỏ, tiến hành việc gì cũng lợi. Gặp bậc đại nhân thì lợi."
+ },
+ "58": {
+  "giaiThuong": "Đoái: hanh thông. Giữ chính bền thì lợi."
+ },
+ "59": {
+  "giaiThuong": "Hoán: hanh thông, vua đến miếu thờ, qua sông lớn thì lợi. Giữ chính bền thì lợi."
+ },
+ "60": {
+  "giaiThuong": "Tiết: hanh thông. Tiết chế quá khổ thì không thể giữ bền."
+ },
+ "61": {
+  "giaiThuong": "Trung Phu: đến cả lợn và cá cũng tốt lành, qua sông lớn thì lợi. Giữ chính bền thì lợi."
+ },
+ "62": {
+  "giaiThuong": "Tiểu Quá: hanh thông, giữ chính bền thì lợi; có thể làm việc nhỏ, không thể làm việc lớn. Chim bay để lại tiếng kêu: không nên lên cao, nên xuống thấp, rất tốt lành."
+ },
+ "63": {
+  "giaiThuong": "Ký Tế: hanh thông nhỏ, giữ chính bền thì lợi. Ban đầu tốt lành, cuối cùng rối loạn."
+ },
+ "64": {
+  "giaiThuong": "Vị Tế: hanh thông. Cáo nhỏ gần qua sông thì ướt đuôi, không có gì lợi."
+ }
+}

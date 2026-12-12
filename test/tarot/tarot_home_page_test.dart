@@ -62,11 +62,11 @@ void main() {
   }
 
   group('Tiêu đề bộ bài', () {
-    testWidgets('hiện tên bộ "Rider–Waite 1910" + giấy phép', (tester) async {
+    testWidgets('hiện tên bộ "Waite–Smith 1910" + giấy phép', (tester) async {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      expect(find.text('Rider–Waite 1910'), findsOneWidget);
+      expect(find.text('Waite–Smith 1910'), findsOneWidget);
       expect(find.textContaining('Public domain'), findsOneWidget);
       expect(find.textContaining('Pamela Colman Smith'), findsOneWidget);
     });

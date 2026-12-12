@@ -60,11 +60,13 @@ tools/dev/app_dump_3la.json
 # assets/data/kinh_dich/que_64_vi.json — chứa `luanGiai` verbatim từ tinix-bazi-pro
 #   (KHÔNG có LICENSE) → chỉ dùng cho bản cá nhân, không phát hành.
 # translations/dich_xu_dien.md — chứa trích nguyên văn tiếng Anh Wilhelm–Baynes 1950.
-# Bản dịch tiếng Việt CỦA CHỦ NHÂN (translations/que_64_giai_thuong_vi.json)
-# thì ĐƯỢC commit — không phải bản quyền Baynes.
+# translations/que_64_giai_thuong_vi.json — bản dịch cũ phái sinh Wilhelm–Baynes
+#   (còn bản quyền), KHÔNG commit; đã dịch lại từ Legge 1899/Hán văn CC0 thành
+#   translations/que_64_giai_thuong_legge_vi.json (12/12/2026).
 # Sinh lại asset: python -I tools/build_kinh_dich_data.py (cần data_sources/ có sẵn).
 assets/data/kinh_dich/que_64_vi.json
 translations/dich_xu_dien.md
+translations/que_64_giai_thuong_vi.json
 
 # ── Phase 2B: nội dung Ngô Tất Tố (sinh từ data_sources/, KHÔNG commit) ──
 # assets/data/kinh_dich/ngtt/que_01.json .. que_64.json — nội dung số hóa từ

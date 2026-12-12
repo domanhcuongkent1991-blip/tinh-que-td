@@ -84,7 +84,7 @@ void main() {
   // Nội dung Ngô Tất Tố phải nạp ngoài fake-async zone (xem helpers/ngtt_preload.dart).
   setUpAll(preloadNgtt);
 
-  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 9 mục', (WidgetTester tester) async {
+  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 14 mục', (WidgetTester tester) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
     await tester.pumpWidget(ProviderScope(
@@ -134,7 +134,7 @@ void main() {
 
     final credit = DataCreditsPage.credits;
 
-    expect(credit.length, 9, reason: 'phải đúng 9 mục');
+    expect(credit.length, 14, reason: 'phải đúng 14 mục');
 
     // CC BY 4.0
     expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,
@@ -159,6 +159,37 @@ void main() {
     // Quy tắc lập lá số gốc từ package nhatnguyet — MIT cho phần mã
     expect(credit.firstWhere((c) => c.ten.contains('nhatnguyet 0.4.0')).license,
         contains('MIT'));
+    // ziwei-knowledge: diễn giải nguyên văn 2.016 mục, KHÔNG ghi "nền đối chiếu"
+    final ziwei =
+        credit.firstWhere((c) => c.ten.contains('ziwei-knowledge'));
+    expect(ziwei.dungCho, contains('2.016'));
+    expect(ziwei.dungCho, contains('nguyên văn'));
+    expect(credit.any((c) => c.dungCho.contains('nền đối chiếu')), isFalse);
+    // Bộ Waite–Smith 1910: public domain, tên mới
+    final waite = credit.firstWhere((c) => c.ten.contains('Waite–Smith'));
+    expect(waite.license, contains('Public domain'));
+    // 2 bộ Việt: ảnh do AI tạo, không ghi "tự thiết kế"
+    for (final tenBo in ['Sơ Khai', 'Hàng Trống Thăng Long']) {
+      final bo = credit.firstWhere((c) => c.ten.contains(tenBo));
+      expect(bo.license, contains('AI tạo'), reason: tenBo);
+      expect(bo.license.toLowerCase(), isNot(contains('tự thiết kế')),
+          reason: tenBo);
+    }
+    // Nghĩa Tarot + diễn giải tự viết; Font Awesome CC BY 4.0 (ngựa Dịch Mã)
+    expect(
+        credit
+            .firstWhere((c) => c.ten.contains('Nghĩa Tarot'))
+            .license,
+        contains('Tự viết'));
+    expect(
+        credit
+            .firstWhere((c) => c.ten.contains('Font Awesome'))
+            .license,
+        contains('CC BY 4.0'));
+    // Ngô Tất Tố: quyền nhân thân
+    expect(
+        credit.firstWhere((c) => c.ten.contains('Ngô Tất Tố')).dungCho,
+        contains('Quyền nhân thân'));
   });
 
   testWidgets('Không còn banner cảnh báo ở trang kết quả gieo', (WidgetTester tester) async {

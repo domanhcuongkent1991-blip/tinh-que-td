@@ -61,6 +61,7 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
   sqflite_common_ffi: ^2.4.7
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -103,3 +104,14 @@ flutter:
       fonts:
         - asset: "assets/fonts/Inter[opsz,wght].ttf"
 
+
+# Sinh icon (flutter_launcher_icons 0.14.4, MIT) — cấu hình sẵn 12/12/2026,
+# CHƯA chạy sinh icon: chờ chủ nhân chọn mẫu trong docs/nghien-cuu/mau-icon-10/.
+# Khi chọn xong: chép ảnh mẫu đã duyệt thành 3 file dưới đây rồi chạy
+# `dart run flutter_launcher_icons` (kiểm flavor prod/test sau khi sinh).
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icon/icon-nguon.png"
+  adaptive_icon_background: "assets/icon/icon-nen.png"
+  adaptive_icon_foreground: "assets/icon/icon-tien-canh.png"

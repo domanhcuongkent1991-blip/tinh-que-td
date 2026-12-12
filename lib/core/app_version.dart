@@ -6,7 +6,7 @@
 /// Quy ước (chốt 12/12/2026, xem BUILD-NOTES.md): versionCode tăng mãi
 /// không reset; bản test nội bộ dạng `X.Y.Z-XXXX`, bản công khai đầu
 /// tiên versionName `1.0.0`.
-const String kAppVersion = '1.0.0-2008';
+const String kAppVersion = '1.0.0-2009';
 
 /// Mã bản (versionCode) tương ứng [kAppVersion].
-const int kAppVersionCode = 2008;
+const int kAppVersionCode = 2009;

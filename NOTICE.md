@@ -15,6 +15,7 @@ bên dưới KHÔNG thuộc Apache-2.0 mà theo giấy phép riêng của từng
 | Bộ Sơ Khai / Hàng Trống Thăng Long | assets/tarot/decks/so_khai/, hang_trong_thang_long/ | Ảnh do AI tạo theo lệnh của chủ nhân dự án | Hồ sơ nguồn gốc: docs/nghien-cuu/ho-so-bo-bai-viet.md |
 | Nghĩa Tarot 78 lá | assets/data/tarot/laconthe_78_vi.json | Tự viết (Tinh Quẻ) | — |
 | Diễn giải Kỳ Môn (40 mục + 2 cách cục) | assets/data/kymon/ | Tự viết (Tinh Quẻ) | — |
+| Thập Can Khắc Ứng Kỳ Môn (81 tổ hợp) | lib/kymon/data/kymon_thap_can_khac_ung.dart | Tên cách: thuật ngữ truyền thống theo sách cổ; ý chính tự viết lại (Tinh Quẻ) | Nguồn đối chiếu: docs/nghien-cuu/thap-can-khac-ung-tra-cuu.md |
 | Thuật toán Kỳ Môn Chuyển Bàn – Sách Bổ | lib/kymon/ | Tự viết; đối chiếu bảng cục với arc119226/qimen_dunjia (MIT) | arc119226/qimen_dunjia |
 | Icon ngựa Dịch Mã ("horse" solid) | lib/kymon/pages/widgets/dich_ma_horse_icon.dart | CC BY 4.0 | Font Awesome Free 6.2.0 (Fonticons Inc.) |
 | Phông Cormorant, Inter | assets/fonts/ | SIL OFL 1.1 | Catharsis Fonts; rsms |

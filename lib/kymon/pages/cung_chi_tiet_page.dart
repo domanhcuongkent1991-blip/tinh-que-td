@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/kymon_dien_giai_repository.dart';
+import '../data/kymon_thap_can_khac_ung.dart';
 import '../model/kymon_model.dart';
 import '../model/kymon_ten.dart';
 import 'widgets/o_cung_kymon.dart';
@@ -48,11 +49,17 @@ class CungChiTietSheet extends ConsumerWidget {
   const CungChiTietSheet({
     super.key,
     required this.cung,
+    this.ban,
     this.nhomViec,
     this.moTaViec,
   });
 
   final CungKyMon cung;
+
+  /// Bàn chứa cung (nếu có) — để hiện đủ cặp khắc ứng liên quan can
+  /// giữa (Cầm gửi / trung cung ký Khôn). Null thì chỉ hiện cặp
+  /// thiên/địa của chính cung này.
+  final KyMonBan? ban;
 
   /// Nhóm việc đã chọn ở form nhập (rỗng = không chọn).
   final String? nhomViec;
@@ -187,6 +194,8 @@ class CungChiTietSheet extends ConsumerWidget {
                   _quanHeCan(cung.canThienBan!, cung.canDiaBan!),
                 ),
               const SizedBox(height: 16),
+              _mucKhacUng(context),
+              const SizedBox(height: 16),
               _mucDienGiai(context, ref),
               if (coViec) ...[
                 const SizedBox(height: 16),
@@ -199,6 +208,100 @@ class CungChiTietSheet extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// Mục Thập Can Khắc Ứng của cung: tên cách + phân loại + ý chính
+  /// tự viết; tên cổ (Nhâm/Quý) và dị danh web chỉ hiện ở đây.
+  Widget _mucKhacUng(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final dong = <DongKhacUng>[];
+    final ban = this.ban;
+    if (ban != null) {
+      dong.addAll(
+        bangKhacUngCuaBan(
+          ban,
+          tenCungTheoSo: tenCung,
+          tenCanViet: tenViet,
+        ).where(
+          (d) =>
+              d.soCung == cung.soCung ||
+              // Dòng ký trung cung cũng thuộc về cung Khôn 2.
+              (d.soCung == 5 && cung.soCung == 2),
+        ),
+      );
+    } else {
+      final thien = cung.canThienBan;
+      final dia = cung.canDiaBan;
+      if (thien != null && dia != null) {
+        final toHop = thapCanKhacUng(thien, dia);
+        if (toHop != null) {
+          dong.add(DongKhacUng(
+            soCung: cung.soCung,
+            nhanViTri: 'Cung ${tenCung(cung.soCung)} ${cung.soCung}',
+            toHop: toHop,
+          ));
+        }
+      }
+      final canGui = cung.canGiuaGui;
+      if (canGui != null && dia != null) {
+        final toHop = thapCanKhacUng(canGui, dia);
+        if (toHop != null) {
+          dong.add(DongKhacUng(
+            soCung: cung.soCung,
+            nhanViTri:
+                'Cầm ${tenViet(canGui)} tại ${tenCung(cung.soCung)} '
+                '${cung.soCung}',
+            toHop: toHop,
+          ));
+        }
+      }
+    }
+    if (dong.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Thập Can Khắc Ứng',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 8),
+        for (final d in dong)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${tenViet(d.toHop.canThien)} '
+                  '${tenViet(d.toHop.canDia)} — ${d.toHop.tenCach} '
+                  '(${tenTinhKhacUng(d.toHop.tinh)})',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 2),
+                Text('${d.nhanViTri}. ${d.toHop.yChinh}'),
+                if (d.toHop.tenCo != null)
+                  Text(
+                    'Tên cổ: ${d.toHop.tenCo} (tên cũ, app hiện tên '
+                    '${d.toHop.tenCach}).',
+                    style: TextStyle(color: colors.onSurfaceVariant),
+                  ),
+                if (d.toHop.ghiChu != null)
+                  Text(
+                    d.toHop.ghiChu!,
+                    style: TextStyle(color: colors.onSurfaceVariant),
+                  ),
+              ],
+            ),
+          ),
+        Text(
+          'Ý chính chỉ là nền luận — còn tùy môn, sao, thần cùng cung.',
+          style: TextStyle(
+            fontStyle: FontStyle.italic,
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 
@@ -354,13 +457,18 @@ class CungChiTietSheet extends ConsumerWidget {
 Future<void> showCungChiTietSheet(
   BuildContext context,
   CungKyMon cung, {
+  KyMonBan? ban,
   String? nhomViec,
   String? moTaViec,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    builder: (context) =>
-        CungChiTietSheet(cung: cung, nhomViec: nhomViec, moTaViec: moTaViec),
+    builder: (context) => CungChiTietSheet(
+      cung: cung,
+      ban: ban,
+      nhomViec: nhomViec,
+      moTaViec: moTaViec,
+    ),
   );
 }

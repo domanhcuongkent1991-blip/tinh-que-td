@@ -289,9 +289,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   // từng tầng cho mọi ô (không co theo số sao), màu sao theo ngũ
   // hành (ngu_hanh_sao.dart), tứ hóa hiện như sao riêng in đậm, cột
   // phải căn trái tại x cố định chừa rãnh giữa, Thân ghi trong tên
-  // cung, chân ô chi cung | Tràng Sinh | Tháng (chi chân ô lá mẫu
-  // không phải chi cung và chưa rõ nghĩa nên giữ chi cung, không
-  // chép mù), Tuần/Triệt nhãn đen nhỏ, ô giữa nhãn đen/giá trị xanh.
+  // cung, chân ô chi năm tiểu hạn | Tràng Sinh | Tháng (chi chân ô
+  // trái là chi năm tiểu hạn đi vào cung, đổi theo web 12/12/2026 —
+  // docs/nghien-cuu/chi-chan-o-tu-vi.md), Tuần/Triệt nhãn đen nhỏ,
+  // ô giữa nhãn đen/giá trị xanh.
   // Cỡ chữ quy đổi từ mẫu 1080px: điện thoại 360dp chia 3.
   // Tháng tiểu vận theo Tân Biên cách 1, khớp lá mẫu
   // (docs/nghien-cuu/tieu-van.md); tháng nhuận như tháng trước.
@@ -689,14 +690,14 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                   ),
                 ),
               ),
-            // Chân ô: chi cung trái | vòng Tràng Sinh giữa đậm |
-            // Tháng phải. Chi chân ô lá mẫu không phải chi cung và
-            // chưa rõ nghĩa nên giữ chi cung của app, không chép mù.
+            // Chân ô: chi năm tiểu hạn trái | vòng Tràng Sinh giữa
+            // đậm | Tháng phải. Chi trái KHÔNG phải chi cung: cung
+            // ghi đúng chi của năm xem là cung tiểu hạn của năm đó.
             SizedBox(
               height: 24 * t,
               child: Row(
                 children: [
-                  Expanded(child: _chuSao(tenChi[c.chi], _muc, coDauChan)),
+                  Expanded(child: _chuSao(tenChi[_chiChanO(chart, c)], _muc, coDauChan)),
                   Expanded(
                     flex: 2,
                     child: _chuSao(
@@ -722,6 +723,18 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         ),
       ),
     );
+  }
+
+  /// Chi chân ô trái: chi năm tiểu hạn vào cung. Bản ghi lịch sử cũ
+  /// chưa có [TuViCung.chiTieuHan] thì tính lại từ chi năm sinh (trụ
+  /// năm) + giới tính theo cùng công thức của engine, để lá cũ mở lại
+  /// vẫn hiện đúng nghĩa mới thay vì chi cung.
+  int _chiChanO(TuViChart chart, TuViCung c) {
+    if (c.chiTieuHan != null) return c.chiTieuHan!;
+    final chiNam = chart.truNam.chi;
+    final cungKhoi = const [10, 7, 4, 1][chiNam % 4];
+    final chieu = chart.input.gioiTinh == GioiTinh.nam ? 1 : -1;
+    return (chiNam + chieu * (c.chi - cungKhoi)) % 12;
   }
 
   Widget _nhan(String chu, double t) => Container(
@@ -926,6 +939,11 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
             const SizedBox(height: 8),
             if (c.tuoiBatDauDaiVan != null)
               Text('Đại vận bắt đầu ${c.tuoiBatDauDaiVan} tuổi.'),
+            Text(
+              'Chi ở chân ô: ${tenChi[_chiChanO(chart, c)]} — năm '
+              '${tenChi[_chiChanO(chart, c)]} tiểu hạn đi vào cung này; '
+              'cung ghi đúng chi của năm xem là cung tiểu hạn của năm đó.',
+            ),
             if (c.saoLuu.isNotEmpty)
               Text(
                 'Sao lưu năm xem: ${c.saoLuu.map((t) => 'L.$t').join(', ')}.',

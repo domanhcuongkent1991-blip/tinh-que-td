@@ -82,6 +82,7 @@ class TuViCung {
     this.sao = const [],
     this.saoLuu = const [],
     this.thangTieuVan,
+    this.chiTieuHan,
   });
 
   /// Chỉ số chi của cung (0 = Tý … 11 = Hợi) — cũng là index trong list.
@@ -115,6 +116,12 @@ class TuViCung {
   /// Null ở bản ghi lịch sử cũ chưa có trường này.
   final int? thangTieuVan;
 
+  /// Chi của năm mà tiểu hạn đi vào cung này (0 = Tý … 11 = Hợi) —
+  /// chữ chi ở chân ô trái theo tuvivietnam.vn. Chỉ phụ thuộc chi năm
+  /// sinh + giới tính, không phụ thuộc năm xem. Null ở bản ghi lịch
+  /// sử cũ; UI tính lại từ trụ năm + giới tính khi thiếu.
+  final int? chiTieuHan;
+
   Map<String, dynamic> toJson() => {
         'chi': chi,
         'chiCung': chiCung,
@@ -126,6 +133,7 @@ class TuViCung {
         'sao': sao.map((s) => s.toJson()).toList(),
         'saoLuu': saoLuu,
         'thangTieuVan': thangTieuVan,
+        'chiTieuHan': chiTieuHan,
       };
 
   factory TuViCung.fromJson(Map<String, dynamic> json) => TuViCung(
@@ -143,6 +151,7 @@ class TuViCung {
             .map((e) => e as String)
             .toList(),
         thangTieuVan: json['thangTieuVan'] as int?,
+        chiTieuHan: json['chiTieuHan'] as int?,
       );
 }
 

@@ -217,6 +217,13 @@ abstract final class TuViEngine {
       for (var k = 1; k <= 12; k++) (chiThang1 + k - 1) % 12: k,
     };
 
+    // Chi chân ô (tuvivietnam.vn): chi năm tiểu hạn đi vào từng cung.
+    // Cung khởi ghi chi năm sinh, cung kế ghi chi kế tiếp — nam thuận,
+    // nữ nghịch (docs/nghien-cuu/chi-chan-o-tu-vi.md). Không phụ thuộc
+    // năm xem: cung ghi đúng chi năm xem là cung tiểu hạn của năm đó.
+    int chiTieuHanCuaCung(int chi) =>
+        (chiNam + chieuTieuHan * (chi - cungKhoiTieuHan)) % 12;
+
     // ── Dựng 12 cung ──────────────────────────────────────────────────
     // Cung chức năng: đếm nghịch từ cung Mệnh.
     final cung = List<TuViCung>.generate(12, (chi) {
@@ -255,6 +262,7 @@ abstract final class TuViEngine {
         sao: sao,
         saoLuu: saoLuuTheoChi[chi] ?? const [],
         thangTieuVan: thangTieuVanTheoChi[chi],
+        chiTieuHan: chiTieuHanCuaCung(chi),
       );
     });
 

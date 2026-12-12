@@ -133,7 +133,10 @@ class DataCreditsPage extends StatelessWidget {
       license: 'Tự viết (dự án Tinh Quẻ)',
       dungCho:
           'Nghĩa 78 lá Tarot mặc định (assets/data/tarot/laconthe_78_vi.json); '
-          'diễn giải 93 mục sao phụ Tử Vi; diễn giải 40 mục + 2 cách cục Kỳ Môn.',
+          'diễn giải 93 mục sao phụ Tử Vi; diễn giải 40 mục + 2 cách cục Kỳ Môn; '
+          'ý chính 81 tổ hợp Thập Can Khắc Ứng tự viết lại từ ý gốc sách cổ '
+          '(tên cách là thuật ngữ truyền thống, đối chiếu nguồn trong '
+          'docs/nghien-cuu/thap-can-khac-ung-tra-cuu.md).',
       url: '',
     ),
     DataCredit(

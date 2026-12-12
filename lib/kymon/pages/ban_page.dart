@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/kymon_dien_giai_repository.dart';
+import '../data/kymon_thap_can_khac_ung.dart';
 import '../logic/kymon_controller.dart';
 import '../logic/kymon_engine.dart';
 import '../logic/kymon_goi_y.dart';
@@ -260,6 +261,8 @@ class _BanPageState extends ConsumerState<BanPage> {
                   _ban3x3(context, ban),
                   const SizedBox(height: 6),
                   _chuGiaiHuyHieu(context),
+                  const SizedBox(height: 20),
+                  _mucKhacUng(context, ban),
                   if (_cachCuc.isNotEmpty) ...[
                     const SizedBox(height: 20),
                     _mucCachCuc(context),
@@ -580,6 +583,7 @@ class _BanPageState extends ConsumerState<BanPage> {
                   onTap: () => showCungChiTietSheet(
                     context,
                     thuTu[i],
+                    ban: ban,
                     nhomViec: ban.input.nhomViec,
                     moTaViec: ban.input.moTaViec,
                   ),
@@ -589,6 +593,72 @@ class _BanPageState extends ConsumerState<BanPage> {
           ),
         );
       },
+    );
+  }
+
+  /// Bảng Thập Can Khắc Ứng dưới bàn như web chuẩn: 8 cung ngoài +
+  /// 2 cặp liên quan can giữa (Cầm gửi + trung cung ký Khôn), tên
+  /// cách theo hệ sách cổ kèm nhãn cát/bình/hung. Bấm dòng mở chi
+  /// tiết cung để xem ý chính.
+  Widget _mucKhacUng(BuildContext context, KyMonBan ban) {
+    final dong = bangKhacUngCuaBan(
+      ban,
+      tenCungTheoSo: tenCung,
+      tenCanViet: tenViet,
+    );
+    if (dong.isEmpty) return const SizedBox.shrink();
+    final colors = Theme.of(context).colorScheme;
+    Color mauTinh(TinhKhacUng tinh) => switch (tinh) {
+      TinhKhacUng.cat => colors.primary,
+      TinhKhacUng.binh => colors.onSurfaceVariant,
+      TinhKhacUng.hung => colors.error,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Thập Can Khắc Ứng',
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Cặp can thiên gia can địa từng cung, tên cách theo sách cổ. '
+          'Chỉ là nền luận — còn tùy môn, sao, thần cùng cung.',
+          style: TextStyle(
+            fontStyle: FontStyle.italic,
+            color: colors.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 8),
+        for (final d in dong)
+          Card(
+            child: ListTile(
+              title: Text(
+                '${tenViet(d.toHop.canThien)} ${tenViet(d.toHop.canDia)}'
+                ' — ${d.toHop.tenCach}',
+              ),
+              subtitle: Text(d.nhanViTri),
+              trailing: Text(
+                tenTinhKhacUng(d.toHop.tinh),
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: mauTinh(d.toHop.tinh),
+                ),
+              ),
+              onTap: () {
+                final cung = ban.cungTheoSo(d.soCung);
+                if (cung == null) return;
+                showCungChiTietSheet(
+                  context,
+                  cung,
+                  ban: ban,
+                  nhomViec: ban.input.nhomViec,
+                  moTaViec: ban.input.moTaViec,
+                );
+              },
+            ),
+          ),
+      ],
     );
   }
 

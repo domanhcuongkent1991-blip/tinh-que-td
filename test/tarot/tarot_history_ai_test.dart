@@ -232,9 +232,12 @@ void main() {
         await tester.pumpAndSettle();
 
         // Ba lá thẳng hàng: nhãn "3. Hướng sắp tới" 2 dòng không đẩy lá.
+        // Bỏ mặt lưng nhỏ (46dp) ở thẻ bộ bài trên header; chỉ đo
+        // 3 lá của trải bài.
         final tops = [
           for (final w in find.byType(TarotCardBack).evaluate())
-            tester.getTopLeft(find.byWidget(w.widget)).dy,
+            if ((w.widget as TarotCardBack).width != 46)
+              tester.getTopLeft(find.byWidget(w.widget)).dy,
         ];
         expect(tops.length, 3);
         expect(tops[1], tops[0]);
@@ -243,8 +246,9 @@ void main() {
         await tester.tap(find.text('Lật lá'));
         await tester.pumpAndSettle();
         expect(find.byType(TarotCardWidget), findsNWidgets(3));
-        // Có nút diễn giải AI sau khi lật.
-        expect(find.text('Diễn giải AI'), findsWidgets);
+        // Có mục Luận giải AI + nút Hỏi AI luận giải sau khi lật.
+        expect(find.text('Luận giải AI'), findsOneWidget);
+        expect(find.text('Hỏi AI luận giải'), findsOneWidget);
 
         final entries = await repo.getAll(phanLoai: 'tarot');
         expect(entries.length, 1);
@@ -288,8 +292,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lật lá'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Diễn giải AI').last);
-      await tester.tap(find.text('Diễn giải AI').last);
+      await tester.ensureVisible(find.text('Hỏi AI luận giải'));
+      await tester.tap(find.text('Hỏi AI luận giải'));
       await tester.pumpAndSettle();
       expect(find.text('Chưa cấu hình AI'), findsOneWidget);
       // historyRepositoryProvider vẫn dùng được (không lỗi phụ).

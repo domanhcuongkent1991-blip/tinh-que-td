@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_theme.dart';
 import '../../model/tarot_card.dart';
 
 /// Một lá bài trong bộ — hiển thị mặt lưng (mặt trước khi chưa lật) hoặc
@@ -31,7 +32,7 @@ class TarotCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final g = context.giayDo;
     final ratio = deck.kichThuocCao > 0 && deck.kichThuocRong > 0
         ? deck.kichThuocCao / deck.kichThuocRong
         : 1.71;
@@ -41,37 +42,38 @@ class TarotCardWidget extends StatelessWidget {
 
     return Semantics(
       label:
+          '${onTap == null ? 'Lá' : 'Xem chi tiết lá'} '
           '${cardInDeck.card.ten}'
-          '${nguocLa ? ', ngược' : ''}',
+          '${nguocLa ? ', lá ngược' : ''}',
       button: onTap != null,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: w,
-          height: h,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(w * 0.06),
-            border: Border.all(
-              color: theme.colorScheme.outline.withValues(alpha: 0.45),
-              width: 1,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: w,
+            height: h,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(w * 0.06),
+              border: Border.all(color: g.vienDam, width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: g.bongAm,
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ],
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.28),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+            clipBehavior: Clip.antiAlias,
+            child: Transform.rotate(
+              angle: nguocLa ? 3.141592653589793 : 0,
+              child: _DeckImage(
+                deck: deck,
+                path: cardInDeck.file,
+                width: w,
+                height: h,
+                fallbackIcon: Icons.broken_image_outlined,
               ),
-            ],
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Transform.rotate(
-            angle: nguocLa ? 3.141592653589793 : 0,
-            child: _DeckImage(
-              deck: deck,
-              path: cardInDeck.file,
-              width: w,
-              height: h,
-              fallbackIcon: Icons.broken_image_outlined,
             ),
           ),
         ),
@@ -98,11 +100,11 @@ class _DeckImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final g = context.giayDo;
     final errorBox = ColoredBox(
-      color: theme.colorScheme.surfaceContainerHighest,
+      color: g.theChon,
       child: Center(
-        child: Icon(fallbackIcon, color: theme.colorScheme.onSurfaceVariant),
+        child: ExcludeSemantics(child: Icon(fallbackIcon, color: g.chuPhuDam)),
       ),
     );
 
@@ -148,30 +150,37 @@ class TarotCardBack extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final g = context.giayDo;
     final ratio = deck.kichThuocCao > 0 && deck.kichThuocRong > 0
         ? deck.kichThuocCao / deck.kichThuocRong
         : 1.71;
     final w = width ?? 120;
     final h = w * ratio;
 
-    return Container(
-      width: w,
-      height: h,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(w * 0.06),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.45),
-          width: 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: _DeckImage(
-        deck: deck,
-        path: deck.anhLung,
+    // Mặt lưng là hình trang trí; nhãn đọc màn hình do nơi chứa cung cấp.
+    return ExcludeSemantics(
+      child: Container(
         width: w,
         height: h,
-        fallbackIcon: Icons.style_outlined,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(w * 0.06),
+          border: Border.all(color: g.vienDam, width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: g.bongAm,
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: _DeckImage(
+          deck: deck,
+          path: deck.anhLung,
+          width: w,
+          height: h,
+          fallbackIcon: Icons.style_outlined,
+        ),
       ),
     );
   }

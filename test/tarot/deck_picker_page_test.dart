@@ -48,15 +48,15 @@ void main() {
     // Trỏ `path_provider` về thư mục tạm (bộ người dùng thêm nằm ở đó).
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      switch (call.method) {
-        case 'getApplicationDocumentsDirectory':
-        case 'getApplicationSupportDirectory':
-        case 'getTemporaryDirectory':
-          return tempRoot.path;
-        default:
-          return null;
-      }
-    });
+          switch (call.method) {
+            case 'getApplicationDocumentsDirectory':
+            case 'getApplicationSupportDirectory':
+            case 'getTemporaryDirectory':
+              return tempRoot.path;
+            default:
+              return null;
+          }
+        });
 
     // Tạo sẵn một bộ người dùng thêm (ảnh thật) để test nhánh `Image.file`.
     final dir = Directory('${tempRoot.path}/tarot/decks/bo_user');
@@ -64,8 +64,7 @@ void main() {
     final f = File('${dir.path}/cards/0.webp');
     f.parent.createSync(recursive: true);
     // Copy ảnh thật của bộ mặc định để `Image.file` đọc được.
-    File('assets/tarot/decks/rws_1910/cards/00_the_fool.webp')
-        .copySync(f.path);
+    File('assets/tarot/decks/rws_1910/cards/00_the_fool.webp').copySync(f.path);
     File('assets/tarot/decks/rws_1910/back.webp')
         .copySync('${dir.path}/back.webp');
     File('${dir.path}/manifest.json').writeAsStringSync(
@@ -89,9 +88,9 @@ void main() {
   });
 
   Widget wrap({List<Override> overrides = const []}) => ProviderScope(
-        overrides: overrides,
-        child: const MaterialApp(home: DeckPickerPage()),
-      );
+    overrides: overrides,
+    child: const MaterialApp(home: DeckPickerPage()),
+  );
 
   group('Danh sách bộ bài', () {
     testWidgets('hiện bộ mặc định trong danh sách', (tester) async {
@@ -110,16 +109,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Thêm bộ bài của bạn'), findsOneWidget);
-      // Hướng dẫn hiện đường dẫn THẬT code đọc (thư mục tạm trong test).
-      expect(
-        find.textContaining('${tempRoot.path}/tarot/decks/<ten-bo>/'),
-        findsOneWidget,
+      // Hướng dẫn hiện thư mục THẬT code đọc (thư mục tạm trong test),
+      // không lộ tên tệp/thư mục nội bộ hay đường dẫn tài liệu.
+      final duongDan = tester.widget<SelectableText>(
+        find.byType(SelectableText),
       );
-      expect(find.textContaining('<package>'), findsNothing);
+      expect(duongDan.data, contains('${tempRoot.path}/tarot/decks'));
+      expect(find.textContaining('manifest'), findsNothing);
+      expect(find.textContaining('docs/'), findsNothing);
+      expect(find.textContaining('<ten-bo>'), findsNothing);
     });
 
-    testWidgets('bộ vừa chép vào sau khi đã nạp cache → mở màn là thấy ngay',
-        (tester) async {
+    testWidgets('bộ vừa chép vào sau khi đã nạp cache → mở màn là thấy ngay', (
+      tester,
+    ) async {
       // Cache đã nạp trong setUp (chưa có bo_moi). Chép thêm bộ mới.
       final dir = Directory('${tempRoot.path}/tarot/decks/bo_moi');
       dir.createSync(recursive: true);
@@ -143,8 +146,9 @@ void main() {
       expect(find.text('Bo moi chep'), findsOneWidget);
     });
 
-    testWidgets('mỗi bộ có nhãn "Có sẵn trong app" + giấy phép',
-        (tester) async {
+    testWidgets('mỗi bộ có nhãn "Có sẵn trong ứng dụng" + giấy phép', (
+      tester,
+    ) async {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
@@ -152,7 +156,7 @@ void main() {
       // Thăng Long + Con đường Tơ lụa. Kiểm tile đầu trước khi cuộn
       // (cuộn xuống ListView hủy tile ngoài màn hình).
       expect(find.text('Public domain'), findsOneWidget);
-      expect(find.text('Có sẵn trong app'), findsWidgets);
+      expect(find.text('Có sẵn trong ứng dụng'), findsWidgets);
       await tester.scrollUntilVisible(find.text('Con đường Tơ lụa'), 200);
       await tester.pumpAndSettle();
       expect(find.text('Con đường Tơ lụa'), findsOneWidget);
@@ -160,8 +164,9 @@ void main() {
       expect(find.text('Ảnh do AI tạo'), findsWidgets);
     });
 
-    testWidgets('bộ người dùng thêm xuất hiện, ảnh đọc từ file trên đĩa',
-        (tester) async {
+    testWidgets('bộ người dùng thêm xuất hiện, ảnh đọc từ file trên đĩa', (
+      tester,
+    ) async {
       // Bộ `bo_user` đã được tạo sẵn trong `setUp` (ngoài fake-async zone).
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
@@ -188,9 +193,7 @@ void main() {
         anhLung: 'khong_ton_tai.webp',
         kichThuocRong: 480,
         kichThuocCao: 822,
-        cards: [
-          TarotCardInDeck(card: card, file: 'khong_ton_tai.webp'),
-        ],
+        cards: [TarotCardInDeck(card: card, file: 'khong_ton_tai.webp')],
         isBundled: true,
       );
 
@@ -199,9 +202,7 @@ void main() {
           overrides: [
             // Danh sách bộ đến từ `tarotDecksProvider` → override provider này.
             tarotDecksProvider.overrideWith((ref) async => [deckHong]),
-            tarotDeckProvider.overrideWithBuild(
-              (ref, notifier) => deckHong,
-            ),
+            tarotDeckProvider.overrideWithBuild((ref, notifier) => deckHong),
           ],
           child: const MaterialApp(home: DeckPickerPage()),
         ),
@@ -216,34 +217,37 @@ void main() {
   });
 
   group('Bộ đang chọn', () {
-    testWidgets('bộ đang chọn có icon check_circle', (tester) async {
+    testWidgets('bộ đang chọn có nhãn Đang dùng', (tester) async {
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.text('Đang dùng'), findsOneWidget);
     });
 
-    testWidgets('chưa lưu lựa chọn nào → bộ mặc định được đánh dấu',
-        (tester) async {
+    testWidgets('chưa lưu lựa chọn nào → bộ mặc định được đánh dấu', (
+      tester,
+    ) async {
       expect(await TarotDeckPreference.load(), isNull);
 
       await tester.pumpWidget(wrap());
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      expect(find.text('Đang dùng'), findsOneWidget);
     });
 
-    testWidgets('lựa chọn đã lưu không còn trong danh sách → dùng bộ mặc định',
-        (tester) async {
-      // Lưu id của bộ KHÔNG tồn tại → controller phải fallback về bộ đầu.
-      await TarotDeckPreference.save('bo_da_xoa');
+    testWidgets(
+      'lựa chọn đã lưu không còn trong danh sách → dùng bộ mặc định',
+      (tester) async {
+        // Lưu id của bộ KHÔNG tồn tại → controller phải fallback về bộ đầu.
+        await TarotDeckPreference.save('bo_da_xoa');
 
-      await tester.pumpWidget(wrap());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(wrap());
+        await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.check_circle), findsOneWidget);
-      expect(find.text('Waite–Smith 1910'), findsOneWidget);
-    });
+        expect(find.text('Đang dùng'), findsOneWidget);
+        expect(find.text('Waite–Smith 1910'), findsOneWidget);
+      },
+    );
   });
 
   group('Chọn bộ bài', () {
@@ -299,8 +303,9 @@ void main() {
   });
 
   group('Trạng thái lỗi', () {
-    testWidgets('lỗi nạp danh sách → hiện thông báo, không crash',
-        (tester) async {
+    testWidgets('lỗi nạp danh sách → hiện thông báo, không crash', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrap(
           overrides: [
@@ -312,11 +317,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(
-        find.textContaining('Không nạp được danh sách bộ bài:'),
-        findsOneWidget,
-      );
-      expect(find.textContaining('LỖI MÔ PHỎNG'), findsOneWidget);
+      expect(find.text('Không nạp được danh sách bộ bài'), findsOneWidget);
+      expect(find.text('Thử lại'), findsOneWidget);
+      // Lỗi thô không lộ ra giao diện.
+      expect(find.textContaining('LỖI MÔ PHỎNG'), findsNothing);
     });
 
     testWidgets('lỗi nạp bộ đang chọn → không crash', (tester) async {

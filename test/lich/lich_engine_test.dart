@@ -248,7 +248,7 @@ void main() {
       final n = LichEngine.ngay(DateTime(2026, 2, 16));
       expect(n.am, const NgayAm(ngay: 29, thang: 12, nam: 2025));
       expect(n.soNgayDenTet, 1);
-      expect(n.le.map((l) => l.ten), contains('Tất niên / Giao thừa'));
+      expect(n.le.map((l) => l.ten), contains('Tất niên/Giao thừa'));
     });
 
     test('trực tháng Dần tiết 2027: 06/02 Mãn, 07 Bình, 08 Định, 09 Chấp',

@@ -84,17 +84,18 @@ void main() {
   // Nội dung Ngô Tất Tố phải nạp ngoài fake-async zone (xem helpers/ngtt_preload.dart).
   setUpAll(preloadNgtt);
 
-  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 15 mục', (WidgetTester tester) async {
+  testWidgets('Màn nguồn dữ liệu liệt kê ĐÚNG 15 mục', (
+    WidgetTester tester,
+  ) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [lichSuOverride(db)],
-      child: const App(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [lichSuOverride(db)], child: const App()),
+    );
     await tester.pumpAndSettle();
 
     // Mở từ Cài đặt → "Nguồn dữ liệu"
-    await tester.tap(find.byIcon(Icons.settings));
+    await tester.tap(find.byTooltip('Cài đặt'));
     await tester.pumpAndSettle();
     await cuonDen(tester, find.text('Nguồn dữ liệu'));
     await tester.tap(find.text('Nguồn dữ liệu'));
@@ -111,22 +112,21 @@ void main() {
       'Ngô Tất Tố',
       'ziwei_core',
     ]) {
-      expect(toanBoText, contains(tenNguon),
-          reason: 'thiếu nguồn "$tenNguon"');
+      expect(toanBoText, contains(tenNguon), reason: 'thiếu nguồn "$tenNguon"');
     }
   });
 
-  testWidgets('Credits ghi đúng license thực tế của từng nguồn',
-      (WidgetTester tester) async {
+  testWidgets('Credits ghi đúng license thực tế của từng nguồn', (
+    WidgetTester tester,
+  ) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [lichSuOverride(db)],
-      child: const App(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [lichSuOverride(db)], child: const App()),
+    );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.settings));
+    await tester.tap(find.byTooltip('Cài đặt'));
     await tester.pumpAndSettle();
     await cuonDen(tester, find.text('Nguồn dữ liệu'));
     await tester.tap(find.text('Nguồn dữ liệu'));
@@ -137,74 +137,85 @@ void main() {
     expect(credit.length, 15, reason: 'phải đúng 15 mục');
 
     // CC BY 4.0
-    expect(credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,
-        contains('CC BY 4.0'));
+    expect(
+      credit.firstWhere((c) => c.ten.contains('Nhat Nguyệt')).license,
+      contains('CC BY 4.0'),
+    );
     // tinix/Wilhelm không còn trong asset → không khai nữa
     expect(credit.any((c) => c.ten.contains('tinix')), isFalse);
     expect(credit.any((c) => c.ten.contains('wilhelm')), isFalse);
-    expect(credit.firstWhere((c) => c.ten.contains('ziwei_core')).license,
-        contains('MPL-2.0'));
+    expect(
+      credit.firstWhere((c) => c.ten.contains('ziwei_core')).license,
+      contains('MPL-2.0'),
+    );
     // opencosmos CC0
-    expect(credit.firstWhere((c) => c.ten.contains('opencosmos')).license,
-        contains('CC0'));
+    expect(
+      credit.firstWhere((c) => c.ten.contains('opencosmos')).license,
+      contains('CC0'),
+    );
     // vnlunar BSD-3
-    expect(credit.firstWhere((c) => c.ten.contains('vnlunar')).license,
-        contains('BSD-3'));
+    expect(
+      credit.firstWhere((c) => c.ten.contains('vnlunar')).license,
+      contains('BSD-3'),
+    );
     // Dữ liệu nghĩa sao Tử Vi — CC BY-NC (chốt phương án A: NC làm nền)
     expect(
-        credit
-            .firstWhere((c) => c.ten.contains('ziwei-knowledge'))
-            .license,
-        contains('CC BY-NC'));
+      credit.firstWhere((c) => c.ten.contains('ziwei-knowledge')).license,
+      contains('CC BY-NC'),
+    );
     // Quy tắc lập lá số gốc từ package nhatnguyet — MIT cho phần mã
-    expect(credit.firstWhere((c) => c.ten.contains('nhatnguyet 0.4.0')).license,
-        contains('MIT'));
+    expect(
+      credit.firstWhere((c) => c.ten.contains('nhatnguyet 0.4.0')).license,
+      contains('MIT'),
+    );
     // ziwei-knowledge: diễn giải nguyên văn 2.016 mục, KHÔNG ghi "nền đối chiếu"
-    final ziwei =
-        credit.firstWhere((c) => c.ten.contains('ziwei-knowledge'));
+    final ziwei = credit.firstWhere((c) => c.ten.contains('ziwei-knowledge'));
     expect(ziwei.dungCho, contains('2.016'));
     expect(ziwei.dungCho, contains('nguyên văn'));
     expect(credit.any((c) => c.dungCho.contains('nền đối chiếu')), isFalse);
     // Bộ Waite–Smith 1910: public domain, tên mới
     final waite = credit.firstWhere((c) => c.ten.contains('Waite–Smith'));
-    expect(waite.license, contains('Public domain'));
+    expect(waite.license, contains('phạm vi công cộng'));
     // 2 bộ Việt + Con đường Tơ lụa: ảnh do AI tạo, không ghi "tự thiết kế"
     for (final tenBo in ['Sơ Khai', 'Hàng Trống Thăng Long', 'Silk Road']) {
       final bo = credit.firstWhere((c) => c.ten.contains(tenBo));
       expect(bo.license, contains('AI tạo'), reason: tenBo);
-      expect(bo.license.toLowerCase(), isNot(contains('tự thiết kế')),
-          reason: tenBo);
+      expect(
+        bo.license.toLowerCase(),
+        isNot(contains('tự thiết kế')),
+        reason: tenBo,
+      );
     }
     // Nghĩa Tarot + diễn giải tự viết; Font Awesome CC BY 4.0 (ngựa Dịch Mã)
     expect(
-        credit
-            .firstWhere((c) => c.ten.contains('Nghĩa Tarot'))
-            .license,
-        contains('Tự viết'));
+      credit.firstWhere((c) => c.ten.contains('Nghĩa Tarot')).license,
+      contains('Tự viết'),
+    );
     expect(
-        credit
-            .firstWhere((c) => c.ten.contains('Font Awesome'))
-            .license,
-        contains('CC BY 4.0'));
+      credit.firstWhere((c) => c.ten.contains('Font Awesome')).license,
+      contains('CC BY 4.0'),
+    );
     // Ngô Tất Tố: quyền nhân thân
     expect(
-        credit.firstWhere((c) => c.ten.contains('Ngô Tất Tố')).dungCho,
-        contains('Quyền nhân thân'));
+      credit.firstWhere((c) => c.ten.contains('Ngô Tất Tố')).dungCho,
+      contains('Quyền nhân thân'),
+    );
   });
 
-  testWidgets('Không còn banner cảnh báo ở trang kết quả gieo', (WidgetTester tester) async {
+  testWidgets('Không còn banner cảnh báo ở trang kết quả gieo', (
+    WidgetTester tester,
+  ) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [lichSuOverride(db)],
-      child: const App(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [lichSuOverride(db)], child: const App()),
+    );
     await tester.pumpAndSettle();
 
     // App mở vào Lịch; sang tab Kinh Dịch trước.
     await tester.tap(find.text('Kinh Dịch'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('GIEO QUẺ'));
+    await tester.tap(find.text('Gieo quẻ'));
     await tester.pumpAndSettle();
     // Ô nhập số nằm dưới fold → cuộn tới trước khi nhập.
     await cuonDen(tester, find.byType(TextField));
@@ -219,19 +230,20 @@ void main() {
     expect(toanBoText, isNot(contains('không phải lời khuyên')));
   });
 
-  testWidgets('Không còn banner cảnh báo ở màn chi tiết quẻ', (WidgetTester tester) async {
+  testWidgets('Không còn banner cảnh báo ở màn chi tiết quẻ', (
+    WidgetTester tester,
+  ) async {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
-    await tester.pumpWidget(ProviderScope(
-      overrides: [lichSuOverride(db)],
-      child: const App(),
-    ));
+    await tester.pumpWidget(
+      ProviderScope(overrides: [lichSuOverride(db)], child: const App()),
+    );
     await tester.pumpAndSettle();
 
     // App mở vào Lịch; sang tab Kinh Dịch trước.
     await tester.tap(find.text('Kinh Dịch'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('GIEO QUẺ'));
+    await tester.tap(find.text('Gieo quẻ'));
     await tester.pumpAndSettle();
     // Ô nhập số nằm dưới fold → cuộn tới trước khi nhập.
     await cuonDen(tester, find.byType(TextField));
@@ -240,8 +252,8 @@ void main() {
     await tester.tap(find.text('Gieo theo số'));
     await tester.pumpAndSettle();
 
-    await cuonDenTrongViewport(tester, find.text('Xem chi tiết'));
-    await tester.tap(find.text('Xem chi tiết'));
+    await cuonDenTrongViewport(tester, find.text('Chi tiết quẻ gốc'));
+    await tester.tap(find.text('Chi tiết quẻ gốc'));
     await tester.pumpAndSettle();
 
     // Cuộn hết trang rồi thu text để chắc banner không còn ở dưới fold.

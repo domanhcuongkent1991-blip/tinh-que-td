@@ -2,7 +2,8 @@
 <!-- Phông widget lịch: bản gốc dùng phông hệ thống gần nhất
      (serif/sans-serif); values-v26 thay bằng Noto đóng gói
      (res/font, rút gọn Latin + tiếng Việt) vì font resource chỉ có
-     từ API 26. Launcher không hỗ trợ sẽ tự rơi về phông hệ thống. -->
+     từ API 26. Launcher có thể bỏ qua phông đóng gói và rơi về phông hệ thống;
+     không bảo đảm Noto hiện trên mọi launcher/ColorOS. -->
 <resources>
     <style name="WidgetLichSerifDam">
         <item name="android:fontFamily">serif</item>

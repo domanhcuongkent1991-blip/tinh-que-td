@@ -25,8 +25,12 @@ void main() {
       (c) => c.sao.any((s) => s.ten == 'Tử Vi'),
     );
     final c = chart.cung[chiTV];
-    final tenO = '${tenCung[c.chiCung]} — ${tenCan[c.can]} ${tenChi[c.chi]}';
+    final tenO =
+        'Cung ${tenCung[c.chiCung]} — ${tenCan[c.can]} ${tenChi[c.chi]}';
 
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(home: LaSoPage(initialInput: input)),
@@ -36,7 +40,7 @@ void main() {
 
     // Tap ô cung có Tử Vi → sheet mở sau khi nền diễn giải tải xong
     // (rootBundle là async thật trong test — poll bằng runAsync).
-    await tester.tap(find.textContaining('Tử Vi').first);
+    await tester.tap(find.bySemanticsLabel(RegExp('sao chính.*Tử Vi')));
     await tester.runAsync(() async {
       for (var i = 0; i < 100; i++) {
         if (find.text(tenO).evaluate().isNotEmpty) return;

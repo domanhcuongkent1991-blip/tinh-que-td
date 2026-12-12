@@ -1,6 +1,6 @@
 /// Model nhắc việc / giỗ module Lịch (đợt 2+3, 12/12/2026).
 ///
-/// Quyết đã chốt: báo 7:00 mặc định; giỗ nhắc trước 1 ngày; giỗ 30
+/// Quyết đã chốt: nhắc 07:00 mặc định; giỗ nhắc trước 1 ngày; giỗ 30
 /// tháng thiếu báo 29; tháng nhuận chỉ tính tháng thường (không lặp
 /// ở tháng nhuận); rằm/mùng một/tiết khí tắt sẵn, người dùng tự bật.
 ///
@@ -69,7 +69,10 @@ class SuKienLich {
         .where((l) => l.name == loaiTen)
         .firstOrNull;
     if (loai == null) {
-      throw FormatException('Loại sự kiện không rõ: "$loaiTen"');
+      throw const FormatException(
+        'Một sự kiện trong tệp sao lưu có loại chưa được hỗ trợ. '
+        'Hãy kiểm tra lại tệp.',
+      );
     }
     final ngay = _soBatBuoc(json, 'ngay');
     final thang = _soTuyChon(json, 'thang') ?? 1;
@@ -79,7 +82,9 @@ class SuKienLich {
     final nhacTruocNgay = _soTuyChon(json, 'nhacTruocNgay');
     final batRaw = json['bat'];
     if (batRaw != null && batRaw is! bool) {
-      throw const FormatException('Trường "bat" phải là true/false');
+      throw const FormatException(
+        'Một sự kiện trong tệp sao lưu chưa hợp lệ. Hãy kiểm tra lại tệp.',
+      );
     }
     final sk = SuKienLich(
       id: id,
@@ -112,7 +117,7 @@ class SuKienLich {
   /// Năm dương, chỉ dùng cho [LoaiSuKienLich.motLan].
   final int? nam;
 
-  /// Giờ báo trong ngày nhắc (mặc định 7:00).
+  /// Giờ nhắc trong ngày (mặc định 07:00).
   final int gioBao;
   final int phutBao;
 
@@ -124,47 +129,55 @@ class SuKienLich {
   /// Ném [FormatException] kèm lý do tiếng Việt nếu không hợp lệ.
   void kiemTraHopLe() {
     if (id.trim().isEmpty) {
-      throw const FormatException('Sự kiện thiếu mã (id)');
+      throw const FormatException(
+        'Một sự kiện trong tệp sao lưu thiếu thông tin nhận diện. '
+        'Hãy kiểm tra lại tệp.',
+      );
     }
     if (id.length > gioiHanDoDaiId) {
       throw const FormatException(
-        'Mã sự kiện quá dài (tối đa $gioiHanDoDaiId ký tự)',
+        'Một sự kiện trong tệp sao lưu có thông tin nhận diện quá '
+        'dài. Hãy kiểm tra lại tệp.',
       );
     }
     if (ten.trim().isEmpty) {
-      throw const FormatException('Sự kiện thiếu tên');
+      throw const FormatException('Hãy nhập tên sự kiện.');
     }
     if (ten.length > gioiHanDoDaiTen) {
       throw const FormatException(
-        'Tên sự kiện quá dài (tối đa $gioiHanDoDaiTen ký tự)',
+        'Tên sự kiện quá dài (tối đa $gioiHanDoDaiTen ký tự). '
+        'Hãy rút ngắn tên.',
       );
     }
     final ngayMax = loai.laAm ? 30 : 31;
     if (ngay < 1 || ngay > ngayMax) {
       throw FormatException(
-        'Ngày của "$ten" phải từ 1 đến $ngayMax (đang là $ngay)',
+        'Ngày của “$ten” phải từ 1 đến $ngayMax. Hãy sửa lại ngày.',
       );
     }
     // Mọi loại đều kiểm tháng 1–12, kể cả hằng tháng không dùng trường
     // này (thang=99 trong JSON nhập từng lọt qua).
     if (thang < 1 || thang > 12) {
-      throw FormatException('Tháng của "$ten" phải từ 1 đến 12');
+      throw FormatException(
+        'Tháng của “$ten” phải từ 1 đến 12. Hãy sửa lại tháng.',
+      );
     }
     if (loai.canNam) {
       if (nam == null) {
-        throw FormatException('Sự kiện một lần "$ten" thiếu năm');
+        throw FormatException('Hãy nhập năm cho sự kiện một lần “$ten”.');
       }
       if (nam! < namSuKienToiThieu || nam! > namSuKienToiDa) {
         throw FormatException(
-          'Năm của "$ten" phải từ $namSuKienToiThieu đến '
-          '$namSuKienToiDa (đang là $nam)',
+          'Năm của “$ten” phải từ $namSuKienToiThieu đến '
+          '$namSuKienToiDa. Hãy sửa lại năm.',
         );
       }
       // Ngày dương phải tồn tại thật (vd 29/2 năm thường là sai).
       final d = DateTime(nam!, thang, ngay);
       if (d.year != nam || d.month != thang || d.day != ngay) {
         throw FormatException(
-          'Ngày $ngay/$thang/$nam của "$ten" không tồn tại',
+          'Ngày $ngay/$thang/$nam của “$ten” không tồn tại. '
+          'Hãy kiểm tra lại ngày và tháng.',
         );
       }
     }
@@ -173,19 +186,27 @@ class SuKienLich {
       // như 31/4, 30/2.
       final d = DateTime(2024, thang, ngay); // 2024 là năm nhuận
       if (d.month != thang || d.day != ngay) {
-        throw FormatException('Ngày $ngay/$thang của "$ten" không tồn tại');
+        throw FormatException(
+          'Ngày $ngay/$thang của “$ten” không tồn tại. '
+          'Hãy kiểm tra lại ngày và tháng.',
+        );
       }
     }
     if (gioBao < 0 || gioBao > 23 || phutBao < 0 || phutBao > 59) {
-      throw FormatException('Giờ báo của "$ten" không hợp lệ');
+      throw FormatException(
+        'Giờ nhắc của “$ten” chưa hợp lệ. Hãy chọn lại giờ nhắc.',
+      );
     }
     if (nhacTruocNgay < 0 || nhacTruocNgay > 30) {
-      throw FormatException('Số ngày nhắc trước của "$ten" phải từ 0 đến 30');
+      throw FormatException(
+        'Số ngày nhắc trước của “$ten” phải từ 0 đến 30. '
+        'Hãy chọn lại mức nhắc.',
+      );
     }
   }
 
   /// Mô tả ngắn cho danh sách, vd "Giỗ (âm lịch) · 15/8 âm · nhắc
-  /// trước 1 ngày lúc 7:00".
+  /// trước 1 ngày lúc 07:00".
   String get moTa {
     final ngayThang = switch (loai) {
       LoaiSuKienLich.gioAm => '$ngay/$thang âm lịch',
@@ -198,7 +219,7 @@ class SuKienLich {
         '${gioBao.toString().padLeft(2, '0')}:'
         '${phutBao.toString().padLeft(2, '0')}';
     final nhac = nhacTruocNgay == 0
-        ? 'báo đúng ngày lúc $gio'
+        ? 'nhắc đúng ngày lúc $gio'
         : 'nhắc trước $nhacTruocNgay ngày lúc $gio';
     return '${loai.nhan} · $ngayThang · $nhac';
   }
@@ -287,7 +308,10 @@ class CauHinhBao {
       final v = json[khoa];
       if (v == null) return false;
       if (v is! bool) {
-        throw FormatException('Trường "$khoa" phải là true/false');
+        throw const FormatException(
+          'Cấu hình nhắc trong tệp sao lưu chưa hợp lệ. '
+          'Hãy kiểm tra lại tệp.',
+        );
       }
       return v;
     }
@@ -295,7 +319,10 @@ class CauHinhBao {
     final gioBao = _soTuyChon(json, 'gioBao') ?? 7;
     final phutBao = _soTuyChon(json, 'phutBao') ?? 0;
     if (gioBao < 0 || gioBao > 23 || phutBao < 0 || phutBao > 59) {
-      throw const FormatException('Giờ báo tự động không hợp lệ');
+      throw const FormatException(
+        'Giờ nhắc tự động trong tệp sao lưu chưa hợp lệ. '
+        'Hãy kiểm tra lại tệp.',
+      );
     }
     return CauHinhBao(
       baoRam: docBool('baoRam'),
@@ -306,13 +333,13 @@ class CauHinhBao {
     );
   }
 
-  /// Báo sáng ngày rằm (15 âm, tháng thường).
+  /// Nhắc sáng ngày rằm (15 âm, tháng thường).
   final bool baoRam;
 
-  /// Báo sáng mùng một âm (tháng thường).
+  /// Nhắc sáng mùng một âm (tháng thường).
   final bool baoMungMot;
 
-  /// Báo sáng 7:00 ngày giao tiết khí.
+  /// Nhắc sáng 07:00 ngày giao tiết khí.
   final bool baoTietKhi;
 
   final int gioBao;
@@ -363,22 +390,30 @@ class DuLieuBao {
   factory DuLieuBao.fromJson(Map<String, dynamic> json) {
     final dsRaw = json['suKien'];
     if (dsRaw is! List) {
-      throw const FormatException('Thiếu danh sách "suKien"');
+      throw const FormatException(
+        'Tệp sao lưu thiếu danh sách sự kiện. Hãy kiểm tra lại tệp.',
+      );
     }
     if (dsRaw.length > gioiHanSoSuKien) {
       throw const FormatException(
-        'Quá nhiều sự kiện trong JSON (tối đa $gioiHanSoSuKien)',
+        'Quá nhiều sự kiện trong tệp sao lưu '
+        '(tối đa $gioiHanSoSuKien). Hãy kiểm tra lại tệp.',
       );
     }
     final suKien = <SuKienLich>[];
     final daThayId = <String>{};
     for (final muc in dsRaw) {
       if (muc is! Map) {
-        throw const FormatException('Một sự kiện trong JSON không hợp lệ');
+        throw const FormatException(
+          'Một sự kiện trong tệp sao lưu chưa hợp lệ. '
+          'Hãy kiểm tra lại tệp.',
+        );
       }
       final sk = SuKienLich.fromJson(Map<String, dynamic>.from(muc));
       if (!daThayId.add(sk.id)) {
-        throw FormatException('Trùng mã sự kiện "${sk.id}" trong JSON');
+        throw const FormatException(
+          'Tệp sao lưu có hai sự kiện trùng nhau. Hãy kiểm tra lại tệp.',
+        );
       }
       suKien.add(sk);
     }
@@ -387,7 +422,10 @@ class DuLieuBao {
         ? const CauHinhBao()
         : cauHinhRaw is Map
         ? CauHinhBao.fromJson(Map<String, dynamic>.from(cauHinhRaw))
-        : throw const FormatException('Cấu hình "cauHinh" không hợp lệ');
+        : throw const FormatException(
+            'Cấu hình nhắc trong tệp sao lưu chưa hợp lệ. '
+            'Hãy kiểm tra lại tệp.',
+          );
     return DuLieuBao(suKien: suKien, cauHinh: cauHinh);
   }
 
@@ -493,14 +531,22 @@ String maNgay(DateTime d) =>
 String _chuoiBatBuoc(Map<String, dynamic> json, String khoa) {
   final v = json[khoa];
   if (v is! String || v.trim().isEmpty) {
-    throw FormatException('Thiếu trường "$khoa" (chuỗi)');
+    throw const FormatException(
+      'Một sự kiện trong tệp sao lưu thiếu thông tin bắt buộc. '
+      'Hãy kiểm tra lại tệp.',
+    );
   }
   return v;
 }
 
 int _soBatBuoc(Map<String, dynamic> json, String khoa) {
   final v = _soTuyChon(json, khoa);
-  if (v == null) throw FormatException('Thiếu trường "$khoa" (số)');
+  if (v == null) {
+    throw const FormatException(
+      'Một sự kiện trong tệp sao lưu thiếu thông tin bắt buộc. '
+      'Hãy kiểm tra lại tệp.',
+    );
+  }
   return v;
 }
 
@@ -509,5 +555,8 @@ int? _soTuyChon(Map<String, dynamic> json, String khoa) {
   if (v == null) return null;
   if (v is int) return v;
   if (v is num && v == v.roundToDouble()) return v.toInt();
-  throw FormatException('Trường "$khoa" phải là số nguyên');
+  throw const FormatException(
+    'Một sự kiện trong tệp sao lưu có số chưa hợp lệ. '
+    'Hãy kiểm tra lại tệp.',
+  );
 }

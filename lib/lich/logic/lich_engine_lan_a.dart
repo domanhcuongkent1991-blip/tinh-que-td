@@ -60,7 +60,7 @@ class LichEngineLanA implements LichEngine {
       nenTranh: [n.truc.kieng],
       huongHyThan: n.hyThan.ten,
       huongTaiThan: n.taiThan.ten,
-      huongHacThan: n.hacThan?.ten ?? 'Lên trời (không kỵ hướng)',
+      huongHacThan: n.hacThan?.ten ?? 'Không kỵ hướng',
       tuoiXung: [n.tenTuoiXung],
       tuoiHop: [n.tenTuoiLucHop, ...n.tenTuoiTamHop],
       tietKhiHienTai: n.tietKhi.tenHienHanh,

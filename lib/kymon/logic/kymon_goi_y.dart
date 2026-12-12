@@ -23,7 +23,8 @@ import '../model/kymon_ten.dart';
 abstract final class KyMonGoiY {
   /// Câu giải thích bắt buộc — UI phải hiện kèm mọi danh sách gợi ý.
   static const String cauGiaiThich =
-      'Gợi ý theo thang điểm tự đề xuất — chỉ mang tính tham khảo.';
+      'Gợi ý hướng và khung giờ chỉ mang tính tham khảo, '
+      'không thay quyết định của bạn.';
 
   /// Điểm một cung, kẹp trong [−5, 5]. Trung cung (5) không có
   /// thần/cửa/tinh nên điểm 0.

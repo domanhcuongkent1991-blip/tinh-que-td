@@ -9,6 +9,8 @@ import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/core/theme/app_theme.dart';
+import 'package:tinhque/core/theme/giay_do_components.dart';
 import 'package:tinhque/core/nav/root_appbar_actions.dart';
 import 'package:tinhque/tuvi/data/tuvi_dien_giai_loader.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
@@ -86,6 +88,46 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     super.dispose();
   }
 
+  /// Điền ngày giờ hiện tại vào thông tin sinh + năm xem. Form đã
+  /// có dữ liệu sinh thì hỏi xác nhận trước khi ghi đè (soát 2010:
+  /// nhãn cũ "Ngay bây giờ" ở thẻ Năm xem làm người dùng tưởng chỉ
+  /// đổi năm xem, mất thông tin sinh đã nhập).
+  Future<void> _xacNhanDienNgayBayGio() async {
+    final coDuLieu = [
+      _ngay,
+      _thang,
+      _nam,
+      _gio,
+      _phut,
+    ].any((c) => c.text.trim().isNotEmpty);
+    if (!coDuLieu) {
+      _dienNgayBayGio();
+      return;
+    }
+    final dongY = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Điền ngày giờ hiện tại?'),
+        content: const Text(
+          'Ngày, giờ sinh đang nhập sẽ bị thay bằng ngày giờ hiện '
+          'tại (dương lịch), năm xem cũng đổi theo năm nay. Họ tên '
+          'và giới tính giữ nguyên.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Giữ nguyên'),
+          ),
+          GiayDoPrimaryButton(
+            label: 'Điền ngày giờ hiện tại',
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (dongY == true && mounted) _dienNgayBayGio();
+  }
+
   void _dienNgayBayGio() {
     final now = DateTime.now();
     _amLich = false;
@@ -147,7 +189,15 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       });
       _luuLichSu(input, chart);
     } catch (e) {
-      setState(() => _loi = 'Không lập được lá số: $e');
+      // TuViInput/TuViEngine ném ArgumentError với câu tiếng Việt
+      // cho người dùng (vd ngày không tồn tại); lỗi khác không lộ
+      // chi tiết kỹ thuật.
+      setState(
+        () => _loi = e is ArgumentError
+            ? '${e.message}.'
+            : 'Chưa lập được lá số. Hãy kiểm tra lại ngày, tháng, '
+                  'năm, giờ và phút rồi thử lại.',
+      );
     }
   }
 
@@ -183,7 +233,9 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         // Cho phép thử lưu lại ở lần lập sau.
         if (_chuKyDaLuu == chuKy) _chuKyDaLuu = null;
         messenger.showSnackBar(
-          SnackBar(content: Text('Chưa lưu được lịch sử Tử Vi: $e')),
+          const SnackBar(
+            content: Text('Chưa lưu được lịch sử Tử Vi. Lá số vẫn xem được.'),
+          ),
         );
       }
     }());
@@ -198,127 +250,246 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   // ── Form ──────────────────────────────────────────────────────────
 
   Widget _form(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final g = context.giayDo;
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
+
+    Widget chipChon(String nhan, bool chon, VoidCallback onChon) {
+      return ChoiceChip(
+        label: Text(nhan),
+        labelStyle: const TextStyle(
+          fontFamily: AppTheme.bodyFont,
+          fontSize: 15,
+          height: 22 / 15,
+          fontWeight: FontWeight.w600,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+        selected: chon,
+        onSelected: (_) => onChon(),
+      );
+    }
+
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tử Vi'),
-        actions: rootAppBarActions(context),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _hoTen,
-            decoration: const InputDecoration(labelText: 'Họ tên (tùy chọn)'),
-          ),
-          const SizedBox(height: 12),
-          SegmentedButton<bool>(
-            segments: const [
-              ButtonSegment(value: false, label: Text('Dương lịch')),
-              ButtonSegment(value: true, label: Text('Âm lịch')),
-            ],
-            selected: {_amLich},
-            onSelectionChanged: (s) => setState(() {
-              _amLich = s.first;
-              if (!_amLich) _thangNhuan = false;
-            }),
-          ),
-          if (_amLich)
-            CheckboxListTile(
-              value: _thangNhuan,
-              onChanged: (v) => setState(() => _thangNhuan = v ?? false),
-              title: const Text('Tháng nhuận'),
-              contentPadding: EdgeInsets.zero,
+      body: SafeArea(
+        child: Column(
+          children: [
+            RootHeader(
+              title: 'Tử Vi',
+              subtitle: 'Lập lá số 12 cung',
+              onBack: Navigator.canPop(context)
+                  ? () => Navigator.maybePop(context)
+                  : null,
+              actions: rootAppBarActions(context),
             ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _ngay,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Ngày'),
-                ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(le, 4, le, 24),
+                children: [
+                  PaperCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SectionTitle('Thông tin sinh'),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: _hoTen,
+                          decoration: const InputDecoration(
+                            labelText: 'Họ tên (tùy chọn)',
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            chipChon('Dương lịch', !_amLich, () {
+                              setState(() {
+                                _amLich = false;
+                                _thangNhuan = false;
+                              });
+                            }),
+                            chipChon('Âm lịch', _amLich, () {
+                              setState(() => _amLich = true);
+                            }),
+                          ],
+                        ),
+                        if (_amLich)
+                          CheckboxListTile(
+                            value: _thangNhuan,
+                            onChanged: (v) =>
+                                setState(() => _thangNhuan = v ?? false),
+                            title: const Text('Tháng nhuận'),
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _ngay,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  labelText: 'Ngày',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _thang,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  labelText: 'Tháng',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _nam,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  labelText: 'Năm',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _gio,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  labelText: 'Giờ (0–23)',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: TextField(
+                                controller: _phut,
+                                keyboardType: TextInputType.number,
+                                decoration: const InputDecoration(
+                                  labelText: 'Phút',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Text('Giới tính', style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 10),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            chipChon('Nam', _gioiTinh == GioiTinh.nam, () {
+                              setState(
+                                () => _gioiTinh = _gioiTinh == GioiTinh.nam
+                                    ? null
+                                    : GioiTinh.nam,
+                              );
+                            }),
+                            chipChon('Nữ', _gioiTinh == GioiTinh.nu, () {
+                              setState(
+                                () => _gioiTinh = _gioiTinh == GioiTinh.nu
+                                    ? null
+                                    : GioiTinh.nu,
+                              );
+                            }),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        GiayDoSecondaryButton(
+                          label: 'Điền ngày giờ hiện tại',
+                          icon: GiayDoIconType.lich,
+                          onPressed: () => unawaited(_xacNhanDienNgayBayGio()),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Điền ngày, giờ sinh và năm xem bằng thời '
+                          'điểm hiện tại (dương lịch). Đã nhập thông '
+                          'tin sinh thì app hỏi trước khi ghi đè.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 15,
+                            height: 22 / 15,
+                            color: g.chuPhuDam,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  PaperCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SectionTitle('Năm xem'),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: _namXem,
+                          keyboardType: TextInputType.number,
+                          decoration: const InputDecoration(
+                            labelText: 'Năm xem',
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        const PrivacyNote(
+                          'Họ tên và ngày giờ sinh chỉ lưu trong máy để '
+                          'mở lại lá số trong lịch sử.',
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_loi != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: g.theChon,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: g.vienDam),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            Icons.warning_amber,
+                            color: g.doSonDam,
+                            size: 24,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                _loi!,
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  fontSize: 15,
+                                  height: 22 / 15,
+                                  color: g.doSonDam,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  GiayDoPrimaryButton(
+                    label: 'Lập lá số',
+                    icon: GiayDoIconType.sao,
+                    onPressed: _lap,
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: _thang,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Tháng'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: _nam,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Năm'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _gio,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Giờ (0–23)'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  controller: _phut,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Phút'),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SegmentedButton<GioiTinh>(
-            segments: const [
-              ButtonSegment(value: GioiTinh.nam, label: Text('Nam')),
-              ButtonSegment(value: GioiTinh.nu, label: Text('Nữ')),
-            ],
-            selected: _gioiTinh == null ? {} : {_gioiTinh!},
-            emptySelectionAllowed: true,
-            onSelectionChanged: (s) =>
-                setState(() => _gioiTinh = s.isEmpty ? null : s.first),
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _namXem,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Năm xem'),
-                ),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: _dienNgayBayGio,
-                icon: const Icon(Icons.schedule),
-                label: const Text('Ngay bây giờ'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (_loi != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(_loi!, style: TextStyle(color: cs.error)),
             ),
-          FilledButton.icon(
-            onPressed: _lap,
-            icon: const Icon(Icons.auto_awesome),
-            label: const Text('Lập lá số'),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -361,69 +532,115 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       _mauHanh[nguHanhSao[ten]] ?? _muc; // chưa rõ hành: mực đen
 
   Widget _laSo(BuildContext context, TuViChart chart) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          chart.input.hoTen.isEmpty
-              ? 'Lá số Tử Vi'
-              : 'Lá số — ${chart.input.hoTen}',
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
+    Widget nutCongCu(
+      IconData icon,
+      String nhan,
+      String tooltip,
+      VoidCallback onPressed,
+    ) {
+      return Tooltip(
+        message: tooltip,
+        child: OutlinedButton.icon(
+          onPressed: onPressed,
+          icon: Icon(icon, size: 20),
+          label: Text(nhan),
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          ),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.zoom_out),
-            tooltip: 'Thu nhỏ lá số',
-            onPressed: () => _datZoom(_zoom / 1.25),
-          ),
-          IconButton(
-            icon: const Icon(Icons.zoom_in),
-            tooltip: 'Phóng to lá số',
-            onPressed: () => _datZoom(_zoom * 1.25),
-          ),
-          IconButton(
-            icon: const Icon(Icons.fit_screen),
-            tooltip: 'Đặt lại kích thước lá số',
-            onPressed: () => _datZoom(1),
-          ),
-          IconButton(
-            icon: const Icon(Icons.photo_camera_outlined),
-            tooltip: 'Chụp ảnh lá số',
-            onPressed: () => unawaited(_chupAnhLaSo()),
-          ),
-          IconButton(
-            icon: const Icon(Icons.edit),
-            tooltip: 'Nhập lá số khác',
-            onPressed: () => setState(() {
-              _chart = null;
-              _chuKyDaLuu = null;
-            }),
-          ),
-        ],
-      ),
+      );
+    }
+
+    return Scaffold(
       body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final w = constraints.maxWidth;
-            return InteractiveViewer(
-              transformationController: _zoomCtrl,
-              minScale: 0.8,
-              maxScale: 4,
-              constrained: false,
-              // Đồng bộ mức zoom khi chụm tay để nút +/− không nhảy mức
-              // (mục nhỏ 17).
-              onInteractionUpdate: (_) {
-                _zoom = _zoomCtrl.value.getMaxScaleOnAxis().clamp(0.8, 4.0);
-              },
-              child: RepaintBoundary(
-                key: _bienAnh,
-                child: Container(
-                  width: w,
-                  height: w * 1.55,
-                  color: _giay,
-                  child: _bang(context, chart, w),
+        child: Column(
+          children: [
+            RootHeader(
+              title: chart.input.hoTen.isEmpty
+                  ? 'Lá số Tử Vi'
+                  : 'Lá số — ${chart.input.hoTen}',
+              subtitle: 'Năm xem ${chart.namXem} · chạm ô cung để xem chi tiết',
+              onBack: Navigator.canPop(context)
+                  ? () => Navigator.maybePop(context)
+                  : null,
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(le, 2, le, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    nutCongCu(
+                      Icons.zoom_out,
+                      'Thu nhỏ',
+                      'Thu nhỏ lá số',
+                      () => _datZoom(_zoom / 1.25),
+                    ),
+                    nutCongCu(
+                      Icons.zoom_in,
+                      'Phóng to',
+                      'Phóng to lá số',
+                      () => _datZoom(_zoom * 1.25),
+                    ),
+                    nutCongCu(
+                      Icons.fit_screen,
+                      'Đặt lại',
+                      'Đặt lại kích thước lá số',
+                      () => _datZoom(1),
+                    ),
+                    nutCongCu(
+                      Icons.photo_camera_outlined,
+                      'Chụp ảnh',
+                      'Chụp ảnh lá số',
+                      () => unawaited(_chupAnhLaSo()),
+                    ),
+                    nutCongCu(Icons.edit, 'Lá số khác', 'Nhập lá số khác', () {
+                      setState(() {
+                        _chart = null;
+                        _chuKyDaLuu = null;
+                      });
+                    }),
+                  ],
                 ),
               ),
-            );
-          },
+            ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Lá số giữ nguyên bề ngang toàn màn như mẫu đã duyệt:
+                  // cỡ chữ từng tầng trong ô tính theo bề ngang này.
+                  final w = constraints.maxWidth;
+                  return InteractiveViewer(
+                    transformationController: _zoomCtrl,
+                    minScale: 0.8,
+                    maxScale: 4,
+                    constrained: false,
+                    // Đồng bộ mức zoom khi chụm tay để nút +/− không nhảy mức
+                    // (mục nhỏ 17).
+                    onInteractionUpdate: (_) {
+                      _zoom = _zoomCtrl.value.getMaxScaleOnAxis().clamp(
+                        0.8,
+                        4.0,
+                      );
+                    },
+                    child: RepaintBoundary(
+                      key: _bienAnh,
+                      child: Container(
+                        width: w,
+                        height: w * 1.55,
+                        color: _giay,
+                        child: _bang(context, chart, w),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -443,8 +660,7 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         ..translateByDouble(t.x * k, t.y * k, 0, 1)
         ..scaleByDouble(_zoom, _zoom, 1, 1);
     } else {
-      _zoomCtrl.value = Matrix4.identity()
-        ..scaleByDouble(_zoom, _zoom, 1, 1);
+      _zoomCtrl.value = Matrix4.identity()..scaleByDouble(_zoom, _zoom, 1, 1);
     }
     setState(() {});
   }
@@ -460,7 +676,9 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Chưa chụp được ảnh lá số: $e')),
+          const SnackBar(
+            content: Text('Chưa chụp được ảnh lá số. Vui lòng thử lại.'),
+          ),
         );
       }
     } finally {
@@ -495,26 +713,35 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Ảnh lá số'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(
-                child: InteractiveViewer(
-                  minScale: 0.8,
-                  maxScale: 4,
-                  child: Image.memory(bytes),
+        content: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(ctx).height * 0.72,
+          ),
+          child: SizedBox(
+            width: double.maxFinite,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: InteractiveViewer(
+                    minScale: 0.8,
+                    maxScale: 4,
+                    child: Image.memory(bytes),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                duongDan == null
-                    ? 'Chưa lưu được ảnh vào máy.'
-                    : 'Đã lưu ảnh tại: $duongDan',
-                style: Theme.of(ctx).textTheme.bodySmall,
-              ),
-            ],
+                const SizedBox(height: 8),
+                Text(
+                  duongDan == null
+                      ? 'Chưa lưu được ảnh vào máy.'
+                      : 'Đã lưu ảnh vào thư mục tài liệu của ứng dụng.',
+                  style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    height: 22 / 15,
+                    color: ctx.giayDo.chuPhuDam,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -667,145 +894,167 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         : cotPhai.length;
     final tenCungHien =
         tenCung[c.chiCung].toUpperCase() + (c.laThan ? ' <THÂN>' : '');
-    return InkWell(
+    final nhanDoc = [
+      'Cung ${tenCung[c.chiCung]}',
+      if (c.laThan) 'cung Thân',
+      '${tenCan[c.can]} ${tenChi[c.chi]}',
+      if (chinh.isNotEmpty)
+        'sao chính ${chinh.map((sao) => sao.ten).join(', ')}',
+      if (c.tuanTrung) 'Tuần',
+      if (c.trietLo) 'Triệt',
+      'Chạm để xem chi tiết cung',
+    ].join(', ');
+    return Semantics(
+      button: true,
+      label: nhanDoc,
       onTap: () => unawaited(_hienChiTietCung(context, chart, chi)),
       onLongPress: () => unawaited(_chupAnhLaSo()),
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border.all(color: _vien, width: 0.7),
-          color: _giay, // mọi ô cùng nền như lá mẫu
-        ),
-        padding: EdgeInsets.symmetric(horizontal: 6 * t, vertical: 4 * t),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Đầu ô một hàng: can.chi trái, tên cung giữa, tuổi phải.
-            SizedBox(
-              height: 26 * t,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _chuSao(
-                      '${vietTatCan(tenCan[c.can])}.${tenChi[c.chi]}',
-                      _do,
-                      coDauChan,
-                      dam: true,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: _chuSao(
-                      tenCungHien,
-                      _muc,
-                      coCung,
-                      dam: true,
-                      can: Alignment.center,
-                    ),
-                  ),
-                  Expanded(
-                    child: _chuSao(
-                      c.tuoiBatDauDaiVan == null ? '' : '${c.tuoiBatDauDaiVan}',
-                      _muc,
-                      coDauChan,
-                      can: Alignment.centerRight,
-                    ),
-                  ),
-                ],
-              ),
+      child: InkWell(
+        onTap: () => unawaited(_hienChiTietCung(context, chart, chi)),
+        onLongPress: () => unawaited(_chupAnhLaSo()),
+        child: ExcludeSemantics(
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: _vien, width: 0.7),
+              color: _giay, // mọi ô cùng nền như lá mẫu
             ),
-            for (final s in chinh)
-              SizedBox(
-                height: 34 * t,
-                child: _chuSao(
-                  _dongSao(s),
-                  _mauSao(s.ten),
-                  coChinh,
-                  dam: true,
-                  can: Alignment.center,
-                ),
-              ),
-            for (var i = 0; i < soHang; i++)
-              SizedBox(
-                height: 24 * t,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: i < cotTrai.length
-                          ? _chuSao(
-                              cotTrai[i].$1,
-                              cotTrai[i].$2,
-                              coPhu,
-                              dam: cotTrai[i].$3,
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                    SizedBox(width: 6 * t),
-                    // Cột phải căn trái tại x cố định (nửa ô + rãnh),
-                    // không căn phải như bản trước.
-                    Expanded(
-                      child: i < cotPhai.length
-                          ? _chuSao(
-                              cotPhai[i].$1,
-                              cotPhai[i].$2,
-                              coPhu,
-                              dam: cotPhai[i].$3,
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
-                ),
-              ),
-            const Spacer(),
-            // Tuần/Triệt nhãn đen nhỏ giữa ô, ngay trên chân ô.
-            if (c.tuanTrung || c.trietLo)
-              SizedBox(
-                height: 22 * t,
-                child: Center(
+            padding: EdgeInsets.symmetric(horizontal: 6 * t, vertical: 4 * t),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Đầu ô một hàng: can.chi trái, tên cung giữa, tuổi phải.
+                SizedBox(
+                  height: 26 * t,
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (c.tuanTrung) _nhan('Tuần', t),
-                      if (c.trietLo) _nhan('Triệt', t),
+                      Expanded(
+                        child: _chuSao(
+                          '${vietTatCan(tenCan[c.can])}.${tenChi[c.chi]}',
+                          _do,
+                          coDauChan,
+                          dam: true,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: _chuSao(
+                          tenCungHien,
+                          _muc,
+                          coCung,
+                          dam: true,
+                          can: Alignment.center,
+                        ),
+                      ),
+                      Expanded(
+                        child: _chuSao(
+                          c.tuoiBatDauDaiVan == null
+                              ? ''
+                              : '${c.tuoiBatDauDaiVan}',
+                          _muc,
+                          coDauChan,
+                          can: Alignment.centerRight,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-              ),
-            // Chân ô: chi năm tiểu hạn trái | vòng Tràng Sinh giữa
-            // đậm | Tháng phải. Chi trái KHÔNG phải chi cung: cung
-            // ghi đúng chi của năm xem là cung tiểu hạn của năm đó.
-            SizedBox(
-              height: 24 * t,
-              child: Row(
-                children: [
-                  Expanded(
+                for (final s in chinh)
+                  SizedBox(
+                    height: 34 * t,
                     child: _chuSao(
-                      tenChi[_chiChanO(chart, c)],
-                      _muc,
-                      coDauChan,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: _chuSao(
-                      trangSinh?.ten ?? '',
-                      _muc,
-                      coDauChan,
+                      _dongSao(s),
+                      _mauSao(s.ten),
+                      coChinh,
                       dam: true,
                       can: Alignment.center,
                     ),
                   ),
-                  Expanded(
-                    child: _chuSao(
-                      c.thangTieuVan == null ? '' : 'Tháng ${c.thangTieuVan}',
-                      _muc,
-                      coDauChan,
-                      can: Alignment.centerRight,
+                for (var i = 0; i < soHang; i++)
+                  SizedBox(
+                    height: 24 * t,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: i < cotTrai.length
+                              ? _chuSao(
+                                  cotTrai[i].$1,
+                                  cotTrai[i].$2,
+                                  coPhu,
+                                  dam: cotTrai[i].$3,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                        SizedBox(width: 6 * t),
+                        // Cột phải căn trái tại x cố định (nửa ô + rãnh),
+                        // không căn phải như bản trước.
+                        Expanded(
+                          child: i < cotPhai.length
+                              ? _chuSao(
+                                  cotPhai[i].$1,
+                                  cotPhai[i].$2,
+                                  coPhu,
+                                  dam: cotPhai[i].$3,
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                const Spacer(),
+                // Tuần/Triệt nhãn đen nhỏ giữa ô, ngay trên chân ô.
+                if (c.tuanTrung || c.trietLo)
+                  SizedBox(
+                    height: 22 * t,
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (c.tuanTrung) _nhan('Tuần', t),
+                          if (c.trietLo) _nhan('Triệt', t),
+                        ],
+                      ),
+                    ),
+                  ),
+                // Chân ô: chi năm tiểu hạn trái | vòng Tràng Sinh giữa
+                // đậm | Tháng phải. Chi trái KHÔNG phải chi cung: cung
+                // ghi đúng chi của năm xem là cung tiểu hạn của năm đó.
+                SizedBox(
+                  height: 24 * t,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _chuSao(
+                          tenChi[_chiChanO(chart, c)],
+                          _muc,
+                          coDauChan,
+                        ),
+                      ),
+                      Expanded(
+                        flex: 2,
+                        child: _chuSao(
+                          trangSinh?.ten ?? '',
+                          _muc,
+                          coDauChan,
+                          dam: true,
+                          can: Alignment.center,
+                        ),
+                      ),
+                      Expanded(
+                        child: _chuSao(
+                          c.thangTieuVan == null
+                              ? ''
+                              : 'Tháng ${c.thangTieuVan}',
+                          _muc,
+                          coDauChan,
+                          can: Alignment.centerRight,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -911,7 +1160,7 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'LÁ SỐ TỬ VI',
+                        'Lá số Tử Vi',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 36 * t,
@@ -1013,42 +1262,98 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     if (!mounted) return;
     showModalBottomSheet<void>(
       context: this.context,
-      builder: (ctx) => SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(
-              '${tenCung[c.chiCung]} — ${tenCan[c.can]} ${tenChi[c.chi]}'
-              '${c.laThan ? ' (cung Thân)' : ''}',
-              style: Theme.of(ctx).textTheme.titleMedium,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final g = ctx.giayDo;
+        final chuPhu15 = theme.textTheme.bodyMedium?.copyWith(
+          fontSize: 15,
+          height: 22 / 15,
+          color: g.chuPhuDam,
+        );
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.92,
             ),
-            const SizedBox(height: 8),
-            if (c.tuoiBatDauDaiVan != null)
-              Text('Đại vận bắt đầu ${c.tuoiBatDauDaiVan} tuổi.'),
-            Text(
-              'Chi ở chân ô: ${tenChi[_chiChanO(chart, c)]} — năm '
-              '${tenChi[_chiChanO(chart, c)]} tiểu hạn đi vào cung này; '
-              'cung ghi đúng chi của năm xem là cung tiểu hạn của năm đó.',
-            ),
-            if (c.saoLuu.isNotEmpty)
-              Text(
-                'Sao lưu năm xem: ${c.saoLuu.map((t) => 'L.$t').join(', ')}.',
-              ),
-            const Divider(height: 16),
-            if (loiDienGiai)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Chưa nạp được dữ liệu diễn giải. Lá số vẫn xem được, '
-                  'chỉ thiếu phần nghĩa sao.',
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Text(
+                          'Cung ${tenCung[c.chiCung]} — '
+                          '${tenCan[c.can]} ${tenChi[c.chi]}'
+                          '${c.laThan ? ' (cung Thân)' : ''}',
+                          style: theme.textTheme.titleLarge,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Đóng chi tiết cung',
+                      onPressed: () => Navigator.maybePop(ctx),
+                    ),
+                  ],
                 ),
-              ),
-            if (c.tuanTrung) _oTuanTrietChiTiet(loader, c, 'Tuần'),
-            if (c.trietLo) _oTuanTrietChiTiet(loader, c, 'Triệt'),
-            for (final s in c.sao) _oSaoChiTiet(loader, c, s),
-          ],
-        ),
-      ),
+                const SizedBox(height: 12),
+                PaperCard(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (c.tuoiBatDauDaiVan != null)
+                        Text(
+                          'Đại vận bắt đầu ${c.tuoiBatDauDaiVan} tuổi.',
+                          style: theme.textTheme.bodyMedium,
+                        ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Chi ở chân ô: ${tenChi[_chiChanO(chart, c)]} — '
+                        'năm ${tenChi[_chiChanO(chart, c)]} tiểu hạn đi '
+                        'vào cung này; cung ghi đúng chi của năm xem là '
+                        'cung tiểu hạn của năm đó.',
+                        style: chuPhu15,
+                      ),
+                      if (c.saoLuu.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Sao lưu năm xem: '
+                          '${c.saoLuu.map((t) => 'Lưu $t').join(', ')}. '
+                          'Trên lá số, sao lưu ghi tắt bằng chữ “L.” '
+                          'trước tên sao.',
+                          style: chuPhu15,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const SectionTitle('Giải nghĩa sao trong cung'),
+                const SizedBox(height: 10),
+                if (loiDienGiai)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      'Chưa nạp được dữ liệu giải nghĩa. Lá số vẫn xem '
+                      'được, chỉ thiếu phần nghĩa sao.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: g.doSonDam,
+                      ),
+                    ),
+                  ),
+                if (c.tuanTrung) _oTuanTrietChiTiet(loader, c, 'Tuần'),
+                if (c.trietLo) _oTuanTrietChiTiet(loader, c, 'Triệt'),
+                for (final sao in c.sao) _oSaoChiTiet(loader, c, sao),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -1064,8 +1369,8 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       ten,
       nghia ??
           (loader == null
-              ? 'Chưa nạp được dữ liệu diễn giải.'
-              : 'Chưa có diễn giải cho mục này.'),
+              ? 'Chưa nạp được dữ liệu giải nghĩa.'
+              : 'Chưa có giải nghĩa cho mục này.'),
     );
   }
 
@@ -1077,9 +1382,8 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       s.ten + (s.doSong == null ? '' : ' — ${tenDoSong(s.doSong!)}'),
       nghia ??
           (cachAn == null
-              ? 'Chưa có diễn giải cho sao này (đợt 2 chưa có nguồn).'
-              : 'Chưa có diễn giải cho sao này (đợt 2 chưa có nguồn). '
-                    'Cách an sao: $cachAn'),
+              ? 'Chưa có giải nghĩa cho sao này.'
+              : 'Chưa có giải nghĩa cho sao này. Cách an sao: $cachAn'),
       subtitle: s.tuHoa.isEmpty
           ? null
           : s.tuHoa
@@ -1094,12 +1398,31 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   }
 
   Widget _oMucChiTiet(String tieuDe, String noiDung, {String? subtitle}) {
-    return ExpansionTile(
-      tilePadding: EdgeInsets.zero,
-      childrenPadding: const EdgeInsets.only(bottom: 8),
-      title: Text(tieuDe),
-      subtitle: subtitle == null ? null : Text(subtitle),
-      children: [Align(alignment: Alignment.centerLeft, child: Text(noiDung))],
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        return ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: 14),
+          title: Text(tieuDe, style: theme.textTheme.titleSmall),
+          subtitle: subtitle == null
+              ? null
+              : Text(
+                  subtitle,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    height: 22 / 15,
+                    color: context.giayDo.chuPhuDam,
+                  ),
+                ),
+          children: [
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(noiDung, style: theme.textTheme.bodyMedium),
+            ),
+          ],
+        );
+      },
     );
   }
 }

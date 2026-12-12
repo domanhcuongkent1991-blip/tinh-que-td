@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Cách lập bàn này'), findsOneWidget);
     expect(
       find.text(
-        'Bàn đổi mỗi 2 giờ; giờ xem là giờ đồng hồ VN (UTC+7), '
+        'Bàn đổi mỗi 2 giờ; giờ xem là giờ đồng hồ Việt Nam (UTC+7), '
         'không hiệu chỉnh theo kinh độ.',
       ),
       findsOneWidget,
@@ -220,9 +220,15 @@ void main() {
     await tester.pumpWidget(wrap(const KymonHomePage()));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('Cách lập bàn này'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Cách lập bàn này'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Chuyển Bàn – Sách Bổ (duy nhất ở đợt 1).'),
+    expect(find.textContaining('Phương pháp: Chuyển Bàn – Sách Bổ.'),
         findsOneWidget);
     expect(find.textContaining('Đổi ngày lúc 23:00'), findsOneWidget);
   });

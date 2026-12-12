@@ -145,11 +145,11 @@ void main() {
       nhomViec: 'Tài chính',
       moTaViec: 'Có nên đổi việc không?',
     );
-    expect(find.text('Xem cung này theo việc đã chọn'), findsOneWidget);
+    expect(find.text('Xem cung theo việc'), findsOneWidget);
 
-    await tester.ensureVisible(find.text('Xem cung này theo việc đã chọn'));
+    await tester.ensureVisible(find.text('Xem cung theo việc'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Xem cung này theo việc đã chọn'));
+    await tester.tap(find.text('Xem cung theo việc'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Nhóm việc: Tài chính'), findsOneWidget);
   });
@@ -160,10 +160,7 @@ void main() {
     // Ly 9 (B7): Lục Hợp · Khai Môn · Thiên Nhuế · Ất (thiên) ·
     // Kỷ (địa) · Cầm Quý (Thiên Cầm gửi tới).
     await moSheet(tester, mau.ban.cungTheoSo(9)!);
-    expect(
-      find.text('Diễn giải từng thành phần (tự viết — tham khảo)'),
-      findsOneWidget,
-    );
+    expect(find.text('Giải nghĩa từng thành phần'), findsOneWidget);
     for (final nhan in [
       'Bát thần — Lục Hợp',
       'Bát môn — Khai Môn',
@@ -191,7 +188,7 @@ void main() {
 
   testWidgets('thuật ngữ + Giáp ẩn mở được ở cuối sheet', (tester) async {
     await moSheet(tester, mau.ban.cungTheoSo(9)!);
-    final tile = find.textContaining('Thuật ngữ & can Giáp ẩn');
+    final tile = find.textContaining('Thuật ngữ và can Giáp ẩn');
     await tester.ensureVisible(tile);
     await tester.pumpAndSettle();
     await tester.tap(tile);
@@ -224,7 +221,7 @@ void main() {
       const Offset(0, -1200),
     );
     await tester.pumpAndSettle();
-    expect(find.textContaining('Thuật ngữ & can Giáp ẩn'), findsOneWidget);
+    expect(find.textContaining('Thuật ngữ và can Giáp ẩn'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -232,6 +229,6 @@ void main() {
     tester,
   ) async {
     await moSheet(tester, mau.ban.cungTheoSo(9)!);
-    expect(find.text('Xem cung này theo việc đã chọn'), findsNothing);
+    expect(find.text('Xem cung theo việc'), findsNothing);
   });
 }

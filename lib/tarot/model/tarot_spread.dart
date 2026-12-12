@@ -29,7 +29,15 @@ class TraiBai {
 
   /// Định danh ổn định để lưu lịch sử, ví dụ `celtic_cross`.
   final String id;
+
+  /// Tên hiển thị thường dùng, ví dụ `Thập tự Celtic`.
   final String ten;
+
+  /// Tên đầy đủ cho lần nhắc đầu trong màn chọn trải bài.
+  /// Thập tự Celtic kèm tên Anh gốc trong ngoặc; các trải khác
+  /// trùng [ten]. Sau lần đầu, giao diện dùng [ten].
+  String get tenDayDu =>
+      id == 'celtic_cross' ? 'Thập tự Celtic (Celtic Cross)' : ten;
 
   /// Mô tả ngắn: trải này hợp với việc gì.
   final String moTa;
@@ -84,10 +92,10 @@ const List<TraiBai> kCacTraiBai = [
   ),
   TraiBai(
     id: 'celtic_cross',
-    ten: 'Celtic Cross',
+    ten: 'Thập tự Celtic',
     moTa:
-        'Trải lớn 10 lá cho việc phức tạp, nhiều lớp. Thứ tự vị trí '
-        'theo bản đóng băng trong tài liệu nghiên cứu của app.',
+        'Trải lớn 10 lá cho việc phức tạp, nhiều lớp, '
+        'đọc theo thứ tự vị trí cố định.',
     viTri: [
       ViTriTraiBai(ten: 'Hiện tại', yNghia: 'Điều cốt lõi đang diễn ra là gì?'),
       ViTriTraiBai(

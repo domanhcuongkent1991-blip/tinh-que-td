@@ -41,14 +41,21 @@ void main() {
     expect(out, 'OK');
   });
 
-  test('401 → AiException nói key không đúng', () async {
+  test('401 → AiException nói khóa API không đúng', () async {
     status = 401;
     body = '{"error":{"message":"invalid api key"}}';
     final svc = AiService(baseUrl: baseUrl, apiKey: 'sai', model: 'm');
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
-      throwsA(isA<AiException>().having((e) => e.message, 'message',
-          contains('key'))),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
+      throwsA(
+        isA<AiException>().having(
+          (e) => e.message,
+          'message',
+          contains('Khóa API'),
+        ),
+      ),
     );
   });
 
@@ -56,9 +63,16 @@ void main() {
     body = '{"choices":[]}';
     final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
-      throwsA(isA<AiException>().having((e) => e.message.toLowerCase(), 'message',
-          contains('không nhận được nội dung'))),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
+      throwsA(
+        isA<AiException>().having(
+          (e) => e.message.toLowerCase(),
+          'message',
+          contains('không nhận được nội dung'),
+        ),
+      ),
     );
   });
 
@@ -66,9 +80,16 @@ void main() {
     body = '{"choices":[{"message":{"content":""}}]}';
     final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
-      throwsA(isA<AiException>().having((e) => e.message.toLowerCase(), 'message',
-          contains('không nhận được nội dung'))),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
+      throwsA(
+        isA<AiException>().having(
+          (e) => e.message.toLowerCase(),
+          'message',
+          contains('không nhận được nội dung'),
+        ),
+      ),
     );
   });
 
@@ -81,7 +102,9 @@ void main() {
       timeout: const Duration(milliseconds: 300),
     );
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
       throwsA(isA<AiException>()),
     );
   });
@@ -90,58 +113,64 @@ void main() {
     final badUrl = 'http://127.0.0.1:1/v1';
     final svc = AiService(baseUrl: badUrl, apiKey: 'k', model: 'm');
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
       throwsA(isA<AiException>()),
     );
   });
 
-  test('body gửi đi đúng: model + messages + stream false, header Bearer',
-      () async {
-    // Server riêng để bắt payload + header (listener setUp đã chiếm server này).
-    final srv = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    addTearDown(() => srv.close(force: true));
+  test(
+    'body gửi đi đúng: model + messages + stream false, header Bearer',
+    () async {
+      // Server riêng để bắt payload + header (listener setUp đã chiếm server này).
+      final srv = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => srv.close(force: true));
 
-    Map<String, dynamic>? capturedBody;
-    String? capturedAuth;
-    String? capturedContentType;
-    String? capturedPath;
+      Map<String, dynamic>? capturedBody;
+      String? capturedAuth;
+      String? capturedContentType;
+      String? capturedPath;
 
-    srv.listen((req) async {
-      capturedPath = req.uri.path;
-      capturedAuth = req.headers.value('authorization');
-      capturedContentType = req.headers.value('content-type');
-      final raw = await utf8.decoder.bind(req).join();
-      capturedBody = jsonDecode(raw) as Map<String, dynamic>;
-      req.response.statusCode = 200;
-      req.response.write('{"choices":[{"message":{"content":"OK"}}]}');
-      await req.response.close();
-    });
+      srv.listen((req) async {
+        capturedPath = req.uri.path;
+        capturedAuth = req.headers.value('authorization');
+        capturedContentType = req.headers.value('content-type');
+        final raw = await utf8.decoder.bind(req).join();
+        capturedBody = jsonDecode(raw) as Map<String, dynamic>;
+        req.response.statusCode = 200;
+        req.response.write('{"choices":[{"message":{"content":"OK"}}]}');
+        await req.response.close();
+      });
 
-    final svc = AiService(
-      baseUrl: 'http://127.0.0.1:${srv.port}/v1',
-      apiKey: 'sk-secret',
-      model: 'my-model',
-    );
-    await svc.chat([
-      {'role': 'system', 'content': 'bạn là chuyên gia'},
-      {'role': 'user', 'content': 'xin chào'},
-    ]);
+      final svc = AiService(
+        baseUrl: 'http://127.0.0.1:${srv.port}/v1',
+        apiKey: 'sk-secret',
+        model: 'my-model',
+      );
+      await svc.chat([
+        {'role': 'system', 'content': 'bạn là chuyên gia'},
+        {'role': 'user', 'content': 'xin chào'},
+      ]);
 
-    expect(capturedPath, '/v1/chat/completions');
-    expect(capturedAuth, 'Bearer sk-secret');
-    expect(capturedContentType, contains('application/json'));
-    expect(capturedBody!['model'], 'my-model');
-    expect(capturedBody!['stream'], isFalse);
-    final msgs = capturedBody!['messages'] as List;
-    expect(msgs.length, 2);
-    expect((msgs.first as Map)['role'], 'system');
-    expect((msgs.last as Map)['content'], 'xin chào');
-  });
+      expect(capturedPath, '/v1/chat/completions');
+      expect(capturedAuth, 'Bearer sk-secret');
+      expect(capturedContentType, contains('application/json'));
+      expect(capturedBody!['model'], 'my-model');
+      expect(capturedBody!['stream'], isFalse);
+      final msgs = capturedBody!['messages'] as List;
+      expect(msgs.length, 2);
+      expect((msgs.first as Map)['role'], 'system');
+      expect((msgs.last as Map)['content'], 'xin chào');
+    },
+  );
 
   test('model rỗng → exception (chưa cấu hình)', () async {
     final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: '');
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
       throwsA(isA<AiException>()),
     );
   });
@@ -149,18 +178,30 @@ void main() {
   test('baseUrl rỗng → exception (chưa cấu hình)', () async {
     final svc = AiService(baseUrl: '', apiKey: 'k', model: 'm');
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
       throwsA(isA<AiException>()),
     );
   });
 
   test('http:// tới host công khai → chặn để không lộ API key', () async {
-    final svc =
-        AiService(baseUrl: 'http://api.example.com/v1', apiKey: 'k', model: 'm');
+    final svc = AiService(
+      baseUrl: 'http://api.example.com/v1',
+      apiKey: 'k',
+      model: 'm',
+    );
     await expectLater(
-      svc.chat([{'role': 'user', 'content': 'x'}]),
-      throwsA(isA<AiException>()
-          .having((e) => e.message, 'message', contains('https://'))),
+      svc.chat([
+        {'role': 'user', 'content': 'x'},
+      ]),
+      throwsA(
+        isA<AiException>().having(
+          (e) => e.message,
+          'message',
+          contains('https://'),
+        ),
+      ),
     );
   });
 

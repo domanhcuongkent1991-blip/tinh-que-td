@@ -5,6 +5,8 @@ import '../../core/ai/ai_race_guard.dart';
 import '../../core/nav/root_appbar_actions.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/settings/settings_repository.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/giay_do_components.dart';
 import '../data/tarot_ai_prompt.dart';
 import '../model/tarot_card.dart';
 import '../model/tarot_spread.dart';
@@ -13,7 +15,7 @@ import 'deck_picker_page.dart';
 import 'la_chi_tiet_page.dart';
 import 'widgets/tarot_card_widget.dart';
 
-/// Màn Tarot — rút bài, lật lá, đọc nghĩa.
+/// Màn gốc Tarot — rút bài, lật lá, đọc nghĩa.
 class TarotHomePage extends ConsumerStatefulWidget {
   const TarotHomePage({super.key});
 
@@ -79,6 +81,17 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
     }
   }
 
+  void _baoChuaLuuDuoc(ScaffoldMessengerState messenger) {
+    messenger.showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Chưa lưu được vào lịch sử Tarot. '
+          'Lá đã lật vẫn hiện trên màn hình.',
+        ),
+      ),
+    );
+  }
+
   /// Lật lá + lưu lượt rút vào lịch sử Tarot (một lần mỗi lượt rút).
   Future<void> _lat() async {
     setState(() => _daLat = true);
@@ -86,15 +99,13 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
       await ref
           .read(tarotDrawProvider.notifier)
           .luuLichSu(cauHoi: _cauHoiController.text);
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Chưa lưu được lịch sử Tarot: $e')),
-      );
+      _baoChuaLuuDuoc(ScaffoldMessenger.of(context));
     }
   }
 
-  /// Diễn giải AI — mẫu chống race dùng chung [AiRaceGuard]:
+  /// Luận giải AI — mẫu chống race dùng chung [AiRaceGuard]:
   /// cờ bật đồng bộ trước mọi await (S12), rút/trộn lượt mới thì
   /// kết quả cũ không hiện lên lá mới nhưng vẫn lưu vào đúng bản
   /// ghi gốc kể cả khi đã rời màn (S13/S14).
@@ -114,8 +125,8 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
           if (mounted) setState(() {});
           await _dialogAI(
             'Chưa cấu hình AI',
-            'Vào Cài đặt để điền API key, Base URL và model '
-                'thì mới gọi được diễn giải AI.',
+            'Vào Cài đặt để điền Khóa API, Địa chỉ API và Tên mô hình '
+                'thì mới gọi được luận giải AI.',
           );
         }
         return;
@@ -137,21 +148,21 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
         TarotPrompts.messages(deckTen: deckTen, las: las, cauHoi: cauHoi),
       );
       // Lưu vào đúng bản ghi gốc kể cả khi rời màn/đổi lượt rút.
-      Object? loiLuu;
+      var loiLuu = false;
       try {
         await ctrl.luuLuanGiaiAITheoId(historyId, raw, cauHoi: cauHoi);
-      } catch (e) {
-        loiLuu = e;
+      } catch (_) {
+        loiLuu = true;
       }
       if (!mounted || !_aiGuard.conHieuLuc(token)) return;
       setState(() => _luanGiaiAI = raw);
-      if (loiLuu != null) {
+      if (loiLuu) {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
         await _dialogAI(
-          'Chưa lưu được diễn giải AI',
-          'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
-              'vào lịch sử: $loiLuu',
+          'Chưa lưu được luận giải AI',
+          'Kết quả luận giải AI đang hiện trên màn hình nhưng chưa ghi '
+              'được vào lịch sử. Hãy thử lại sau ít phút.',
         );
       }
     } on AiException catch (e) {
@@ -164,11 +175,16 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
           onThuLai: () => _goiAI(deck, las),
         );
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted && _aiGuard.conHieuLuc(token)) {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
-        await _dialogAI('Lỗi không mong đợi', '$e');
+        await _dialogAI(
+          'Chưa gọi được AI',
+          'Đã có lỗi khi gọi AI. Kiểm tra kết nối và phần Cài đặt, '
+              'rồi thử lại.',
+          onThuLai: () => _goiAI(deck, las),
+        );
       }
     } finally {
       svc?.close();
@@ -193,121 +209,171 @@ class _TarotHomePageState extends ConsumerState<TarotHomePage> {
             child: const Text('Đóng'),
           ),
           if (onThuLai != null)
-            FilledButton(
+            GiayDoPrimaryButton(
+              label: 'Thử lại',
               onPressed: () {
                 Navigator.pop(ctx);
                 onThuLai();
               },
-              child: const Text('Thử lại'),
             ),
         ],
       ),
     );
+  }
+
+  void _moChonBoBai() {
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const DeckPickerPage()));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
     final deckAsync = ref.watch(tarotDeckProvider);
     final decks = ref.watch(tarotDecksProvider).value ?? const <TarotDeck>[];
     final las = ref.watch(tarotDrawProvider);
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tarot'),
-        actions: [
-          IconButton(
-            tooltip: 'Chọn bộ bài',
-            icon: const Icon(Icons.library_books_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const DeckPickerPage()),
-            ),
-          ),
-          ...rootAppBarActions(context),
-        ],
-      ),
-      body: deckAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              'Không nạp được bộ bài:\n$e',
-              style: theme.textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-        data: (deck) {
-          if (deck == null) {
-            return const Center(child: Text('Chưa có bộ bài nào.'));
-          }
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-            children: [
-              _Header(deck: deck),
-              const SizedBox(height: 20),
-              _ChonTraiBai(
-                traiChon: _traiChon,
-                moRong: _moChonTrai,
-                onToggle: () => setState(() => _moChonTrai = !_moChonTrai),
-                onChon: (t) => setState(() {
-                  _traiChon = t;
-                  _moChonTrai = false;
-                }),
+      body: Column(
+        children: [
+          RootHeader(
+            title: 'Tarot',
+            subtitle: 'Rút bài · Đọc nghĩa',
+            actions: [
+              GiayDoIconButton(
+                icon: GiayDoIconType.laBai,
+                tooltip: 'Chọn bộ bài',
+                onPressed: _moChonBoBai,
               ),
-              const SizedBox(height: 16),
-              _Controls(
-                controller: _soLaController,
-                hienSoLa: _traiChon == null,
-                onDraw: _rut,
-                onFlip: _lat,
-                onShuffle: () async {
-                  final messenger = ScaffoldMessenger.of(context);
-                  _aiGuard.voHieuHoa();
-                  final ctrl = ref.read(tarotDrawProvider.notifier);
-                  ctrl.shuffle();
-                  setState(() => _luanGiaiAI = null);
-                  // Đã lật rồi trộn lại: thứ tự mới hiện ngay nên
-                  // lưu luôn thứ tự mới vào lịch sử (S10).
-                  if (_daLat) {
-                    try {
-                      await ctrl.luuLichSu(cauHoi: _cauHoiController.text);
-                    } catch (e) {
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text('Chưa lưu được lịch sử Tarot: $e'),
-                        ),
-                      );
-                    }
-                  }
-                },
-                canFlip: las.isNotEmpty,
-                daLat: _daLat,
-              ),
-              const SizedBox(height: 24),
-              if (las.isEmpty)
-                _EmptyState(deck: deck, traiChon: _traiChon)
-              else ...[
-                _Spread(deck: deck, decks: decks, las: las, daLat: _daLat),
-                if (_daLat) ...[
-                  const SizedBox(height: 24),
-                  _DienGiaiAI(
-                    cauHoiController: _cauHoiController,
-                    dangChay: _aiDangChay,
-                    ketQua: _luanGiaiAI,
-                    onGoi: () => _goiAI(deck, las),
-                  ),
-                ],
-              ],
+              ...rootAppBarActions(context),
             ],
-          );
-        },
+          ),
+          Expanded(
+            child: deckAsync.when(
+              loading: () => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Đang nạp bộ bài…',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        height: 22 / 15,
+                        color: g.chuPhuDam,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              error: (_, _) => SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(le, 16, le, 24),
+                child: EmptyPaperState(
+                  title: 'Không nạp được bộ bài',
+                  message:
+                      'Hãy thử lại sau ít phút. Nếu vẫn không được, '
+                      'hãy mở lại ứng dụng.',
+                  action: GiayDoPrimaryButton(
+                    label: 'Thử lại',
+                    onPressed: () {
+                      ref.invalidate(tarotDecksProvider);
+                      ref.invalidate(tarotDeckProvider);
+                    },
+                  ),
+                ),
+              ),
+              data: (deck) {
+                if (deck == null) {
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(le, 16, le, 24),
+                    child: EmptyPaperState(
+                      title: 'Chưa có bộ bài nào.',
+                      message: 'Hãy chọn hoặc thêm một bộ bài để bắt đầu rút.',
+                      action: GiayDoPrimaryButton(
+                        label: 'Chọn bộ bài',
+                        icon: GiayDoIconType.laBai,
+                        onPressed: _moChonBoBai,
+                      ),
+                    ),
+                  );
+                }
+                return ListView(
+                  padding: EdgeInsets.fromLTRB(le, 4, le, 28),
+                  children: [
+                    _Header(deck: deck),
+                    const SizedBox(height: 14),
+                    _ChonTraiBai(
+                      traiChon: _traiChon,
+                      moRong: _moChonTrai,
+                      onToggle: () =>
+                          setState(() => _moChonTrai = !_moChonTrai),
+                      onChon: (t) => setState(() {
+                        _traiChon = t;
+                        _moChonTrai = false;
+                      }),
+                    ),
+                    const SizedBox(height: 14),
+                    _Controls(
+                      controller: _soLaController,
+                      hienSoLa: _traiChon == null,
+                      onDraw: _rut,
+                      onFlip: _lat,
+                      onShuffle: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        _aiGuard.voHieuHoa();
+                        final ctrl = ref.read(tarotDrawProvider.notifier);
+                        ctrl.shuffle();
+                        setState(() => _luanGiaiAI = null);
+                        // Đã lật rồi trộn lại: thứ tự mới hiện ngay nên
+                        // lưu luôn thứ tự mới vào lịch sử (S10).
+                        if (_daLat) {
+                          try {
+                            await ctrl.luuLichSu(
+                              cauHoi: _cauHoiController.text,
+                            );
+                          } catch (_) {
+                            _baoChuaLuuDuoc(messenger);
+                          }
+                        }
+                      },
+                      canFlip: las.isNotEmpty,
+                      daLat: _daLat,
+                    ),
+                    const SizedBox(height: 22),
+                    if (las.isEmpty)
+                      _EmptyState(deck: deck, traiChon: _traiChon)
+                    else ...[
+                      _Spread(
+                        deck: deck,
+                        decks: decks,
+                        las: las,
+                        daLat: _daLat,
+                      ),
+                      if (_daLat) ...[
+                        const SizedBox(height: 22),
+                        _LuanGiaiAI(
+                          cauHoiController: _cauHoiController,
+                          dangChay: _aiDangChay,
+                          ketQua: _luanGiaiAI,
+                          onGoi: () => _goiAI(deck, las),
+                        ),
+                      ],
+                    ],
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
+/// Thẻ bộ bài đang dùng: tên bộ + tác giả/giấy phép đọc rõ, không chữ mờ.
 class _Header extends StatelessWidget {
   const _Header({required this.deck});
 
@@ -316,24 +382,47 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(deck.ten, style: theme.textTheme.titleLarge),
-        const SizedBox(height: 2),
-        Text(
-          '${deck.tacGia} · ${deck.license}',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+    final g = context.giayDo;
+    final phu = [
+      if (deck.tacGia.isNotEmpty) deck.tacGia,
+      if (deck.license.isNotEmpty) deck.license,
+    ].join(' · ');
+    return PaperCard(
+      semanticLabel:
+          'Bộ bài đang dùng: ${deck.ten}${phu.isEmpty ? '' : '. $phu'}',
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Row(
+        children: [
+          TarotCardBack(deck: deck, width: 46),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(deck.ten, style: theme.textTheme.titleMedium),
+                if (phu.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    phu,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      height: 22 / 15,
+                      color: g.chuPhuDam,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 /// Chọn cách trải: rút tự do hoặc một trải có vị trí.
-/// Mặc định thu gọn thành một hàng có nút tắt/mở để không chiếm giao diện.
+/// Mặc định thu gọn thành một hàng có nút mở/thu để không chiếm giao diện.
+/// Nhãn chọn hiện tên đầy đủ lần đầu (Thập tự Celtic kèm tên Anh gốc).
 class _ChonTraiBai extends StatelessWidget {
   const _ChonTraiBai({
     required this.traiChon,
@@ -350,75 +439,173 @@ class _ChonTraiBai extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
     final tenDangChon = traiChon == null
         ? 'Rút tự do'
         : '${traiChon!.ten} (${traiChon!.soLa} lá)';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        InkWell(
-          onTap: onToggle,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Cách trải bài: $tenDangChon',
-                    style: theme.textTheme.titleMedium,
+    final nhanMoThu = moRong ? 'Thu gọn cách trải bài' : 'Mở cách trải bài';
+    return PaperCard(
+      padding: const EdgeInsets.fromLTRB(16, 8, 8, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Tooltip(
+            message: nhanMoThu,
+            child: Semantics(
+              button: true,
+              expanded: moRong,
+              label: 'Cách trải bài: $tenDangChon. $nhanMoThu',
+              onTap: onToggle,
+              child: ExcludeSemantics(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: onToggle,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Cách trải bài: $tenDangChon',
+                            style: theme.textTheme.titleMedium,
+                          ),
+                        ),
+                        SizedBox.square(
+                          dimension: 48,
+                          child: Center(
+                            child: Icon(
+                              moRong ? Icons.expand_less : Icons.expand_more,
+                              color: g.chuPhuDam,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                IconButton(
-                  tooltip: moRong
-                      ? 'Thu gọn cách trải bài'
-                      : 'Mở cách trải bài',
-                  icon: Icon(moRong ? Icons.expand_less : Icons.expand_more),
-                  onPressed: onToggle,
+              ),
+            ),
+          ),
+          if (moRong) ...[
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _ChipChon(
+                  label: 'Rút tự do',
+                  selected: traiChon == null,
+                  onTap: () => onChon(null),
                 ),
+                for (final t in kCacTraiBai)
+                  _ChipChon(
+                    label: '${t.tenDayDu} (${t.soLa} lá)',
+                    selected: traiChon?.id == t.id,
+                    onTap: () => onChon(t),
+                  ),
               ],
+            ),
+            if (traiChon != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                traiChon!.moTa,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 15,
+                  height: 22 / 15,
+                  color: g.chuPhuDam,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                [
+                  for (var i = 0; i < traiChon!.viTri.length; i++)
+                    '${i + 1}. ${traiChon!.viTri[i].ten}',
+                ].join(' · '),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 15,
+                  height: 22 / 15,
+                  color: g.chuPhuDam,
+                ),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Chip chọn bấm được: vùng chạm tối thiểu 48dp, trạng thái chọn đọc
+/// được bằng trình đọc màn hình, không chỉ dựa vào màu.
+class _ChipChon extends StatelessWidget {
+  const _ChipChon({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = context.giayDo;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: Material(
+          color: selected ? g.theChon : g.theNoi,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+            side: BorderSide(
+              color: selected ? g.doSon : g.vienDam,
+              width: selected ? 1.6 : 1,
+            ),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (selected) ...[
+                      GiayDoIcon(
+                        GiayDoIconType.dauLuu,
+                        size: 17,
+                        color: g.doSon,
+                      ),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontFamily: AppTheme.bodyFont,
+                          fontSize: 15,
+                          height: 22 / 15,
+                          fontWeight: FontWeight.w600,
+                          color: selected ? g.doSonDam : g.nauMuc,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-        if (moRong) ...[
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              ChoiceChip(
-                label: const Text('Rút tự do'),
-                selected: traiChon == null,
-                onSelected: (_) => onChon(null),
-              ),
-              for (final t in kCacTraiBai)
-                ChoiceChip(
-                  label: Text('${t.ten} (${t.soLa} lá)'),
-                  selected: traiChon?.id == t.id,
-                  onSelected: (_) => onChon(t),
-                ),
-            ],
-          ),
-          if (traiChon != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              traiChon!.moTa,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              [
-                for (var i = 0; i < traiChon!.viTri.length; i++)
-                  '${i + 1}. ${traiChon!.viTri[i].ten}',
-              ].join(' · '),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ],
-      ],
+      ),
     );
   }
 }
@@ -446,41 +633,54 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final chuLon = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final oSoLa = SizedBox(
+      width: chuLon ? double.infinity : 96,
+      child: TextField(
+        controller: controller,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        decoration: const InputDecoration(labelText: 'Số lá'),
+      ),
+    );
+    final nutRut = GiayDoPrimaryButton(
+      label: 'Rút bài',
+      icon: GiayDoIconType.laBai,
+      onPressed: onDraw,
+    );
+    final nutLat = GiayDoSecondaryButton(
+      label: 'Lật lá',
+      icon: GiayDoIconType.sach,
+      onPressed: canFlip && !daLat ? onFlip : null,
+    );
+    final nutTron = GiayDoSecondaryButton(
+      label: 'Trộn lại',
+      icon: GiayDoIconType.doiNgay,
+      onPressed: canFlip ? onShuffle : null,
+    );
+
+    if (chuLon) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (hienSoLa) ...[oSoLa, const SizedBox(height: 12)],
+          nutRut,
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: nutLat),
+              const SizedBox(width: 12),
+              Expanded(child: nutTron),
+            ],
+          ),
+        ],
+      );
+    }
     return Wrap(
       spacing: 12,
       runSpacing: 12,
       crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        if (hienSoLa)
-          SizedBox(
-            width: 88,
-            child: TextField(
-              controller: controller,
-              keyboardType: TextInputType.number,
-              textAlign: TextAlign.center,
-              decoration: const InputDecoration(
-                labelText: 'Số lá',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-          ),
-        FilledButton.icon(
-          onPressed: onDraw,
-          icon: const Icon(Icons.shuffle),
-          label: const Text('Rút bài'),
-        ),
-        OutlinedButton.icon(
-          onPressed: canFlip && !daLat ? onFlip : null,
-          icon: const Icon(Icons.flip_to_back),
-          label: const Text('Lật lá'),
-        ),
-        OutlinedButton.icon(
-          onPressed: canFlip ? onShuffle : null,
-          icon: const Icon(Icons.casino_outlined),
-          label: const Text('Trộn lại'),
-        ),
-      ],
+      children: [if (hienSoLa) oSoLa, nutRut, nutLat, nutTron],
     );
   }
 }
@@ -494,23 +694,33 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      children: [
-        const SizedBox(height: 24),
-        TarotCardBack(deck: deck, width: 120),
-        const SizedBox(height: 20),
-        Text('Rút bài để bắt đầu', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 6),
-        Text(
-          traiChon == null
-              ? 'Chọn số lá rồi bấm "Rút bài".'
-              : 'Bấm "Rút bài" để rút ${traiChon!.soLa} lá '
-                    'theo trải ${traiChon!.ten}.',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+    final g = context.giayDo;
+    return PaperCard(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+      child: Column(
+        children: [
+          TarotCardBack(deck: deck, width: 120),
+          const SizedBox(height: 20),
+          Text(
+            'Rút bài để bắt đầu',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
           ),
-        ),
-      ],
+          const SizedBox(height: 6),
+          Text(
+            traiChon == null
+                ? 'Chọn số lá rồi bấm “Rút bài”.'
+                : 'Bấm “Rút bài” để rút ${traiChon!.soLa} lá '
+                      'theo trải ${traiChon!.ten}.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 15,
+              height: 22 / 15,
+              color: g.chuPhuDam,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -523,7 +733,7 @@ class _Spread extends StatelessWidget {
     required this.daLat,
   });
 
-  /// Bộ đang chọn (fallback khi bộ gốc không còn trong danh sách).
+  /// Bộ đang chọn (dự phòng khi bộ gốc không còn trong danh sách).
   final TarotDeck deck;
   final List<TarotDeck> decks;
   final List<LaDaRut> las;
@@ -532,20 +742,23 @@ class _Spread extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Lá đã rút (${las.length})', style: theme.textTheme.titleMedium),
+        SectionTitle('Lá đã rút (${las.length})'),
         if (las.first.spreadId != null) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           Text(
             'Trải bài: ${traiBaiTheoId(las.first.spreadId)?.ten ?? ''}',
             style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              fontSize: 15,
+              height: 22 / 15,
+              color: g.chuPhuDam,
             ),
           ),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         LayoutBuilder(
           builder: (context, constraints) {
             final soLa = las.length.clamp(1, 5);
@@ -563,17 +776,18 @@ class _Spread extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 24),
         if (daLat) ...[
-          Text('Nghĩa các lá', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
+          const SizedBox(height: 24),
+          const SectionTitle('Nghĩa các lá'),
+          const SizedBox(height: 12),
           for (final l in las) _YDienCard(deck: _deckGoc(l), la: l),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           Text(
             'Nghĩa trên là cách diễn giải truyền thống, mang tính tham khảo '
             'chứ không phải dự đoán chắc chắn.',
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              fontSize: 13.5,
+              height: 20 / 13.5,
             ),
           ),
         ],
@@ -605,7 +819,12 @@ class _LaSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
     final card = la.card;
+    // Nhãn vị trí cao cố định theo cỡ chữ: nhãn dài không đẩy lá của nó
+    // thấp hơn các lá còn lại, phóng chữ lớn vẫn đủ 2 dòng.
+    final caoNhan =
+        40.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
 
     void moChiTiet() {
       Navigator.of(context).push(LaChiTietPage.route(deck, la));
@@ -615,16 +834,12 @@ class _LaSlot extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (la.viTri != null) ...[
-          // Chiều cao cố định 2 dòng: nhãn dài (vd "3. Hướng sắp tới")
-          // không đẩy lá của nó thấp hơn các lá còn lại.
           SizedBox(
             width: width,
-            height: 40,
+            height: caoNhan,
             child: Text(
               '${(la.viTriIndex ?? 0) + 1}. ${la.viTri!.ten}',
-              style: theme.textTheme.labelMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
+              style: theme.textTheme.labelMedium,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -632,7 +847,10 @@ class _LaSlot extends StatelessWidget {
           const SizedBox(height: 4),
         ],
         if (!daLat)
-          TarotCardBack(deck: deck, width: width)
+          Semantics(
+            label: 'Lá chưa lật',
+            child: TarotCardBack(deck: deck, width: width),
+          )
         else
           TarotCardWidget(
             deck: deck,
@@ -645,23 +863,40 @@ class _LaSlot extends StatelessWidget {
         const SizedBox(height: 6),
         SizedBox(
           width: width,
-          child: InkWell(
+          child: Semantics(
+            button: daLat,
+            label: daLat ? 'Xem chi tiết lá ${card.ten}' : null,
             onTap: daLat ? moChiTiet : null,
-            child: Text(
-              daLat ? card.ten : '—',
-              style: theme.textTheme.bodySmall,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            child: ExcludeSemantics(
+              excluding: daLat,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: daLat ? moChiTiet : null,
+                child: ConstrainedBox(
+                  // Vùng chạm tên lá tối thiểu 48dp (trước 32dp).
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      daLat ? card.ten : '—',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontSize: 13.5,
+                        height: 20 / 13.5,
+                        color: g.nauMuc,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
-        if (daLat && la.nguocLa)
-          Text(
-            'Ngược',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
-          ),
+        if (daLat && la.nguocLa) ...[
+          const SizedBox(height: 4),
+          StatusLabel(text: 'Ngược', color: g.doSon, compact: true),
+        ],
       ],
     );
   }
@@ -676,16 +911,17 @@ class _YDienCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
     final card = la.card;
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: PaperCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(
@@ -696,40 +932,39 @@ class _YDienCard extends StatelessWidget {
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
-                if (la.nguocLa)
-                  Chip(
-                    label: const Text('Ngược'),
-                    visualDensity: VisualDensity.compact,
-                  ),
+                if (la.nguocLa) ...[
+                  const SizedBox(width: 10),
+                  StatusLabel(text: 'Ngược', color: g.doSon, compact: true),
+                ],
               ],
             ),
             if (la.viTri != null) ...[
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Text(
                 la.viTri!.yNghia,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 15,
+                  height: 22 / 15,
+                  color: g.chuPhuDam,
                   fontStyle: FontStyle.italic,
                 ),
               ),
             ],
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                for (final k in card.tuKhoa)
-                  Chip(
-                    label: Text(k),
-                    visualDensity: VisualDensity.compact,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 10),
+            if (card.tuKhoa.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final k in card.tuKhoa)
+                    StatusLabel(text: k, compact: true),
+                ],
+              ),
+            ],
+            const SizedBox(height: 12),
             Text(card.nghia(la.nguocLa), style: theme.textTheme.bodyMedium),
             if (card.tinhYeu != null && card.tinhYeu!.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               _GocNhin(
                 icon: Icons.favorite_outline,
                 nhan: 'Tình yêu',
@@ -737,7 +972,7 @@ class _YDienCard extends StatelessWidget {
               ),
             ],
             if (card.suNghiep != null && card.suNghiep!.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               _GocNhin(
                 icon: Icons.work_outline,
                 nhan: 'Sự nghiệp',
@@ -745,11 +980,13 @@ class _YDienCard extends StatelessWidget {
               ),
             ],
             if (card.yDien.isNotEmpty) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Text(
                 card.yDien,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontSize: 15,
+                  height: 22 / 15,
+                  color: g.chuPhuDam,
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -776,23 +1013,28 @@ class _GocNhin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: theme.colorScheme.onSurfaceVariant),
-        const SizedBox(width: 6),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: ExcludeSemantics(
+            child: Icon(icon, size: 20, color: g.vangDam),
+          ),
+        ),
+        const SizedBox(width: 8),
         Expanded(
           child: Text.rich(
             TextSpan(
               children: [
                 TextSpan(
                   text: '$nhan: ',
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w600,
-                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                TextSpan(text: noiDung, style: theme.textTheme.bodySmall),
+                TextSpan(text: noiDung, style: theme.textTheme.bodyMedium),
               ],
             ),
           ),
@@ -802,9 +1044,9 @@ class _GocNhin extends StatelessWidget {
   }
 }
 
-/// Diễn giải AI cho lượt rút đã lật — câu hỏi tuỳ chọn + nút gọi AI.
-class _DienGiaiAI extends StatelessWidget {
-  const _DienGiaiAI({
+/// Luận giải AI cho lượt rút đã lật — câu hỏi tuỳ chọn + nút hỏi AI.
+class _LuanGiaiAI extends StatelessWidget {
+  const _LuanGiaiAI({
     required this.cauHoiController,
     required this.dangChay,
     required this.ketQua,
@@ -819,57 +1061,49 @@ class _DienGiaiAI extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Diễn giải AI', style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        TextField(
-          controller: cauHoiController,
-          maxLines: 3,
-          minLines: 1,
-          textInputAction: TextInputAction.newline,
-          decoration: const InputDecoration(
-            labelText: 'Câu hỏi của bạn (không bắt buộc)',
-            hintText: 'Ví dụ: Tôi có nên chuyển công việc lúc này không?',
-            border: OutlineInputBorder(),
-            isDense: true,
+    return PaperCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SectionTitle('Luận giải AI'),
+          const SizedBox(height: 14),
+          Text(
+            'Câu hỏi của bạn (không bắt buộc)',
+            style: theme.textTheme.titleSmall,
           ),
-        ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          onPressed: dangChay ? null : onGoi,
-          icon: dangChay
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.auto_awesome),
-          label: Text(dangChay ? 'Đang diễn giải...' : 'Diễn giải AI'),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          kNhacRiengTuAI,
-          style: theme.textTheme.bodySmall
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
-        if (ketQua != null && ketQua!.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: _NoiDungAI(raw: ketQua!),
+          const SizedBox(height: 8),
+          TextField(
+            controller: cauHoiController,
+            maxLines: 3,
+            minLines: 1,
+            textInputAction: TextInputAction.newline,
+            decoration: const InputDecoration(
+              hintText: 'Ví dụ: Tôi có nên chuyển công việc lúc này không?',
             ),
           ),
+          const SizedBox(height: 12),
+          const PrivacyNote(kNhacRiengTuAI),
+          const SizedBox(height: 14),
+          GiayDoPrimaryButton(
+            label: dangChay ? 'Đang luận giải…' : 'Hỏi AI luận giải',
+            icon: GiayDoIconType.tiaAi,
+            loading: dangChay,
+            onPressed: dangChay ? null : onGoi,
+          ),
+          if (ketQua != null && ketQua!.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            const Divider(),
+            const SizedBox(height: 14),
+            _NoiDungAI(raw: ketQua!),
+          ],
         ],
-      ],
+      ),
     );
   }
 }
 
-/// Hiện diễn giải AI theo từng mục; JSON hỏng/cụt được cứu hộ
-/// từng trường, tuyệt đối không hiện JSON/code thô ra giao diện.
+/// Hiện luận giải AI theo từng mục; nội dung hỏng/cụt được cứu hộ
+/// từng trường, tuyệt đối không hiện nội dung thô khó đọc ra giao diện.
 class _NoiDungAI extends StatelessWidget {
   const _NoiDungAI({required this.raw});
 
@@ -883,8 +1117,8 @@ class _NoiDungAI extends StatelessWidget {
       final vanBan = AiLuanGiaiTarot.trichVanBan(raw);
       return Text(
         vanBan ??
-            'AI trả về định dạng không đọc được. '
-                'Hãy bấm Diễn giải AI để thử lại.',
+            'AI trả về nội dung không đọc được. '
+                'Hãy bấm Hỏi AI luận giải để thử lại.',
         style: theme.textTheme.bodyMedium,
       );
     }
@@ -893,9 +1127,9 @@ class _NoiDungAI extends StatelessWidget {
       children: [
         for (final muc in parsed.mucHienThi) ...[
           Text(muc.nhan, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(muc.noiDung, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
         ],
       ],
     );

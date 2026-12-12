@@ -64,24 +64,26 @@ class AiService {
   Future<String> chat(List<Map<String, String>> messages) async {
     if (baseUrl.trim().isEmpty) {
       throw const AiException(
-        'Chưa cấu hình địa chỉ API. Vào Cài đặt để điền Base URL.',
+        'Chưa có địa chỉ API. Vào Cài đặt để điền Địa chỉ API.',
       );
     }
     if (apiKey.trim().isEmpty) {
       throw const AiException(
-        'Chưa có API key. Vào Cài đặt để điền key của bạn.',
+        'Chưa có khóa API. Vào Cài đặt để điền Khóa API của bạn.',
       );
     }
     if (model.trim().isEmpty) {
       throw const AiException(
-        'Chưa chọn model. Vào Cài đặt để điền tên model.',
+        'Chưa có tên mô hình. Vào Cài đặt để điền Tên mô hình.',
       );
     }
 
     final url = '${chuanHoaBaseUrl(baseUrl)}/chat/completions';
     final uri = Uri.tryParse(url);
     if (uri == null || !uri.hasScheme || uri.host.isEmpty) {
-      throw const AiException('Địa chỉ API không hợp lệ.');
+      throw const AiException(
+        'Địa chỉ API không hợp lệ. Kiểm tra lại Địa chỉ API trong Cài đặt.',
+      );
     }
     // Key được gửi kèm mọi request → bắt buộc HTTPS, trừ server chạy local
     // (Ollama/LM Studio...). HTTP thường sẽ lộ key trên đường truyền.
@@ -149,7 +151,7 @@ class AiService {
 
     if (phanHoi.statusCode == 401 || phanHoi.statusCode == 403) {
       throw const AiException(
-        'API key không đúng hoặc không có quyền truy cập. Kiểm tra lại key.',
+        'Khóa API không đúng hoặc không có quyền truy cập. Kiểm tra lại Khóa API trong Cài đặt.',
       );
     }
     if (phanHoi.statusCode == 429) {
@@ -168,24 +170,26 @@ class AiService {
     try {
       body = jsonDecode(phanHoi.body) as Map<String, dynamic>;
     } catch (_) {
-      throw const AiException('Phản hồi từ API không đúng định dạng.');
+      throw const AiException(
+        'Phản hồi từ API không đúng định dạng. Thử lại sau ít phút.',
+      );
     }
 
     final choices = body['choices'];
     if (choices is! List || choices.isEmpty) {
-      throw const AiException('Không nhận được nội dung — thử lại.');
+      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
     }
     final first = choices.first;
     if (first is! Map) {
-      throw const AiException('Không nhận được nội dung — thử lại.');
+      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
     }
     final message = first['message'];
     if (message is! Map) {
-      throw const AiException('Không nhận được nội dung — thử lại.');
+      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
     }
     final content = message['content'];
     if (content is! String || content.trim().isEmpty) {
-      throw const AiException('Không nhận được nội dung — thử lại.');
+      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
     }
     return content;
   }

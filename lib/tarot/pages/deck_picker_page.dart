@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/giay_do_components.dart';
 import '../data/tarot_deck_repository.dart';
 import '../model/tarot_card.dart';
 import '../tarot_controller.dart';
@@ -32,42 +34,90 @@ class _DeckPickerPageState extends ConsumerState<DeckPickerPage> {
   Widget build(BuildContext context) {
     final decksAsync = ref.watch(tarotDecksProvider);
     final current = ref.watch(tarotDeckProvider);
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Bộ bài')),
-      body: decksAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, st) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('Không nạp được danh sách bộ bài:\n$e'),
+      body: Column(
+        children: [
+          RootHeader(
+            title: 'Bộ bài',
+            subtitle: 'Tarot · Chọn bộ đang dùng',
+            onBack: () => Navigator.maybePop(context),
           ),
-        ),
-        data: (decks) {
-          if (decks.isEmpty) {
-            return const Center(child: Text('Chưa có bộ bài nào.'));
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: decks.length + 1,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, i) {
-              if (i == decks.length) {
-                return _HuongDanThemBo();
-              }
-              final deck = decks[i];
-              final isCurrent = current.value?.id == deck.id;
-              return _DeckTile(
-                deck: deck,
-                isCurrent: isCurrent,
-                onTap: () async {
-                  await ref.read(tarotDeckProvider.notifier).select(deck.id);
-                  if (context.mounted) Navigator.of(context).pop();
-                },
-              );
-            },
-          );
-        },
+          Expanded(
+            child: decksAsync.when(
+              loading: () => Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CircularProgressIndicator(),
+                    const SizedBox(height: 14),
+                    Text(
+                      'Đang nạp danh sách bộ bài…',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        height: 22 / 15,
+                        color: context.giayDo.chuPhuDam,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              error: (_, _) => SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(le, 16, le, 24),
+                child: EmptyPaperState(
+                  title: 'Không nạp được danh sách bộ bài',
+                  message:
+                      'Hãy thử lại sau ít phút. Nếu vẫn không được, '
+                      'hãy mở lại ứng dụng.',
+                  action: GiayDoPrimaryButton(
+                    label: 'Thử lại',
+                    onPressed: () {
+                      TarotDeckRepository.instance.invalidate();
+                      ref.invalidate(tarotDecksProvider);
+                      ref.invalidate(tarotDeckProvider);
+                    },
+                  ),
+                ),
+              ),
+              data: (decks) {
+                if (decks.isEmpty) {
+                  return SingleChildScrollView(
+                    padding: EdgeInsets.fromLTRB(le, 16, le, 24),
+                    child: const EmptyPaperState(
+                      title: 'Chưa có bộ bài nào.',
+                      message:
+                          'Hãy mở lại ứng dụng sau ít phút để nạp lại '
+                          'các bộ bài có sẵn.',
+                    ),
+                  );
+                }
+                return ListView.separated(
+                  padding: EdgeInsets.fromLTRB(le, 4, le, 24),
+                  itemCount: decks.length + 1,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, i) {
+                    if (i == decks.length) {
+                      return const _HuongDanThemBo();
+                    }
+                    final deck = decks[i];
+                    final isCurrent = current.value?.id == deck.id;
+                    return _DeckTile(
+                      deck: deck,
+                      isCurrent: isCurrent,
+                      onTap: () async {
+                        await ref
+                            .read(tarotDeckProvider.notifier)
+                            .select(deck.id);
+                        if (context.mounted) Navigator.of(context).pop();
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -87,134 +137,118 @@ class _DeckTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
+    final phu15 = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 22 / 15,
+      color: g.chuPhuDam,
+    );
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TarotCardBack(deck: deck, width: 64),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return PaperCard(
+      semanticLabel:
+          '${deck.ten}${isCurrent ? ', bộ đang dùng' : ''}. '
+          'Chọn bộ bài này',
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TarotCardBack(deck: deck, width: 64),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(deck.ten, style: theme.textTheme.titleMedium),
+                if (deck.tacGia.isNotEmpty) ...[
+                  const SizedBox(height: 3),
+                  Text(deck.tacGia, style: phu15),
+                ],
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            deck.ten,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        ),
-                        if (isCurrent)
-                          Icon(
-                            Icons.check_circle,
-                            color: theme.colorScheme.primary,
-                            size: 20,
-                          ),
-                      ],
-                    ),
-                    if (deck.tacGia.isNotEmpty)
-                      Text(
-                        deck.tacGia,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                    if (isCurrent)
+                      StatusLabel(
+                        text: 'Đang dùng',
+                        color: g.xanhTot,
+                        compact: true,
                       ),
-                    const SizedBox(height: 4),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        _Nhan(
-                          text: deck.isBundled
-                              ? 'Có sẵn trong app'
-                              : 'Bạn tự thêm',
-                        ),
-                        if (deck.license.isNotEmpty) _Nhan(text: deck.license),
-                      ],
+                    StatusLabel(
+                      text: deck.isBundled
+                          ? 'Có sẵn trong ứng dụng'
+                          : 'Bạn tự thêm',
+                      compact: true,
                     ),
-                    if (deck.tieuLe.isNotEmpty) ...[
-                      const SizedBox(height: 8),
-                      Text(
-                        deck.tieuLe,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+                    if (deck.license.isNotEmpty)
+                      StatusLabel(text: deck.license, compact: true),
                   ],
                 ),
-              ),
-            ],
+                if (deck.tieuLe.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(deck.tieuLe, style: phu15),
+                ],
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Nhan extends StatelessWidget {
-  const _Nhan({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.5),
-        ),
-      ),
-      child: Text(
-        text,
-        style: theme.textTheme.labelSmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+        ],
       ),
     );
   }
 }
 
 class _HuongDanThemBo extends StatelessWidget {
+  const _HuongDanThemBo();
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Thêm bộ bài của bạn', style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            FutureBuilder<String?>(
-              future: TarotDeckRepository.instance.userDeckRootPath(),
-              builder: (context, snap) {
-                final duongDan = snap.data ?? '…/tarot/decks';
-                return Text(
-                  'Chép thư mục bộ bài (có manifest.json + thư mục cards/) '
-                  'vào:\n$duongDan/<ten-bo>/\n\n'
-                  'Sau đó mở lại màn này, bộ sẽ hiện trong danh sách. '
-                  'Xem docs/superpowers/specs/2026-12-02-tarot-deck-spec.md '
-                  'để biết định dạng.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+    final g = context.giayDo;
+    final phu15 = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 22 / 15,
+      color: g.chuPhuDam,
+    );
+    return PaperCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle('Thêm bộ bài của bạn'),
+          const SizedBox(height: 10),
+          Text(
+            'Nếu bạn đã có sẵn một bộ bài Tarot trên máy, hãy chép cả '
+            'thư mục của bộ đó vào thư mục dưới đây, mỗi bộ một thư mục '
+            'riêng. Sau đó mở lại màn này, bộ mới sẽ hiện trong danh sách.',
+            style: phu15,
+          ),
+          const SizedBox(height: 12),
+          FutureBuilder<String?>(
+            future: TarotDeckRepository.instance.userDeckRootPath(),
+            builder: (context, snap) {
+              final duongDan = snap.data;
+              if (duongDan == null) {
+                return Text('Đang tìm thư mục chứa bộ bài…', style: phu15);
+              }
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                decoration: BoxDecoration(
+                  color: g.theNoi.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: g.vienThe),
+                ),
+                child: SelectableText(
+                  duongDan,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 13.5,
+                    height: 20 / 13.5,
                   ),
-                );
-              },
-            ),
-          ],
-        ),
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

@@ -48,10 +48,10 @@ class LichBaoReceiver : BroadcastReceiver() {
             // có thì hệ thống giữ nguyên cài đặt người dùng đã chỉnh.
             val kenh = NotificationChannel(
                 KENH_ID,
-                "Lịch báo",
+                "Nhắc việc & giỗ",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Nhắc giờ tốt, sự kiện và mốc lịch đã hẹn"
+                description = "Nhắc sự kiện, ngày giỗ, rằm, mùng một và tiết khí đã hẹn"
             }
             manager.createNotificationChannel(kenh)
         }
@@ -83,7 +83,7 @@ class LichBaoReceiver : BroadcastReceiver() {
             .setStyle(Notification.BigTextStyle().bigText(noiDung))
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
-            .setColor(0xFFB33A2B.toInt()) // đỏ son giấy dó
+            .setColor(0xFFA93226.toInt()) // đỏ son Hướng 1
             .build()
 
         manager.notify(id, thongBao)

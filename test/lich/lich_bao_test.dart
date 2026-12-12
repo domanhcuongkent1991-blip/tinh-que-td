@@ -42,7 +42,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('mốc báo giỗ âm', () {
-    test('giỗ 30 tháng thiếu báo 29, nhắc trước 1 ngày lúc 7:00', () {
+    test('giỗ 30 tháng thiếu báo 29, nhắc trước 1 ngày lúc 07:00', () {
       final moc = tinhMocBao(
         suKien: [_gio30()],
         cauHinh: const CauHinhBao(),
@@ -261,7 +261,7 @@ void main() {
       expect(moc, isEmpty);
     });
 
-    test('bật rằm + mùng một: báo 7:00 đúng ngày, tháng thường', () {
+    test('bật rằm + mùng một: báo 07:00 đúng ngày, tháng thường', () {
       final moc = tinhMocBao(
         suKien: const [],
         cauHinh: const CauHinhBao(baoRam: true, baoMungMot: true),
@@ -289,7 +289,7 @@ void main() {
       expect(ngayMo, isNot(contains(DateTime(2025, 7, 25)))); // 1/6 nhuận
     });
 
-    test('bật tiết khí: báo sáng 7:00 ngày giao tiết, 24 tiết/năm', () {
+    test('bật tiết khí: báo sáng 07:00 ngày giao tiết, 24 tiết/năm', () {
       final moc = tinhMocBao(
         suKien: const [],
         cauHinh: const CauHinhBao(baoTietKhi: true),
@@ -347,7 +347,7 @@ void main() {
     });
   });
 
-  group('JSON round-trip + kiểm tra nhập', () {
+  group('tệp sao lưu (JSON) round-trip + kiểm tra nhập', () {
     DuLieuBao mau() => DuLieuBao(
       suKien: [
         _gio30(),
@@ -394,7 +394,7 @@ void main() {
       );
       expect(lai.suKien, goc.suKien);
       expect(lai.cauHinh, goc.cauHinh);
-      // Giỗ mặc định nhắc trước 1 ngày, giờ báo 7:00.
+      // Giỗ mặc định nhắc trước 1 ngày, giờ báo 07:00.
       expect(goc.suKien.first.nhacTruocNgay, 1);
       expect(goc.suKien.first.gioBao, 7);
     });
@@ -407,7 +407,7 @@ void main() {
       expect(lai.cauHinh, goc.cauHinh);
     });
 
-    test('nhập JSON sai bị chặn kèm lý do', () {
+    test('nhập tệp sao lưu sai bị chặn kèm lý do', () {
       final store = LichBaoStore();
       expect(() => store.nhapJson('không phải json'), throwsFormatException);
       expect(() => store.nhapJson('[]'), throwsFormatException);
@@ -516,10 +516,13 @@ void main() {
       expect((ds.last as Map)['ngay'], '2027-01-11');
       final dau = ds[30] as Map;
       expect(dau['ngay'], '2026-12-12');
-      expect(dau['thu'], 'Thứ Bảy');
+      expect(
+        dau['thu'],
+        'thứ Bảy',
+      ); // sentence case; widget hoa đầu dòng khi vẽ
       // Trường tờ lịch bloc: số ngày rất lớn + dòng đầu tháng/năm.
       expect(dau['soNgay'], 12);
-      expect(dau['thangNam'], 'THÁNG 12 • 2026');
+      expect(dau['thangNam'], 'Tháng 12 · 2026');
       expect(dau['duong'], '12/12/2026');
       expect(dau['duongNgan'], '12/12');
       expect(dau['am'], '4/11');
@@ -528,7 +531,7 @@ void main() {
       expect(dau['hoangDao'], isTrue);
       expect(dau['than'], 'Thanh Long');
       expect(dau['cham'], 'Tốt');
-      // Giờ tốt dạng ngắn đủ 6 giờ, không đuôi "giờ"; dạng chỉ tên
+      // Giờ hoàng đạo dạng ngắn đủ 6 giờ, không đuôi "giờ"; dạng chỉ tên
       // chi cho dải giờ đáy 4×2.
       expect(dau['gioTot'], contains('Thìn 7–9'));
       expect(dau['gioTot'], isNot(contains('giờ')));
@@ -570,6 +573,27 @@ void main() {
       expect(giaiLai['ngay'] as List, hasLength(61));
     });
 
+    test('tra theo khóa ngay đúng mục 12/12 Thứ Bảy, không lệch 13/12', () {
+      // Hồi quy máy thật 12/12/2026: widget hiện Chủ nhật 13 âm 5/11
+      // Tân Dậu trong khi hôm nay Thứ Bảy 12. Phía native tra mục
+      // theo chuỗi khóa 'ngay'; mục 2026-12-12 phải là Thứ Bảy, âm
+      // 4/11, Canh Thân — lệch nằm ở trạng thái ngày, không ở ảnh chụp.
+      final anh = anhChupWidget(
+        suKien: const [],
+        bayGio: DateTime(2026, 12, 12, 18, 51),
+      );
+      final ds = (anh['ngay'] as List).cast<Map>();
+      final muc12 = ds.firstWhere((m) => m['ngay'] == '2026-12-12');
+      expect(muc12['thu'], 'thứ Bảy');
+      expect(muc12['soNgay'], 12);
+      expect(muc12['am'], '4/11');
+      expect(muc12['canChi'], 'Canh Thân');
+      final muc13 = ds.firstWhere((m) => m['ngay'] == '2026-12-13');
+      expect(muc13['thu'], 'Chủ nhật');
+      expect(muc13['am'], '5/11');
+      expect(muc13['canChi'], 'Tân Dậu');
+    });
+
     test('sự kiện trong 30 ngày trước hôm nay cũng vào ảnh chụp', () {
       final anh = anhChupWidget(
         suKien: [
@@ -600,7 +624,7 @@ void main() {
       expect((ds[30] as Map)['ngay'], '2026-12-31');
       expect((ds[31] as Map)['ngay'], '2027-01-01');
       expect((ds[31] as Map)['soNgay'], 1);
-      expect((ds[31] as Map)['thangNam'], 'THÁNG 1 • 2027');
+      expect((ds[31] as Map)['thangNam'], 'Tháng 1 · 2027');
       expect((ds.last as Map)['ngay'], '2027-01-30');
     });
   });
@@ -636,7 +660,7 @@ void main() {
       expect(moc.last.thoiGian.isBefore(DateTime(2029, 1, 1)), isTrue);
     });
 
-    test('báo bù: giỗ ngày mai tạo sau 7:00 nhắc trước 1 ngày', () {
+    test('báo bù: giỗ ngày mai tạo sau 07:00 nhắc trước 1 ngày', () {
       final sk = SuKienLich(
         id: 'gio-ngay-mai',
         ten: 'Giỗ ngày mai',
@@ -647,7 +671,7 @@ void main() {
         nhacTruocNgay: 1,
       );
       final bayGio = DateTime(2026, 12, 12, 16, 40);
-      // Đồng bộ thường: giờ nhắc 7:00 hôm nay đã qua → không mốc
+      // Đồng bộ thường: giờ nhắc 07:00 hôm nay đã qua → không mốc
       // (và không báo lặp mỗi lần mở app).
       expect(
         tinhMocBao(suKien: [sk], cauHinh: const CauHinhBao(), bayGio: bayGio),
@@ -706,7 +730,7 @@ void main() {
       expect(moc.first.ngayMo, DateTime(2026, 12, 20));
     });
 
-    test('báo bù tự động: bật rằm đúng ngày rằm sau 7:00', () {
+    test('báo bù tự động: bật rằm đúng ngày rằm sau 07:00', () {
       // Rằm 15/11 âm = 23/12/2026.
       final bayGio = DateTime(2026, 12, 23, 16);
       final khongBu = tinhMocBao(
@@ -726,7 +750,7 @@ void main() {
       expect(coBu.first.ngayMo, DateTime(2026, 12, 23));
     });
 
-    test('nhập JSON có trần dung lượng/số sự kiện/độ dài tên, mã', () {
+    test('nhập tệp sao lưu có trần dung lượng/số sự kiện/độ dài tên, mã', () {
       final store = LichBaoStore();
       expect(
         () => store.nhapJson('{"suKien":[],"x":"${'a' * 600000}"}'),
@@ -1074,7 +1098,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await tester.scrollUntilVisible(
-        find.text('Báo ngày rằm'),
+        find.text('Nhắc ngày rằm'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -1088,7 +1112,7 @@ void main() {
       expect(tester.takeException(), isNull);
 
       await tester.scrollUntilVisible(
-        find.text('Để báo không bị trễ'),
+        find.text('Để thông báo không bị trễ'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
@@ -1096,13 +1120,55 @@ void main() {
       expect(find.textContaining('tự khởi động'), findsWidgets);
       expect(find.text('Xin quyền thông báo'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Xuất JSON'),
+        find.text('Xuất tệp sao lưu'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      expect(find.text('Nhập JSON'), findsOneWidget);
+      expect(find.text('Nhập tệp sao lưu'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('giờ nhắc tự động theo cấu hình thật, thẻ sự kiện nhãn Sửa, '
+        'không lộ (JSON) (soát 2010)', (tester) async {
+      final handle = tester.ensureSemantics();
+      await bomMan(
+        tester,
+        duLieu: DuLieuBao(
+          suKien: [
+            SuKienLich(
+              id: 'hop',
+              ten: 'Họp họ cuối năm',
+              loai: LoaiSuKienLich.motLan,
+              ngay: 20,
+              thang: 12,
+              nam: 2026,
+              nhacTruocNgay: 3,
+            ),
+          ],
+          cauHinh: const CauHinhBao(gioBao: 6, phutBao: 30),
+        ),
+      );
+      expect(
+        find.bySemanticsLabel(RegExp('Sửa sự kiện Họp họ cuối năm')),
+        findsOneWidget,
+      );
+      await tester.scrollUntilVisible(
+        find.text('Nhắc ngày rằm'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Lúc 06:30 ngày 15 âm lịch'), findsOneWidget);
+      expect(find.textContaining('Lúc 07:00'), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('Xuất tệp sao lưu'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('(JSON)'), findsNothing);
+      handle.dispose();
     });
 
     testWidgets('thêm sự kiện từ mẫu: form điền sẵn, lưu vào store', (
@@ -1111,14 +1177,14 @@ void main() {
       final store = await bomMan(tester);
       expect(find.textContaining('Chưa có sự kiện nào'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(ActionChip, 'Giỗ ông'));
+      await tester.tap(find.text('Giỗ ông'));
       await tester.pumpAndSettle();
       // Tiêu đề dialog + nút "Thêm sự kiện" ở trang dưới.
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('Giỗ ông'), findsWidgets);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+      await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       expect(find.text('Giỗ ông'), findsWidgets);
       final duLieu = await store.doc();
@@ -1134,12 +1200,12 @@ void main() {
     testWidgets('bật công tắc rằm ghi cấu hình', (tester) async {
       final store = await bomMan(tester);
       await tester.scrollUntilVisible(
-        find.text('Báo ngày rằm'),
+        find.text('Nhắc ngày rằm'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Báo ngày rằm'));
+      await tester.tap(find.text('Nhắc ngày rằm'));
       await tester.pumpAndSettle();
       final duLieu = await store.doc();
       expect(duLieu.cauHinh.baoRam, isTrue);
@@ -1149,12 +1215,12 @@ void main() {
     testWidgets('quyền thông báo bị từ chối thì cảnh báo rõ', (tester) async {
       await bomMan(tester, ketQuaKenh: {'xinQuyenThongBao': false});
       await tester.scrollUntilVisible(
-        find.text('Báo ngày rằm'),
+        find.text('Nhắc ngày rằm'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Báo ngày rằm'));
+      await tester.tap(find.text('Nhắc ngày rằm'));
       await tester.pumpAndSettle();
       expect(
         find.textContaining('Chưa được cấp quyền thông báo'),
@@ -1164,17 +1230,17 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
     });
 
-    testWidgets('đặt lịch báo thất bại thì cảnh báo rõ', (tester) async {
+    testWidgets('đặt nhắc việc thất bại thì cảnh báo rõ', (tester) async {
       await bomMan(tester, ketQuaKenh: {'datLichBao': false});
       await tester.scrollUntilVisible(
-        find.text('Báo ngày rằm'),
+        find.text('Nhắc ngày rằm'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Báo ngày rằm'));
+      await tester.tap(find.text('Nhắc ngày rằm'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('chưa đặt được lịch báo'), findsOneWidget);
+      expect(find.textContaining('chưa đặt được nhắc việc'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pump(const Duration(seconds: 5));
     });
@@ -1202,7 +1268,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       expect(find.text('Trước 4 ngày'), findsOneWidget);
-      await tester.tap(find.widgetWithText(FilledButton, 'Lưu'));
+      await tester.tap(find.text('Lưu'));
       await tester.pumpAndSettle();
       final duLieu = await store.doc();
       expect(duLieu.suKien.single.nhacTruocNgay, 4);
@@ -1245,7 +1311,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
       expect(find.text('Chi tiết ngày'), findsOneWidget);
-      expect(find.textContaining('20 THÁNG 12 NĂM 2026'), findsOneWidget);
+      expect(find.textContaining('20 tháng 12 năm 2026'), findsOneWidget);
 
       // Resume thường, extra đã tiêu thụ: không đẩy thêm màn chi tiết.
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);

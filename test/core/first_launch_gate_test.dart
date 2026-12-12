@@ -8,9 +8,7 @@ void main() {
   testWidgets('lần đầu: hiện màn chào, chưa cho vào app', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
-      const MaterialApp(
-        home: FirstLaunchGate(child: Text('NOI_DUNG_APP')),
-      ),
+      const MaterialApp(home: FirstLaunchGate(child: Text('NOI_DUNG_APP'))),
     );
     await tester.pumpAndSettle();
 
@@ -23,9 +21,7 @@ void main() {
   testWidgets('bấm đồng ý → vào app và ghi cờ', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
-      const MaterialApp(
-        home: FirstLaunchGate(child: Text('NOI_DUNG_APP')),
-      ),
+      const MaterialApp(home: FirstLaunchGate(child: Text('NOI_DUNG_APP'))),
     );
     await tester.pumpAndSettle();
 
@@ -42,18 +38,43 @@ void main() {
     expect(prefs.getBool(kDaDongYMienTruTrachNhiem), isTrue);
   });
 
-  testWidgets('đã đồng ý trước → vào app thẳng, không hiện màn chào', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      kDaDongYMienTruTrachNhiem: true,
-    });
+  testWidgets('đã đồng ý trước → vào app thẳng, không hiện màn chào', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({kDaDongYMienTruTrachNhiem: true});
     await tester.pumpWidget(
-      const MaterialApp(
-        home: FirstLaunchGate(child: Text('NOI_DUNG_APP')),
-      ),
+      const MaterialApp(home: FirstLaunchGate(child: Text('NOI_DUNG_APP'))),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('NOI_DUNG_APP'), findsOneWidget);
     expect(find.text('Đồng ý và bắt đầu'), findsNothing);
   });
+
+  for (final tiLe in [1.3, 2.0]) {
+    testWidgets('màn chào 320dp phóng chữ $tiLe× không tràn ngang', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.linear(tiLe)),
+            child: child!,
+          ),
+          home: const FirstLaunchGate(child: Text('NOI_DUNG_APP')),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // Cuộn hết màn chào: mọi khung thông tin đều dựng được.
+      await tester.drag(find.byType(ListView), const Offset(0, -1200));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

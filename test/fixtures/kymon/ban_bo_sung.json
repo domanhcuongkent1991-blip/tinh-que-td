@@ -40,8 +40,8 @@
    "trucSuGui": true,
    "trucSuMon": "khai",
    "trucPhuTinh": "thienTam",
-   "nhanTrucPhu": "Trực phù: Thiên Tâm Lạc Cung 9",
-   "nhanTrucSu": "Trực sử: Khai Môn Lạc Cung 2",
+   "nhanTrucPhu": "Trực phù: Thiên Tâm lạc cung 9",
+   "nhanTrucSu": "Trực sử: Khai Môn lạc cung 2",
    "cung": [
     {
      "soCung": 1,
@@ -210,8 +210,8 @@
    "trucSuGui": false,
    "trucSuMon": "do",
    "trucPhuTinh": "thienPhu",
-   "nhanTrucPhu": "Trực phù: Thiên Phụ Lạc Cung 5",
-   "nhanTrucSu": "Trực sử: Đỗ Môn Lạc Cung 9",
+   "nhanTrucPhu": "Trực phù: Thiên Phụ lạc cung 5",
+   "nhanTrucSu": "Trực sử: Đỗ Môn lạc cung 9",
    "cung": [
     {
      "soCung": 1,
@@ -380,8 +380,8 @@
    "trucSuGui": false,
    "trucSuMon": "tu",
    "trucPhuTinh": "thienNhue",
-   "nhanTrucPhu": "Trực phù: Thiên Nhuế Lạc Cung 2",
-   "nhanTrucSu": "Trực sử: Tử Môn Lạc Cung 2",
+   "nhanTrucPhu": "Trực phù: Thiên Nhuế lạc cung 2",
+   "nhanTrucSu": "Trực sử: Tử Môn lạc cung 2",
    "cung": [
     {
      "soCung": 1,
@@ -548,8 +548,8 @@
    "trucSuGui": false,
    "trucSuMon": "kinh",
    "trucPhuTinh": "thienTru",
-   "nhanTrucPhu": "Trực phù: Thiên Trụ Lạc Cung 2",
-   "nhanTrucSu": "Trực sử: Kinh Môn Lạc Cung 1",
+   "nhanTrucPhu": "Trực phù: Thiên Trụ lạc cung 2",
+   "nhanTrucSu": "Trực sử: Kinh Môn lạc cung 1",
    "cung": [
     {
      "soCung": 1,
@@ -718,8 +718,8 @@
    "trucSuGui": false,
    "trucSuMon": "sinh",
    "trucPhuTinh": "thienNham",
-   "nhanTrucPhu": "Trực phù: Thiên Nhậm Lạc Cung 6",
-   "nhanTrucSu": "Trực sử: Sinh Môn Lạc Cung 3",
+   "nhanTrucPhu": "Trực phù: Thiên Nhậm lạc cung 6",
+   "nhanTrucSu": "Trực sử: Sinh Môn lạc cung 3",
    "cung": [
     {
      "soCung": 1,
@@ -890,8 +890,8 @@
    "trucSuGui": false,
    "trucSuMon": "kinh",
    "trucPhuTinh": "thienTru",
-   "nhanTrucPhu": "Trực phù: Thiên Trụ Lạc Cung 1",
-   "nhanTrucSu": "Trực sử: Kinh Môn Lạc Cung 9",
+   "nhanTrucPhu": "Trực phù: Thiên Trụ lạc cung 1",
+   "nhanTrucSu": "Trực sử: Kinh Môn lạc cung 9",
    "cung": [
     {
      "soCung": 1,

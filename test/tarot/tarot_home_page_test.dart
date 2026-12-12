@@ -268,7 +268,10 @@ void main() {
       await tester.pumpAndSettle();
       await bamNut(tester, 'Rút bài');
 
-      expect(find.textContaining('Mỗi lần chỉ rút tối đa 10 lá'), findsOneWidget);
+      expect(
+        find.textContaining('Mỗi lần chỉ rút tối đa 10 lá'),
+        findsOneWidget,
+      );
       // Vẫn rút được (bị kẹp về 10), không crash.
       expect(find.text('Lá đã rút (10)'), findsOneWidget);
     });
@@ -345,7 +348,7 @@ void main() {
       },
     );
 
-    testWidgets('chọn Celtic Cross → rút đúng 10 lá không trùng vị trí', (
+    testWidgets('chọn Thập tự Celtic → rút đúng 10 lá không trùng vị trí', (
       tester,
     ) async {
       setManHinhDienThoai(tester);
@@ -354,8 +357,17 @@ void main() {
 
       await tester.tap(find.byTooltip('Mở cách trải bài'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Celtic Cross (10 lá)'));
-      await tester.tap(find.text('Celtic Cross (10 lá)'));
+      // Lần đầu trong màn chọn trải: tên đầy đủ kèm tên Anh gốc.
+      await tester.ensureVisible(
+        find.text('Thập tự Celtic (Celtic Cross) (10 lá)'),
+      );
+      await tester.tap(find.text('Thập tự Celtic (Celtic Cross) (10 lá)'));
+      await tester.pumpAndSettle();
+      // Sau đó chỉ dùng tên Việt ngắn.
+      expect(
+        find.text('Cách trải bài: Thập tự Celtic (10 lá)'),
+        findsOneWidget,
+      );
       await tester.pumpAndSettle();
 
       await bamNut(tester, 'Rút bài');
@@ -383,7 +395,7 @@ void main() {
         find.text('Cách trải bài: Ba lá hành động (3 lá)'),
         findsOneWidget,
       );
-      expect(find.text('Celtic Cross (10 lá)'), findsNothing);
+      expect(find.text('Thập tự Celtic (Celtic Cross) (10 lá)'), findsNothing);
     });
   });
 
@@ -401,8 +413,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Không nạp được bộ bài:'), findsOneWidget);
-      expect(find.textContaining('LỖI MÔ PHỎNG'), findsOneWidget);
+      expect(find.text('Không nạp được bộ bài'), findsOneWidget);
+      expect(find.text('Thử lại'), findsOneWidget);
+      // Lỗi thô không lộ ra giao diện.
+      expect(find.textContaining('LỖI MÔ PHỎNG'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

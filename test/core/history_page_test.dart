@@ -92,7 +92,7 @@ void main() {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('2 số tùy hứng'), findsOneWidget);
+    expect(find.textContaining('Hai số tùy hứng'), findsOneWidget);
   });
 
   testWidgets('bản ghi hỏng JSON → hiện "không đọc được", không crash',
@@ -148,7 +148,7 @@ void main() {
 
     await tester.tap(find.byTooltip('Xóa lịch sử mục đang xem'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Huỷ'));
+    await tester.tap(find.text('Hủy'));
     await tester.pumpAndSettle();
 
     expect(find.text(don.ten), findsOneWidget);

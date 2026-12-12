@@ -32,17 +32,21 @@
             android:autoSizeTextType="uniform"
             android:ellipsize="end"
             android:gravity="center"
-            android:letterSpacing="0.08"
+            android:letterSpacing="0.02"
             android:maxLines="1"
-            android:text="THỨ BẢY • THÁNG 12 • 2026"
+            android:text="Thứ Bảy · Tháng 12 · 2026"
             android:textColor="@color/widget_do_son"
             android:textSize="13.5sp" />
 
-        <View
+        <!-- Đường kẻ: TextView rỗng vì RemoteViews KHÔNG hỗ trợ
+             thẻ View thuần (lỗi nạp widget lớn trên realme 8 Pro
+             12/12/2026); chỉ dùng thẻ trong danh sách Android công bố. -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="1dp"
             android:layout_marginTop="5dp"
-            android:background="@color/widget_ke" />
+            android:background="@color/widget_ke"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -161,6 +165,10 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
+        <!-- Dải giờ tối đa 2 dòng: ở khổ tối thiểu 250dp chuỗi đủ
+             6 giờ dài hơn 1 dòng (kể cả khi chừa 84dp nút Hôm nay
+             lúc xem ngày khác) — 1 dòng ellipsis sẽ cắt mất giờ
+             cuối; xuống dòng giữ đủ giờ, phần giữa tự co. -->
         <TextView
             android:id="@+id/tv_gio_tot"
             style="@style/WidgetLichSans"
@@ -173,12 +181,12 @@
             android:background="@drawable/widget_dai_gio"
             android:ellipsize="end"
             android:gravity="center"
-            android:maxLines="1"
+            android:maxLines="2"
             android:paddingStart="10dp"
             android:paddingTop="4dp"
             android:paddingEnd="10dp"
             android:paddingBottom="4dp"
-            android:text="Giờ tốt: Tý · Sửu · Thìn · Tỵ · Mùi · Tuất"
+            android:text="Giờ hoàng đạo: Tý · Sửu · Thìn · Tỵ · Mùi · Tuất"
             android:textColor="@color/widget_chu"
             android:textSize="12.5sp" />
 

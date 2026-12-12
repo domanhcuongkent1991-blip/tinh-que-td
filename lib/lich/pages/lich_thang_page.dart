@@ -297,7 +297,12 @@ class _TheHomNay extends StatelessWidget {
                     label: 'Giờ ${gio.chi}, ${gio.khungGio}',
                     child: ExcludeSemantics(
                       child: StatusLabel(
-                        text: '${gio.chi} · ${gio.khungGio.split('–').first}',
+                        // Đủ khoảng giờ, rút ":00" cho gọn chip
+                        // (vd "Tý · 23–01"); semantics ở trên vẫn
+                        // đọc đủ "23:00–01:00" (soát 2010 bug 7).
+                        text:
+                            '${gio.chi} · '
+                            '${gio.khungGio.replaceAll(':00', '')}',
                         color: g.vangDam,
                         compact: true,
                       ),
@@ -390,15 +395,13 @@ class _ThanhThang extends StatelessWidget {
       tooltip: 'Tháng sau',
       onPressed: tienDuoc ? onTien : null,
     );
-    final tieuDe = FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        'Tháng $thang · $nam',
-        textAlign: TextAlign.center,
-        maxLines: 1,
-        softWrap: false,
-        style: Theme.of(context).textTheme.titleLarge,
-      ),
+    // Không FittedBox: phóng chữ phải to thật; tiêu đề tháng
+    // xuống tối đa 2 dòng ở màn hẹp/chữ lớn (soát 2010).
+    final tieuDe = Text(
+      'Tháng $thang · $nam',
+      textAlign: TextAlign.center,
+      maxLines: 2,
+      style: Theme.of(context).textTheme.titleLarge,
     );
     final homNay = TextButton(
       onPressed: onHomNay,
@@ -585,88 +588,91 @@ class _ONgay extends StatelessWidget {
       button: true,
       selected: dangChon,
       label: sem.toString(),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          margin: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            color: laHomNay
-                ? g.doSon
-                : dangChon
-                ? g.theChon
-                : null,
-            borderRadius: BorderRadius.circular(14),
-            border: dangChon && !laHomNay
-                ? Border.all(color: g.vangNghe, width: 1.4)
-                : null,
-          ),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.15,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  '${ngay.duong.day}',
-                  style: TextStyle(
-                    fontFamily: AppTheme.bodyFont,
-                    fontSize: 17,
-                    height: 1.08,
-                    fontWeight: FontWeight.w600,
-                    color: mauDuong,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    nhanAm,
-                    maxLines: 1,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            margin: const EdgeInsets.all(2),
+            decoration: BoxDecoration(
+              color: laHomNay
+                  ? g.doSon
+                  : dangChon
+                  ? g.theChon
+                  : null,
+              borderRadius: BorderRadius.circular(14),
+              border: dangChon && !laHomNay
+                  ? Border.all(color: g.vangNghe, width: 1.4)
+                  : null,
+            ),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.15,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${ngay.duong.day}',
                     style: TextStyle(
                       fontFamily: AppTheme.bodyFont,
-                      fontSize: 12.5,
+                      fontSize: 17,
                       height: 1.08,
-                      color: mauAm,
+                      fontWeight: FontWeight.w600,
+                      color: mauDuong,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                ),
-                SizedBox(
-                  height: 12,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (ngay.hoangDao != null)
-                        Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(
-                            color: ngay.hoangDao!
-                                ? (laHomNay ? Colors.white : g.xanhTot)
-                                : Colors.transparent,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: laHomNay
-                                  ? Colors.white
-                                  : ngay.hoangDao!
-                                  ? g.xanhTot
-                                  : g.chuPhuDam,
-                              width: 1.2,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      nhanAm,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontFamily: AppTheme.bodyFont,
+                        fontSize: 12.5,
+                        height: 1.08,
+                        color: mauAm,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 12,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (ngay.hoangDao != null)
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: ngay.hoangDao!
+                                  ? (laHomNay ? Colors.white : g.xanhTot)
+                                  : Colors.transparent,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: laHomNay
+                                    ? Colors.white
+                                    : ngay.hoangDao!
+                                    ? g.xanhTot
+                                    : g.chuPhuDam,
+                                width: 1.2,
+                              ),
                             ),
                           ),
-                        ),
-                      if (coLe) ...[
-                        const SizedBox(width: 3),
-                        GiayDoIcon(
-                          GiayDoIconType.sao,
-                          size: 11,
-                          color: laHomNay ? Colors.white : g.doSon,
-                        ),
+                        if (coLe) ...[
+                          const SizedBox(width: 3),
+                          GiayDoIcon(
+                            GiayDoIconType.sao,
+                            size: 11,
+                            color: laHomNay ? Colors.white : g.doSon,
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -684,7 +690,8 @@ class _TheTomTatDinh extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final g = context.giayDo;
-    final dong1 = '${tenThu(ngay.duong)} ${ngayDuongNgan(ngay.duong)}';
+    final dong1 =
+        '${hoaChuDau(tenThu(ngay.duong))} ${ngayDuongNgan(ngay.duong)}';
     final dong2 = [
       ngay.nhanAm,
       if (ngay.hoangDao != null) ngay.hoangDao! ? 'Hoàng đạo' : 'Hắc đạo',

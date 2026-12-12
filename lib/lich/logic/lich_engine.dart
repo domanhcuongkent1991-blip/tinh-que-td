@@ -340,7 +340,7 @@ abstract final class LichEngine {
           am.thang == 12 &&
           duongSangAm(d.add(const Duration(days: 1))).ngay == 1 &&
           duongSangAm(d.add(const Duration(days: 1))).thang == 1)
-        const LeNgay('Tất niên / Giao thừa', LoaiLe.truyenThong),
+        const LeNgay('Tất niên/Giao thừa', LoaiLe.truyenThong),
     ];
 
     // Đếm ngược Tết.

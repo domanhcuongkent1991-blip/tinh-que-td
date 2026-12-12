@@ -21,18 +21,13 @@ class NgttTangBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final t in hien) ...[
-          if (t.ten.isNotEmpty)
-            Text(
-              t.ten,
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
+          if (t.ten.isNotEmpty) Text(t.ten, style: theme.textTheme.titleSmall),
           for (final d in t.doan)
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 6),
               child: Text(d, style: theme.textTheme.bodyMedium),
             ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
         ],
       ],
     );

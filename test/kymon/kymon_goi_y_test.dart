@@ -248,7 +248,8 @@ void main() {
   test('câu giải thích bắt buộc đúng câu đã chốt', () {
     expect(
       KyMonGoiY.cauGiaiThich,
-      'Gợi ý theo thang điểm tự đề xuất — chỉ mang tính tham khảo.',
+      'Gợi ý hướng và khung giờ chỉ mang tính tham khảo, '
+      'không thay quyết định của bạn.',
     );
   });
 

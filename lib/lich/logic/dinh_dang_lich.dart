@@ -14,6 +14,11 @@ const _thuDayDu = [
 /// "thứ Bảy" / "Chủ nhật" (sentence case đã duyệt) từ [DateTime.weekday] (T2=1..CN=7).
 String tenThu(DateTime d) => _thuDayDu[d.weekday - 1];
 
+/// Hoa chữ đầu khi [tenThu] đứng đầu câu/tiêu đề ("Thứ Bảy…",
+/// "Chủ nhật…"); giữa câu giữ nguyên dạng thường.
+String hoaChuDau(String s) =>
+    s.isEmpty ? s : '${s[0].toUpperCase()}${s.substring(1)}';
+
 /// Nhãn cột tuần bắt đầu thứ Hai.
 const nhanCotThu = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 

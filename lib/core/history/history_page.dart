@@ -14,6 +14,9 @@ import 'package:tinhque/tuvi/pages/la_so_page.dart';
 
 import 'package:tinhque/kymon/pages/widgets/ky_mon_history_card.dart';
 
+import 'package:tinhque/core/theme/app_theme.dart';
+import 'package:tinhque/core/theme/giay_do_components.dart';
+
 import 'history_provider.dart';
 import 'history_repository.dart';
 
@@ -30,146 +33,190 @@ class HistoryPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final phanLoai = ref.watch(historyFilterProvider);
     final listAsync = ref.watch(historyTrangFamily(phanLoai));
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Lịch sử'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_sweep_outlined),
-            tooltip: 'Xóa lịch sử mục đang xem',
-            onPressed: () => _xoaTat(context, ref, phanLoai),
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Wrap(
-              spacing: 8,
-              children: [
-                for (final entry in _loaiLichSu.entries)
-                  ChoiceChip(
-                    label: Text(entry.value),
-                    selected: phanLoai == entry.key,
-                    onSelected: (_) => ref
-                        .read(historyFilterProvider.notifier)
-                        .chon(entry.key),
-                  ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            RootHeader(
+              title: 'Lịch sử',
+              subtitle: 'Kinh Dịch · Tarot · Tử Vi · Kỳ Môn',
+              onBack: Navigator.canPop(context)
+                  ? () => Navigator.maybePop(context)
+                  : null,
+              actions: [
+                IconButton(
+                  icon: const Icon(Icons.delete_sweep_outlined),
+                  tooltip: 'Xóa lịch sử mục đang xem',
+                  onPressed: () => _xoaTat(context, ref, phanLoai),
+                ),
               ],
             ),
-          ),
-          Expanded(
-            child: listAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    'Không đọc được lịch sử:\n$e',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.error,
+            Padding(
+              padding: EdgeInsets.fromLTRB(le, 2, le, 10),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final entry in _loaiLichSu.entries)
+                      ChoiceChip(
+                        label: Text(entry.value),
+                        labelStyle: const TextStyle(
+                          fontFamily: AppTheme.bodyFont,
+                          fontSize: 15,
+                          height: 22 / 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 11,
+                        ),
+                        selected: phanLoai == entry.key,
+                        onSelected: (_) => ref
+                            .read(historyFilterProvider.notifier)
+                            .chon(entry.key),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: listAsync.when(
+                loading: () => Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CircularProgressIndicator(),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Đang nạp lịch sử…',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
+                error: (e, _) => SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(le, 8, le, 24),
+                  child: EmptyPaperState(
+                    title: 'Chưa đọc được lịch sử',
+                    message:
+                        'Đã xảy ra lỗi khi đọc dữ liệu đã lưu. '
+                        'Hãy bấm Thử lại.',
+                    action: GiayDoPrimaryButton(
+                      label: 'Thử lại',
+                      onPressed: () =>
+                          ref.invalidate(historyTrangFamily(phanLoai)),
                     ),
                   ),
                 ),
-              ),
-              data: (trang) => trang.entries.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24),
-                        child: Text(
-                          switch (phanLoai) {
-                            'kinhdich' => 'Chưa có lượt gieo nào.\nGieo quẻ xong sẽ tự lưu ở đây.',
-                            'tarot' => 'Chưa có lượt rút nào.\nRút và lật bài xong sẽ tự lưu ở đây.',
-                            'kymon' => 'Chưa có bàn nào.\nLập bàn Kỳ Môn xong sẽ tự lưu ở đây.',
+                data: (trang) => trang.entries.isEmpty
+                    ? SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(le, 8, le, 24),
+                        child: EmptyPaperState(
+                          title: 'Chưa có bản ghi',
+                          message: switch (phanLoai) {
+                            'kinhdich' =>
+                              'Chưa có lượt gieo nào.\n'
+                                  'Gieo quẻ xong sẽ tự lưu ở đây.',
+                            'tarot' =>
+                              'Chưa có lượt rút nào.\n'
+                                  'Rút và lật bài xong sẽ tự lưu ở đây.',
+                            'tuvi' =>
+                              'Chưa có lá số nào.\n'
+                                  'Lập lá số xong sẽ tự lưu ở đây.',
+                            'kymon' =>
+                              'Chưa có bàn nào.\n'
+                                  'Lập bàn Kỳ Môn xong sẽ tự lưu ở đây.',
                             _ => 'Chưa có bản ghi nào ở mục này.',
                           },
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
                         ),
-                      ),
-                    )
-                  : Column(
-                      children: [
-                        if (trang.entries.any((e) => e.hong))
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                            child: Text(
-                              'Có ${trang.entries.where((e) => e.hong).length} '
-                              'bản ghi hỏng không đọc được.',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.error,
+                      )
+                    : Column(
+                        children: [
+                          if (trang.entries.any((e) => e.hong))
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(le, 0, le, 10),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: StatusLabel(
+                                  text:
+                                      'Có ${trang.entries.where((e) => e.hong).length} '
+                                      'bản ghi hỏng không đọc được',
+                                  color: context.giayDo.doSon,
+                                ),
                               ),
                             ),
-                          ),
-                        Expanded(
-                          child: ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                            itemCount:
-                                trang.entries.length + (trang.conNua ? 1 : 0),
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 8),
-                            itemBuilder: (context, i) {
-                              if (i >= trang.entries.length) {
-                                return Center(
-                                  child: trang.dangTaiThem
-                                      ? const Padding(
-                                          padding: EdgeInsets.all(12),
-                                          child: CircularProgressIndicator(),
-                                        )
-                                      : OutlinedButton(
-                                          onPressed: () => ref
-                                              .read(
-                                                historyTrangFamily(phanLoai)
-                                                    .notifier,
-                                              )
-                                              .taiThem(),
-                                          child: Text(
-                                            'Tải thêm (còn '
-                                            '${trang.tongSo - trang.entries.length} '
-                                            'bản ghi)',
+                          Expanded(
+                            child: ListView.separated(
+                              padding: EdgeInsets.fromLTRB(le, 0, le, 24),
+                              itemCount:
+                                  trang.entries.length + (trang.conNua ? 1 : 0),
+                              separatorBuilder: (_, _) =>
+                                  const SizedBox(height: 10),
+                              itemBuilder: (context, i) {
+                                if (i >= trang.entries.length) {
+                                  return Center(
+                                    child: trang.dangTaiThem
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(12),
+                                            child: CircularProgressIndicator(),
+                                          )
+                                        : GiayDoSecondaryButton(
+                                            label:
+                                                'Tải thêm (còn '
+                                                '${trang.tongSo - trang.entries.length} '
+                                                'bản ghi)',
+                                            onPressed: () => ref
+                                                .read(
+                                                  historyTrangFamily(phanLoai)
+                                                      .notifier,
+                                                )
+                                                .taiThem(),
                                           ),
-                                        ),
+                                  );
+                                }
+                                final entry = trang.entries[i];
+                                if (entry.hong) {
+                                  return _BanGhiHongCard(entry: entry);
+                                }
+                                final the = switch (entry.phanLoai) {
+                                  'tuvi' => _TuViCard(entry: entry),
+                                  'tarot' => _TarotCard(entry: entry),
+                                  // Mở lại bàn đã lưu, KHÔNG tính lại.
+                                  'kymon' => KyMonHistoryCard(entry: entry),
+                                  _ => _HistoryCard(entry: entry),
+                                };
+                                // Xóa từng bản ghi thường (S16) — có xác nhận.
+                                return Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Expanded(child: the),
+                                    IconButton(
+                                      icon: const Icon(Icons.delete_outline),
+                                      tooltip: 'Xóa bản ghi này',
+                                      onPressed: () => _xoaMot(
+                                        context,
+                                        ref,
+                                        phanLoai,
+                                        entry,
+                                      ),
+                                    ),
+                                  ],
                                 );
-                              }
-                              final entry = trang.entries[i];
-                              if (entry.hong) {
-                                return _BanGhiHongCard(entry: entry);
-                              }
-                              final the = switch (entry.phanLoai) {
-                                'tuvi' => _TuViCard(entry: entry),
-                                'tarot' => _TarotCard(entry: entry),
-                                // Mở lại bàn đã lưu, KHÔNG tính lại.
-                                'kymon' => KyMonHistoryCard(entry: entry),
-                                _ => _HistoryCard(entry: entry),
-                              };
-                              // Xóa từng bản ghi thường (S16) — có xác nhận.
-                              return Row(
-                                children: [
-                                  Expanded(child: the),
-                                  IconButton(
-                                    icon: const Icon(Icons.delete_outline),
-                                    tooltip: 'Xóa bản ghi này',
-                                    onPressed: () =>
-                                        _xoaMot(context, ref, phanLoai, entry),
-                                  ),
-                                ],
-                              );
-                            },
+                              },
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -185,14 +232,16 @@ class HistoryPage extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Xóa bản ghi này?'),
-        content: const Text(
-          'Bản ghi sẽ bị xóa và không thể khôi phục. '
-          'Các bản ghi khác không bị ảnh hưởng.',
+        content: const SingleChildScrollView(
+          child: Text(
+            'Bản ghi sẽ bị xóa và không thể khôi phục. '
+            'Các bản ghi khác không bị ảnh hưởng.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Huỷ'),
+            child: const Text('Hủy'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -218,14 +267,16 @@ class HistoryPage extends ConsumerWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text('Xóa lịch sử $tenMuc?'),
-        content: Text(
-          '$soBanGhi bản ghi $tenMuc sẽ bị xóa và không thể khôi phục. '
-          'Các mục khác không bị ảnh hưởng.',
+        content: SingleChildScrollView(
+          child: Text(
+            '$soBanGhi bản ghi $tenMuc sẽ bị xóa và không thể khôi phục. '
+            'Các mục khác không bị ảnh hưởng.',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Huỷ'),
+            child: const Text('Hủy'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -251,31 +302,30 @@ class _BanGhiHongCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                'Bản ghi #${entry.id} không đọc được: ${entry.loiDoc}',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
+    return PaperCard(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Bản ghi này không đọc được. Bạn có thể xóa bản ghi hỏng '
+              'này, các bản ghi khác không bị ảnh hưởng.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: context.giayDo.doSonDam,
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              tooltip: 'Xóa bản ghi hỏng',
-              onPressed: () async {
-                final repo = await ref.read(historyRepositoryProvider.future);
-                await repo.delete(entry.id);
-                ref.invalidate(historyListFamily);
-                ref.invalidate(historyTrangFamily);
-              },
-            ),
-          ],
-        ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete_outline),
+            tooltip: 'Xóa bản ghi hỏng',
+            onPressed: () async {
+              final repo = await ref.read(historyRepositoryProvider.future);
+              await repo.delete(entry.id);
+              ref.invalidate(historyListFamily);
+              ref.invalidate(historyTrangFamily);
+            },
+          ),
+        ],
       ),
     );
   }
@@ -293,86 +343,69 @@ class _HistoryCard extends ConsumerWidget {
     final allAsync = ref.watch(queAllProvider);
 
     return allAsync.when(
-      loading: () => const Card(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: SizedBox(
-            height: 20,
-            width: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
+      loading: () => const PaperCard(
+        padding: EdgeInsets.all(16),
+        child: SizedBox(
+          height: 20,
+          width: 20,
+          child: CircularProgressIndicator(strokeWidth: 2),
         ),
       ),
-      error: (e, _) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            'Lỗi nạp dữ liệu quẻ: $e',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
-            ),
+      error: (e, _) => PaperCard(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'Chưa nạp được dữ liệu quẻ cho bản ghi này.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: context.giayDo.doSonDam,
           ),
         ),
       ),
       data: (all64) {
         final ketQua = _rehydrate(entry, all64);
         if (ketQua == null) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Bản ghi không đọc được (thiếu dữ liệu quẻ).',
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.error,
-                ),
+          return PaperCard(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              'Bản ghi không đọc được (thiếu dữ liệu quẻ).',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: context.giayDo.doSonDam,
               ),
             ),
           );
         }
-        return Card(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: () => Navigator.push(
-              context,
-              KetQuaPage.route(ketQua, historyId: entry.id),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ketQua.queGoc.ten,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: theme.colorScheme.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Hào ${ketQua.haoDong} động → ${ketQua.queBien.ten}',
-                          style: theme.textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${_dinhDang(ketQua.thoiDiem)} • '
-                          '${ketQua.cheDo == 'maiHoa' ? 'Mai Hoa theo giờ' : '2 số tùy hứng'}',
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+        return PaperCard(
+          padding: const EdgeInsets.all(16),
+          onTap: () => Navigator.push(
+            context,
+            KetQuaPage.route(ketQua, historyId: entry.id),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ketQua.queGoc.ten, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hào ${ketQua.haoDong} động → ${ketQua.queBien.ten}',
+                      style: _chuPhu15(context),
                     ),
-                  ),
-                  Icon(
-                    Icons.chevron_right,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    Text(
+                      '${_dinhDang(ketQua.thoiDiem)} · '
+                      '${ketQua.cheDo == 'maiHoa' ? 'Mai Hoa theo giờ' : 'Hai số tùy hứng'}',
+                      style: _chuPhu15(context),
+                    ),
+                  ],
+                ),
               ),
-            ),
+              GiayDoIcon(
+                GiayDoIconType.sau,
+                size: 22,
+                color: context.giayDo.chuPhuDam,
+              ),
+            ],
           ),
         );
       },
@@ -415,64 +448,54 @@ class _TuViCardState extends State<_TuViCard> {
     final theme = Theme.of(context);
     final tuVi = _tuVi;
     if (tuVi == null) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            'Bản ghi không đọc được (lạ dữ liệu lá số).',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
-            ),
+      return PaperCard(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'Bản ghi lá số này không đọc được.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: context.giayDo.doSonDam,
           ),
         ),
       );
     }
     final input = tuVi.$1;
     final chart = tuVi.$2;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => LaSoPage(initialInput: input)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      input.hoTen.isEmpty ? 'Lá số Tử Vi' : input.hoTen,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Mệnh ${chart.napAmBanMenh} • ${chart.tenCuc}',
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${_dinhDang(entry.ngayGio)} • '
-                      'Năm xem ${input.namXem}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+    return PaperCard(
+      padding: const EdgeInsets.all(16),
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => LaSoPage(initialInput: input)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  input.hoTen.isEmpty ? 'Lá số Tử Vi' : input.hoTen,
+                  style: theme.textTheme.titleMedium,
                 ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  'Mệnh ${chart.napAmBanMenh} · ${chart.tenCuc}',
+                  style: _chuPhu15(context),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_dinhDang(entry.ngayGio)} · '
+                  'Năm xem ${input.namXem}',
+                  style: _chuPhu15(context),
+                ),
+              ],
+            ),
           ),
-        ),
+          GiayDoIcon(
+            GiayDoIconType.sau,
+            size: 22,
+            color: context.giayDo.chuPhuDam,
+          ),
+        ],
       ),
     );
   }
@@ -512,65 +535,55 @@ class _TarotCard extends StatelessWidget {
       luot = null;
     }
     if (luot == null) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            'Bản ghi không đọc được (lạ dữ liệu lượt rút Tarot).',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.error,
-            ),
+      return PaperCard(
+        padding: const EdgeInsets.all(16),
+        child: Text(
+          'Bản ghi lượt rút Tarot này không đọc được.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: context.giayDo.doSonDam,
           ),
         ),
       );
     }
     final l = luot;
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () => Navigator.push(context, TarotHistoryDetailPage.route(l)),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${l.tenTrai} · ${l.las.length} lá',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.primary,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l.las.map((x) => x.ten).join(' · '),
-                      style: theme.textTheme.bodyMedium,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${_dinhDang(entry.ngayGio)} • '
-                      '${l.deckTen.isEmpty ? l.deckId : l.deckTen}'
-                      '${l.cauHoi == null || l.cauHoi!.isEmpty ? '' : ' • ${l.cauHoi}'}',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+    return PaperCard(
+      padding: const EdgeInsets.all(16),
+      onTap: () => Navigator.push(context, TarotHistoryDetailPage.route(l)),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${l.tenTrai} · ${l.las.length} lá',
+                  style: theme.textTheme.titleMedium,
                 ),
-              ),
-              Icon(
-                Icons.chevron_right,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  l.las.map((x) => x.ten).join(' · '),
+                  style: _chuPhu15(context),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  '${_dinhDang(entry.ngayGio)} · '
+                  '${l.deckTen.isEmpty ? l.deckId : l.deckTen}'
+                  '${l.cauHoi == null || l.cauHoi!.isEmpty ? '' : ' · ${l.cauHoi}'}',
+                  style: _chuPhu15(context),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
-        ),
+          GiayDoIcon(
+            GiayDoIconType.sau,
+            size: 22,
+            color: context.giayDo.chuPhuDam,
+          ),
+        ],
       ),
     );
   }
@@ -579,3 +592,9 @@ class _TarotCard extends StatelessWidget {
       '${d.day}/${d.month}/${d.year} ${d.hour.toString().padLeft(2, '0')}:'
       '${d.minute.toString().padLeft(2, '0')}';
 }
+
+/// Chữ phụ 15/22 cho dòng thông tin trong thẻ lịch sử.
+TextStyle? _chuPhu15(BuildContext context) => Theme.of(context)
+    .textTheme
+    .bodyMedium
+    ?.copyWith(fontSize: 15, height: 22 / 15, color: context.giayDo.chuPhuDam);

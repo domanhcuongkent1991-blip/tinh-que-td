@@ -92,7 +92,7 @@ void main() {
     expect(goiY, isNot(contains('(+')));
     expect(goiY, isNot(contains('(−')));
     // Khung giờ thật.
-    expect(find.text('Khung giờ tốt:'), findsOneWidget);
+    expect(find.text('Khung giờ gợi ý'), findsOneWidget);
     expect(richTextChua('Giờ Tý (23:00–01:00)'), isNotNull);
     // Cách cục thật nạp từ cach_cuc.json: B7 không có Phục/Phản
     // Ngâm theo định nghĩa chuẩn → không hiện mục Cách cục, và

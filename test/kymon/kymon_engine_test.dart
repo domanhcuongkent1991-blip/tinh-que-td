@@ -269,7 +269,7 @@ void main() {
         KyMonInput(thoiDiem: DateTime.parse(v3['thoiDiem'] as String)),
       );
       expect(banV3.cungGio, 5);
-      expect(nhanTrucPhu(banV3), 'Trực phù: Thiên Tâm Lạc Cung 5');
+      expect(nhanTrucPhu(banV3), 'Trực phù: Thiên Tâm lạc cung 5');
       expect(banV3.cung.firstWhere((c) => c.than == BatThan.trucPhu).soCung, 2);
       // V2: Z nguyên = 5, nhãn ghi cung ĐÃ GỬI (2).
       final v2 = _docFixture().firstWhere((b) => b['id'] == 'V2');
@@ -277,7 +277,7 @@ void main() {
         KyMonInput(thoiDiem: DateTime.parse(v2['thoiDiem'] as String)),
       );
       expect(banV2.trucSuGui, isTrue);
-      expect(nhanTrucSu(banV2), 'Trực sử: Tử Môn Lạc Cung 2');
+      expect(nhanTrucSu(banV2), 'Trực sử: Tử Môn lạc cung 2');
       // V1/V5: P = 5 → trực sử gọi "Trung Môn".
       for (final id in ['V1', 'V5']) {
         final fx = _docFixture().firstWhere((b) => b['id'] == id);

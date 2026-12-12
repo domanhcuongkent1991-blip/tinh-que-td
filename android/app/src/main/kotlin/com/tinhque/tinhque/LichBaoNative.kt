@@ -41,7 +41,11 @@ object LichBaoNative {
     const val PREFS_WIDGET = "tinhque_lich_widget"
     const val KEY_ANH_CHUP_JSON = "anh_chup_json"
 
-    /** Ngày widget đang xem (yyyy-MM-dd) + ngày gốc lúc bấm ‹ ›. */
+    /**
+     * Khóa trạng thái CŨ dùng chung của bản 2008 — không còn đọc, chỉ
+     * còn để xóa khi đồng bộ. Trạng thái hiện tại riêng theo
+     * appWidgetId, xem LichWidgetLogic.khoaNgayDangXem.
+     */
     const val KEY_NGAY_DANG_XEM = "ngay_dang_xem"
     const val KEY_NGAY_GOC = "ngay_goc"
 
@@ -202,12 +206,14 @@ object LichBaoNative {
     fun ghiAnhChupWidget(context: Context, json: String): Boolean {
         // Ảnh chụp mới (mở app đồng bộ) = cập nhật mới: widget về
         // hôm nay, bỏ ngày đang xem dở bằng nút ‹ ›.
-        val ok = context.getSharedPreferences(PREFS_WIDGET, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_ANH_CHUP_JSON, json)
-            .remove(KEY_NGAY_DANG_XEM)
-            .remove(KEY_NGAY_GOC)
-            .commit()
+        val prefs = context.getSharedPreferences(PREFS_WIDGET, Context.MODE_PRIVATE)
+        val editor = prefs.edit().putString(KEY_ANH_CHUP_JSON, json)
+        // Xóa trạng thái của MỌI widget (khóa riêng theo appWidgetId)
+        // lẫn khóa cũ dùng chung của bản 2008.
+        for (khoa in prefs.all.keys) {
+            if (LichWidgetLogic.laKhoaTrangThaiWidget(khoa)) editor.remove(khoa)
+        }
+        val ok = editor.commit()
         if (!ok) return false
         return try {
             LichWidget.capNhatMoiWidget(context)

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/core/nav/root_appbar_actions.dart';
+import 'package:tinhque/core/theme/app_theme.dart';
+import 'package:tinhque/core/theme/giay_do_components.dart';
 import 'package:tinhque/kinhdich/kinhdich_controller.dart';
 
 import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
@@ -11,102 +13,135 @@ import 'package:tinhque/kinhdich/model/ket_qua_gieo.dart';
 import 'gieo_page.dart';
 import 'ket_qua_page.dart';
 
-/// Tab Kinh Dịch — hộp GIEO QUẺ nổi + 2 card Tarot/Tử Vi + quẻ gần nhất.
-/// Card trỏ chéo module GIỮ NGUYÊN theo quyết 12/12/2026 (phản biện 1.1:
+/// Màn gốc Kinh Dịch — thẻ Gieo quẻ nổi + 2 thẻ Tarot/Tử Vi + quẻ gần nhất.
+/// Thẻ trỏ chéo module GIỮ NGUYÊN theo quyết 12/12/2026 (phản biện 1.1:
 /// không tự "dọn" theo mẫu trang chủ đã bỏ).
 class KinhdichHomePage extends ConsumerWidget {
   const KinhdichHomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final rong = MediaQuery.sizeOf(context).width;
+    final le = rong >= 380 ? 18.0 : 14.0;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Tinh Quẻ'),
-        actions: rootAppBarActions(context),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Column(
         children: [
-          // ── Hộp GIEO QUẺ nổi ──
-          _GieoBox(onTap: () => Navigator.push(context, GieoPage.route())),
-          const SizedBox(height: 16),
-
-          // ── 2 card Tarot / Tử Vi ──
-          Row(
-            children: [
-              Expanded(
-                child: _ModuleCard(
-                  icon: Icons.style,
-                  tieuDe: 'Tarot',
-                  moTa: 'Rút bài, đọc nghĩa',
-                  onTap: () => context.go('/tarot'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _ModuleCard(
-                  icon: Icons.auto_awesome,
-                  tieuDe: 'Tử Vi',
-                  moTa: 'Lập lá số 12 cung',
-                  onTap: () => context.go('/tuvi'),
-                ),
-              ),
-            ],
+          RootHeader(
+            title: 'Kinh Dịch',
+            subtitle: 'Mai Hoa Dịch Số',
+            actions: rootAppBarActions(context),
           ),
-          const SizedBox(height: 24),
-
-          // ── Quẻ gần nhất (đọc từ lịch sử) ──
-          Text('Quẻ gần nhất', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          const _QueGanNhatCard(),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(le, 4, le, 22),
+              children: [
+                _GieoBox(
+                  onTap: () => Navigator.push(context, GieoPage.route()),
+                ),
+                const SizedBox(height: 14),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _ModuleCard(
+                          icon: GiayDoIconType.laBai,
+                          tieuDe: 'Tarot',
+                          moTa: 'Rút bài, đọc nghĩa',
+                          onTap: () => context.go('/tarot'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _ModuleCard(
+                          icon: GiayDoIconType.sao,
+                          tieuDe: 'Tử Vi',
+                          moTa: 'Lập lá số 12 cung',
+                          onTap: () => context.go('/tuvi'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const SectionTitle('Quẻ gần nhất'),
+                const SizedBox(height: 12),
+                const _QueGanNhatCard(),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// Card "quẻ gần nhất" — lấy bản ghi lịch sử mới nhất.
+/// Thẻ "quẻ gần nhất" — lấy bản ghi lịch sử mới nhất.
 class _QueGanNhatCard extends ConsumerWidget {
   const _QueGanNhatCard();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final g = context.giayDo;
     final listAsync = ref.watch(historyListProvider);
 
-    return listAsync.when(
-      loading: () => const Card(
-        child: Padding(
-          padding: EdgeInsets.all(16),
-          child: SizedBox(
-            height: 20,
-            width: 20,
-            child: CircularProgressIndicator(strokeWidth: 2),
+    Widget dangTai() => PaperCard(
+      child: Row(
+        children: [
+          const SizedBox.square(
+            dimension: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.2),
           ),
-        ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Đang tải quẻ gần nhất…',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 22 / 15,
+                color: g.chuPhuDam,
+              ),
+            ),
+          ),
+        ],
       ),
-      error: (_, _) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            'Không đọc được lịch sử',
-            style: theme.textTheme.bodyMedium
-                ?.copyWith(color: theme.colorScheme.error),
-          ),
+    );
+
+    return listAsync.when(
+      loading: dangTai,
+      error: (_, _) => PaperCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Không đọc được lịch sử.',
+              style: theme.textTheme.titleSmall?.copyWith(color: g.doSon),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Hãy thử lại sau ít phút. Quẻ đã gieo vẫn nằm trong lịch sử.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 22 / 15,
+                color: g.chuPhuDam,
+              ),
+            ),
+            const SizedBox(height: 12),
+            GiayDoSecondaryButton(
+              label: 'Thử lại',
+              onPressed: () => ref.invalidate(historyListProvider),
+            ),
+          ],
         ),
       ),
       data: (entries) {
         if (entries.isEmpty) {
-          return Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'Chưa có dữ liệu',
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ),
+          return const EmptyPaperState(
+            title: 'Chưa có quẻ nào',
+            message:
+                'Gieo quẻ đầu tiên, kết quả sẽ tự lưu vào lịch sử '
+                'và hiện ở đây.',
           );
         }
         final e = entries.first;
@@ -114,7 +149,7 @@ class _QueGanNhatCard extends ConsumerWidget {
         return allAsync.maybeWhen(
           data: (all64) {
             // Rehydrate như trang Lịch sử: bản ghi hỏng hiện thẻ lỗi,
-            // không hiện "Quẻ #null"/ngày epoch (mục nhỏ 12).
+            // không hiện tên quẻ trống/ngày epoch (mục nhỏ 12).
             KetQuaGieo? ketQua;
             try {
               ketQua = KetQuaGieo.fromJson(e.ketQuaJson, all64);
@@ -122,63 +157,70 @@ class _QueGanNhatCard extends ConsumerWidget {
               ketQua = null;
             }
             if (ketQua == null) {
-              return Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    'Bản ghi gần nhất không đọc được.',
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(color: theme.colorScheme.error),
-                  ),
+              return PaperCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Bản ghi gần nhất không đọc được.',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: g.doSon,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Bạn vẫn gieo quẻ mới được. Bản ghi cũ vẫn giữ '
+                      'nguyên trong lịch sử.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        height: 22 / 15,
+                        color: g.chuPhuDam,
+                      ),
+                    ),
+                  ],
                 ),
               );
             }
             final kq = ketQua;
-            return Card(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () => Navigator.push(
-                  context,
-                  KetQuaPage.route(kq, historyId: e.id),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              kq.queGoc.ten,
-                              style: theme.textTheme.titleMedium
-                                  ?.copyWith(color: theme.colorScheme.primary),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              '${kq.thoiDiem.day}/${kq.thoiDiem.month}/${kq.thoiDiem.year} '
-                              '${kq.thoiDiem.hour.toString().padLeft(2, '0')}:'
-                              '${kq.thoiDiem.minute.toString().padLeft(2, '0')}',
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                  color: theme.colorScheme.onSurfaceVariant),
-                            ),
-                          ],
+            final thoiGian =
+                '${kq.thoiDiem.day}/${kq.thoiDiem.month}/${kq.thoiDiem.year} '
+                '${kq.thoiDiem.hour.toString().padLeft(2, '0')}:'
+                '${kq.thoiDiem.minute.toString().padLeft(2, '0')}';
+            return PaperCard(
+              semanticLabel:
+                  'Quẻ gần nhất: ${kq.queGoc.ten}, $thoiGian. '
+                  'Xem kết quả gieo',
+              onTap: () => Navigator.push(
+                context,
+                KetQuaPage.route(kq, historyId: e.id),
+              ),
+              child: Row(
+                children: [
+                  GiayDoIcon(GiayDoIconType.que, size: 34, color: g.vangDam),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(kq.queGoc.ten, style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 2),
+                        Text(
+                          thoiGian,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 15,
+                            height: 22 / 15,
+                            color: g.chuPhuDam,
+                          ),
                         ),
-                      ),
-                      Icon(Icons.chevron_right,
-                          color: theme.colorScheme.onSurfaceVariant),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                  GiayDoIcon(GiayDoIconType.sau, size: 22, color: g.chuPhuDam),
+                ],
               ),
             );
           },
-          orElse: () => const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Text('Đang tải quẻ gần nhất…'),
-            ),
-          ),
+          orElse: dangTai,
         );
       },
     );
@@ -193,40 +235,35 @@ class _GieoBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: Row(
-            children: [
-              Icon(Icons.filter_6, size: 44, color: theme.colorScheme.primary),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'GIEO QUẺ',
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: theme.colorScheme.primary,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Mai Hoa Dịch Số — theo giờ hoặc 2 số tùy hứng',
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                    ),
-                  ],
+    final g = context.giayDo;
+    return HeroPaperCard(
+      semanticLabel:
+          'Gieo quẻ. Mai Hoa Dịch Số — theo giờ hoặc hai số tùy hứng',
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(18, 20, 14, 20),
+      child: Row(
+        children: [
+          GiayDoIcon(GiayDoIconType.que, size: 44, color: g.doSon),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Gieo quẻ', style: theme.textTheme.headlineSmall),
+                const SizedBox(height: 4),
+                Text(
+                  'Mai Hoa Dịch Số — theo giờ hoặc hai số tùy hứng',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    height: 22 / 15,
+                    color: g.chuPhuDam,
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right, color: theme.colorScheme.onSurfaceVariant),
-            ],
+              ],
+            ),
           ),
-        ),
+          GiayDoIcon(GiayDoIconType.sau, size: 24, color: g.chuPhuDam),
+        ],
       ),
     );
   }
@@ -240,7 +277,7 @@ class _ModuleCard extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final GiayDoIconType icon;
   final String tieuDe;
   final String moTa;
   final VoidCallback onTap;
@@ -248,25 +285,32 @@ class _ModuleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Icon(icon, size: 32, color: theme.colorScheme.primary),
-              const SizedBox(height: 8),
-              Text(tieuDe, style: theme.textTheme.titleMedium),
-              Text(
-                moTa,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-              ),
-            ],
+    final g = context.giayDo;
+    return PaperCard(
+      semanticLabel: '$tieuDe. $moTa',
+      onTap: onTap,
+      padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          GiayDoIcon(icon, size: 34, color: g.doSon),
+          const SizedBox(height: 10),
+          Text(
+            tieuDe,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
           ),
-        ),
+          const SizedBox(height: 2),
+          Text(
+            moTa,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 15,
+              height: 22 / 15,
+              color: g.chuPhuDam,
+            ),
+          ),
+        ],
       ),
     );
   }

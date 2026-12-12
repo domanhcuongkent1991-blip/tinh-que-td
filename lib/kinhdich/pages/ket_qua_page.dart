@@ -32,20 +32,20 @@ Future<void> luuLuanGiaiAITheoId(
   required String cauHoi,
 }) async {
   if (historyId == null) {
-    throw StateError('Lượt gieo này chưa có bản ghi lịch sử để lưu AI.');
+    throw StateError(
+      'Lượt gieo này chưa có bản ghi lịch sử để lưu luận giải AI.',
+    );
   }
   final e = await repo.getById(historyId);
   if (e == null) {
-    throw StateError('Bản ghi lịch sử #$historyId không còn tồn tại.');
+    throw StateError('Bản ghi lịch sử không còn tồn tại.');
   }
   final json = Map<String, dynamic>.from(e.ketQuaJson)
     ..['luanGiaiAI'] = noiDung
     ..['cauHoi'] = cauHoi;
   final soDong = await repo.updateKetQuaJson(historyId, json);
   if (soDong == 0) {
-    throw StateError(
-      'Bản ghi lịch sử #$historyId đã bị xóa, không lưu được AI.',
-    );
+    throw StateError('Bản ghi lịch sử đã bị xóa, không lưu được luận giải AI.');
   }
 }
 
@@ -70,6 +70,9 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
   KetQuaGieo get ketQua => widget.ketQua;
 
   final _aiGuard = AiRaceGuard();
+
+  /// Kích hoạt tooltip quy ước khi TalkBack chạm nút (Semantics onTap).
+  final _tooltipQuyUocKey = GlobalKey<TooltipState>();
   bool get _aiDangChay => _aiGuard.dangChay;
   String? _luanGiaiAI;
 
@@ -139,7 +142,9 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
         children: [
           RootHeader(
             title: 'Kết quả gieo',
-            subtitle: 'Kinh Dịch · Mai Hoa',
+            subtitle: ketQua.cheDo == 'maiHoa'
+                ? 'Kinh Dịch · Mai Hoa'
+                : 'Kinh Dịch · Hai số tùy hứng',
             onBack: () => Navigator.maybePop(context),
             actions: rootAppBarActions(context),
           ),
@@ -156,19 +161,31 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
                         '${ketQua.cheDo == 'maiHoa' ? 'Mai Hoa theo giờ' : 'Hai số tùy hứng'}',
                       ),
                     ),
-                    Tooltip(
-                      message: _quyUoc,
-                      triggerMode: TooltipTriggerMode.tap,
-                      child: Semantics(
-                        button: true,
-                        label: 'Quy ước tính quẻ. $_quyUoc',
-                        child: SizedBox.square(
-                          dimension: 48,
-                          child: Center(
-                            child: GiayDoIcon(
-                              GiayDoIconType.thongTin,
-                              size: 23,
-                              color: g.chuPhuDam,
+                    // Semantics đứng NGOÀI Tooltip: nhãn đã chứa trọn
+                    // quy ước nên tooltip loại khỏi semantics (không
+                    // đọc trùng, không gộp với dòng Riêng tư bên cạnh);
+                    // container:true giữ nút thành nút riêng, onTap
+                    // cho TalkBack kích hoạt tooltip như chạm tay.
+                    Semantics(
+                      container: true,
+                      button: true,
+                      label: 'Quy ước tính quẻ. $_quyUoc',
+                      onTap: () => _tooltipQuyUocKey.currentState
+                          ?.ensureTooltipVisible(),
+                      child: Tooltip(
+                        key: _tooltipQuyUocKey,
+                        message: _quyUoc,
+                        triggerMode: TooltipTriggerMode.tap,
+                        excludeFromSemantics: true,
+                        child: ExcludeSemantics(
+                          child: SizedBox.square(
+                            dimension: 48,
+                            child: Center(
+                              child: GiayDoIcon(
+                                GiayDoIconType.thongTin,
+                                size: 23,
+                                color: g.chuPhuDam,
+                              ),
                             ),
                           ),
                         ),
@@ -559,7 +576,7 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
       );
       final raw = await svc.chat(KdPrompts.messages(ketQua, cauHoi));
       // Lưu vào đúng bản ghi gốc kể cả khi đã rời màn (S13/S14).
-      Object? loiLuu;
+      var loiLuu = false;
       try {
         final repo = await container.read(historyRepositoryProvider.future);
         await luuLuanGiaiAITheoId(
@@ -570,19 +587,19 @@ class _KetQuaPageState extends ConsumerState<KetQuaPage> {
         );
         container.invalidate(historyListProvider);
         container.invalidate(historyTrangFamily('kinhdich'));
-      } catch (e) {
-        loiLuu = e;
+      } catch (_) {
+        loiLuu = true;
       }
       if (!mounted || !_aiGuard.conHieuLuc(token)) return;
       setState(() => _luanGiaiAI = raw);
-      if (loiLuu != null) {
+      if (loiLuu) {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
         await _dialog(
           tieuDe: 'Chưa lưu được luận giải AI',
           noiDung:
-              'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
-              'vào lịch sử: $loiLuu',
+              'Kết quả luận giải AI đang hiện trên màn hình nhưng chưa '
+              'ghi được vào lịch sử. Hãy thử lại sau ít phút.',
           nutChinh: null,
         );
       }
@@ -747,14 +764,13 @@ class _QueColumn extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 5),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                que.ten,
-                maxLines: 1,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.headlineMedium?.copyWith(fontSize: 25),
-              ),
+            // Không FittedBox: phóng chữ hệ thống phải to thật,
+            // tên quẻ dài xuống dòng thay vì bị co nhỏ (soát 2010).
+            Text(
+              que.ten,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineMedium?.copyWith(fontSize: 25),
             ),
             if (que.tenHan.trim().isNotEmpty)
               Text(
@@ -791,12 +807,15 @@ class _QueColumn extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Xem chi tiết ${label.toLowerCase()}: ${que.ten}',
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
-          child: column,
+      onTap: onTap,
+      child: ExcludeSemantics(
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+            child: column,
+          ),
         ),
       ),
     );

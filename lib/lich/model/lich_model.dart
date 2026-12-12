@@ -271,7 +271,7 @@ class LeNgay {
 enum MucChamNgay {
   tot('Tốt'),
   binh('Bình thường'),
-  xau('Xấu, nên kỵ');
+  xau('Xấu');
 
   const MucChamNgay(this.nhan);
   final String nhan;

@@ -171,32 +171,30 @@ bool canKhacCan(ThienCan khac, ThienCan biKhac) {
 }
 
 /// Nhãn trực phù — DÙNG CUNG NGUYÊN (F = cungGio), không dùng cung đã gửi.
-/// Vd: "Trực phù: Thiên Bồng Lạc Cung 6".
+/// Vd: "Trực phù: Thiên Bồng lạc cung 6".
 String nhanTrucPhu(KyMonBan ban) {
   final tinh = ban.trucPhuTinh == null
-      ? 'Trực Phù'
+      ? 'Trực phù'
       : tenVietTinh(ban.trucPhuTinh!);
-  return 'Trực phù: $tinh Lạc Cung ${ban.cungGio}';
+  return 'Trực phù: $tinh lạc cung ${ban.cungGio}';
 }
 
 /// Nhãn trực sử — DÙNG CUNG ĐÃ GỬI (Z = cungTrucSu, 5 → 2).
-/// Vd: "Trực sử: Hưu Môn Lạc Cung 2".
+/// Vd: "Trực sử: Hưu Môn lạc cung 2".
 ///
 /// Ngoại lệ P = 5 (trục rơi trung cung): cửa trực sử gọi là
 /// "Trung Môn" (không có cửa bản vị ở cung 5); [KyMonBan.trucSuMon]
 /// khi đó ghi cửa bản vị của cung gửi 2 (Tử Môn).
 String nhanTrucSu(KyMonBan ban) {
-  final tenMon = ban.cungTrucPhu == 5
-      ? 'Trung'
-      : tenVietMon(ban.trucSuMon);
-  return 'Trực sử: $tenMon Môn Lạc Cung ${ban.cungTrucSu}';
+  final tenMon = ban.cungTrucPhu == 5 ? 'Trung' : tenVietMon(ban.trucSuMon);
+  return 'Trực sử: $tenMon Môn lạc cung ${ban.cungTrucSu}';
 }
 
-/// Bát tự 4 trụ dạng "Bính Ngọ / Canh Tý / Kỷ Mùi / Nhâm Thân".
+/// Bát tự 4 trụ dạng "Bính Ngọ · Canh Tý · Kỷ Mùi · Nhâm Thân".
 String batTu(KyMonBan ban) {
   String tru(Tru t) => '${tenCan[t.can.index]} ${tenChi[t.chi]}';
-  return '${tru(ban.truNam)} / ${tru(ban.truThang)} / '
-      '${tru(ban.truNgay)} / ${tru(ban.truGio)}';
+  return '${tru(ban.truNam)} · ${tru(ban.truThang)} · '
+      '${tru(ban.truNgay)} · ${tru(ban.truGio)}';
 }
 
 /// "Âm độn 5 cục" / "Dương độn 1 cục".

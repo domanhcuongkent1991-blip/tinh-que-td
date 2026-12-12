@@ -36,6 +36,9 @@ void main() {
 
   group('Ô nhập câu hỏi', () {
     testWidgets('hiện ô nhập câu hỏi kèm nhãn', (tester) async {
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(wrap(ketQua()));
       await tester.pumpAndSettle();
 
@@ -48,6 +51,9 @@ void main() {
 
     testWidgets('mở lại bản ghi lịch sử → câu hỏi cũ vẫn còn trong ô',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(wrap(ketQua(cauHoi: 'Có nên nghỉ việc không?')));
       await tester.pumpAndSettle();
 
@@ -68,6 +74,9 @@ void main() {
         "cauHoi": "Có nên chuyển việc?",
         "loiKhuyen": "Cứ làm, chuẩn bị phương án B."
       }''';
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(wrap(ketQua(luanGiaiAI: raw)));
       await tester.pumpAndSettle();
 
@@ -83,6 +92,9 @@ void main() {
 
     testWidgets('AI trả về text thuần → hiện nguyên bản, không mất nội dung',
         (tester) async {
+      tester.view.physicalSize = const Size(390, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(
         wrap(ketQua(luanGiaiAI: 'Tôi không tìm thấy dữ liệu cho câu hỏi này.')),
       );

@@ -164,9 +164,9 @@ String _noiDungSuKien(SuKienLich sk, DateTime ngaySuKien) {
     _ => ngayDuong,
   };
   return switch (sk.nhacTruocNgay) {
-    0 => 'Hôm nay: ${sk.ten} — $chiTiet',
-    1 => 'Ngày mai: ${sk.ten} — $chiTiet',
-    _ => 'Còn ${sk.nhacTruocNgay} ngày: ${sk.ten} — $chiTiet',
+    0 => 'Hôm nay: ${sk.ten} — $chiTiet.',
+    1 => 'Ngày mai: ${sk.ten} — $chiTiet.',
+    _ => 'Còn ${sk.nhacTruocNgay} ngày: ${sk.ten} — $chiTiet.',
   };
 }
 
@@ -245,8 +245,8 @@ List<MocBao> tinhMocBao({
           tho.add((
             'mungmot|$nam-$thang',
             'Mùng một âm lịch',
-            'Hôm nay mùng 1 tháng $thang âm lịch '
-                '(${ngayDuongNgan(d)})',
+            'Hôm nay là mùng 1 tháng $thang âm lịch '
+                '(${ngayDuongNgan(d)}).',
             DateTime(d.year, d.month, d.day, cauHinh.gioBao, cauHinh.phutBao),
             d,
             baoBuTuDong,
@@ -262,7 +262,8 @@ List<MocBao> tinhMocBao({
           tho.add((
             'ram|$nam-$thang',
             'Rằm âm lịch',
-            'Hôm nay rằm tháng $thang âm lịch (${ngayDuongNgan(d)})',
+            'Hôm nay là ngày rằm tháng $thang âm lịch '
+                '(${ngayDuongNgan(d)}).',
             DateTime(d.year, d.month, d.day, cauHinh.gioBao, cauHinh.phutBao),
             d,
             baoBuTuDong,
@@ -288,7 +289,7 @@ List<MocBao> tinhMocBao({
         tho.add((
           'tiet|${muc.tiet.name}|$nam',
           'Tiết khí ${muc.ten}',
-          'Hôm nay giao tiết ${muc.ten} lúc $gioGiao',
+          'Hôm nay giao tiết ${muc.ten} lúc $gioGiao.',
           DateTime(
             ngayGiao.year,
             ngayGiao.month,
@@ -357,21 +358,22 @@ List<MocBao> tinhMocBao({
 }
 
 /// Ảnh chụp widget: ±[soNgayMoiChieu] ngày quanh hôm nay (mặc định
-/// ±30, tổng 61 ngày) cho widget tờ lịch bloc 4×2 + 2×2 và nút ‹ ›
+/// ±30, tổng 61 ngày) cho widget tờ lịch 4×2 + 2×2 và nút ‹ ›
 /// chuyển ngày trên widget.
 ///
 /// Định dạng JSON (hợp đồng với làn native):
 /// `{"capNhat": "ISO 8601", "ngay": [{ngay, thu, soNgay, thangNam,
 /// duong, duongNgan, am, amDayDu, canChi, hoangDao, than, cham,
 /// gioTot, gioTotNgan, suKien}]}` trong đó `ngay` là `yyyy-MM-dd`,
-/// `thu` vd "Thứ Bảy", `soNgay` là số ngày dương trong tháng (số rất
-/// lớn trên tờ lịch bloc), `thangNam` vd "THÁNG 12 • 2026" (dòng đầu
+/// `thu` vd "thứ Bảy", `soNgay` là số ngày dương trong tháng (số rất
+/// lớn trên tờ lịch), `thangNam` vd "Tháng 12 · 2026" (dòng đầu
 /// tờ lịch), `duong` vd "12/12/2026", `duongNgan` vd "12/12",
 /// `am` vd "4/11" ("1/6 nhuận" nếu tháng nhuận), `amDayDu` vd
 /// "Âm lịch 4 tháng 11" ("Âm lịch 1 tháng 6 nhuận" nếu tháng nhuận),
 /// `canChi` là can chi ngày vd "Canh Thân", `than` vd "Thanh Long",
-/// `cham` là nhãn chấm ngày ("Tốt"/"Bình thường"/"Xấu, nên kỵ"),
-/// `gioTot` nối đủ 6 giờ hoàng đạo dạng ngắn bằng " · " vd
+/// `cham` là nhãn chấm ngày ("Tốt"/"Bình thường"/"Xấu"),
+/// `gioTot` (khóa hợp đồng native, không hiển thị) nối đủ 6 giờ
+/// hoàng đạo dạng ngắn bằng " · " vd
 /// "Tý 23–1 · Thìn 7–9", `gioTotNgan` chỉ tên chi vd
 /// "Tý · Sửu · Thìn · Tỵ · Mùi · Tuất" cho dải giờ đáy 4×2,
 /// `suKien` là tên các sự kiện đang bật rơi vào ngày đó nối bằng
@@ -406,7 +408,7 @@ Map<String, dynamic> anhChupWidget({
       'ngay': maNgay(d),
       'thu': tenThu(d),
       'soNgay': d.day,
-      'thangNam': 'THÁNG ${d.month} • ${d.year}',
+      'thangNam': 'Tháng ${d.month} · ${d.year}',
       'duong': ngayDuongNgan(d),
       'duongNgan': '${d.day}/${d.month}',
       'am': n.am.tenNgan,

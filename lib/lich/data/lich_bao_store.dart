@@ -81,23 +81,32 @@ class LichBaoStore {
   DuLieuBao nhapJson(String chuoi) {
     if (utf8.encode(chuoi).length > gioiHanDungLuongJson) {
       throw const FormatException(
-        'Nội dung JSON quá lớn (tối đa 512 KB), '
-        'hãy kiểm tra lại bản sao lưu',
+        'Tệp sao lưu quá lớn (tối đa 512 KB). '
+        'Hãy kiểm tra lại nội dung đã dán.',
       );
     }
     final Object? giai;
     try {
       giai = jsonDecode(chuoi.trim());
     } on FormatException {
-      throw const FormatException('Nội dung dán vào không phải JSON hợp lệ');
+      throw const FormatException(
+        'Nội dung dán vào không phải tệp sao lưu hợp lệ. '
+        'Hãy dán nguyên văn nội dung đã xuất từ Tinh Quẻ.',
+      );
     }
     if (giai is! Map) {
-      throw const FormatException('JSON sao lưu phải là một đối tượng');
+      throw const FormatException(
+        'Tệp sao lưu chưa đúng định dạng. '
+        'Hãy dán nguyên văn nội dung đã xuất từ Tinh Quẻ.',
+      );
     }
     final map = Map<String, dynamic>.from(giai);
     final phienBan = map['phienBan'];
     if (phienBan != null && phienBan != 1) {
-      throw FormatException('Phiên bản sao lưu chưa hỗ trợ: $phienBan');
+      throw const FormatException(
+        'Phiên bản tệp sao lưu chưa được hỗ trợ. '
+        'Hãy xuất lại từ bản app mới nhất.',
+      );
     }
     return DuLieuBao.fromJson(map);
   }

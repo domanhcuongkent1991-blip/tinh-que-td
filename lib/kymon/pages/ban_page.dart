@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/kymon_dien_giai_repository.dart';
@@ -15,6 +16,8 @@ import '../../core/ai/ai_race_guard.dart';
 import '../../core/ai/ai_service.dart';
 import '../../core/ai/luan_giai_json.dart';
 import '../../core/settings/settings_repository.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/giay_do_components.dart';
 import 'cung_chi_tiet_page.dart';
 import 'widgets/dich_ma_horse_icon.dart';
 import 'widgets/o_cung_kymon.dart';
@@ -71,7 +74,7 @@ class KyMonGoiYHienThi {
 /// tuvivietnam.vn B7 — phân tích §3.5), bàn 3×3 lưới viền chung
 /// mỏng không khe hở (Nam trên), dòng chú giải huy hiệu dưới bàn,
 /// cách cục Phục/Phản Ngâm dưới bàn, gợi ý 3 hướng + 3 khung giờ,
-/// nút diễn giải AI và nút "Cách lập bàn này". Bấm cung mở bottom
+/// nút luận giải AI và nút "Cách lập bàn này". Bấm cung mở bottom
 /// sheet chi tiết cung.
 ///
 /// Dữ liệu hiển thị thật được tính từ [ban] khi không truyền tường
@@ -101,7 +104,7 @@ class BanPage extends ConsumerStatefulWidget {
   final List<KyMonGoiYHienThi> goiYHuong;
   final List<KyMonGoiYHienThi> goiYGio;
 
-  /// Callback nút diễn giải AI — null = chạy luồng AI thật.
+  /// Callback nút luận giải AI — null = chạy luồng AI thật.
   final VoidCallback? onLuanGiaiAI;
 
   @override
@@ -124,7 +127,7 @@ class _BanPageState extends ConsumerState<BanPage> {
   List<KyMonGoiYHienThi> _goiYHuongThat = const [];
   List<KyMonGoiYHienThi> _goiYGioThat = const [];
 
-  /// Diễn giải AI đã parse xong (null = chưa gọi / gọi hỏng).
+  /// Luận giải AI đã parse xong (null = chưa gọi / gọi hỏng).
   LuanGiaiJson? _ketQuaAI;
   final _aiGuard = AiRaceGuard();
   bool get _aiDangChay => _aiGuard.dangChay;
@@ -245,141 +248,165 @@ class _BanPageState extends ConsumerState<BanPage> {
   @override
   Widget build(BuildContext context) {
     final ban = widget.ban;
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Bàn Kỳ Môn')),
-      body: ban == null
-          ? _choChuaCoBan(context)
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _khoiThongTinBan(context, ban),
-                  const SizedBox(height: 12),
-                  _hangZoom(context),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Nam trên · Bắc dưới — theo Lạc Thư, ngược bản đồ thường',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  _phieuDauBan(context, ban),
-                  const SizedBox(height: 8),
-                  _ban3x3(context, ban),
-                  const SizedBox(height: 6),
-                  _chuGiaiHuyHieu(context),
-                  const SizedBox(height: 20),
-                  _mucKhacUng(context, ban),
-                  if (_cachCuc.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    _mucCachCuc(context),
-                  ],
-                  if (_goiYHuong.isNotEmpty || _goiYGio.isNotEmpty) ...[
-                    const SizedBox(height: 20),
-                    _mucGoiY(context),
-                  ],
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: FilledButton(
-                          onPressed: _aiDangChay
-                              ? null
-                              : () => _luanGiaiAI(context),
-                          child: _aiDangChay
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Text('Diễn giải AI'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: () => showCachLapBanDialog(context),
-                          child: const Text('Cách lập bàn này'),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    kNhacRiengTuAI,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  if (_ketQuaAI != null) ...[
-                    const SizedBox(height: 20),
-                    _theLuanGiaiAI(context),
-                  ],
-                  const SizedBox(height: 8),
-                ],
-              ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            RootHeader(
+              title: 'Bàn Kỳ Môn',
+              subtitle: 'Kỳ Môn Độn Giáp · chạm ô cung để xem chi tiết',
+              onBack: Navigator.canPop(context)
+                  ? () => Navigator.maybePop(context)
+                  : null,
             ),
+            Expanded(
+              child: ban == null
+                  ? Padding(
+                      padding: EdgeInsets.fromLTRB(le, 8, le, 24),
+                      child: EmptyPaperState(
+                        title: 'Chưa có bàn để hiển thị',
+                        message:
+                            'Hãy lập bàn từ trang Kỳ Môn để xem bàn '
+                            'theo giờ bạn chọn.',
+                        action: GiayDoPrimaryButton(
+                          label: 'Về trang lập bàn',
+                          icon: GiayDoIconType.laBan,
+                          // Mở thẳng route bàn (không có trang trước
+                          // để pop) thì về tab Kỳ Môn thay vì nút chết.
+                          onPressed: () => Navigator.of(context).canPop()
+                              ? Navigator.of(context).pop()
+                              : context.go('/kymon'),
+                        ),
+                      ),
+                    )
+                  : SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(le, 4, le, 24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _khoiThongTinBan(context, ban),
+                          const SizedBox(height: 12),
+                          _hangZoom(context),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Nam trên · Bắc dưới — theo Lạc Thư, ngược '
+                            'bản đồ thường',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  fontSize: 13,
+                                  height: 19 / 13,
+                                  color: context.giayDo.chuPhuDam,
+                                ),
+                          ),
+                          const SizedBox(height: 10),
+                          _phieuDauBan(context, ban),
+                          const SizedBox(height: 8),
+                          _ban3x3(context, ban),
+                          const SizedBox(height: 8),
+                          _chuGiaiHuyHieu(context),
+                          const SizedBox(height: 24),
+                          _mucKhacUng(context, ban),
+                          if (_cachCuc.isNotEmpty) ...[
+                            const SizedBox(height: 24),
+                            _mucCachCuc(context),
+                          ],
+                          if (_goiYHuong.isNotEmpty || _goiYGio.isNotEmpty) ...[
+                            const SizedBox(height: 24),
+                            _mucGoiY(context),
+                          ],
+                          const SizedBox(height: 24),
+                          const SectionTitle('Luận giải AI'),
+                          const SizedBox(height: 10),
+                          const PrivacyNote(kNhacRiengTuAI),
+                          const SizedBox(height: 14),
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final nutAI = GiayDoPrimaryButton(
+                                label: 'Hỏi AI luận giải',
+                                icon: GiayDoIconType.tiaAi,
+                                loading: _aiDangChay,
+                                onPressed: _aiDangChay
+                                    ? null
+                                    : () => _luanGiaiAI(context),
+                              );
+                              final nutCachLap = GiayDoSecondaryButton(
+                                label: 'Cách lập bàn này',
+                                icon: GiayDoIconType.sach,
+                                onPressed: () => showCachLapBanDialog(context),
+                              );
+                              final xepDoc =
+                                  constraints.maxWidth < 380 ||
+                                  MediaQuery.textScalerOf(context).scale(1) >
+                                      1.3;
+                              if (xepDoc) {
+                                return Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    nutAI,
+                                    const SizedBox(height: 10),
+                                    nutCachLap,
+                                  ],
+                                );
+                              }
+                              return Row(
+                                children: [
+                                  Expanded(child: nutAI),
+                                  const SizedBox(width: 12),
+                                  Expanded(child: nutCachLap),
+                                ],
+                              );
+                            },
+                          ),
+                          if (_ketQuaAI != null) ...[
+                            const SizedBox(height: 20),
+                            _theLuanGiaiAI(context),
+                          ],
+                        ],
+                      ),
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
-
-  Widget _choChuaCoBan(BuildContext context) => Center(
-    child: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Text('Chưa có bàn để hiển thị.'),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            child: const Text('Về trang lập bàn'),
-          ),
-        ],
-      ),
-    ),
-  );
 
   /// Khối thông tin bàn (§1.2): phương pháp, tiết khí + giờ giao tiết,
   /// bát tự, trực phù/sử, không vong 4 cặp, cục, nguyên, múi giờ.
   Widget _khoiThongTinBan(BuildContext context, KyMonBan ban) {
     final gioXem = ban.input.thoiDiem;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _hangThongTin(context, 'Phương pháp', 'Chuyển Bàn – Sách Bổ'),
-            _hangThongTin(
-              context,
-              'Tiết khí',
-              '${tenVietTiet(ban.tiet)} '
-                  '(giao ${_dinhDangGioPhutGiay(ban.gioGiaoTiet)})',
-            ),
-            _hangThongTin(context, 'Bát tự', batTu(ban)),
-            _hangThongTin(context, 'Không vong', _khongVong(ban)),
-            _hangThongTin(context, 'Trực phù', nhanTrucPhu(ban)),
-            _hangThongTin(context, 'Trực sử', nhanTrucSu(ban)),
-            _hangThongTin(
-              context,
-              'Cục',
-              '${moTaCuc(ban)} · ${tenVietNguyen(ban.nguyen)}',
-            ),
-            _hangThongTin(
-              context,
-              'Giờ xem',
-              '${_haiChuSo(gioXem.hour)}:${_haiChuSo(gioXem.minute)} '
-                  'ngày ${gioXem.day}/${gioXem.month}/${gioXem.year} '
-                  '(giờ đồng hồ VN, UTC+7)',
-            ),
-          ],
-        ),
+    return PaperCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _hangThongTin(context, 'Phương pháp', 'Chuyển Bàn – Sách Bổ'),
+          _hangThongTin(
+            context,
+            'Tiết khí',
+            '${tenVietTiet(ban.tiet)} '
+                '(giao ${_dinhDangGioPhutGiay(ban.gioGiaoTiet)})',
+          ),
+          _hangThongTin(context, 'Bát tự', batTu(ban)),
+          _hangThongTin(context, 'Không vong', _khongVong(ban)),
+          _hangThongTin(context, 'Trực phù', nhanTrucPhu(ban)),
+          _hangThongTin(context, 'Trực sử', nhanTrucSu(ban)),
+          _hangThongTin(
+            context,
+            'Cục',
+            '${moTaCuc(ban)} · ${tenVietNguyen(ban.nguyen)}',
+          ),
+          _hangThongTin(
+            context,
+            'Giờ xem',
+            '${_haiChuSo(gioXem.hour)}:${_haiChuSo(gioXem.minute)} '
+                'ngày ${gioXem.day}/${gioXem.month}/${gioXem.year} '
+                '(giờ đồng hồ Việt Nam, UTC+7)',
+          ),
+        ],
       ),
     );
   }
@@ -397,20 +424,34 @@ class _BanPageState extends ConsumerState<BanPage> {
   }
 
   Widget _hangThongTin(BuildContext context, String nhan, String giaTri) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final g = context.giayDo;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 92,
-            child: Text(nhan, style: TextStyle(color: colors.onSurfaceVariant)),
-          ),
           Expanded(
+            flex: 2,
+            child: Text(
+              nhan,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 22 / 15,
+                color: g.chuPhuDam,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
             child: Text(
               giaTri,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 22 / 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -423,20 +464,29 @@ class _BanPageState extends ConsumerState<BanPage> {
     children: [
       IconButton(
         icon: const Icon(Icons.zoom_out),
-        tooltip: 'Thu nhỏ',
+        tooltip: 'Thu nhỏ bàn',
         onPressed: () => _datZoom(_zoom / _buocZoom),
       ),
       SizedBox(
-        width: 56,
-        child: Text(
-          '${(_zoom * 100).round()}%',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium,
+        width: 64,
+        child: Semantics(
+          label: 'Mức phóng bàn ${(_zoom * 100).round()} phần trăm',
+          child: ExcludeSemantics(
+            child: Text(
+              '${(_zoom * 100).round()}%',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 22 / 15,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ),
       ),
       IconButton(
         icon: const Icon(Icons.zoom_in),
-        tooltip: 'Phóng to',
+        tooltip: 'Phóng to bàn',
         onPressed: () => _datZoom(_zoom * _buocZoom),
       ),
       const SizedBox(width: 8),
@@ -464,7 +514,7 @@ class _BanPageState extends ConsumerState<BanPage> {
   /// đầy đủ dạng chữ ("Âm Độn Nhất Cục") như bàn mẫu đối chiếu,
   /// không ghi tắt "Âm độn 1 cục" như khối thông tin.
   Widget _phieuDauBan(BuildContext context, KyMonBan ban) {
-    final colors = Theme.of(context).colorScheme;
+    final g = context.giayDo;
     final gioXem = ban.input.thoiDiem;
     final giao = ban.gioGiaoTiet;
     final dong1 =
@@ -476,7 +526,7 @@ class _BanPageState extends ConsumerState<BanPage> {
     final khongVongGio = _khongVongGio(ban);
     final dong2 =
         '${tenVietNguyen(ban.nguyen)} · '
-        '★ ${ban.trucPhuTinh == null ? 'Trực Phù' : tenVietTinh(ban.trucPhuTinh!)} '
+        '★ ${ban.trucPhuTinh == null ? 'Trực phù' : tenVietTinh(ban.trucPhuTinh!)} '
         '${ban.cungGio} · '
         '◆ ${_tenMonTrucSuNgan(ban)} Môn ${ban.cungTrucSu}'
         '${khongVongGio.isEmpty ? '' : ' · ○ $khongVongGio'}';
@@ -487,16 +537,23 @@ class _BanPageState extends ConsumerState<BanPage> {
           dong1,
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 11,
+            fontFamily: AppTheme.bodyFont,
+            fontSize: 13,
+            height: 19 / 13,
             fontWeight: FontWeight.w600,
-            color: colors.onSurface,
+            color: g.nauMuc,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           dong2,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
+          style: TextStyle(
+            fontFamily: AppTheme.bodyFont,
+            fontSize: 13,
+            height: 19 / 13,
+            color: g.chuPhuDam,
+          ),
         ),
       ],
     );
@@ -542,8 +599,10 @@ class _BanPageState extends ConsumerState<BanPage> {
   /// còn là một Text duy nhất (test cũ kỳ vọng chuỗi có ➤ đã đổi).
   Widget _chuGiaiHuyHieu(BuildContext context) {
     final style = TextStyle(
-      fontSize: 11,
-      color: Theme.of(context).colorScheme.onSurfaceVariant,
+      fontFamily: AppTheme.bodyFont,
+      fontSize: 13,
+      height: 19 / 13,
+      color: context.giayDo.chuPhuDam,
     );
     // Wrap thay Row: màn 320dp + cỡ chữ hệ thống lớn thì chú giải
     // xuống dòng thay vì tràn mép phải (đối chiếu 12/12/2026).
@@ -552,7 +611,7 @@ class _BanPageState extends ConsumerState<BanPage> {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('★ Trực phù · ◆ Trực sử · ○ Không vong · ', style: style),
-        const DichMaHorseIcon(kichThuoc: 13),
+        const DichMaHorseIcon(kichThuoc: 15),
         Text(' Dịch mã', style: style),
       ],
     );
@@ -571,9 +630,10 @@ class _BanPageState extends ConsumerState<BanPage> {
         // khối 2 cột 12sp + sao/cung địa 10.5sp + dòng Cầm) cần ~177dp
         // ở 360dp, vượt chiều cao 136dp của tỷ lệ 0.8 cũ → tràn 22–41px.
         // Màn rộng giữ tỷ lệ 0.8; màn hẹp/zoom nhỏ thì giữ chiều cao
-        // tối thiểu thay vì bóp ô (cỡ chữ trong ô không đổi theo zoom).
+        // tối thiểu thay vì bóp ô. Chữ trong ô phóng theo _zoom
+        // (tiLeChu) nên chiều cao tối thiểu cũng nhân theo zoom.
         final rongO = constraints.maxWidth * _zoom / 3;
-        final tyLe = rongO / math.max(rongO / 0.8, 184);
+        final tyLe = rongO / math.max(rongO / 0.8, 184 * _zoom);
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
@@ -598,6 +658,7 @@ class _BanPageState extends ConsumerState<BanPage> {
                 itemCount: thuTu.length,
                 itemBuilder: (context, i) => OCungKyMon(
                   cung: thuTu[i],
+                  tiLeChu: _zoom,
                   onTap: () => showCungChiTietSheet(
                     context,
                     thuTu[i],
@@ -625,151 +686,198 @@ class _BanPageState extends ConsumerState<BanPage> {
       tenCanViet: tenViet,
     );
     if (dong.isEmpty) return const SizedBox.shrink();
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final g = context.giayDo;
     Color mauTinh(TinhKhacUng tinh) => switch (tinh) {
-      TinhKhacUng.cat => colors.primary,
-      TinhKhacUng.binh => colors.onSurfaceVariant,
-      TinhKhacUng.hung => colors.error,
+      TinhKhacUng.cat => g.xanhTot,
+      TinhKhacUng.binh => g.chuPhuDam,
+      TinhKhacUng.hung => g.doSon,
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SectionTitle('Thập Can Khắc Ứng'),
+        const SizedBox(height: 8),
         Text(
-          'Thập Can Khắc Ứng',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Cặp can thiên gia can địa từng cung, tên cách theo sách cổ. '
+          'Cặp can thiên và can địa từng cung, tên cách theo sách cổ. '
           'Chỉ là nền luận — còn tùy môn, sao, thần cùng cung.',
-          style: TextStyle(
-            fontStyle: FontStyle.italic,
-            color: colors.onSurfaceVariant,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 15,
+            height: 22 / 15,
+            color: g.chuPhuDam,
           ),
         ),
-        const SizedBox(height: 8),
-        for (final d in dong)
-          Card(
-            child: ListTile(
-              title: Text(
-                '${tenViet(d.toHop.canThien)} ${tenViet(d.toHop.canDia)}'
-                ' — ${d.toHop.tenCach}',
-              ),
-              subtitle: Text(d.nhanViTri),
-              trailing: Text(
-                tenTinhKhacUng(d.toHop.tinh),
-                style: TextStyle(
-                  fontWeight: FontWeight.w700,
-                  color: mauTinh(d.toHop.tinh),
+        const SizedBox(height: 12),
+        for (final d in dong) ...[
+          PaperCard(
+            padding: const EdgeInsets.all(16),
+            onTap: () {
+              final cung = ban.cungTheoSo(d.soCung);
+              if (cung == null) return;
+              showCungChiTietSheet(
+                context,
+                cung,
+                ban: ban,
+                nhomViec: ban.input.nhomViec,
+                moTaViec: ban.input.moTaViec,
+              );
+            },
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${tenViet(d.toHop.canThien)} '
+                        '${tenViet(d.toHop.canDia)} — ${d.toHop.tenCach}',
+                        style: theme.textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        d.nhanViTri,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 15,
+                          height: 22 / 15,
+                          color: g.chuPhuDam,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              onTap: () {
-                final cung = ban.cungTheoSo(d.soCung);
-                if (cung == null) return;
-                showCungChiTietSheet(
-                  context,
-                  cung,
-                  ban: ban,
-                  nhomViec: ban.input.nhomViec,
-                  moTaViec: ban.input.moTaViec,
-                );
-              },
+                const SizedBox(width: 12),
+                StatusLabel(
+                  text: tenTinhKhacUng(d.toHop.tinh),
+                  color: mauTinh(d.toHop.tinh),
+                  filled: true,
+                  compact: true,
+                ),
+              ],
             ),
           ),
+          const SizedBox(height: 10),
+        ],
       ],
     );
   }
 
-  Widget _mucCachCuc(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('Cách cục', style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 8),
-      for (final cach in _cachCuc)
-        Card(
-          // Không dùng ListTile: trailing dài ăn hết bề ngang ở
-          // 320dp + cỡ chữ 1,3× gây lỗi layout (mục nhỏ 6).
-          child: InkWell(
+  Widget _mucCachCuc(BuildContext context) {
+    final theme = Theme.of(context);
+    final g = context.giayDo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle('Cách cục'),
+        const SizedBox(height: 12),
+        for (final cach in _cachCuc) ...[
+          PaperCard(
+            padding: const EdgeInsets.all(16),
             onTap: () => _xemCachCuc(context, cach),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          cach.ten,
-                          style: Theme.of(context).textTheme.titleMedium,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(cach.ten, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 4),
+                      Text(
+                        cach.soCung == null
+                            ? 'Toàn bàn · ${cach.tomTat}'
+                            : 'Cung ${tenCung(cach.soCung!)} '
+                                  '${cach.soCung} · ${cach.tomTat}',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontSize: 15,
+                          height: 22 / 15,
+                          color: g.chuPhuDam,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          cach.soCung == null
-                              ? 'Toàn bàn · ${cach.tomTat}'
-                              : 'Cung ${tenCung(cach.soCung!)} '
-                                    '${cach.soCung} · ${cach.tomTat}',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
-                              ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 96),
-                    child: Text(
-                      'Truyền thống cho là ${cach.catHung.toLowerCase()}',
-                      textAlign: TextAlign.end,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 2,
+                  child: Text(
+                    'Truyền thống cho là ${cach.catHung.toLowerCase()}',
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      height: 22 / 15,
+                      color: g.chuPhuDam,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        ),
-    ],
-  );
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
 
-  Widget _mucGoiY(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text('Gợi ý', style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 4),
-      Text(
-        'Gợi ý theo thang điểm tự đề xuất — chỉ mang tính tham khảo.',
-        style: TextStyle(
-          fontStyle: FontStyle.italic,
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        ),
-      ),
-      const SizedBox(height: 8),
-      if (_goiYHuong.isNotEmpty) ...[
-        Text('Hướng tốt:', style: Theme.of(context).textTheme.titleSmall),
-        for (final goiY in _goiYHuong) _hangGoiY(context, goiY),
-      ],
-      if (_goiYGio.isNotEmpty) ...[
+  Widget _mucGoiY(BuildContext context) {
+    final theme = Theme.of(context);
+    final g = context.giayDo;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SectionTitle('Gợi ý'),
         const SizedBox(height: 8),
-        Text('Khung giờ tốt:', style: Theme.of(context).textTheme.titleSmall),
-        for (final goiY in _goiYGio) _hangGoiY(context, goiY),
+        Text(
+          'Gợi ý hướng và khung giờ chỉ mang tính tham khảo, '
+          'không thay quyết định của bạn.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 15,
+            height: 22 / 15,
+            color: g.chuPhuDam,
+          ),
+        ),
+        const SizedBox(height: 12),
+        PaperCard(
+          padding: const EdgeInsets.all(18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (_goiYHuong.isNotEmpty) ...[
+                Text('Hướng gợi ý', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 6),
+                for (final goiY in _goiYHuong) _hangGoiY(context, goiY),
+              ],
+              if (_goiYGio.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text('Khung giờ gợi ý', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 6),
+                for (final goiY in _goiYGio) _hangGoiY(context, goiY),
+              ],
+            ],
+          ),
+        ),
       ],
-    ],
-  );
+    );
+  }
 
   Widget _hangGoiY(BuildContext context, KyMonGoiYHienThi goiY) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 4),
+    padding: const EdgeInsets.symmetric(vertical: 5),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('•  '),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(
+              color: context.giayDo.vangNghe,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
         Expanded(
           child: RichText(
             text: TextSpan(
@@ -788,28 +896,24 @@ class _BanPageState extends ConsumerState<BanPage> {
     ),
   );
 
-  /// Thẻ kết quả diễn giải AI đã parse (không bao giờ hiện JSON thô).
+  /// Thẻ kết quả luận giải AI đã parse (không bao giờ hiện JSON thô).
   Widget _theLuanGiaiAI(BuildContext context) {
     final kq = _ketQuaAI!;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Diễn giải AI',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            for (final muc in kq.mucHienThi) ...[
-              Text(muc.nhan, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 2),
-              Text(muc.noiDung),
-              const SizedBox(height: 8),
-            ],
+    final theme = Theme.of(context);
+    return HeroPaperCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionTitle('Kết quả luận giải AI'),
+          const SizedBox(height: 14),
+          for (final muc in kq.mucHienThi) ...[
+            Text(muc.nhan, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Text(muc.noiDung, style: theme.textTheme.bodyMedium),
+            const SizedBox(height: 14),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -829,8 +933,8 @@ class _BanPageState extends ConsumerState<BanPage> {
         content: SingleChildScrollView(
           child: Text(
             '${cach.tomTat}\n\n'
-            '${cach.dienGiai ?? 'Diễn giải chi tiết sẽ bổ sung sau khi '
-                    'dữ liệu được duyệt.'}',
+            '${cach.dienGiai ?? 'Phần giải nghĩa chi tiết chưa có '
+                    'trong bản này.'}',
           ),
         ),
         actions: [
@@ -843,7 +947,7 @@ class _BanPageState extends ConsumerState<BanPage> {
     );
   }
 
-  /// Diễn giải AI — mẫu chống race dùng chung [AiRaceGuard] (S12/S13):
+  /// Luận giải AI — mẫu chống race dùng chung [AiRaceGuard] (S12/S13):
   /// cờ bật đồng bộ trước await; đổi bàn giữa chừng thì kết quả cũ
   /// không hiện lên bàn mới nhưng vẫn lưu vào đúng bản ghi gốc
   /// (id chụp trước khi gọi), kể cả khi đã rời màn. JSON hỏng/cụt
@@ -873,8 +977,8 @@ class _BanPageState extends ConsumerState<BanPage> {
           if (mounted) setState(() {});
           await _dialogAI(
             'Chưa cấu hình AI',
-            'Vào Cài đặt để điền API key, Base URL và model '
-                'thì mới gọi được diễn giải AI.',
+            'Vào Cài đặt để điền khóa API, địa chỉ API và tên mô hình '
+                'thì mới gọi được luận giải AI.',
           );
         }
         return;
@@ -891,8 +995,8 @@ class _BanPageState extends ConsumerState<BanPage> {
           _aiGuard.ketThuc(token);
           if (mounted) setState(() {});
           await _dialogAI(
-            'Không đọc được diễn giải AI',
-            'AI trả về nội dung không đúng định dạng — thử lại sau.',
+            'Không đọc được luận giải AI',
+            'AI trả về nội dung không đúng định dạng. Vui lòng thử lại sau.',
             onThuLai: () => _luanGiaiAI(context),
           );
         }
@@ -910,9 +1014,10 @@ class _BanPageState extends ConsumerState<BanPage> {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
         await _dialogAI(
-          'Chưa lưu được diễn giải AI',
-          'Kết quả AI đang hiện trên màn hình nhưng chưa ghi được '
-              'vào lịch sử: $loiLuu',
+          'Chưa lưu được luận giải AI',
+          'Kết quả luận giải AI đang hiện trên màn hình nhưng chưa '
+              'ghi được vào lịch sử. Bạn có thể chụp màn hình để giữ '
+              'lại kết quả này.',
         );
       }
     } on AiException catch (e) {
@@ -929,7 +1034,11 @@ class _BanPageState extends ConsumerState<BanPage> {
       if (mounted && _aiGuard.conHieuLuc(token)) {
         _aiGuard.ketThuc(token);
         if (mounted) setState(() {});
-        await _dialogAI('Lỗi không mong đợi', '$e');
+        await _dialogAI(
+          'Chưa gọi được luận giải AI',
+          'Đã xảy ra lỗi không mong đợi. Vui lòng thử lại sau.',
+          onThuLai: () => _luanGiaiAI(context),
+        );
       }
     } finally {
       svc?.close();
@@ -987,7 +1096,7 @@ Future<void> showCachLapBanDialog(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Phương pháp: Chuyển Bàn – Sách Bổ (duy nhất ở đợt 1).'),
+            Text('Phương pháp: Chuyển Bàn – Sách Bổ.'),
             SizedBox(height: 8),
             Text(
               'Giờ xem là giờ đồng hồ Việt Nam (UTC+7), không hiệu chỉnh '

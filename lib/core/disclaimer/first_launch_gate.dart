@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/app_theme.dart';
+import '../theme/giay_do_components.dart';
+
 /// Key lưu cờ "người dùng đã đọc & đồng ý miễn trừ trách nhiệm".
 ///
 /// Đặt version trong key để khi nội dung đổi (vd thêm nguồn dữ liệu mới) có
@@ -98,7 +101,11 @@ class _Splash extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.auto_awesome, size: 48, color: theme.colorScheme.primary),
+            GiayDoIcon(
+              GiayDoIconType.matTroi,
+              size: 52,
+              color: context.giayDo.doSon,
+            ),
             const SizedBox(height: 12),
             Text('Tinh Quẻ', style: theme.textTheme.titleLarge),
           ],
@@ -119,55 +126,66 @@ class _ChaoManDau extends StatelessWidget {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
+        child: Column(
           children: [
-            const SizedBox(height: 24),
-            Icon(Icons.auto_awesome, size: 56, color: theme.colorScheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              'Tinh Quẻ',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Tra cứu Kinh Dịch, Ngô Tất Tố, Tử Vi, Tarot, Kỳ Môn Độn Giáp — '
-                  'kèm luận giải sâu bằng AI.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 28),
-            Text('Cách tính & nguồn dữ liệu', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(
-              'Kinh Dịch dùng phương pháp Mai Hoa theo giờ và bốc 2 số tùy hứng; '
-              'Ngô Tất Tố tra cứu 64 quẻ kèm 386 lời hào; Tử Vi đọc theo lịch âm; '
-              'Tarot rút bài theo trải bài; Kỳ Môn Độn Giáp lập bàn theo giờ. '
-              'Toàn bộ dữ liệu nằm sẵn trong máy, không cần mạng.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 24),
-            _Khung(
-              icon: Icons.info_outline,
-              tieuDe: 'Miễn trừ trách nhiệm',
-              noiDung:
-                  'Kết quả tra cứu chỉ mang tính tham khảo tinh thần, dựa trên '
-                  'hệ thống triết học cổ truyền — không phải lời khuyên y tế, '
-                  'tài chính hay pháp lý. Phần luận giải sâu do AI tạo ra có thể '
-                  'sai lệch; hãy tự đối chiếu với sách gốc. Bạn tự chịu trách '
-                  'nhiệm về các quyết định dựa trên nội dung này.',
-            ),
-            const SizedBox(height: 28),
-            FilledButton(
-              onPressed: onDongY,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('Đồng ý và bắt đầu'),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(18, 24, 18, 12),
+                children: [
+                  const SizedBox(height: 24),
+                  Center(
+                    child: GiayDoIcon(
+                      GiayDoIconType.matTroi,
+                      size: 58,
+                      color: context.giayDo.doSon,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Tinh Quẻ',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineSmall,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Lịch âm, Kinh Dịch, Tarot, Tử Vi và Kỳ Môn Độn Giáp — '
+                    'kèm luận giải AI khi bạn muốn hỏi thêm.',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  const SectionTitle('Cách tính và nguồn dữ liệu'),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Kinh Dịch dùng phương pháp Mai Hoa theo giờ và bốc 2 số tùy hứng; '
+                    'Ngô Tất Tố tra cứu 64 quẻ kèm 386 lời hào; Tử Vi đọc theo lịch âm; '
+                    'Tarot rút bài theo trải bài; Kỳ Môn Độn Giáp lập bàn theo giờ. '
+                    'Toàn bộ dữ liệu nằm sẵn trong máy, không cần mạng.',
+                    style: theme.textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 24),
+                  _Khung(
+                    icon: GiayDoIconType.thongTin,
+                    tieuDe: 'Miễn trừ trách nhiệm',
+                    noiDung:
+                        'Kết quả tra cứu chỉ mang tính tham khảo tinh thần, dựa trên '
+                        'hệ thống triết học cổ truyền — không phải lời khuyên y tế, '
+                        'tài chính hay pháp lý. Phần luận giải AI có thể '
+                        'sai lệch; hãy tự đối chiếu với sách gốc. Bạn tự chịu trách '
+                        'nhiệm về các quyết định dựa trên nội dung này.',
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 24),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 18),
+              child: GiayDoPrimaryButton(
+                label: 'Đồng ý và bắt đầu',
+                onPressed: onDongY,
+              ),
+            ),
           ],
         ),
       ),
@@ -183,28 +201,25 @@ class _Khung extends StatelessWidget {
     required this.noiDung,
   });
 
-  final IconData icon;
+  final GiayDoIconType icon;
   final String tieuDe;
   final String noiDung;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-      ),
+    return PaperCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: theme.colorScheme.primary),
+              GiayDoIcon(icon, size: 22, color: context.giayDo.doSon),
               const SizedBox(width: 8),
-              Text(tieuDe, style: theme.textTheme.titleSmall),
+              // Expanded: phóng chữ lớn/màn hẹp thì tiêu đề xuống
+              // dòng thay vì tràn ngang (soát 2010).
+              Expanded(child: Text(tieuDe, style: theme.textTheme.titleSmall)),
             ],
           ),
           const SizedBox(height: 8),

@@ -31,6 +31,9 @@ void main() {
       cheDo: 'soNgauNhien',
     );
 
+    tester.view.physicalSize = const Size(390, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(child: MaterialApp(home: KetQuaPage(ketQua: kq))),
     );

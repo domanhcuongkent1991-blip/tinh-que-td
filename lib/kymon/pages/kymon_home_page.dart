@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/nav/root_appbar_actions.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/giay_do_components.dart';
 import '../logic/kymon_controller.dart';
 import '../model/kymon_model.dart';
 import 'ban_page.dart';
@@ -71,144 +73,181 @@ class _KymonHomePageState extends ConsumerState<KymonHomePage> {
   }
 
   DateTime get _thoiDiemXem => DateTime(
-        _ngayChon.year,
-        _ngayChon.month,
-        _ngayChon.day,
-        _gioChon.hour,
-        _gioChon.minute,
-      );
+    _ngayChon.year,
+    _ngayChon.month,
+    _ngayChon.day,
+    _gioChon.hour,
+    _gioChon.minute,
+  );
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final g = context.giayDo;
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
+    final chuPhu15 = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 22 / 15,
+      color: g.chuPhuDam,
+    );
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kỳ Môn Độn Giáp'),
-        actions: rootAppBarActions(context),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Thời gia · Chuyển Bàn – Sách Bổ',
-              style: Theme.of(context).textTheme.titleMedium,
+            RootHeader(
+              title: 'Kỳ Môn Độn Giáp',
+              subtitle: 'Chuyển Bàn – Sách Bổ · lập bàn theo giờ xem',
+              actions: rootAppBarActions(context),
             ),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text('Giờ xem',
-                        style: Theme.of(context).textTheme.titleSmall),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton.icon(
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(le, 4, le, 24),
+                child: PaperCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionTitle('Giờ xem'),
+                      const SizedBox(height: 14),
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final nutNgay = OutlinedButton.icon(
                             icon: const Icon(Icons.calendar_today),
                             label: Text(_dinhDangNgay(_ngayChon)),
                             onPressed: _chonNgay,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: OutlinedButton.icon(
+                          );
+                          final nutGio = OutlinedButton.icon(
                             icon: const Icon(Icons.access_time),
                             label: Text(_gioChon.format(context)),
                             onPressed: _chonGio,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (_loiNgay != null) ...[
-                      const SizedBox(height: 8),
-                      Text(_loiNgay!, style: TextStyle(color: colors.error)),
-                    ],
-                    if (_ngayChon.year < namCanhBaoMuiGio) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: colors.errorContainer,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.warning_amber,
-                                color: colors.onErrorContainer),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                'Múi giờ Việt Nam trước năm $namCanhBaoMuiGio '
-                                'chưa được mô hình hóa — kết quả có thể sai '
-                                'lệch, chỉ nên xem tham khảo.',
-                                style: TextStyle(
-                                    color: colors.onErrorContainer),
-                              ),
+                          );
+                          // Màn hẹp hoặc phóng chữ lớn: xếp dọc để nhãn
+                          // ngày/giờ không bị cắt.
+                          final xepDoc =
+                              constraints.maxWidth < 340 ||
+                              MediaQuery.textScalerOf(context).scale(1) > 1.3;
+                          if (xepDoc) {
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                nutNgay,
+                                const SizedBox(height: 10),
+                                nutGio,
+                              ],
+                            );
+                          }
+                          return Row(
+                            children: [
+                              Expanded(child: nutNgay),
+                              const SizedBox(width: 12),
+                              Expanded(child: nutGio),
+                            ],
+                          );
+                        },
+                      ),
+                      if (_loiNgay != null) ...[
+                        const SizedBox(height: 10),
+                        Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            _loiNgay!,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              fontSize: 15,
+                              height: 22 / 15,
+                              color: g.doSonDam,
                             ),
-                          ],
+                          ),
                         ),
+                      ],
+                      if (_ngayChon.year < namCanhBaoMuiGio) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: g.theChon,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: g.vienDam),
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Icon(
+                                Icons.warning_amber,
+                                color: g.doSonDam,
+                                size: 24,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  'Múi giờ Việt Nam trước năm '
+                                  '$namCanhBaoMuiGio chưa được mô hình '
+                                  'hóa — kết quả có thể sai lệch, chỉ '
+                                  'nên xem tham khảo.',
+                                  style: chuPhu15,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      const SectionTitle('Việc cần hỏi'),
+                      const SizedBox(height: 14),
+                      DropdownButtonFormField<String>(
+                        initialValue: _nhomViec,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Nhóm việc (tùy chọn)',
+                        ),
+                        items: [
+                          const DropdownMenuItem<String>(
+                            value: null,
+                            child: Text('— Không chọn —'),
+                          ),
+                          for (final nhom in nhomViecHoi)
+                            DropdownMenuItem<String>(
+                              value: nhom,
+                              child: Text(nhom),
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _nhomViec = v),
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        key: const Key('moTaViec'),
+                        controller: _moTaController,
+                        decoration: const InputDecoration(
+                          labelText: 'Mô tả việc hỏi (tùy chọn)',
+                          helperText: 'Tối đa 500 ký tự',
+                        ),
+                        maxLength: 500,
+                        maxLines: 3,
+                      ),
+                      const SizedBox(height: 6),
+                      const PrivacyNote(
+                        'Mô tả việc hỏi chỉ lưu trong máy, và chỉ gửi cho '
+                        'AI khi bạn bấm nút hỏi AI luận giải.',
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Bàn đổi mỗi 2 giờ; giờ xem là giờ đồng hồ Việt '
+                        'Nam (UTC+7), không hiệu chỉnh theo kinh độ.',
+                        style: chuPhu15,
+                      ),
+                      const SizedBox(height: 20),
+                      GiayDoPrimaryButton(
+                        label: 'Lập bàn',
+                        icon: GiayDoIconType.laBan,
+                        loading: _dangLap,
+                        onPressed: _dangLap ? null : _lapBan,
+                      ),
+                      const SizedBox(height: 10),
+                      GiayDoSecondaryButton(
+                        label: 'Cách lập bàn này',
+                        icon: GiayDoIconType.sach,
+                        onPressed: () => showCachLapBanDialog(context),
                       ),
                     ],
-                    const SizedBox(height: 16),
-                    DropdownButtonFormField<String>(
-                      initialValue: _nhomViec,
-                      decoration: const InputDecoration(
-                        labelText: 'Việc cần hỏi (tùy chọn)',
-                      ),
-                      items: [
-                        const DropdownMenuItem<String>(
-                          value: null,
-                          child: Text('— Không chọn —'),
-                        ),
-                        for (final nhom in nhomViecHoi)
-                          DropdownMenuItem<String>(
-                            value: nhom,
-                            child: Text(nhom),
-                          ),
-                      ],
-                      onChanged: (v) => setState(() => _nhomViec = v),
-                    ),
-                    const SizedBox(height: 16),
-                    TextField(
-                      key: const Key('moTaViec'),
-                      controller: _moTaController,
-                      decoration: const InputDecoration(
-                        labelText: 'Mô tả việc hỏi (tùy chọn)',
-                        helperText: 'Tối đa 500 ký tự',
-                      ),
-                      maxLength: 500,
-                      maxLines: 3,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Bàn đổi mỗi 2 giờ; giờ xem là giờ đồng hồ VN '
-                      '(UTC+7), không hiệu chỉnh theo kinh độ.',
-                      style: TextStyle(color: colors.onSurfaceVariant),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: _dangLap ? null : _lapBan,
-                      child: _dangLap
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child:
-                                  CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('Lập bàn'),
-                    ),
-                    const SizedBox(height: 8),
-                    TextButton(
-                      onPressed: () => showCachLapBanDialog(context),
-                      child: const Text('Cách lập bàn này'),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -234,10 +273,7 @@ class _KymonHomePageState extends ConsumerState<KymonHomePage> {
   }
 
   Future<void> _chonGio() async {
-    final gio = await showTimePicker(
-      context: context,
-      initialTime: _gioChon,
-    );
+    final gio = await showTimePicker(context: context, initialTime: _gioChon);
     if (gio != null) {
       setState(() => _gioChon = gio);
     }
@@ -266,15 +302,15 @@ class _KymonHomePageState extends ConsumerState<KymonHomePage> {
       if (!mounted) return;
       if (ban == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Không lập được bàn — thử lại.')),
+          const SnackBar(content: Text('Chưa lập được bàn. Vui lòng thử lại.')),
         );
         return;
       }
       context.go('/kymon/ban', extra: ban);
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Không lập được bàn: $e')),
+        const SnackBar(content: Text('Chưa lập được bàn. Vui lòng thử lại.')),
       );
     } finally {
       if (mounted) setState(() => _dangLap = false);

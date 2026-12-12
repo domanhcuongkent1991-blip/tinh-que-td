@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:tinhque/core/theme/app_theme.dart';
 import 'package:tinhque/kinhdich/model/ngtt_que.dart';
 import 'package:tinhque/kinhdich/model/que.dart';
 import 'package:tinhque/kinhdich/pages/widgets/hao_glyph.dart';
@@ -28,7 +29,9 @@ class NgttTabLoiHao extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final haoXep = [...ngtt.hao]..sort((a, b) {
+    final g = context.giayDo;
+    final haoXep = [...ngtt.hao]
+      ..sort((a, b) {
         int khoa(NgttHao h) => h.n <= 6 ? h.n : 0;
         return khoa(b).compareTo(khoa(a));
       });
@@ -40,27 +43,43 @@ class NgttTabLoiHao extends StatelessWidget {
           ExpansionTile(
             title: Row(
               children: [
-                Text(
-                  h.n <= 6 ? 'Hào ${h.n}' : 'Dụng hào',
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: h.n == haoDong
-                        ? theme.colorScheme.primary
-                        : null,
+                Flexible(
+                  child: Text(
+                    h.n <= 6
+                        ? 'Hào ${h.n}${h.n == haoDong ? ' · động' : ''}'
+                        : 'Dụng hào',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: h.n == haoDong ? g.doSon : null,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 if (h.n >= 1 && h.n <= 6)
-                  HaoGlyph(
-                    yang: que.binary[h.n - 1] == '1',
-                    dong: h.n == haoDong,
+                  Flexible(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: HaoGlyph(
+                          yang: que.binary[h.n - 1] == '1',
+                          dong: h.n == haoDong,
+                          width: 96,
+                          height: 12,
+                        ),
+                      ),
+                    ),
                   ),
-                const Spacer(),
                 if (h.n > 6)
-                  Text(
-                    h.ten,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                  Flexible(
+                    child: Text(
+                      h.ten,
+                      textAlign: TextAlign.right,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        height: 22 / 15,
+                        color: g.chuPhuDam,
+                      ),
+                    ),
                   ),
               ],
             ),
@@ -70,24 +89,14 @@ class NgttTabLoiHao extends StatelessWidget {
                 Text(h.dichNghia, style: theme.textTheme.bodyMedium),
               if (h.tuongHao.dichNghia.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(
-                  'Tượng hào',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
+                Text('Tượng hào', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 4),
                 Text(h.tuongHao.dichNghia, style: theme.textTheme.bodyMedium),
               ],
               if (h.nghia.isNotEmpty) ...[
                 const SizedBox(height: 8),
-                Text(
-                  'Giải nghĩa',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 4),
+                Text('Giải nghĩa', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 6),
                 NgttTangBlock(tangs: h.nghia),
               ],
               if (h.tuongHao.prose.isNotEmpty)

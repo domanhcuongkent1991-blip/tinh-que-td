@@ -79,12 +79,12 @@ void main() {
   testWidgets('fixture B7 parse đúng model thật của làn A', (tester) async {
     final ban = mau.ban;
     expect(ban.cung.length, 9);
-    expect(batTu(ban), 'Bính Ngọ / Canh Tý / Kỷ Mùi / Nhâm Thân');
+    expect(batTu(ban), 'Bính Ngọ · Canh Tý · Kỷ Mùi · Nhâm Thân');
     expect(tenVietTiet(ban.tiet), 'Đại Tuyết');
     expect(moTaCuc(ban), 'Âm độn 1 cục');
     expect(tenVietNguyen(ban.nguyen), 'Hạ Nguyên');
-    expect(nhanTrucPhu(ban), 'Trực phù: Thiên Bồng Lạc Cung 6');
-    expect(nhanTrucSu(ban), 'Trực sử: Hưu Môn Lạc Cung 2');
+    expect(nhanTrucPhu(ban), 'Trực phù: Thiên Bồng lạc cung 6');
+    expect(nhanTrucSu(ban), 'Trực sử: Hưu Môn lạc cung 2');
     expect(tenViet(ban.canGiua), 'Quý');
     // Trung cung chỉ có can địa bàn Quý.
     final trung = ban.cungTheoSo(5)!;
@@ -167,16 +167,16 @@ void main() {
     // 'Đại Tuyết' hiện cả ở khối thông tin lẫn dải phiếu đầu bàn.
     expect(find.textContaining('Đại Tuyết'), findsWidgets);
     expect(
-      find.text('Bính Ngọ / Canh Tý / Kỷ Mùi / Nhâm Thân'),
+      find.text('Bính Ngọ · Canh Tý · Kỷ Mùi · Nhâm Thân'),
       findsOneWidget,
     );
-    expect(find.text('Trực phù: Thiên Bồng Lạc Cung 6'), findsOneWidget);
-    expect(find.text('Trực sử: Hưu Môn Lạc Cung 2'), findsOneWidget);
+    expect(find.text('Trực phù: Thiên Bồng lạc cung 6'), findsOneWidget);
+    expect(find.text('Trực sử: Hưu Môn lạc cung 2'), findsOneWidget);
     expect(find.text('Âm độn 1 cục · Hạ Nguyên'), findsOneWidget);
     // Giờ xem hiển thị theo múi giờ máy test (fixture ghi +07:00) —
     // chỉ kiểm ngày + nhãn múi giờ, không ghim giờ tuyệt đối.
     expect(find.textContaining('ngày 11/12/2026'), findsWidgets);
-    expect(find.textContaining('(giờ đồng hồ VN, UTC+7)'), findsOneWidget);
+    expect(find.textContaining('(giờ đồng hồ Việt Nam, UTC+7)'), findsOneWidget);
     // 'Không vong' hiện cả ở khối thông tin lẫn dòng chú giải huy hiệu.
     expect(find.textContaining('Không vong'), findsWidgets);
     // Nhãn cảnh báo ca biên đã gỡ 12/12/2026 → không ghi chú nào.
@@ -248,7 +248,7 @@ void main() {
 
     expect(find.text('Gợi ý'), findsOneWidget);
     expect(
-      find.text('Gợi ý theo thang điểm tự đề xuất — chỉ mang tính tham khảo.'),
+      find.textContaining('Gợi ý hướng và khung giờ chỉ mang tính tham khảo'),
       findsOneWidget,
     );
     // Top 3 thật theo KyMonGoiY (Khảm 1 +3, Đoài 7 +3, Khôn 2 +2;
@@ -258,7 +258,7 @@ void main() {
     expect(timRichText('Hướng Tây Nam (Khôn 2)'), findsOneWidget);
     expect(timRichText('Hướng Nam (Ly 9)'), findsNothing);
     // Fixture đã có khung giờ thật (3 khung đầu đều +5, lấy khung sớm).
-    expect(find.text('Khung giờ tốt:'), findsOneWidget);
+    expect(find.text('Khung giờ gợi ý'), findsOneWidget);
     expect(timRichText('Giờ Tý (23:00–01:00)'), findsOneWidget);
     expect(timRichText('Giờ Sửu (01:00–03:00)'), findsOneWidget);
     expect(timRichText('Giờ Dần (03:00–05:00)'), findsOneWidget);
@@ -280,7 +280,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Khung giờ tốt:'), findsOneWidget);
+    expect(find.text('Khung giờ gợi ý'), findsOneWidget);
     expect(timRichText('Giờ Thân (15–17h)'), findsOneWidget);
   });
 
@@ -305,7 +305,7 @@ void main() {
     await tester.pumpWidget(wrap(BanPage(ban: KyMonEngine.lap(input))));
     await tester.pumpAndSettle();
 
-    expect(find.text('Khung giờ tốt:'), findsOneWidget);
+    expect(find.text('Khung giờ gợi ý'), findsOneWidget);
     expect(timRichText('Giờ Tỵ (09:00–11:00)'), findsOneWidget);
     expect(
       timRichText('bàn đổi ngay trong khung giờ này (giao tiết khí)'),
@@ -337,14 +337,14 @@ void main() {
       await tester.pumpWidget(wrap(banDayDu()));
       await tester.pumpAndSettle();
 
-      await tester.ensureVisible(find.text('Diễn giải AI'));
+      await tester.ensureVisible(find.text('Hỏi AI luận giải'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Diễn giải AI'));
+      await tester.tap(find.text('Hỏi AI luận giải'));
       await tester.pumpAndSettle();
       // Chưa có API key trong settings test → báo cấu hình, không gọi AI.
       expect(find.text('Chưa cấu hình AI'), findsOneWidget);
       expect(
-        find.textContaining('Vào Cài đặt để điền API key'),
+        find.textContaining('Vào Cài đặt để điền khóa API'),
         findsOneWidget,
       );
       await tester.tap(find.text('Đóng'));
@@ -452,36 +452,17 @@ void main() {
         reason: 'Phiếu còn ellipsis: ${dong.data}',
       );
     }
-    // Chú giải giờ là Row (2 Text + hình ngựa): đo tổng chiều rộng
-    // 2 đoạn chữ bằng TextPainter + rộng ngựa 13dp, phải vừa 1 dòng.
-    double rongChu(String text, TextStyle style) {
-      final ve = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: style.copyWith(fontFamily: 'Noto Sans'),
-        ),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout(maxWidth: rongPhieu);
-      expect(
-        ve.didExceedMaxLines,
-        isFalse,
-        reason: 'Dòng chú giải bị cắt ở 360dp: $text',
-      );
-      return ve.width;
-    }
-
+    // Chú giải là Wrap (2 Text + hình ngựa 15dp, chữ 13sp theo
+    // Hướng 1): màn hẹp thì xuống dòng, không cắt chữ, không tràn.
+    expect(
+      find.text('★ Trực phù · ◆ Trực sử · ○ Không vong · '),
+      findsOneWidget,
+    );
+    expect(find.text(' Dịch mã'), findsOneWidget);
     final kieuChuGiai =
         tester.widget<Text>(find.text(' Dịch mã')).style ?? const TextStyle();
-    final rongChuGiai =
-        rongChu('★ Trực phù · ◆ Trực sử · ○ Không vong · ', kieuChuGiai) +
-        13 +
-        rongChu(' Dịch mã', kieuChuGiai);
-    expect(
-      rongChuGiai,
-      lessThanOrEqualTo(rongPhieu),
-      reason: 'Dòng chú giải + hình ngựa vượt chiều rộng ở 360dp',
-    );
+    expect(kieuChuGiai.fontSize, 13);
+    expect(rongPhieu, greaterThan(0));
     expect(tester.takeException(), isNull);
   });
 
@@ -642,7 +623,7 @@ void main() {
     await tester.pumpWidget(wrap(const BanPage()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Chưa có bàn để hiển thị.'), findsOneWidget);
+    expect(find.text('Chưa có bàn để hiển thị'), findsOneWidget);
     expect(find.byType(OCungKyMon), findsNothing);
     expect(tester.takeException(), isNull);
   });

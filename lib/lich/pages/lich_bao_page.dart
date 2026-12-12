@@ -1,7 +1,7 @@
 /// Màn Nhắc việc & giỗ (đợt 2+3 module Lịch): danh sách sự kiện +
 /// đếm ngược, thêm/sửa/xóa, công tắc rằm/mùng một/tiết khí (tắt sẵn),
 /// xin quyền thông báo, hướng dẫn chống báo trễ trên ColorOS,
-/// xuất/nhập JSON sao lưu. Mọi thay đổi đều ghi store rồi đồng bộ
+/// xuất/nhập tệp sao lưu (JSON). Mọi thay đổi đều ghi store rồi đồng bộ
 /// mốc báo + ảnh chụp widget xuống native; tạo nhắc đầu tiên thì
 /// xin quyền thông báo.
 library;
@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/giay_do_components.dart';
 import '../data/lich_bao_store.dart';
 import '../logic/dinh_dang_lich.dart';
 import '../logic/lich_bao_channel.dart';
@@ -87,7 +88,7 @@ class _LichBaoPageState extends State<LichBaoPage> {
     );
     if (!dongBoOk) {
       canhBao ??=
-          'Đã lưu nhưng chưa đặt được lịch báo trên máy. '
+          'Đã lưu nhưng chưa đặt được nhắc việc trên máy. '
           'Hãy mở lại app hoặc kiểm tra quyền thông báo.';
     }
     return canhBao;
@@ -123,7 +124,7 @@ class _LichBaoPageState extends State<LichBaoPage> {
           cauHinh: duLieu.cauHinh,
         ),
       );
-      _baoTin(canhBao ?? 'Đã xóa "${sua.ten}"');
+      _baoTin(canhBao ?? 'Đã xóa “${sua.ten}”.');
       return;
     }
     final sk = ketQua.suKien;
@@ -146,7 +147,7 @@ class _LichBaoPageState extends State<LichBaoPage> {
       baoBuChoSuKienId: sk.bat ? {sk.id} : const {},
     );
     _baoTin(
-      canhBao ?? (viTri >= 0 ? 'Đã lưu "${sk.ten}"' : 'Đã thêm "${sk.ten}"'),
+      canhBao ?? (viTri >= 0 ? 'Đã lưu “${sk.ten}”.' : 'Đã thêm “${sk.ten}”.'),
     );
   }
 
@@ -189,7 +190,7 @@ class _LichBaoPageState extends State<LichBaoPage> {
     final ok = await _channel.xinQuyenThongBao();
     _baoTin(
       ok
-          ? 'Đã cấp quyền thông báo'
+          ? 'Đã cấp quyền thông báo.'
           : 'Chưa được cấp quyền thông báo. Hãy bật trong '
                 'Cài đặt → Ứng dụng → Tinh Quẻ → Thông báo.',
     );
@@ -206,7 +207,7 @@ class _LichBaoPageState extends State<LichBaoPage> {
   }
 
   // ----------------------------------------------------------------
-  // Xuất / nhập JSON
+  // Xuất / nhập tệp sao lưu
   // ----------------------------------------------------------------
 
   Future<void> _xuatJson() async {
@@ -216,11 +217,27 @@ class _LichBaoPageState extends State<LichBaoPage> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Xuất JSON sao lưu'),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        title: const Text('Xuất tệp sao lưu'),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
-            child: SelectableText(chuoi, style: const TextStyle(fontSize: 12)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Sao chép nội dung dưới đây và lưu ở nơi an toàn. '
+                  'Khi đổi máy, dùng “Nhập tệp sao lưu” và dán lại '
+                  'nguyên văn nội dung này.',
+                ),
+                const SizedBox(height: 12),
+                SelectableText(
+                  chuoi,
+                  style: const TextStyle(fontSize: 13, height: 19 / 13),
+                ),
+              ],
+            ),
           ),
         ),
         actions: [
@@ -228,13 +245,13 @@ class _LichBaoPageState extends State<LichBaoPage> {
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('Đóng'),
           ),
-          FilledButton(
+          GiayDoPrimaryButton(
+            label: 'Sao chép',
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: chuoi));
               if (context.mounted) Navigator.of(context).pop();
-              _baoTin('Đã sao chép JSON sao lưu');
+              _baoTin('Đã sao chép tệp sao lưu.');
             },
-            child: const Text('Sao chép'),
           ),
         ],
       ),
@@ -255,16 +272,17 @@ class _LichBaoPageState extends State<LichBaoPage> {
         title: const Text('Thay thế dữ liệu nhắc?'),
         content: Text(
           'Nhập sẽ thay toàn bộ ${duLieu.suKien.length} sự kiện hiện '
-          'tại bằng ${moi.suKien.length} sự kiện trong JSON sao lưu.',
+          'tại bằng ${moi.suKien.length} sự kiện trong tệp sao lưu. '
+          'Hãy xuất bản sao lưu hiện tại trước nếu muốn giữ lại.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Hủy'),
           ),
-          FilledButton(
+          GiayDoPrimaryButton(
+            label: 'Thay thế',
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Thay thế'),
           ),
         ],
       ),
@@ -278,7 +296,7 @@ class _LichBaoPageState extends State<LichBaoPage> {
       },
       baoBuTuDong: moi.cauHinh.coNhacTuDong,
     );
-    _baoTin(canhBao ?? 'Đã nhập ${moi.suKien.length} sự kiện từ JSON');
+    _baoTin(canhBao ?? 'Đã nhập ${moi.suKien.length} sự kiện từ tệp sao lưu.');
   }
 
   // ----------------------------------------------------------------
@@ -288,56 +306,85 @@ class _LichBaoPageState extends State<LichBaoPage> {
   @override
   Widget build(BuildContext context) {
     final duLieu = _duLieu;
+    final le = MediaQuery.sizeOf(context).width >= 380 ? 18.0 : 14.0;
     return Scaffold(
-      appBar: AppBar(title: const Text('Nhắc việc & giỗ')),
-      body: duLieu == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
-                _tieuMuc(context, 'Sự kiện của bạn'),
-                if (duLieu.suKien.isEmpty)
-                  _theRong(context)
-                else
-                  for (final sk in _sapXep(duLieu.suKien))
-                    _theSuKien(context, sk),
-                const SizedBox(height: 8),
-                FilledButton.icon(
-                  onPressed: () => unawaited(_moForm()),
-                  icon: const Icon(Icons.add),
-                  label: const Text('Thêm sự kiện'),
-                ),
-                const SizedBox(height: 16),
-                _tieuMuc(context, 'Thêm nhanh từ mẫu'),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final mau in mauSuKienSan())
-                      ActionChip(
-                        label: Text(mau.ten),
-                        onPressed: () => unawaited(_moForm(mau: mau)),
+      body: Column(
+        children: [
+          RootHeader(
+            title: 'Nhắc việc & giỗ',
+            subtitle: 'Giỗ, sinh nhật và ngày kỷ niệm',
+            onBack: () => Navigator.of(context).maybePop(),
+          ),
+          Expanded(
+            child: duLieu == null
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator(),
+                        const SizedBox(height: 14),
+                        Text(
+                          'Đang tải danh sách nhắc…',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  )
+                : ListView(
+                    padding: EdgeInsets.fromLTRB(le, 4, le, 24),
+                    children: [
+                      const SectionTitle('Sự kiện của bạn'),
+                      const SizedBox(height: 10),
+                      if (duLieu.suKien.isEmpty)
+                        const EmptyPaperState(
+                          title: 'Chưa có sự kiện nào',
+                          message:
+                              'Thêm ngày giỗ, sinh nhật hoặc kỷ niệm để '
+                              'app nhắc trước. Giỗ mặc định nhắc trước '
+                              '1 ngày lúc 07:00.',
+                        )
+                      else
+                        for (final sk in _sapXep(duLieu.suKien))
+                          _theSuKien(context, sk),
+                      const SizedBox(height: 12),
+                      GiayDoPrimaryButton(
+                        label: 'Thêm sự kiện',
+                        icon: GiayDoIconType.chuong,
+                        onPressed: () => unawaited(_moForm()),
                       ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _tieuMuc(context, 'Nhắc tự động'),
-                _theNhacTuDong(context, duLieu.cauHinh),
-                const SizedBox(height: 16),
-                _tieuMuc(context, 'Để báo không bị trễ'),
-                _theHuongDan(context),
-                const SizedBox(height: 16),
-                _tieuMuc(context, 'Sao lưu'),
-                _theSaoLuu(context),
-              ],
-            ),
+                      const SizedBox(height: 20),
+                      const SectionTitle('Thêm nhanh từ mẫu'),
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final mau in mauSuKienSan())
+                            _NutMau(
+                              ten: mau.ten,
+                              onPressed: () => unawaited(_moForm(mau: mau)),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      const SectionTitle('Nhắc tự động'),
+                      const SizedBox(height: 10),
+                      _theNhacTuDong(context, duLieu.cauHinh),
+                      const SizedBox(height: 20),
+                      const SectionTitle('Để thông báo không bị trễ'),
+                      const SizedBox(height: 10),
+                      _theHuongDan(context),
+                      const SizedBox(height: 20),
+                      const SectionTitle('Sao lưu'),
+                      const SizedBox(height: 10),
+                      _theSaoLuu(context),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
-
-  Widget _tieuMuc(BuildContext context, String chu) => Padding(
-    padding: const EdgeInsets.only(bottom: 8),
-    child: Text(chu, style: Theme.of(context).textTheme.titleMedium),
-  );
 
   /// Đang bật + sắp tới trước, đã qua/tắt xếp sau.
   List<SuKienLich> _sapXep(List<SuKienLich> ds) {
@@ -358,28 +405,13 @@ class _LichBaoPageState extends State<LichBaoPage> {
     });
   }
 
-  Widget _theRong(BuildContext context) {
-    final g = context.giayDo;
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Text(
-          'Chưa có sự kiện nào. Thêm ngày giỗ, sinh nhật, kỷ niệm… '
-          'để app nhắc trước (giỗ mặc định nhắc trước 1 ngày lúc '
-          '7:00 sáng).',
-          style: TextStyle(color: g.chuPhu),
-        ),
-      ),
-    );
-  }
-
   Widget _theSuKien(BuildContext context, SuKienLich sk) {
     final g = context.giayDo;
+    final theme = Theme.of(context);
     final keTiep = suKienKeTiep(sk, bayGio: _bayGio);
     final (demNguoc, mauDem) = switch ((sk.bat, keTiep)) {
-      (false, _) => ('Đang tắt nhắc', g.chuPhu),
-      (true, null) => ('Đã qua', g.chuPhu),
+      (false, _) => ('Đang tắt nhắc', g.chuPhuDam),
+      (true, null) => ('Đã qua', g.chuPhuDam),
       (true, (:final soNgayConLai, :final ngay)) => (
         switch (soNgayConLai) {
           0 => 'Hôm nay · ${ngayDuongNgan(ngay)}',
@@ -389,80 +421,106 @@ class _LichBaoPageState extends State<LichBaoPage> {
         soNgayConLai <= 1 ? g.doSon : g.xanhTot,
       ),
     };
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppTheme.boGocThe),
-        onTap: () => unawaited(_moForm(sua: sk)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      sk.ten,
-                      style: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: PaperCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              // Nhãn đọc màn hình nói rõ chạm để sửa; công tắc
+              // bật/tắt nằm ngoài vùng này, vẫn đọc/bấm riêng.
+              child: Semantics(
+                button: true,
+                label: 'Sửa sự kiện ${sk.ten}. $demNguoc',
+                onTap: () => unawaited(_moForm(sua: sk)),
+                child: ExcludeSemantics(
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () => unawaited(_moForm(sua: sk)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(sk.ten, style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 4),
+                        Text(
+                          sk.moTa,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 15,
+                            height: 22 / 15,
+                            color: g.chuPhuDam,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          demNguoc,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            fontSize: 15,
+                            height: 22 / 15,
+                            fontWeight: FontWeight.w600,
+                            color: mauDem,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      sk.moTa,
-                      style: TextStyle(fontSize: 13, color: g.chuPhu),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      demNguoc,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: mauDem,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-              Switch(
+            ),
+            Tooltip(
+              message: sk.bat ? 'Tắt nhắc “${sk.ten}”' : 'Bật nhắc “${sk.ten}”',
+              child: Switch(
                 value: sk.bat,
                 onChanged: (bat) => unawaited(_batTatSuKien(sk, bat)),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _theNhacTuDong(BuildContext context, CauHinhBao cauHinh) {
-    return Card(
-      margin: EdgeInsets.zero,
+    final g = context.giayDo;
+    // Giờ nhắc lấy từ cấu hình thật (tệp sao lưu có thể đổi giờ),
+    // không ghi cứng 07:00 (soát 2010).
+    final gioNhac =
+        '${cauHinh.gioBao.toString().padLeft(2, '0')}:'
+        '${cauHinh.phutBao.toString().padLeft(2, '0')}';
+    final phuStyle = Theme.of(context).textTheme.bodyMedium
+        ?.copyWith(fontSize: 15, height: 22 / 15, color: g.chuPhuDam);
+    return PaperCard(
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
       child: Column(
         children: [
           SwitchListTile(
-            title: const Text('Báo ngày rằm'),
-            subtitle: const Text('Sáng 7:00 ngày 15 âm lịch (tháng thường)'),
+            title: const Text('Nhắc ngày rằm'),
+            subtitle: Text(
+              'Lúc $gioNhac ngày 15 âm lịch, tháng thường',
+              style: phuStyle,
+            ),
             value: cauHinh.baoRam,
             onChanged: (bat) =>
                 unawaited(_doiCauHinh(cauHinh.copyWith(baoRam: bat))),
           ),
-          const Divider(height: 1),
+          const Divider(height: 1, indent: 16, endIndent: 16),
           SwitchListTile(
-            title: const Text('Báo mùng một'),
-            subtitle: const Text('Sáng 7:00 mùng 1 âm lịch (tháng thường)'),
+            title: const Text('Nhắc mùng một'),
+            subtitle: Text(
+              'Lúc $gioNhac mùng 1 âm lịch, tháng thường',
+              style: phuStyle,
+            ),
             value: cauHinh.baoMungMot,
             onChanged: (bat) =>
                 unawaited(_doiCauHinh(cauHinh.copyWith(baoMungMot: bat))),
           ),
-          const Divider(height: 1),
+          const Divider(height: 1, indent: 16, endIndent: 16),
           SwitchListTile(
-            title: const Text('Báo giao tiết khí'),
-            subtitle: const Text(
-              'Sáng 7:00 ngày giao tiết (24 tiết trong năm)',
+            title: const Text('Nhắc giao tiết khí'),
+            subtitle: Text(
+              'Lúc $gioNhac ngày giao tiết, 24 tiết trong năm',
+              style: phuStyle,
             ),
             value: cauHinh.baoTietKhi,
             onChanged: (bat) =>
@@ -475,97 +533,146 @@ class _LichBaoPageState extends State<LichBaoPage> {
 
   Widget _theHuongDan(BuildContext context) {
     final g = context.giayDo;
+    final theme = Theme.of(context);
     Widget buoc(String chu) => Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Text(chu, style: const TextStyle(height: 1.35)),
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Text(chu, style: theme.textTheme.bodyMedium),
     );
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Một số máy (realme/OPPO dùng ColorOS và hãng khác) tự '
-              'tắt ứng dụng chạy nền, làm thông báo đến trễ hoặc '
-              'không đến. Làm 3 bước sau một lần:',
-              style: TextStyle(color: g.chuPhu, height: 1.35),
+    return PaperCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Một số máy (realme, OPPO dùng ColorOS và một số hãng '
+            'khác) tự tắt ứng dụng chạy nền, làm thông báo đến trễ '
+            'hoặc không đến. Hãy làm 3 bước sau một lần:',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 15,
+              height: 22 / 15,
+              color: g.chuPhuDam,
             ),
-            const SizedBox(height: 8),
-            buoc(
-              '1. Bật tự khởi động: Cài đặt → Ứng dụng → Tinh Quẻ → '
-              'Tự khởi động → bật.',
-            ),
-            buoc(
-              '2. Pin không hạn chế: Cài đặt → Pin → Tinh Quẻ → chọn '
-              '“Không hạn chế” (cho phép chạy nền).',
-            ),
-            buoc(
-              '3. Khóa ứng dụng: mở màn hình ứng dụng gần đây, khóa '
-              'Tinh Quẻ để máy không tự dọn khỏi bộ nhớ.',
-            ),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.icon(
-                  onPressed: () => unawaited(_xinQuyen()),
-                  icon: const Icon(Icons.notifications_outlined),
-                  label: const Text('Xin quyền thông báo'),
+          ),
+          const SizedBox(height: 12),
+          buoc(
+            '1. Bật tự khởi động: Cài đặt → Ứng dụng → Tinh Quẻ → '
+            'Tự khởi động → bật.',
+          ),
+          buoc(
+            '2. Pin không hạn chế: Cài đặt → Pin → Tinh Quẻ → chọn '
+            '“Không hạn chế” để cho phép chạy nền.',
+          ),
+          buoc(
+            '3. Khóa ứng dụng: mở màn hình ứng dụng gần đây, khóa '
+            'Tinh Quẻ để máy không tự dọn khỏi bộ nhớ.',
+          ),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              GiayDoPrimaryButton(
+                label: 'Xin quyền thông báo',
+                icon: GiayDoIconType.chuong,
+                onPressed: () => unawaited(_xinQuyen()),
+              ),
+              GiayDoSecondaryButton(
+                label: 'Mở cài đặt pin',
+                onPressed: () => unawaited(
+                  _moCaiDat(_channel.moCaiDatPin, 'màn cài đặt pin'),
                 ),
-                OutlinedButton(
-                  onPressed: () =>
-                      unawaited(_moCaiDat(_channel.moCaiDatPin, 'cài đặt pin')),
-                  child: const Text('Mở cài đặt pin'),
+              ),
+              GiayDoSecondaryButton(
+                label: 'Mở cài đặt thông báo',
+                onPressed: () => unawaited(
+                  _moCaiDat(_channel.moCaiDatThongBao, 'màn cài đặt thông báo'),
                 ),
-                OutlinedButton(
-                  onPressed: () => unawaited(
-                    _moCaiDat(_channel.moCaiDatThongBao, 'cài đặt thông báo'),
-                  ),
-                  child: const Text('Mở cài đặt thông báo'),
-                ),
-              ],
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
 
   Widget _theSaoLuu(BuildContext context) {
     final g = context.giayDo;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Xuất toàn bộ sự kiện + cấu hình thành JSON để lưu nơi '
-              'khác, nhập lại khi đổi máy.',
-              style: TextStyle(color: g.chuPhu, height: 1.35),
+    final theme = Theme.of(context);
+    return PaperCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Xuất toàn bộ sự kiện và cấu hình thành tệp sao lưu '
+            'để lưu nơi khác, rồi nhập lại khi đổi máy.',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontSize: 15,
+              height: 22 / 15,
+              color: g.chuPhuDam,
             ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: () => unawaited(_xuatJson()),
-                  icon: const Icon(Icons.upload_outlined),
-                  label: const Text('Xuất JSON'),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              GiayDoSecondaryButton(
+                label: 'Xuất tệp sao lưu',
+                onPressed: () => unawaited(_xuatJson()),
+              ),
+              GiayDoSecondaryButton(
+                label: 'Nhập tệp sao lưu',
+                onPressed: () => unawaited(_nhapJson()),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Nút mẫu thêm nhanh: vùng chạm tối thiểu 48dp, nhãn rõ việc sẽ làm.
+class _NutMau extends StatelessWidget {
+  const _NutMau({required this.ten, required this.onPressed});
+
+  final String ten;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final g = context.giayDo;
+    return Semantics(
+      button: true,
+      label: 'Thêm nhanh: $ten',
+      onTap: onPressed,
+      child: ExcludeSemantics(
+        child: Material(
+          color: g.theNoi.withValues(alpha: 0.85),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(999),
+            side: BorderSide(color: g.vienDam),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: onPressed,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
-                OutlinedButton.icon(
-                  onPressed: () => unawaited(_nhapJson()),
-                  icon: const Icon(Icons.download_outlined),
-                  label: const Text('Nhập JSON'),
+                child: Text(
+                  ten,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontSize: 15,
+                    height: 22 / 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ],
+              ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -612,7 +719,7 @@ class _FormSuKienState extends State<_FormSuKien> {
   static const _mucNhacTruoc = [0, 1, 2, 3, 5, 7, 14, 30];
 
   /// Mức nhắc hiện trong dropdown: tập chuẩn cộng giá trị hiện tại
-  /// nếu nó nằm ngoài tập (vd nhập JSON nhắc trước 4 ngày) — giữ
+  /// nếu nó nằm ngoài tập (ví dụ nhập tệp sao lưu nhắc trước 4 ngày) — giữ
   /// nguyên giá trị cũ thay vì tự đổi về 1 khi mở form sửa.
   List<int> get _mucNhacTruocHienThi => _mucNhacTruoc.contains(_nhacTruoc)
       ? _mucNhacTruoc
@@ -648,7 +755,7 @@ class _FormSuKienState extends State<_FormSuKien> {
     if (ngay == null ||
         (_loai.canThang && thang == null) ||
         (_loai.canNam && nam == null)) {
-      setState(() => _loi = 'Ngày/tháng/năm phải là số.');
+      setState(() => _loi = 'Hãy nhập ngày, tháng và năm bằng số.');
       return;
     }
     final sk = SuKienLich(
@@ -678,7 +785,7 @@ class _FormSuKienState extends State<_FormSuKien> {
         widget.bayGio.day,
       );
       if (DateTime(sk.nam!, sk.thang, sk.ngay).isBefore(homNay)) {
-        setState(() => _loi = 'Ngày một lần đã qua, hãy chọn ngày sắp tới.');
+        setState(() => _loi = 'Ngày này đã qua. Hãy chọn một ngày sắp tới.');
         return;
       }
     }
@@ -689,7 +796,9 @@ class _FormSuKienState extends State<_FormSuKien> {
     final chon = await showTimePicker(
       context: context,
       initialTime: _gioBao,
-      helpText: 'Giờ báo',
+      helpText: 'Chọn giờ nhắc',
+      cancelText: 'Hủy',
+      confirmText: 'Chọn',
     );
     if (chon != null && mounted) setState(() => _gioBao = chon);
   }
@@ -700,17 +809,17 @@ class _FormSuKienState extends State<_FormSuKien> {
       builder: (context) => AlertDialog(
         title: const Text('Xóa sự kiện?'),
         content: Text(
-          'Xóa "${widget.banDau?.ten}" khỏi danh sách nhắc? '
-          'Không khôi phục được (trừ khi có bản sao lưu JSON).',
+          'Xóa “${widget.banDau?.ten}” khỏi danh sách nhắc? '
+          'Không khôi phục được, trừ khi bạn đã xuất tệp sao lưu.',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: const Text('Hủy'),
           ),
-          FilledButton(
+          GiayDoPrimaryButton(
+            label: 'Xóa',
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Xóa'),
           ),
         ],
       ),
@@ -725,7 +834,7 @@ class _FormSuKienState extends State<_FormSuKien> {
       controller: dieuKhien,
       keyboardType: TextInputType.number,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: InputDecoration(labelText: nhan, isDense: true),
+      decoration: InputDecoration(labelText: nhan),
     ),
   );
 
@@ -750,18 +859,14 @@ class _FormSuKienState extends State<_FormSuKien> {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   labelText: 'Tên sự kiện',
-                  hintText: 'Vd: Giỗ ông nội',
-                  isDense: true,
+                  hintText: 'Ví dụ: Giỗ ông nội',
                 ),
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<LoaiSuKienLich>(
                 initialValue: _loai,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Loại',
-                  isDense: true,
-                ),
+                decoration: const InputDecoration(labelText: 'Loại'),
                 items: [
                   for (final loai in LoaiSuKienLich.values)
                     DropdownMenuItem(value: loai, child: Text(loai.nhan)),
@@ -795,18 +900,27 @@ class _FormSuKienState extends State<_FormSuKien> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Text(
-                    'Tháng âm thiếu (29 ngày) mà chọn ngày 30 thì báo '
-                    'ngày 29; tháng nhuận không nhắc lặp.',
-                    style: TextStyle(fontSize: 12, color: g.chuPhu),
+                    'Tháng âm thiếu chỉ có 29 ngày: nếu chọn ngày 30, '
+                    'app sẽ nhắc vào ngày 29. Tháng nhuận không nhắc lặp.',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(fontSize: 13.5, height: 20 / 13.5),
                   ),
                 ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  const Expanded(child: Text('Giờ báo')),
-                  OutlinedButton(
-                    onPressed: () => unawaited(_chonGio()),
-                    child: Text(gioChu),
+                  Expanded(
+                    child: Text(
+                      'Giờ nhắc',
+                      style: Theme.of(context).textTheme.bodyMedium,
+                    ),
+                  ),
+                  Tooltip(
+                    message: 'Đổi giờ nhắc',
+                    child: OutlinedButton(
+                      onPressed: () => unawaited(_chonGio()),
+                      child: Text(gioChu),
+                    ),
                   ),
                 ],
               ),
@@ -814,10 +928,7 @@ class _FormSuKienState extends State<_FormSuKien> {
               DropdownButtonFormField<int>(
                 initialValue: _nhacTruoc,
                 isExpanded: true,
-                decoration: const InputDecoration(
-                  labelText: 'Nhắc trước',
-                  isDense: true,
-                ),
+                decoration: const InputDecoration(labelText: 'Nhắc trước'),
                 items: [
                   for (final muc in _mucNhacTruocHienThi)
                     DropdownMenuItem(
@@ -836,7 +947,17 @@ class _FormSuKienState extends State<_FormSuKien> {
                 onChanged: (bat) => setState(() => _bat = bat),
               ),
               if (_loi != null)
-                Text(_loi!, style: TextStyle(color: g.doSon, fontSize: 13)),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _loi!,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontSize: 15,
+                      height: 22 / 15,
+                      color: g.doSonDam,
+                    ),
+                  ),
+                ),
               if (widget.laSua)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -858,13 +979,13 @@ class _FormSuKienState extends State<_FormSuKien> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Hủy'),
         ),
-        FilledButton(onPressed: _luu, child: const Text('Lưu')),
+        GiayDoPrimaryButton(label: 'Lưu', onPressed: _luu),
       ],
     );
   }
 }
 
-/// Dialog dán JSON sao lưu để nhập; trả [DuLieuBao] đã kiểm tra.
+/// Hộp thoại dán tệp sao lưu để nhập; trả [DuLieuBao] đã kiểm tra.
 class _DialogNhapJson extends StatefulWidget {
   const _DialogNhapJson({required this.store});
 
@@ -898,7 +1019,7 @@ class _DialogNhapJsonState extends State<_DialogNhapJson> {
     final g = context.giayDo;
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-      title: const Text('Nhập JSON sao lưu'),
+      title: const Text('Nhập tệp sao lưu'),
       content: SizedBox(
         width: double.maxFinite,
         child: SingleChildScrollView(
@@ -911,16 +1032,23 @@ class _DialogNhapJsonState extends State<_DialogNhapJson> {
                 minLines: 5,
                 maxLines: 10,
                 decoration: const InputDecoration(
-                  labelText: 'Dán JSON sao lưu vào đây',
+                  labelText: 'Dán nội dung tệp sao lưu vào đây',
                   alignLabelWithHint: true,
                 ),
               ),
               if (_loi != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    _loi!,
-                    style: TextStyle(color: g.doSon, fontSize: 13),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      _loi!,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 15,
+                        height: 22 / 15,
+                        color: g.doSonDam,
+                      ),
+                    ),
                   ),
                 ),
             ],
@@ -932,7 +1060,7 @@ class _DialogNhapJsonState extends State<_DialogNhapJson> {
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Hủy'),
         ),
-        FilledButton(onPressed: _nhap, child: const Text('Nhập')),
+        GiayDoPrimaryButton(label: 'Nhập', onPressed: _nhap),
       ],
     );
   }

@@ -24,12 +24,15 @@ void main() {
   ];
 
   group('định nghĩa trải bài', () {
-    test('có đủ 1 lá, 3 lá có vị trí và Celtic Cross 10 lá', () {
+    test('có đủ 1 lá, 3 lá có vị trí và Thập tự Celtic 10 lá', () {
       final theoId = {for (final t in kCacTraiBai) t.id: t};
       expect(theoId['mot_la']!.soLa, 1);
       expect(theoId['ba_la_hanh_dong']!.soLa, 3);
       expect(theoId['ba_la_thoi_gian']!.soLa, 3);
       expect(theoId['celtic_cross']!.soLa, 10);
+      // Tên hiển thị: thường dùng tên Việt, lần đầu kèm tên Anh gốc.
+      expect(theoId['celtic_cross']!.ten, 'Thập tự Celtic');
+      expect(theoId['celtic_cross']!.tenDayDu, 'Thập tự Celtic (Celtic Cross)');
     });
 
     test('id không trùng, mọi vị trí có tên và ý nghĩa', () {
@@ -54,7 +57,7 @@ void main() {
       ]);
     });
 
-    test('Celtic Cross đúng thứ tự vị trí đã đóng băng', () {
+    test('Thập tự Celtic đúng thứ tự vị trí đã đóng băng', () {
       final t = traiBaiTheoId('celtic_cross')!;
       expect(t.viTri.map((v) => v.ten), [
         'Hiện tại',
@@ -77,7 +80,7 @@ void main() {
   });
 
   group('rút theo trải', () {
-    test('Celtic Cross: 10 lá không trùng, vị trí 0..9, giữ deckId gốc', () {
+    test('Thập tự Celtic: 10 lá không trùng, vị trí 0..9, giữ deckId gốc', () {
       final trai = traiBaiTheoId('celtic_cross')!;
       final out = rutBai(
         boDayDu(),

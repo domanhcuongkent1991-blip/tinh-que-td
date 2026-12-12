@@ -181,10 +181,20 @@ String hanhCuaCung(int soCung) => switch (soCung) {
 ///   ngang tăng 2dp → 4dp cho chữ khỏi sát viền (đính chính
 ///   "Đỗ Môn"/"Ất" sát mép trong bản đối chiếu).
 class OCungKyMon extends StatelessWidget {
-  const OCungKyMon({super.key, required this.cung, this.onTap});
+  const OCungKyMon({
+    super.key,
+    required this.cung,
+    this.onTap,
+    this.tiLeChu = 1,
+  });
 
   final CungKyMon cung;
   final VoidCallback? onTap;
+
+  /// Tỉ lệ phóng chữ theo mức zoom bàn (0,8–2,0): zoom to thì ô
+  /// to VÀ chữ to theo, không chỉ thêm khoảng trống (soát 2010).
+  /// FittedBox vẫn co chữ khi ô hẹp hơn chữ đã phóng.
+  final double tiLeChu;
 
   // Cỡ chữ cố định từng tầng (phân tích mẫu §3.3, đã chỉnh 12sp →
   // 11sp cho môn/tinh/can theo số đo ở doc class — xem trên).
@@ -219,19 +229,59 @@ class OCungKyMon extends StatelessWidget {
           side: BorderSide(color: KyMonMauOCung.vienCung(cung.soCung)),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: Semantics(
+          button: onTap != null,
+          label: _nhanDocCung(),
           onTap: onTap,
-          child: Padding(
-            // Padding ngang 4dp (tăng từ 2dp ngày 12/12/2026): chữ
-            // khỏi sát viền ô; phần hẹp đi được FittedBox co chữ bù.
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: cung.soCung == 5
-                ? _noiDungTrungCung(context)
-                : _noiDungCungNgoai(context),
+          child: InkWell(
+            onTap: onTap,
+            child: ExcludeSemantics(
+              child: Padding(
+                // Padding ngang 4dp (tăng từ 2dp ngày 12/12/2026): chữ
+                // khỏi sát viền ô; phần hẹp đi được FittedBox co chữ bù.
+                padding: EdgeInsets.symmetric(
+                  horizontal: 4 * tiLeChu,
+                  vertical: 6 * tiLeChu,
+                ),
+                child: cung.soCung == 5
+                    ? _noiDungTrungCung(context)
+                    : _noiDungCungNgoai(context),
+              ),
+            ),
           ),
         ),
       ),
     );
+  }
+
+  /// Nhãn đọc màn hình cho cả ô: tên cung + thành phần chính + dấu
+  /// hiệu, thay cho việc đọc rời từng mảnh chữ nhỏ trong ô dày.
+  String _nhanDocCung() {
+    final phan = <String>['Cung ${tenCung(cung.soCung)} ${cung.soCung}'];
+    if (cung.soCung == 5) {
+      if (cung.canDiaBan != null) {
+        phan.add('can địa bàn ${tenViet(cung.canDiaBan!)}');
+      }
+    } else {
+      if (cung.than != null) phan.add('thần ${tenVietThan(cung.than!)}');
+      if (cung.monThienBan != null) {
+        phan.add('${tenVietMon(cung.monThienBan!)} Môn');
+      }
+      if (cung.tinhThienBan != null) {
+        phan.add('sao ${tenVietTinh(cung.tinhThienBan!)}');
+      }
+      if (cung.canThienBan != null) {
+        phan.add('can thiên ${tenViet(cung.canThienBan!)}');
+      }
+      if (cung.canDiaBan != null) {
+        phan.add('can địa ${tenViet(cung.canDiaBan!)}');
+      }
+    }
+    for (final dau in cung.dauHieu) {
+      phan.add(KyMonDauHieuHienThi.nhan[dau] ?? dau);
+    }
+    if (onTap != null) phan.add('Chạm để xem chi tiết cung');
+    return phan.join(', ');
   }
 
   /// Trung cung: CHỈ can địa bàn (24sp đậm) + số 5 nhỏ bên dưới —
@@ -242,16 +292,19 @@ class OCungKyMon extends StatelessWidget {
       children: [
         _chuCo(
           cung.canDiaBan == null ? '' : tenViet(cung.canDiaBan!),
-          style: const TextStyle(
-            fontSize: coCanGiua,
+          style: TextStyle(
+            fontSize: coCanGiua * tiLeChu,
             fontWeight: FontWeight.w700,
             color: KyMonMauOCung.canGiua,
           ),
         ),
-        const SizedBox(height: 2),
+        SizedBox(height: 2 * tiLeChu),
         _chuCo(
           '5',
-          style: const TextStyle(fontSize: coSoTrung, color: KyMonMauOCung.dia),
+          style: TextStyle(
+            fontSize: coSoTrung * tiLeChu,
+            color: KyMonMauOCung.dia,
+          ),
         ),
       ],
     );
@@ -273,19 +326,19 @@ class OCungKyMon extends StatelessWidget {
         // Dịch Mã vẽ hình ngựa vàng ([DichMaHorseIcon]), các dấu
         // còn lại vẫn là ký tự ★◆○.
         SizedBox(
-          height: 14,
+          height: 14 * tiLeChu,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               for (final dau in cung.dauHieu)
                 Padding(
-                  padding: const EdgeInsets.only(left: 2),
+                  padding: EdgeInsets.only(left: 2 * tiLeChu),
                   child: dau == KyMonDauHieuHienThi.dichMa
-                      ? const DichMaHorseIcon(kichThuoc: 13)
+                      ? DichMaHorseIcon(kichThuoc: 13 * tiLeChu)
                       : Text(
                           KyMonDauHieuHienThi.kyHieu(dau),
                           style: TextStyle(
-                            fontSize: coHuyHieu,
+                            fontSize: coHuyHieu * tiLeChu,
                             color: KyMonDauHieuHienThi.mau(dau, colors),
                           ),
                           semanticsLabel: KyMonDauHieuHienThi.nhan[dau] ?? dau,
@@ -297,8 +350,8 @@ class OCungKyMon extends StatelessWidget {
         // Bát thần.
         _chuCo(
           than == null ? '' : tenVietThan(than),
-          style: const TextStyle(
-            fontSize: coThan,
+          style: TextStyle(
+            fontSize: coThan * tiLeChu,
             fontWeight: FontWeight.w700,
             color: KyMonMauOCung.than,
           ),
@@ -336,8 +389,8 @@ class OCungKyMon extends StatelessWidget {
         if (cung.canGiuaGui != null)
           _chuCo(
             'Cầm ${tenViet(cung.canGiuaGui!)}',
-            style: const TextStyle(
-              fontSize: coCam,
+            style: TextStyle(
+              fontSize: coCam * tiLeChu,
               fontWeight: FontWeight.w700,
               color: KyMonMauOCung.cam,
             ),
@@ -345,8 +398,8 @@ class OCungKyMon extends StatelessWidget {
         // Sao địa bàn.
         _chuCo(
           tinhDia == null ? '' : tenVietTinh(tinhDia),
-          style: const TextStyle(
-            fontSize: coDia,
+          style: TextStyle(
+            fontSize: coDia * tiLeChu,
             fontWeight: FontWeight.w400,
             color: KyMonMauOCung.dia,
           ),
@@ -356,8 +409,8 @@ class OCungKyMon extends StatelessWidget {
           monDia == null
               ? ''
               : '${tenCung(cung.soCung)} · ${cung.soCung} · ${tenVietMon(monDia)}',
-          style: const TextStyle(
-            fontSize: coDia,
+          style: TextStyle(
+            fontSize: coDia * tiLeChu,
             fontWeight: FontWeight.w400,
             color: KyMonMauOCung.dia,
           ),
@@ -387,8 +440,8 @@ class OCungKyMon extends StatelessWidget {
   Widget _tenMonTinh(String text) => _chuCo(
     text,
     alignment: Alignment.centerLeft,
-    style: const TextStyle(
-      fontSize: coMonTinhCan,
+    style: TextStyle(
+      fontSize: coMonTinhCan * tiLeChu,
       fontWeight: FontWeight.w700,
       letterSpacing: 0,
       color: KyMonMauOCung.monTinh,
@@ -402,7 +455,7 @@ class OCungKyMon extends StatelessWidget {
     can == null ? '' : tenViet(can),
     alignment: Alignment.centerRight,
     style: TextStyle(
-      fontSize: coMonTinhCan,
+      fontSize: coMonTinhCan * tiLeChu,
       fontWeight: FontWeight.w700,
       letterSpacing: 0,
       color: KyMonMauOCung.mauCan(can),

@@ -180,7 +180,7 @@ void main() {
       await tester.pumpWidget(boc(KyMonHistoryCard(entry: entry)));
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('không đọc được (lạ dữ liệu bàn Kỳ Môn)'),
+        find.textContaining('Bản ghi bàn Kỳ Môn này không đọc được.'),
         findsOneWidget,
       );
     });

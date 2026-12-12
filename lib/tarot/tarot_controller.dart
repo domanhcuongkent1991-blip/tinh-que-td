@@ -289,12 +289,14 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
     String? cauHoi,
   }) async {
     if (id == null) {
-      throw StateError('Lượt rút này chưa có bản ghi lịch sử để lưu AI.');
+      throw StateError(
+        'Lượt rút này chưa có bản ghi lịch sử để lưu luận giải AI.',
+      );
     }
     final repo = await ref.read(historyRepositoryProvider.future);
     final e = await repo.getById(id);
     if (e == null) {
-      throw StateError('Bản ghi lịch sử #$id không còn tồn tại.');
+      throw StateError('Bản ghi lịch sử không còn tồn tại.');
     }
     final json = Map<String, dynamic>.from(e.ketQuaJson)
       ..['luanGiaiAI'] = noiDung
@@ -303,7 +305,9 @@ class TarotDrawController extends Notifier<List<LaDaRut>> {
           : cauHoi.trim();
     final soDong = await repo.updateKetQuaJson(id, json);
     if (soDong == 0) {
-      throw StateError('Bản ghi lịch sử #$id đã bị xóa, không lưu được AI.');
+      throw StateError(
+        'Bản ghi lịch sử đã bị xóa, không lưu được luận giải AI.',
+      );
     }
     ref.invalidate(historyListFamily('tarot'));
     ref.invalidate(historyTrangFamily('tarot'));

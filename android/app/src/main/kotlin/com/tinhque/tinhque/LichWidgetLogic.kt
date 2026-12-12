@@ -20,6 +20,43 @@ object LichWidgetLogic {
     /** Nút ‹ › chỉ xem được trong ±30 ngày quanh hôm nay. */
     const val SO_NGAY_TOI_DA = 30
 
+    /**
+     * Khóa trạng thái RIÊNG cho từng widget (theo appWidgetId).
+     *
+     * Bản 2008 dùng chung một cặp khóa cho mọi widget: widget mới đặt
+     * thừa hưởng ngày đang xem của widget/trạng thái trước trong cùng
+     * ngày (máy thật 12/12/2026: widget nhỏ mới đặt hiện Chủ nhật 13
+     * trong khi hôm nay Thứ Bảy 12). Khóa riêng theo id thì widget mới
+     * không có trạng thái → luôn hôm nay; hai widget không đổi lẫn
+     * nhau. Khóa cũ dùng chung (ngay_dang_xem/ngay_goc không hậu tố)
+     * không còn được đọc và bị xóa khi đồng bộ.
+     */
+    fun khoaNgayDangXem(appWidgetId: Int): String = "ngay_dang_xem_$appWidgetId"
+
+    fun khoaNgayGoc(appWidgetId: Int): String = "ngay_goc_$appWidgetId"
+
+    /** Khóa prefs có phải trạng thái ngày widget (cũ dùng chung/riêng)? */
+    fun laKhoaTrangThaiWidget(khoa: String): Boolean =
+        khoa == "ngay_dang_xem" || khoa == "ngay_goc" ||
+            khoa.startsWith("ngay_dang_xem_") || khoa.startsWith("ngay_goc_")
+
+    /**
+     * Ngày sau khi bấm nút trên MỘT widget: delta 0 (Hôm nay) → hôm
+     * nay; delta ±1 → từ ngày hiệu lực của riêng widget đó cộng delta,
+     * kẹp ±[SO_NGAY_TOI_DA]. Trạng thái trống (widget mới đặt) bấm ›
+     * đi từ hôm nay sang ngày mai, bấm Hôm nay ở nguyên hôm nay.
+     */
+    fun ngaySauNutBam(
+        ngayDangXemDaLuu: String?,
+        ngayGocDaLuu: String?,
+        homNay: String,
+        delta: Int,
+    ): String {
+        if (delta == 0) return homNay
+        val dangXem = ngayDangXemHieuLuc(ngayDangXemDaLuu, ngayGocDaLuu, homNay)
+        return chuyenNgay(dangXem, delta, homNay)
+    }
+
     private val UTC: TimeZone = TimeZone.getTimeZone("UTC")
 
     /** Hôm nay theo giờ địa phương, dạng `yyyy-MM-dd`. */

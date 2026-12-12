@@ -27,21 +27,22 @@ void main() {
   });
 
   Widget wrap() => ProviderScope(
-        child: MaterialApp(
-          home: KetQuaPage(
-            ketQua: KetQuaGieo(
-              queGoc: ly,
-              queBien: pheHap,
-              haoDong: 3,
-              thoiDiem: DateTime(2026, 12, 9, 13, 15),
-              cheDo: 'maiHoa',
-            ),
-          ),
+    child: MaterialApp(
+      home: KetQuaPage(
+        ketQua: KetQuaGieo(
+          queGoc: ly,
+          queBien: pheHap,
+          haoDong: 3,
+          thoiDiem: DateTime(2026, 12, 9, 13, 15),
+          cheDo: 'maiHoa',
         ),
-      );
+      ),
+    ),
+  );
 
-  testWidgets('nút Chi tiết quẻ biến mở đúng quẻ biến, giữ hào động',
-      (tester) async {
+  testWidgets('nút Chi tiết quẻ biến mở đúng quẻ biến, giữ hào động', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 
@@ -56,11 +57,12 @@ void main() {
     expect(page.que.kingWen, 21);
     expect(page.vaiTro, 'Quẻ biến');
     expect(page.haoDong, 3);
-    expect(find.textContaining('Quẻ biến • Hào 3 động'), findsOneWidget);
+    expect(find.textContaining('Quẻ biến · Hào 3 động'), findsOneWidget);
   });
 
-  testWidgets('trong chi tiết quẻ biến chuyển được sang quẻ gốc',
-      (tester) async {
+  testWidgets('trong chi tiết quẻ biến chuyển được sang quẻ gốc', (
+    tester,
+  ) async {
     await tester.pumpWidget(wrap());
     await tester.pumpAndSettle();
 

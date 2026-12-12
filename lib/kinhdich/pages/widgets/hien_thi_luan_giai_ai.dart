@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:tinhque/core/ai/ai_luan_giai.dart';
 
-/// Hiển thị output AI luận giải sâu.
+/// Hiển thị kết quả luận giải AI.
 ///
 /// AI trả về JSON theo schema của [KdPrompts.system]; nếu parse được thì hiện
 /// từng mục có nhãn. Nếu không parse được (model trả về text thuần, hoặc JSON
@@ -31,14 +31,10 @@ class HienThiLuanGiaiAI extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final m in muc) ...[
-          Text(
-            m.nhan,
-            style: theme.textTheme.titleSmall
-                ?.copyWith(color: theme.colorScheme.primary),
-          ),
-          const SizedBox(height: 2),
+          Text(m.nhan, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
           Text(m.noiDung, style: theme.textTheme.bodyMedium),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
         ],
       ],
     );

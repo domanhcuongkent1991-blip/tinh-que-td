@@ -5,6 +5,8 @@ import '../data/kymon_dien_giai_repository.dart';
 import '../data/kymon_thap_can_khac_ung.dart';
 import '../model/kymon_model.dart';
 import '../model/kymon_ten.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/theme/giay_do_components.dart';
 import 'widgets/o_cung_kymon.dart';
 
 /// Quẻ (ký hiệu bát quái) theo số cung Lạc Thư.
@@ -69,139 +71,173 @@ class CungChiTietSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final g = context.giayDo;
     final so = cung.soCung;
     final coViec =
         (nhomViec != null && nhomViec!.isNotEmpty) ||
         (moTaViec != null && moTaViec!.isNotEmpty);
+    final chuPhu15 = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 22 / 15,
+      color: g.chuPhuDam,
+    );
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.92,
+        ),
         child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: colors.outline,
-                    borderRadius: BorderRadius.circular(2),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        _tieuDeCung(context),
+                        style: theme.textTheme.titleLarge,
+                      ),
+                    ),
                   ),
-                ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    tooltip: 'Đóng chi tiết cung',
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
-              Text(
-                _tieuDeCung(context),
-                style: Theme.of(context).textTheme.titleLarge,
-                textAlign: TextAlign.center,
+              PaperCard(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (cung.soCung == 5)
+                      Text(
+                        'Trung cung chỉ có can địa bàn '
+                        '${cung.canDiaBan == null ? '' : tenViet(cung.canDiaBan!)}'
+                        ' — không sao, không cửa, không thần.',
+                        style: theme.textTheme.bodyMedium,
+                      )
+                    else ...[
+                      _hang(
+                        context,
+                        'Bát thần',
+                        cung.than == null ? '—' : tenVietThan(cung.than!),
+                      ),
+                      _hang(
+                        context,
+                        'Bát môn (thiên)',
+                        cung.monThienBan == null
+                            ? '—'
+                            : '${tenVietMon(cung.monThienBan!)} Môn',
+                      ),
+                      _hang(
+                        context,
+                        'Thiên can',
+                        cung.canThienBan == null
+                            ? '—'
+                            : tenViet(cung.canThienBan!),
+                      ),
+                      _hang(
+                        context,
+                        'Cửu tinh (thiên)',
+                        cung.tinhThienBan == null
+                            ? '—'
+                            : tenVietTinh(cung.tinhThienBan!),
+                      ),
+                      _hang(
+                        context,
+                        'Can địa bàn',
+                        cung.canDiaBan == null ? '—' : tenViet(cung.canDiaBan!),
+                      ),
+                      _hang(
+                        context,
+                        'Sao địa bàn',
+                        cung.tinhDiaBan == null
+                            ? '—'
+                            : tenVietTinh(cung.tinhDiaBan!),
+                      ),
+                      _hang(
+                        context,
+                        'Cửa địa bàn',
+                        cung.monDiaBan == null
+                            ? '—'
+                            : '${tenVietMon(cung.monDiaBan!)} Môn',
+                      ),
+                      if (cung.canGiuaGui != null)
+                        _hang(
+                          context,
+                          'Can giữa gửi tới',
+                          'Cầm ${tenViet(cung.canGiuaGui!)}',
+                        ),
+                    ],
+                  ],
+                ),
               ),
-              const SizedBox(height: 16),
-              if (cung.soCung == 5)
-                Text(
-                  'Trung cung chỉ có can địa bàn '
-                  '${cung.canDiaBan == null ? '' : tenViet(cung.canDiaBan!)}'
-                  ' — không sao, không cửa, không thần.',
-                  style: Theme.of(context).textTheme.bodyMedium,
-                )
-              else ...[
-                _hang(
-                  context,
-                  'Bát thần',
-                  cung.than == null ? '—' : tenVietThan(cung.than!),
-                ),
-                _hang(
-                  context,
-                  'Bát môn (thiên)',
-                  cung.monThienBan == null
-                      ? '—'
-                      : '${tenVietMon(cung.monThienBan!)} Môn',
-                ),
-                _hang(
-                  context,
-                  'Thiên can',
-                  cung.canThienBan == null ? '—' : tenViet(cung.canThienBan!),
-                ),
-                _hang(
-                  context,
-                  'Cửu tinh (thiên)',
-                  cung.tinhThienBan == null
-                      ? '—'
-                      : tenVietTinh(cung.tinhThienBan!),
-                ),
-                _hang(
-                  context,
-                  'Can địa bàn',
-                  cung.canDiaBan == null ? '—' : tenViet(cung.canDiaBan!),
-                ),
-                _hang(
-                  context,
-                  'Sao địa bàn',
-                  cung.tinhDiaBan == null ? '—' : tenVietTinh(cung.tinhDiaBan!),
-                ),
-                _hang(
-                  context,
-                  'Cửa địa bàn',
-                  cung.monDiaBan == null
-                      ? '—'
-                      : '${tenVietMon(cung.monDiaBan!)} Môn',
-                ),
-                if (cung.canGiuaGui != null)
-                  _hang(
-                    context,
-                    'Can giữa gửi tới',
-                    'Cầm ${tenViet(cung.canGiuaGui!)}',
-                  ),
-              ],
-              const SizedBox(height: 16),
-              Text(
-                'Dấu hiệu trong cung',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 20),
+              const SectionTitle('Dấu hiệu trong cung'),
+              const SizedBox(height: 10),
               if (cung.dauHieu.isEmpty)
-                Text(
-                  'Không có dấu hiệu đặc biệt.',
-                  style: TextStyle(color: colors.onSurfaceVariant),
-                )
+                Text('Không có dấu hiệu đặc biệt.', style: chuPhu15)
               else
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     for (final dau in cung.dauHieu)
-                      Chip(label: Text(KyMonDauHieuHienThi.nhan[dau] ?? dau)),
+                      StatusLabel(
+                        text: KyMonDauHieuHienThi.nhan[dau] ?? dau,
+                        color: g.doSon,
+                      ),
                   ],
                 ),
-              const SizedBox(height: 16),
-              Text('Ngũ hành', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 8),
-              _hang(context, 'Hành của cung', _hanhTheoCung[so] ?? ''),
-              if (cung.canThienBan != null)
-                _hang(
-                  context,
-                  'Hành can thiên',
-                  nguHanhCuaCan(cung.canThienBan!),
+              const SizedBox(height: 20),
+              const SectionTitle('Ngũ hành'),
+              const SizedBox(height: 10),
+              PaperCard(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _hang(context, 'Hành của cung', _hanhTheoCung[so] ?? ''),
+                    if (cung.canThienBan != null)
+                      _hang(
+                        context,
+                        'Hành can thiên',
+                        nguHanhCuaCan(cung.canThienBan!),
+                      ),
+                    if (cung.canDiaBan != null)
+                      _hang(
+                        context,
+                        'Hành can địa',
+                        nguHanhCuaCan(cung.canDiaBan!),
+                      ),
+                    if (cung.canThienBan != null && cung.canDiaBan != null)
+                      _hang(
+                        context,
+                        'Quan hệ can',
+                        _quanHeCan(cung.canThienBan!, cung.canDiaBan!),
+                      ),
+                  ],
                 ),
-              if (cung.canDiaBan != null)
-                _hang(context, 'Hành can địa', nguHanhCuaCan(cung.canDiaBan!)),
-              if (cung.canThienBan != null && cung.canDiaBan != null)
-                _hang(
-                  context,
-                  'Quan hệ can',
-                  _quanHeCan(cung.canThienBan!, cung.canDiaBan!),
-                ),
-              const SizedBox(height: 16),
+              ),
+              const SizedBox(height: 20),
               _mucKhacUng(context),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               _mucDienGiai(context, ref),
               if (coViec) ...[
-                const SizedBox(height: 16),
-                FilledButton(
+                const SizedBox(height: 20),
+                GiayDoPrimaryButton(
+                  label: 'Xem cung theo việc',
+                  icon: GiayDoIconType.laBan,
                   onPressed: () => _xemTheoViec(context),
-                  child: const Text('Xem cung này theo việc đã chọn'),
                 ),
               ],
             ],
@@ -214,7 +250,6 @@ class CungChiTietSheet extends ConsumerWidget {
   /// Mục Thập Can Khắc Ứng của cung: tên cách + phân loại + ý chính
   /// tự viết; tên cổ (Nhâm/Quý) và dị danh web chỉ hiện ở đây.
   Widget _mucKhacUng(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final dong = <DongKhacUng>[];
     final ban = this.ban;
     if (ban != null) {
@@ -262,14 +297,18 @@ class CungChiTietSheet extends ConsumerWidget {
       }
     }
     if (dong.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final g = context.giayDo;
+    final chuPhu15 = theme.textTheme.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 22 / 15,
+      color: g.chuPhuDam,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Thập Can Khắc Ứng',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
+        const SectionTitle('Thập Can Khắc Ứng'),
+        const SizedBox(height: 12),
         for (final d in dong)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -280,30 +319,31 @@ class CungChiTietSheet extends ConsumerWidget {
                   '${tenViet(d.toHop.canThien)} '
                   '${tenViet(d.toHop.canDia)} — ${d.toHop.tenCach} '
                   '(${tenTinhKhacUng(d.toHop.tinh)})',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
+                  style: theme.textTheme.titleSmall,
                 ),
-                const SizedBox(height: 2),
-                Text('${d.nhanViTri}. ${d.toHop.yChinh}'),
-                if (d.toHop.tenCo != null)
+                const SizedBox(height: 4),
+                Text(
+                  '${d.nhanViTri}. ${d.toHop.yChinh}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                if (d.toHop.tenCo != null) ...[
+                  const SizedBox(height: 4),
                   Text(
-                    'Tên cổ: ${d.toHop.tenCo} (tên cũ, app hiện tên '
-                    '${d.toHop.tenCach}).',
-                    style: TextStyle(color: colors.onSurfaceVariant),
+                    'Tên cổ: ${d.toHop.tenCo} (tên cũ, ứng dụng hiện '
+                    'tên ${d.toHop.tenCach}).',
+                    style: chuPhu15,
                   ),
-                if (d.toHop.ghiChu != null)
-                  Text(
-                    d.toHop.ghiChu!,
-                    style: TextStyle(color: colors.onSurfaceVariant),
-                  ),
+                ],
+                if (d.toHop.ghiChu != null) ...[
+                  const SizedBox(height: 4),
+                  Text(d.toHop.ghiChu!, style: chuPhu15),
+                ],
               ],
             ),
           ),
         Text(
           'Ý chính chỉ là nền luận — còn tùy môn, sao, thần cùng cung.',
-          style: TextStyle(
-            fontStyle: FontStyle.italic,
-            color: colors.onSurfaceVariant,
-          ),
+          style: chuPhu15,
         ),
       ],
     );
@@ -316,34 +356,48 @@ class CungChiTietSheet extends ConsumerWidget {
   /// không cắt/tràn — sheet cuộn được. Nạp asset lỗi thì báo rõ
   /// tại chỗ, không chặn xem phần còn lại của sheet.
   Widget _mucDienGiai(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final g = context.giayDo;
     final asyncDg = ref.watch(kyMonDienGiaiProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Diễn giải từng thành phần (tự viết — tham khảo)',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
+        const SectionTitle('Giải nghĩa từng thành phần'),
         const SizedBox(height: 8),
+        Text(
+          'Nội dung tự viết, chỉ để tham khảo.',
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 15,
+            height: 22 / 15,
+            color: g.chuPhuDam,
+          ),
+        ),
+        const SizedBox(height: 12),
         asyncDg.when(
-          loading: () => const Row(
+          loading: () => Row(
             children: [
-              SizedBox(
-                width: 16,
-                height: 16,
+              const SizedBox(
+                width: 20,
+                height: 20,
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
-              SizedBox(width: 8),
-              Expanded(child: Text('Đang nạp diễn giải…')),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Đang nạp giải nghĩa…',
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
             ],
           ),
           error: (e, _) => Row(
             children: [
               Expanded(
                 child: Text(
-                  'Chưa nạp được diễn giải.',
-                  style: TextStyle(color: colors.onSurfaceVariant),
+                  'Chưa nạp được giải nghĩa.',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: g.doSonDam,
+                  ),
                 ),
               ),
               // Thử lại thật: invalidate provider (S5) — đóng/mở
@@ -364,9 +418,9 @@ class CungChiTietSheet extends ConsumerWidget {
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.only(bottom: 8),
-                title: const Text(
-                  'Thuật ngữ & can Giáp ẩn (cục, nguyên, trực phù, '
-                  'trực sử, không vong)',
+                title: const Text('Thuật ngữ và can Giáp ẩn'),
+                subtitle: const Text(
+                  'Cục, nguyên, trực phù, trực sử, không vong',
                 ),
                 children: [
                   for (final e in dg.mucThuatNguVaGiapAn())
@@ -388,12 +442,12 @@ class CungChiTietSheet extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(nhan, style: const TextStyle(fontWeight: FontWeight.w700)),
-          const SizedBox(height: 2),
-          Text(muc.tomTat),
+          Text(nhan, style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: 4),
+          Text(muc.tomTat, style: Theme.of(context).textTheme.bodyMedium),
           for (final doan in muc.doan) ...[
-            const SizedBox(height: 4),
-            Text(doan),
+            const SizedBox(height: 6),
+            Text(doan, style: Theme.of(context).textTheme.bodyMedium),
           ],
         ],
       ),
@@ -414,20 +468,34 @@ class CungChiTietSheet extends ConsumerWidget {
   }
 
   Widget _hang(BuildContext context, String nhan, String giaTri) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final g = context.giayDo;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 140,
-            child: Text(nhan, style: TextStyle(color: colors.onSurfaceVariant)),
-          ),
           Expanded(
+            flex: 2,
+            child: Text(
+              nhan,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 22 / 15,
+                color: g.chuPhuDam,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
             child: Text(
               giaTri,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontSize: 15,
+                height: 22 / 15,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
@@ -455,8 +523,8 @@ class CungChiTietSheet extends ConsumerWidget {
         title: const Text('Xem cung theo việc'),
         content: SingleChildScrollView(
           child: Text(
-            '$viec\n\nLuận theo việc cho cung này sẽ có sau khi tích hợp '
-            'diễn giải.',
+            '$viec\n\nPhần luận theo việc cho cung này chưa có trong '
+            'bản này.',
           ),
         ),
         actions: [

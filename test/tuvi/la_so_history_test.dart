@@ -13,6 +13,9 @@ void main() {
     final db = await moLichSuInMemory();
     addTearDown(db.close);
 
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [lichSuOverride(db)],
       child: const MaterialApp(home: LaSoPage()),

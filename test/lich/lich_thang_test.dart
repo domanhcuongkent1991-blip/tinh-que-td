@@ -1,5 +1,5 @@
 // Test giao diện Lịch (làn B): 320dp + cỡ chữ 1,3× + tháng 6 tuần
-// (tháng 3/2026 bắt đầu Chủ Nhật, 31 ngày → lưới thứ Hai có 6 tuần),
+// (tháng 3/2026 bắt đầu Chủ nhật, 31 ngày → lưới thứ Hai có 6 tuần),
 // thẻ Hôm nay, semantics ô ngày, chi tiết đủ trường, đổi âm↔dương.
 //
 // Engine giả cấp đủ trường để kiểm bố cục; dữ liệu trong fixture là
@@ -110,7 +110,7 @@ void main() {
   testWidgets(
     'Lịch tháng 320dp + 1,3× + tháng 6 tuần: không tràn, thẻ Hôm nay, chọn hôm nay không thẻ dưới',
     (tester) async {
-      // 15/3/2026: tháng 3/2026 bắt đầu Chủ Nhật → lưới 6 tuần.
+      // 15/3/2026: tháng 3/2026 bắt đầu Chủ nhật → lưới 6 tuần.
       await bomMan(
         tester,
         LichThangPage(
@@ -120,14 +120,27 @@ void main() {
       );
       expect(tester.takeException(), isNull, reason: 'không tràn bố cục');
 
-      // Thẻ Hôm nay đầu màn thay trang chủ; 2 biểu tượng góc phải.
-      expect(find.textContaining('HÔM NAY'), findsOneWidget);
-      expect(find.byIcon(Icons.history), findsOneWidget);
-      expect(find.byIcon(Icons.settings), findsOneWidget);
-      expect(find.text('Tháng 3 năm 2026'), findsOneWidget);
-
+      // Thẻ Hôm nay đầu màn (sentence case); icon tự vẽ Hướng 1,
+      // không còn Icons.history/settings.
+      expect(find.textContaining('Hôm nay ·'), findsOneWidget);
+      // Thẻ Hôm nay hiện đủ khoảng giờ hoàng đạo, không chỉ giờ bắt
+      // đầu (soát 2010 bug 7).
+      expect(find.text('Tý · 23–01'), findsOneWidget);
+      expect(find.byIcon(Icons.history), findsNothing);
+      expect(find.byIcon(Icons.settings), findsNothing);
+      expect(find.byTooltip('Nhắc việc & giỗ'), findsOneWidget);
+      expect(find.byTooltip('Lịch sử'), findsOneWidget);
+      expect(find.byTooltip('Cài đặt'), findsOneWidget);
       // Hàng thứ bắt đầu T2, CN cuối (cuộn tới lưới — thẻ Hôm nay cao
-      // ở cỡ chữ 1,3×, lưới nằm dưới nếp gấp máy 320×640).
+      // ở cỡ chữ 1,3×, lưới nằm dưới nếp gấp máy 320×640; ListView
+      // dựng lười nên tiêu đề tháng cũng phải cuộn tới mới có).
+      await tester.scrollUntilVisible(
+        find.text('Tháng 3 · 2026'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Tháng 3 · 2026'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('T2'),
         200,
@@ -139,18 +152,18 @@ void main() {
       expect(tester.takeException(), isNull);
 
       // Ngày chọn mặc định là hôm nay: thẻ Hôm nay đã đủ, KHÔNG có
-      // thẻ dưới/nút Xem chi tiết lặp lại (hồi quy ảnh chụp 12/12/2026).
-      expect(find.text('Xem chi tiết'), findsNothing);
+      // thẻ dưới/nút Chi tiết lặp lại (hồi quy ảnh chụp 12/12/2026).
+      expect(find.text('Chi tiết'), findsNothing);
 
       // Cuộn xuống cuối lưới: ô 31/3 + dòng quy ước hiện, vẫn không tràn.
       await tester.drag(find.byType(ListView), const Offset(0, -500));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       expect(
-        find.textContaining('Hoàng/hắc đạo tính theo tháng âm'),
+        find.textContaining('Hoàng đạo và hắc đạo tính theo tháng âm'),
         findsOneWidget,
       );
-      expect(find.text('Xem chi tiết'), findsNothing);
+      expect(find.text('Chi tiết'), findsNothing);
     },
   );
 
@@ -164,11 +177,11 @@ void main() {
       size: const Size(320, 900),
       tiLeChu: 1.0,
     );
-    // 8/3/2026 Chủ Nhật, có lễ fixture; âm lịch thật qua vnlunar.
+    // 8/3/2026 Chủ nhật, có lễ fixture; âm lịch thật qua vnlunar.
     final am = const LichEngineTam().ngay(DateTime(2026, 3, 8));
     expect(
       find.bySemanticsLabel(
-        RegExp('Chủ Nhật 8 tháng 3 năm 2026, ${am.nhanAm}.*Quốc tế Phụ nữ'),
+        RegExp('Chủ nhật 8 tháng 3 năm 2026, ${am.nhanAm}.*Quốc tế Phụ nữ'),
       ),
       findsOneWidget,
     );
@@ -180,71 +193,68 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets(
-    'Chọn ngày khác: thẻ gọn một dòng + Xem chi tiết, không lặp chip; '
-    'chọn lại hôm nay thì thẻ dưới biến mất',
-    (tester) async {
-      await bomMan(
-        tester,
-        LichThangPage(
-          engine: const _EngineGia(),
-          homNay: DateTime(2026, 3, 15),
-        ),
-        size: const Size(320, 900),
-        tiLeChu: 1.0,
-      );
-      // Mặc định chọn hôm nay → không thẻ dưới.
-      expect(find.text('Xem chi tiết'), findsNothing);
+  testWidgets('Chọn ngày khác: thẻ gọn + nút Chi tiết, không lặp nhãn; '
+      'chọn lại hôm nay thì thẻ dưới biến mất', (tester) async {
+    await bomMan(
+      tester,
+      LichThangPage(engine: const _EngineGia(), homNay: DateTime(2026, 3, 15)),
+      size: const Size(320, 900),
+      tiLeChu: 1.0,
+    );
+    // Mặc định chọn hôm nay → không thẻ dưới.
+    expect(find.text('Chi tiết'), findsNothing);
 
-      await tester.tap(find.bySemanticsLabel(RegExp('10 tháng 3 năm 2026')));
-      await tester.pumpAndSettle();
-      // Thẻ gọn một dòng: thứ + dương + âm, kèm nút Xem chi tiết.
-      expect(find.textContaining('10/03/2026'), findsOneWidget);
-      expect(find.text('Xem chi tiết'), findsOneWidget);
-      final dongThe = tester.widget<Text>(
-        find.textContaining('10/03/2026'),
-      );
-      expect(dongThe.maxLines, 1, reason: 'thẻ ngày chọn gọn một dòng');
-      // Không lặp viên thuốc hoàng/hắc đạo + chip Tốt/Bình trong thẻ
-      // dưới: chỉ còn đúng một bộ chip của thẻ Hôm nay (15/3 lẻ →
-      // hoàng đạo Thanh Long + Tốt).
-      expect(find.textContaining('Hoàng đạo'), findsOneWidget);
-      expect(find.textContaining('Tốt'), findsOneWidget);
-      expect(find.textContaining('Hắc đạo'), findsNothing);
-      expect(find.textContaining('Bình'), findsNothing);
+    await tester.tap(find.bySemanticsLabel(RegExp('10 tháng 3 năm 2026')));
+    await tester.pumpAndSettle();
+    // Thẻ gọn: thứ (hoa chữ đầu) + dương, kèm nút Chi tiết.
+    expect(find.textContaining('Thứ Ba 10/03/2026'), findsOneWidget);
+    expect(find.text('Chi tiết'), findsOneWidget);
+    final dongThe = tester.widget<Text>(find.textContaining('10/03/2026'));
+    expect(dongThe.maxLines, 1, reason: 'thẻ ngày chọn gọn một dòng');
+    // Thẻ gọn chỉ ghi hoàng/hắc đạo của ngày chọn (10/3 chẵn →
+    // Hắc đạo), không lặp nhãn mức Tốt/Bình thường của thẻ Hôm nay
+    // (15/3 lẻ → Hoàng đạo Thanh Long + Tốt).
+    // "Hoàng đạo · Thanh Long" của thẻ Hôm nay đúng một; chữ
+    // "Hoàng đạo"/"Hắc đạo" trần là chú thích dưới lưới lịch.
+    expect(find.textContaining('Hoàng đạo · Thanh Long'), findsOneWidget);
+    expect(find.textContaining('Tốt'), findsOneWidget);
+    expect(find.textContaining('Hắc đạo'), findsWidgets);
+    expect(find.textContaining('Bình thường'), findsNothing);
 
-      // Chọn lại hôm nay → thẻ dưới biến mất.
-      await tester.tap(find.bySemanticsLabel(RegExp('15 tháng 3 năm 2026')));
-      await tester.pumpAndSettle();
-      expect(find.text('Xem chi tiết'), findsNothing);
-    },
-  );
+    // Chọn lại hôm nay → thẻ dưới biến mất.
+    final oHomNay = find.bySemanticsLabel(
+      RegExp('15 tháng 3 năm 2026.*hoàng đạo.*hôm nay'),
+    );
+    await tester.ensureVisible(oHomNay);
+    await tester.pumpAndSettle();
+    await tester.tap(oHomNay);
+    await tester.pumpAndSettle();
+    expect(find.text('Chi tiết'), findsNothing);
+  });
 
-  testWidgets(
-    'Tiêu đề tháng co chữ vừa một dòng, hiện đủ năm ở 320dp + 1,3×',
-    (tester) async {
-      await bomMan(
-        tester,
-        LichThangPage(
-          engine: const _EngineGia(),
-          homNay: DateTime(2026, 12, 12),
-        ),
-        size: const Size(320, 900),
-        tiLeChu: 1.3,
-      );
-      final tieuDe = find.text('Tháng 12 năm 2026');
-      expect(tieuDe, findsOneWidget);
-      // Chữ không bị cắt: bề rộng vẽ ra nằm trong vùng giữa hai nút
-      // ‹ › (320 - lề 32 - 2 nút 48 = 192dp) và một dòng duy nhất.
-      final rect = tester.getRect(tieuDe);
-      expect(rect.width, lessThanOrEqualTo(192));
-      expect(tester.widget<Text>(tieuDe).maxLines, 1);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('Tiêu đề tháng hiện đủ năm ở 320dp + 1,3×, không co chữ', (
+    tester,
+  ) async {
+    await bomMan(
+      tester,
+      LichThangPage(engine: const _EngineGia(), homNay: DateTime(2026, 12, 12)),
+      size: const Size(320, 900),
+      tiLeChu: 1.3,
+    );
+    final tieuDe = find.text('Tháng 12 · 2026');
+    expect(tieuDe, findsOneWidget);
+    // Chữ không bị cắt: bề rộng vẽ ra nằm trong vùng giữa hai nút
+    // ‹ › (320 - lề 32 - 2 nút 48 = 192dp) và một dòng duy nhất.
+    final rect = tester.getRect(tieuDe);
+    expect(rect.width, lessThanOrEqualTo(192));
+    // Không FittedBox co chữ nữa (soát 2010): tối đa 2 dòng,
+    // phóng chữ hệ thống phải to thật.
+    expect(tester.widget<Text>(tieuDe).maxLines, 2);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
-    'Chi tiết ngày 320dp + 1,3×: số âm to, chip 3 mức + lý do, đủ trường, không nút lịch báo',
+    'Chi tiết ngày 320dp + 1,3×: số âm to, nhãn 3 mức + lý do, đủ trường, không chữ lịch báo',
     (tester) async {
       final handle = tester.ensureSemantics();
       await bomMan(
@@ -262,6 +272,12 @@ void main() {
       expect(find.textContaining('Tháng ${am.amThang}'), findsWidgets);
       expect(find.textContaining('Hoàng đạo'), findsWidgets);
       expect(find.textContaining('● Tốt'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.textContaining('Lý do đánh giá'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       expect(find.textContaining('Lý do đánh giá'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.textContaining('Giờ hoàng đạo'),
@@ -275,8 +291,10 @@ void main() {
         find.bySemanticsLabel(RegExp('Giờ Thìn.*đang chạy')),
         findsOneWidget,
       );
-      // Không nút đặt lịch báo đợt này.
-      expect(find.textContaining('Đặt lịch báo'), findsNothing);
+      // Thuật ngữ đã duyệt: không còn "lịch báo"/"Giờ tốt".
+      expect(find.textContaining('Lịch báo'), findsNothing);
+      expect(find.textContaining('lịch báo'), findsNothing);
+      expect(find.textContaining('Giờ tốt'), findsNothing);
 
       // Cuộn từng mục: hiện đủ, không tràn (ListView dựng lười).
       for (final muc in [
@@ -285,7 +303,7 @@ void main() {
         'Ngày kỵ',
         'Tiết khí',
         'Tứ trụ (năm đổi Lập Xuân)',
-        'Đổi ngày âm',
+        'Đổi âm – dương',
       ]) {
         await tester.scrollUntilVisible(
           find.textContaining(muc).first,
@@ -343,6 +361,18 @@ void main() {
     await tester.tap(find.text('Đổi ngày'));
     await tester.pumpAndSettle();
     expect(find.textContaining('17/02/2026'), findsOneWidget);
+    expect(find.text('Mở ngày này'), findsOneWidget);
+
+    // Sửa số sau khi có kết quả: kết quả cũ + nút Mở ngày này biến
+    // mất ngay (soát 2010 bug 9), không mở nhầm ngày của số cũ.
+    await tester.enterText(find.widgetWithText(TextField, 'Ngày'), '2');
+    await tester.pumpAndSettle();
+    expect(find.textContaining('17/02/2026'), findsNothing);
+    expect(find.text('Mở ngày này'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Ngày'), '1');
+    await tester.tap(find.text('Đổi ngày'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('17/02/2026'), findsOneWidget);
 
     // Tháng 1 nhuận năm 2026 không có → lỗi tại chỗ.
     await tester.tap(find.text('Tháng nhuận'));
@@ -352,30 +382,29 @@ void main() {
     expect(find.textContaining('không có tháng 1 nhuận'), findsOneWidget);
   });
 
-  testWidgets(
-    'Ô đệm ngoài 1900–2100 chạm không nhảy tháng (lưới 12/2100)',
-    (tester) async {
-      await bomMan(
-        tester,
-        LichThangPage(
-          engine: const LichEngineLanA(),
-          homNay: DateTime(2100, 12, 15),
-        ),
-        size: const Size(320, 900),
-        tiLeChu: 1.0,
-      );
-      expect(find.text('Tháng 12 năm 2100'), findsOneWidget);
-      final oDem = find.bySemanticsLabel(RegExp('1 tháng 1 năm 2101'));
-      await tester.ensureVisible(oDem);
-      await tester.pumpAndSettle();
-      await tester.tap(oDem);
-      await tester.pumpAndSettle();
-      // Vẫn ở tháng 12/2100, không mở chi tiết ngày ngoài phạm vi.
-      expect(find.text('Tháng 12 năm 2100'), findsOneWidget);
-      expect(find.text('Tháng 1 năm 2101'), findsNothing);
-      expect(find.text('Chi tiết ngày'), findsNothing);
-    },
-  );
+  testWidgets('Ô đệm ngoài 1900–2100 chạm không nhảy tháng (lưới 12/2100)', (
+    tester,
+  ) async {
+    await bomMan(
+      tester,
+      LichThangPage(
+        engine: const LichEngineLanA(),
+        homNay: DateTime(2100, 12, 15),
+      ),
+      size: const Size(320, 900),
+      tiLeChu: 1.0,
+    );
+    expect(find.text('Tháng 12 · 2100'), findsOneWidget);
+    final oDem = find.bySemanticsLabel(RegExp('1 tháng 1 năm 2101'));
+    await tester.ensureVisible(oDem);
+    await tester.pumpAndSettle();
+    await tester.tap(oDem);
+    await tester.pumpAndSettle();
+    // Vẫn ở tháng 12/2100, không mở chi tiết ngày ngoài phạm vi.
+    expect(find.text('Tháng 12 · 2100'), findsOneWidget);
+    expect(find.text('Tháng 1 · 2101'), findsNothing);
+    expect(find.text('Chi tiết ngày'), findsNothing);
+  });
 
   testWidgets(
     'Đổi âm Chạp 2100 sang dương 2101: báo kết quả, không nút mở chi tiết',

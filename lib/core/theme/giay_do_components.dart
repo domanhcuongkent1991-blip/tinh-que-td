@@ -336,27 +336,31 @@ class GiayDoIconButton extends StatelessWidget {
       message: tooltip,
       child: Semantics(
         button: true,
+        enabled: onPressed != null,
         selected: selected,
         label: tooltip,
-        child: Material(
-          color: selected ? g.theChon : g.theNoi.withValues(alpha: 0.78),
-          shape: CircleBorder(side: BorderSide(color: g.vienThe)),
-          shadowColor: g.bongAm,
-          elevation: 1,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onPressed,
-            child: SizedBox.square(
-              dimension: 48,
-              child: Center(
-                child: GiayDoIcon(
-                  icon,
-                  size: 23,
-                  color: onPressed == null
-                      ? g.chuPhu.withValues(alpha: 0.45)
-                      : selected
-                      ? g.doSon
-                      : g.nauMuc,
+        onTap: onPressed,
+        child: ExcludeSemantics(
+          child: Material(
+            color: selected ? g.theChon : g.theNoi.withValues(alpha: 0.78),
+            shape: CircleBorder(side: BorderSide(color: g.vienThe)),
+            shadowColor: g.bongAm,
+            elevation: 1,
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: onPressed,
+              child: SizedBox.square(
+                dimension: 48,
+                child: Center(
+                  child: GiayDoIcon(
+                    icon,
+                    size: 23,
+                    color: onPressed == null
+                        ? g.chuPhu.withValues(alpha: 0.45)
+                        : selected
+                        ? g.doSon
+                        : g.nauMuc,
+                  ),
                 ),
               ),
             ),
@@ -503,6 +507,7 @@ class PaperCard extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: semanticLabel,
+      onTap: onTap,
       child: ExcludeSemantics(child: card),
     );
   }
@@ -624,66 +629,72 @@ class GiayDoPrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final g = context.giayDo;
     final enabled = onPressed != null && !loading;
+    // ExcludeSemantics: nhãn chỉ đọc một lần (label ở đây), chữ
+    // Text bên trong không đọc lặp; onTap giữ hành động cho
+    // trình đọc màn hình (soát 2010).
     return Semantics(
       button: true,
       enabled: enabled,
       label: label,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: enabled ? AppTheme.primaryGradient : null,
-          color: enabled ? null : g.chuPhu.withValues(alpha: 0.45),
-          borderRadius: BorderRadius.circular(AppTheme.boGocNut),
-          boxShadow: enabled
-              ? [
-                  BoxShadow(
-                    color: g.bongAm,
-                    blurRadius: 14,
-                    offset: const Offset(0, 5),
-                  ),
-                ]
-              : null,
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
+      onTap: enabled ? onPressed : null,
+      child: ExcludeSemantics(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: enabled ? AppTheme.primaryGradient : null,
+            color: enabled ? null : g.chuPhu.withValues(alpha: 0.45),
             borderRadius: BorderRadius.circular(AppTheme.boGocNut),
-            onTap: enabled ? onPressed : null,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 54),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (loading)
-                      const SizedBox.square(
-                        dimension: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          color: Colors.white,
-                        ),
-                      )
-                    else if (icon != null)
-                      GiayDoIcon(icon!, size: 21, color: Colors.white),
-                    if (loading || icon != null) const SizedBox(width: 7),
-                    Flexible(
-                      child: Text(
-                        label,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontFamily: AppTheme.bodyFont,
-                          fontSize: 15,
-                          height: 22 / 15,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
+            boxShadow: enabled
+                ? [
+                    BoxShadow(
+                      color: g.bongAm,
+                      blurRadius: 14,
+                      offset: const Offset(0, 5),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppTheme.boGocNut),
+              onTap: enabled ? onPressed : null,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 54),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (loading)
+                        const SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            color: Colors.white,
+                          ),
+                        )
+                      else if (icon != null)
+                        GiayDoIcon(icon!, size: 21, color: Colors.white),
+                      if (loading || icon != null) const SizedBox(width: 7),
+                      Flexible(
+                        child: Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontFamily: AppTheme.bodyFont,
+                            fontSize: 15,
+                            height: 22 / 15,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

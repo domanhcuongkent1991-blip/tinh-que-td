@@ -90,7 +90,7 @@ void main() {
     kiemNhanVuaMan(tester, 320);
     // Cỡ chữ nhãn đã co dưới 12sp gốc để vừa ô 64dp.
     final chu = tester.widget<Text>(find.text('Kinh Dịch'));
-    expect(chu.style!.fontSize, lessThan(12));
+    expect(chu.style!.fontSize, lessThan(12.5));
     expect(chu.style!.fontSize, greaterThanOrEqualTo(8.5));
   });
 
@@ -101,13 +101,13 @@ void main() {
     kiemNhanVuaMan(tester, 360);
   });
 
-  testWidgets('360dp + cỡ chữ 1,0: giữ nguyên 12sp của theme, không co oan', (
+  testWidgets('360dp + cỡ chữ 1,0: giữ nguyên 12,5sp của theme, không co oan', (
     tester,
   ) async {
     await bomThanh(tester, beNgang: 360, tiLeChu: 1.0);
     kiemNhanVuaMan(tester, 360);
     final chu = tester.widget<Text>(find.text('Kinh Dịch'));
-    expect(chu.style!.fontSize, 12);
+    expect(chu.style!.fontSize, 12.5);
   });
 
   testWidgets('bấm "Kỳ Môn" gọi đúng mục 4', (tester) async {

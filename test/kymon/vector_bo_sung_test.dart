@@ -187,8 +187,8 @@ void main() {
       );
       expect(zNguyen, 5);
       expect(ban.trucSuMon, BatMon.khai);
-      expect(nhanTrucSu(ban), 'Trực sử: Khai Môn Lạc Cung 2');
-      expect(nhanTrucPhu(ban), 'Trực phù: Thiên Tâm Lạc Cung 9');
+      expect(nhanTrucSu(ban), 'Trực sử: Khai Môn lạc cung 2');
+      expect(nhanTrucPhu(ban), 'Trực phù: Thiên Tâm lạc cung 9');
       // Cửa trực sử đứng ở cung đã gửi.
       expect(ban.cung[1].monThienBan, BatMon.khai);
     });
@@ -202,7 +202,7 @@ void main() {
       expect(ban.cuc, 5);
       expect(ban.cungGio, 5);
       expect(ban.trucPhuTinh, CuuTinh.thienPhu);
-      expect(nhanTrucPhu(ban), 'Trực phù: Thiên Phụ Lạc Cung 5');
+      expect(nhanTrucPhu(ban), 'Trực phù: Thiên Phụ lạc cung 5');
       // Thần Trực Phù đặt ở cung đã gửi (2), không ở cung 5.
       expect(ban.cung.firstWhere((c) => c.than == BatThan.trucPhu).soCung, 2);
       // Khác V3 (âm 8, P = 6): đây là âm 5, P = 4 — vector độc lập.

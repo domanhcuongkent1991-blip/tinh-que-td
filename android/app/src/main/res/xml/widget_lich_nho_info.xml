@@ -5,6 +5,8 @@
     android:description="@string/widget_lich_nho_mo_ta"
     android:initialLayout="@layout/widget_lich_nho"
     android:minWidth="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="110dp"
     android:minHeight="110dp"
     android:previewLayout="@layout/widget_lich_nho"
     android:resizeMode="horizontal|vertical"

@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Màu widget tờ lịch giấy dó (sáng) — đồng bộ token Hướng 1
+<!-- Màu widget tờ lịch giấy dó — đồng bộ token Hướng 1
      "Giấy dó tinh xảo" với theme app (thẻ #FFF9EC, viền đậm #C9AE7E,
      nâu mực #38271A, chữ phụ đậm #5D4A2E, đỏ son #A93226, xanh tốt
-     #256B4C). Bản tối ở values-night giữ nguyên theo hệ thống:
-     launcher nạp RemoteViews theo uiMode hệ thống nên widget tự đổi
-     sáng/tối theo chế độ tối của máy. Bố cục/logic widget v2-08
-     không đổi. -->
+     #256B4C). Mẫu duyệt giữ nền kem cả trên nền màn hình sáng và
+     tối; values-night dùng CÙNG palette này (bản 2011) để widget
+     không tự đổi sang nâu tối sau cập nhật RemoteViews. -->
 <resources>
     <color name="widget_nen">#FFF9EC</color>
     <color name="widget_vien">#C9AE7E</color>

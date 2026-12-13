@@ -20,6 +20,60 @@ object LichWidgetLogic {
     /** Nút ‹ › chỉ xem được trong ±30 ngày quanh hôm nay. */
     const val SO_NGAY_TOI_DA = 30
 
+    /** Kích thước widget đang hiển thị, đơn vị dp; 0 = launcher chưa báo. */
+    data class KichThuocWidget(val rongDp: Int, val caoDp: Int)
+
+    /**
+     * Chọn đúng cặp kích thước hiện tại từ AppWidget options.
+     *
+     * Bốn số min/max KHÔNG phải "rộng hiện tại = minWidth, cao hiện
+     * tại = minHeight". Android/Glance quy ước: dọc màn hình là
+     * (minWidth × maxHeight), ngang màn hình là (maxWidth ×
+     * minHeight) — minHeight là chiều cao ở hướng ngang, thường
+     * thấp hơn nhiều chiều cao thật khi cầm dọc. Bản 2010 đọc
+     * minHeight làm chiều cao dọc nên widget kéo cao trên realme
+     * vẫn bị coi là dưới 125dp và ẩn mất dải Giờ hoàng đạo
+     * (máy thật 13/12/2026).
+     *
+     * Launcher thiếu số của hướng hiện tại (0) thì rơi thẳng về
+     * kích thước khai báo tối thiểu của provider; không mượn số
+     * của hướng kia vì đó là kích thước màn hình xoay, rộng/cao
+     * hơn thật và làm cỡ chữ/ẩn hiện sai.
+     */
+    fun kichThuocHienTai(
+        minWidth: Int,
+        minHeight: Int,
+        maxWidth: Int,
+        maxHeight: Int,
+        ngangManHinh: Boolean,
+        rongMacDinh: Int,
+        caoMacDinh: Int,
+    ): KichThuocWidget {
+        val rong = if (ngangManHinh) maxWidth else minWidth
+        val cao = if (ngangManHinh) minHeight else maxHeight
+        return KichThuocWidget(
+            rongDp = rong.takeIf { it > 0 } ?: rongMacDinh,
+            caoDp = cao.takeIf { it > 0 } ?: caoMacDinh,
+        )
+    }
+
+    /**
+     * Dải Giờ hoàng đạo chỉ ẩn khi chiều cao THẬT (đúng hướng màn
+     * hình) quá thấp để chứa phần lõi + dải giờ. Chưa biết chiều
+     * cao (0) thì hiện: layout tự co phần giữa, thà hiện đủ như mẫu
+     * còn hơn mất hẳn dải giờ như lỗi 2010.
+     */
+    fun hienDaiGio(caoDp: Int): Boolean = caoDp == 0 || caoDp >= 118
+
+    /**
+     * Triện chồng góc không còn bóp cột chữ; ẩn khi cực hẹp, hoặc
+     * khi chiều cao thấp tới mức triện (y khoảng 38–66dp) bị vòng
+     * tròn nút › ở giữa chiều cao vẽ đè (4×2 chuẩn cao 130–150dp,
+     * soát độc lập 2011). Kéo cao từ khoảng 180dp triện tách hẳn kể cả phóng chữ.
+     */
+    fun hienTrien(rongDp: Int, caoDp: Int): Boolean =
+        (rongDp == 0 || rongDp >= 240) && (caoDp == 0 || caoDp >= 180)
+
     /**
      * Khóa trạng thái RIÊNG cho từng widget (theo appWidgetId).
      *

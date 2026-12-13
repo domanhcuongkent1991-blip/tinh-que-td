@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nền tờ lịch bloc: thẻ giấy dó bo góc, viền nâu nhạt; màu theo
-     values/values-night nên tự đổi sáng/tối theo hệ thống. -->
+<!-- Nền tờ lịch bloc: thẻ giấy dó bo góc, viền nâu nhạt; luôn nền
+     kem như mẫu duyệt, values-night giữ cùng palette sáng. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="18dp" />

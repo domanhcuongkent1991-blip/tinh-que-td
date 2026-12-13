@@ -5,6 +5,8 @@
     android:description="@string/widget_lich_lon_mo_ta"
     android:initialLayout="@layout/widget_lich_lon"
     android:minWidth="250dp"
+    android:minResizeWidth="250dp"
+    android:minResizeHeight="130dp"
     android:minHeight="130dp"
     android:previewLayout="@layout/widget_lich_lon"
     android:resizeMode="horizontal|vertical"

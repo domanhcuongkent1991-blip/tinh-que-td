@@ -210,4 +210,74 @@ class LichWidgetLogicTest {
         assertEquals(0, LichWidgetLogic.hieuSoNgay(homNay, homNay))
         assertNull(LichWidgetLogic.hieuSoNgay("hong", homNay))
     }
+
+    @Test
+    fun `options doc dung cap kich thuoc theo huong man hinh`() {
+        // Máy thật 13/12/2026: widget kéo cao khi cầm dọc nhưng
+        // minHeight (chiều cao hướng ngang) thấp; đọc minHeight làm
+        // chiều cao dọc từng ẩn mất dải Giờ hoàng đạo.
+        val doc = LichWidgetLogic.kichThuocHienTai(
+            minWidth = 340,
+            minHeight = 110,
+            maxWidth = 560,
+            maxHeight = 260,
+            ngangManHinh = false,
+            rongMacDinh = 250,
+            caoMacDinh = 130,
+        )
+        assertEquals(340, doc.rongDp)
+        assertEquals(260, doc.caoDp)
+        assertTrue(LichWidgetLogic.hienDaiGio(doc.caoDp))
+
+        val ngang = LichWidgetLogic.kichThuocHienTai(
+            minWidth = 340,
+            minHeight = 110,
+            maxWidth = 560,
+            maxHeight = 260,
+            ngangManHinh = true,
+            rongMacDinh = 250,
+            caoMacDinh = 130,
+        )
+        assertEquals(560, ngang.rongDp)
+        assertEquals(110, ngang.caoDp)
+        // Hướng ngang cao thật 110dp là quá thấp cho dải giờ.
+        assertFalse(LichWidgetLogic.hienDaiGio(ngang.caoDp))
+    }
+
+    @Test
+    fun `options thieu so thi roi ve mac dinh va khong an dai gio`() {
+        val thieu = LichWidgetLogic.kichThuocHienTai(
+            minWidth = 0,
+            minHeight = 0,
+            maxWidth = 0,
+            maxHeight = 0,
+            ngangManHinh = false,
+            rongMacDinh = 250,
+            caoMacDinh = 130,
+        )
+        assertEquals(250, thieu.rongDp)
+        assertEquals(130, thieu.caoDp)
+        // Thiếu số hướng dọc thì về mặc định, không mượn bề ngang
+        // hướng ngang (560) làm bề rộng dọc.
+        val thieuDoc = LichWidgetLogic.kichThuocHienTai(
+            minWidth = 0,
+            minHeight = 110,
+            maxWidth = 560,
+            maxHeight = 0,
+            ngangManHinh = false,
+            rongMacDinh = 250,
+            caoMacDinh = 130,
+        )
+        assertEquals(250, thieuDoc.rongDp)
+        assertEquals(130, thieuDoc.caoDp)
+        assertTrue(LichWidgetLogic.hienDaiGio(0))
+        assertTrue(LichWidgetLogic.hienDaiGio(118))
+        assertFalse(LichWidgetLogic.hienDaiGio(117))
+        // Triện ẩn khi thấp để nút › không vẽ đè; kéo cao mới hiện.
+        assertTrue(LichWidgetLogic.hienTrien(340, 260))
+        assertTrue(LichWidgetLogic.hienTrien(240, 180))
+        assertFalse(LichWidgetLogic.hienTrien(340, 179))
+        assertFalse(LichWidgetLogic.hienTrien(340, 130))
+        assertFalse(LichWidgetLogic.hienTrien(239, 260))
+    }
 }

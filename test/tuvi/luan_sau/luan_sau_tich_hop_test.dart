@@ -188,12 +188,20 @@ void main() {
         expect(vanChinh.contains('chắc chắn'), isFalse);
         expect(vanChinh.contains('nhất định'), isFalse);
 
-        // Ước tính token vào 2 request chính trong trần 6.000.
+        // Ước tính token vào 2 request chính (ký tự/1,9, hiệu chuẩn
+        // B0) trong trần vào 10.000 và không thấp hơn usage thật
+        // tối đa đo B0 cho hai chính (7.369) quá biên: ước tính
+        // phải ≥ 7.369 × 0,95 để không hứa rẻ hơn thật.
         final uoc = DanYLuanSauKiem.uocTinhChiPhi(bai.danY);
         expect(
           uoc.tokenVaoUocTinhHaiRequestChinh,
           lessThanOrEqualTo(TranLuanSau.tokenVaoToiDa),
           reason: '$maLa ước tính ${uoc.tokenVaoUocTinhHaiRequestChinh}',
+        );
+        expect(
+          uoc.tokenVaoUocTinhHaiRequestChinh,
+          greaterThanOrEqualTo((7369 * 0.95).ceil()),
+          reason: '$maLa ước tính thấp hơn usage thật B0 quá biên 5%',
         );
       });
     }

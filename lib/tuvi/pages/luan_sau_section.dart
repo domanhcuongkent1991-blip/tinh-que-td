@@ -161,12 +161,13 @@ enum TrangThaiLuanSau {
   daHuy,
 }
 
-/// Ước tính chi phí AI hiện TRƯỚC khi bấm (trần đóng băng mục 6:
-/// tối đa 4 request, 6.000 token vào + 6.000 token ra).
+/// Ước tính chi phí AI hiện TRƯỚC khi bấm (trần mục 6 sửa sau
+/// đo B0 15/12/2026: tối đa 4 request, 10.000 token vào +
+/// 6.000 token ra; trần vào cũ 6.000 đã đo vượt thật 13/13 bài).
 class UocTinhChiPhiAi {
   const UocTinhChiPhiAi({
     this.soRequestToiDa = 4,
-    this.tokenVaoToiDa = 6000,
+    this.tokenVaoToiDa = 10000,
     this.tokenRaToiDa = 6000,
     this.moTaGia,
   });
@@ -182,6 +183,7 @@ class UocTinhChiPhiAi {
   String get dongUocTinh =>
       'Ước tính trước khi bấm: tối đa $soRequestToiDa lượt gọi, '
       'tối đa ${tokenVaoToiDa + tokenRaToiDa} token vào + ra '
+      'theo ước tính của ứng dụng '
       '(${moTaGia ?? 'chi phí theo giá nhà cung cấp của bạn'}). '
       'Hủy chặn lượt chưa gửi; phần đã gửi có thể đã tính phí.';
 }

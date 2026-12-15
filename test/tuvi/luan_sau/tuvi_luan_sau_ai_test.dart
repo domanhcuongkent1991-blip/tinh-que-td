@@ -535,7 +535,7 @@ void main() {
       },
     );
 
-    test('ước tính chi phí công bố trần 4 request / 12.000 token', () {
+    test('ước tính chi phí công bố trần 4 request / 16.000 token', () {
       final uoc = DanYLuanSauKiem.uocTinhChiPhi(
         danYMau(),
         giaVaoMoiNghinToken: 1,
@@ -543,8 +543,10 @@ void main() {
         donViTien: 'USD',
       );
       expect(uoc.soRequestToiDa, 4);
-      expect(uoc.tokenVaoToiDa + uoc.tokenRaToiDa, 12000);
-      expect(uoc.chiPhiToiDa, 18);
+      expect(uoc.tokenVaoToiDa, 10000);
+      expect(uoc.tokenRaToiDa, 6000);
+      expect(uoc.tokenVaoToiDa + uoc.tokenRaToiDa, 16000);
+      expect(uoc.chiPhiToiDa, 22);
       expect(uoc.vanBanHienThi, contains('tối đa 4 yêu cầu'));
       expect(uoc.vanBanHienThi, contains('đã gửi'));
     });
@@ -584,7 +586,7 @@ void main() {
       expect(kq.lop2, hasLength(10));
       expect(kq.thangNoiBat.keys, containsAll(['T06', 'T09']));
       expect(kq.tokenRaDaCap, 4800);
-      expect(kq.tokenVaoUocTinh, lessThanOrEqualTo(6000));
+      expect(kq.tokenVaoUocTinh, lessThanOrEqualTo(10000));
     });
 
     test('mã lạ lượt chính: thử lại chỉ nhận định hỏng', () async {
@@ -765,6 +767,42 @@ void main() {
       },
     );
 
+    test(
+      'B0: usage thật hai chính tổng 7.369 không bị bỏ rơi offline',
+      () async {
+        var luot = 0;
+        final svc = TuViLuanSauAiService(
+          chat: (yc) async {
+            yc.tranRequest.tieuThu();
+            luot++;
+            return PhanHoiAiLuanSau(
+              jsonDatTuMessages(yc.messages),
+              // Tổng hai chính đúng usage thật tối đa đo B0.
+              tokenVao: luot == 1 ? 3400 : 3969,
+              tokenRa: 900,
+            );
+          },
+        );
+        final kq = await svc.chay(danYMau());
+        expect(kq!.tokenVaoThat, 7369);
+        expect(kq.dungOfflineToanBai, isFalse);
+        expect(kq.lyDo, isNot(contains('usage-that-vuot-tran')));
+      },
+    );
+
+    test('ước tính ký tự/1,9 không thấp hơn usage thật B0', () {
+      // Prompt hai chính 14.590–15.623 ký tự (12 lá vàng) cho
+      // usage thật 6.645–7.369: ước tính phải ≥ usage tối đa
+      // khi ghép với prompt ngắn nhất, tức không hứa rẻ hơn thật.
+      final messages = [
+        {'role': 'user', 'content': 'a' * 14590},
+      ];
+      expect(
+        DanYLuanSauKiem.uocTinhTokenVao(messages),
+        greaterThanOrEqualTo(7369),
+      );
+    });
+
     test('usage thật vượt trần: bỏ AI, không gọi tiếp', () async {
       var soGoi = 0;
       final svc = TuViLuanSauAiService(
@@ -773,7 +811,7 @@ void main() {
           soGoi++;
           return PhanHoiAiLuanSau(
             jsonDatTuMessages(yc.messages),
-            tokenVao: 6001,
+            tokenVao: 10001,
             tokenRa: 10,
           );
         },

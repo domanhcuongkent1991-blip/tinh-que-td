@@ -354,7 +354,7 @@ void main() {
     await bomMau(tester, phong: 1, onYeuCauAi: () => soLanBam++);
     final uocTinh = find.textContaining(
       'Ước tính trước khi bấm: '
-      'tối đa 4 lượt gọi, tối đa 12000 token',
+      'tối đa 4 lượt gọi, tối đa 16000 token',
     );
     await tester.scrollUntilVisible(uocTinh, 200);
     expect(find.text('Bản offline trên máy — chưa dùng AI.'), findsOneWidget);

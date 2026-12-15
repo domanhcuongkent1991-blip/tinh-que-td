@@ -148,7 +148,7 @@ void main() {
     expect(find.text('Đồng ý gửi dàn ý luận sâu cho AI?'), findsOneWidget);
     expect(find.textContaining('https://api.example.com/v1'), findsWidgets);
     expect(find.textContaining('tối đa 4 yêu cầu'), findsOneWidget);
-    expect(find.textContaining('6000 token'), findsWidgets);
+    expect(find.textContaining('10000 token'), findsWidgets);
     await tester.tap(find.text('Đồng ý'));
     await tester.pumpAndSettle();
     expect(soGoi, 2); // lớp 2 + tháng nổi bật gộp

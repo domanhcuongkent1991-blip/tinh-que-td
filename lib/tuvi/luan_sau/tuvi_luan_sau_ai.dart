@@ -24,8 +24,9 @@ import '../model/ten_tieng_viet.dart';
 /// Trần đóng băng mục 6: tối đa 4 request HTTP thật gồm thử lại
 /// và đường lui tham số của [AiService] (2 chính tuần tự: lớp 2,
 /// rồi tháng nổi bật gộp; mỗi chính thử lại tối đa 1 lần chỉ cho
-/// nhận định hỏng), token vào tổng 6.000 (ước tính trước khi gửi
-/// + usage thật provider báo nếu có), token ra tổng 6.000 (tổng
+/// nhận định hỏng), token vào tổng 10.000 (ước tính hiệu chuẩn
+/// B0 trước khi gửi + usage thật provider báo nếu có; trần cũ
+/// 6.000 đã đo vượt thật 13/13 bài), token ra tổng 6.000 (tổng
 /// `maxTokens` mọi request), body phản hồi 64KB/request kiểm
 /// trước parse. Lớp 1 và tháng thường không bao giờ vào payload.
 ///
@@ -202,11 +203,20 @@ class DanYLuanSau {
   ];
 }
 
-/// Trần đóng băng mục 5–6. Đổi số là đổi thiết kế, không tự nới
-/// trong code (đo vượt trần thì sửa thiết kế + phản biện lại).
+/// Trần mục 5–6, sửa 15/12/2026 sau đo B0 (không nới lặng lẽ):
+/// usage thật mercury-3 hai request chính 6.645–7.369 token vào
+/// trên 13/13 bài, vượt trần cũ 6.000 nên AI bị bỏ rơi offline
+/// toàn bài; ước tính ký tự/3 thấp hơn thật khoảng 35%. Trần
+/// vào nâng 6.000 → 10.000 (hai chính thật tối đa đo được
+/// 7.369; chỗ thử lại còn lại theo cổng ước tính khoảng
+/// 1.800–2.300 token, lá lớn thử lại phần thứ hai có thể bị
+/// trần chặn và mục hỏng bị loại, phần đạt tối thiểu vẫn giữ),
+/// trần ra giữ 6.000,
+/// tổng tối đa 16.000 token/lần bấm công bố trước khi bấm.
+/// Đổi số tiếp là đổi thiết kế, không tự nới trong code.
 abstract final class TranLuanSau {
   static const int soRequestToiDa = 4;
-  static const int tokenVaoToiDa = 6000;
+  static const int tokenVaoToiDa = 10000;
   static const int tokenRaToiDa = 6000;
   static const int tranBytePhanHoi = 64 * 1024;
   static const int tranChuMoiNhanDinh = 100;
@@ -301,7 +311,8 @@ class KetQuaAiLuanSau {
 }
 
 /// Ước tính chi phí hiện trước khi bấm (mục 6): tối đa 4
-/// request, tối đa 12.000 token vào+ra; tiền thật theo giá nhà
+/// request, tối đa 16.000 token vào+ra (10.000 vào + 6.000 ra,
+/// sửa sau đo B0); tiền thật theo giá nhà
 /// cung cấp của người dùng nên chỉ tính khi nơi gọi cấp giá.
 class UocTinhChiPhiLuanSau {
   const UocTinhChiPhiLuanSau({
@@ -334,7 +345,8 @@ class UocTinhChiPhiLuanSau {
         'tối đa $soRequestToiDa yêu cầu tới nhà cung cấp (2 yêu '
         'cầu chính, thử lại tối đa 1 lần mỗi phần chỉ cho nhận '
         'định chưa đạt kiểm), tối đa $tokenVaoToiDa token gửi đi '
-        'và $tokenRaToiDa token trả lời cho một lần bấm '
+        'và $tokenRaToiDa token trả lời cho một lần bấm theo '
+        'ước tính của ứng dụng '
         '(ước tính gửi đi của 2 yêu cầu chính khoảng '
         '$tokenVaoUocTinhHaiRequestChinh token; số thật do nhà '
         'cung cấp tính). '
@@ -723,11 +735,22 @@ Giọng điềm đạm, khuynh hướng kèm điều kiện ("có xu hướng", 
     ];
   }
 
-  /// Ước tính token vào một request (tiếng Việt + JSON khoảng
-  /// 3 ký tự/token như ước tính 2012; số thật do provider tính,
-  /// usage thật được cộng kiểm khi provider báo).
+  /// Ước tính token vào một request, hiệu chuẩn đo B0
+  /// 15/12/2026: prompt hai chính 14.590–15.623 ký tự (12 lá
+  /// vàng đo trực tiếp), usage thật mercury-3 6.645–7.369
+  /// token, tức khoảng 2,1–2,2 ký tự/token; ước tính cũ ký
+  /// tự/3 (4.945–5.471 ở vòng B0) thấp hơn thật 29–39%. Dùng
+  /// ký tự/1,9 bảo thủ: ước tính 7.679–8.223, cao hơn usage
+  /// thật đo được khoảng 4–18% kể cả ghép prompt ngắn nhất
+  /// với usage lớn nhất, không thấp hơn thật. Giới hạn: hiệu
+  /// chuẩn riêng mercury-3; provider tokenizer khác/prompt ẩn
+  /// có thể tính thật cao hơn ước tính, app chỉ biết sau khi
+  /// gửi qua usage provider báo (không báo usage thì không
+  /// kiểm được); lượt gửi lại nội bộ AiService trừ ngân sách
+  /// request nhưng không cộng sổ token này. Usage thật vẫn
+  /// cộng kiểm trần khi provider báo.
   static int uocTinhTokenVao(List<Map<String, String>> messages) =>
-      (messages.fold<int>(0, (t, m) => t + (m['content']?.length ?? 0)) / 3)
+      (messages.fold<int>(0, (t, m) => t + (m['content']?.length ?? 0)) / 1.9)
           .ceil();
 
   /// Ước tính chi phí trước khi bấm cho dàn ý này.
@@ -1730,7 +1753,7 @@ class TuViLuanSauAiService {
         duTruTokenVao: uocThang,
         // Chừa trần ra cho request chính tháng (2.400) + thử
         // lại tháng (600): thử lại lớp 2 tối đa 600, tổng mọi
-        // request vẫn ≤ 6.000 và tháng không mất lượt thử lại.
+        // request vẫn ≤ 6.000 token ra và tháng không mất lượt thử lại.
         duTruTokenRa: danY.thangGop.isEmpty
             ? 0
             : TranLuanSau.tokenRaMoiRequestChinh + 600,

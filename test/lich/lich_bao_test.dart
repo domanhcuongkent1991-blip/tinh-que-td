@@ -1,7 +1,7 @@
 // Test nhắc việc & giỗ (đợt 2+3 module Lịch): logic mốc báo (giỗ
 // 30→29 tháng thiếu thật, nhuận không lặp, rằm/mùng một tắt mặc
 // định, tiết khí, 29/2, nhắc trước, mã mốc không trùng), JSON
-// round-trip + nhập kiểm tra, ảnh chụp widget ±30 ngày, kênh native
+// round-trip + nhập kiểm tra, ảnh chụp widget ±37 ngày, kênh native
 // giả lập, UI trang báo ở 320dp + cỡ chữ 1,3×.
 //
 // Dữ kiện âm lịch ghim theo engine (đã dò 12/12/2026):
@@ -476,7 +476,7 @@ void main() {
     });
   });
 
-  group('ảnh chụp widget ±30 ngày', () {
+  group('ảnh chụp widget ±37 ngày', () {
     test('đủ trường, sự kiện nối bằng " · ", sự kiện tắt bị loại', () {
       final bayGio = DateTime(2026, 12, 12, 16, 40);
       final anh = anhChupWidget(
@@ -509,12 +509,12 @@ void main() {
       );
       expect(DateTime.parse(anh['capNhat'] as String), bayGio);
       final ds = anh['ngay'] as List;
-      // ±30 ngày quanh hôm nay cho nút ‹ › trên widget: 61 ngày,
-      // hôm nay ở giữa (chỉ số 30).
-      expect(ds, hasLength(61));
-      expect((ds.first as Map)['ngay'], '2026-11-12');
-      expect((ds.last as Map)['ngay'], '2027-01-11');
-      final dau = ds[30] as Map;
+      // ±37 ngày: nút ‹ › kẹp ±30, thêm 7 ngày mỗi chiều cho dải
+      // tuần ở biên; 75 ngày, hôm nay ở giữa (chỉ số 37).
+      expect(ds, hasLength(75));
+      expect((ds.first as Map)['ngay'], '2026-11-05');
+      expect((ds.last as Map)['ngay'], '2027-01-18');
+      final dau = ds[37] as Map;
       expect(dau['ngay'], '2026-12-12');
       expect(
         dau['thu'],
@@ -526,6 +526,13 @@ void main() {
       expect(dau['duong'], '12/12/2026');
       expect(dau['duongNgan'], '12/12');
       expect(dau['am'], '4/11');
+      expect(dau['thuNgan'], 'T7');
+      expect(dau['amNgay'], 4);
+      expect(dau['amChu'], '4 tháng Một');
+      expect(dau['canChiThang'], isNotEmpty);
+      expect(dau['tietKhi'], isNotEmpty);
+      // Sự kiện gần nhất sau 12/12 là 20/12 (8 ngày), sự kiện tắt loại.
+      expect(dau['suKienGan'], 'Họp họ — còn 8 ngày');
       expect(dau['amDayDu'], 'Âm lịch 4 tháng 11');
       expect(dau['canChi'], 'Canh Thân');
       expect(dau['hoangDao'], isTrue);
@@ -551,8 +558,14 @@ void main() {
           'duong',
           'duongNgan',
           'am',
+          'amNgay',
+          'amChu',
           'amDayDu',
           'canChi',
+          'canChiThang',
+          'tietKhi',
+          'thuNgan',
+          'suKienGan',
           'hoangDao',
           'than',
           'gioTotNgan',
@@ -570,7 +583,7 @@ void main() {
       final giaiLai = jsonDecode(
         anhChupWidgetJson(suKien: const [], bayGio: bayGio),
       ) as Map;
-      expect(giaiLai['ngay'] as List, hasLength(61));
+      expect(giaiLai['ngay'] as List, hasLength(75));
     });
 
     test('tra theo khóa ngay đúng mục 12/12 Thứ Bảy, không lệch 13/12', () {
@@ -614,18 +627,54 @@ void main() {
       expect(ngay5['suKien'], 'Việc tuần trước');
     });
 
-    test('qua năm mới: khoảng ±30 ngày vắt qua 31/12 → 1/1 đúng thứ', () {
+    test('qua năm mới: khoảng ±37 ngày vắt qua 31/12 → 1/1 đúng thứ', () {
       final anh = anhChupWidget(
         suKien: const [],
         bayGio: DateTime(2026, 12, 31, 23, 59),
       );
       final ds = anh['ngay'] as List;
-      expect(ds, hasLength(61));
-      expect((ds[30] as Map)['ngay'], '2026-12-31');
-      expect((ds[31] as Map)['ngay'], '2027-01-01');
-      expect((ds[31] as Map)['soNgay'], 1);
-      expect((ds[31] as Map)['thangNam'], 'Tháng 1 · 2027');
-      expect((ds.last as Map)['ngay'], '2027-01-30');
+      expect(ds, hasLength(75));
+      expect((ds[37] as Map)['ngay'], '2026-12-31');
+      expect((ds[38] as Map)['ngay'], '2027-01-01');
+      expect((ds[38] as Map)['soNgay'], 1);
+      expect((ds[38] as Map)['thangNam'], 'Tháng 1 · 2027');
+      expect((ds.last as Map)['ngay'], '2027-02-06');
+    });
+
+    test('dải tuần đủ 7 ngày quanh ngày biên ±30; tháng nhuận có nhãn', () {
+      final anh = anhChupWidget(
+        suKien: const [],
+        bayGio: DateTime(2026, 12, 15, 9),
+      );
+      final khoa = {
+        for (final m in (anh['ngay'] as List).cast<Map>()) m['ngay'] as String,
+      };
+      // Ngày xem biên +30 = 14/01/2027 (thứ Năm): tuần T2 11/01–CN
+      // 17/01 phải đủ trong ảnh chụp; biên -30 = 15/11/2026 (CN):
+      // tuần T2 09/11–CN 15/11 cũng đủ.
+      for (var i = 11; i <= 17; i++) {
+        expect(khoa, contains('2027-01-$i'), reason: 'thiếu 2027-01-$i');
+      }
+      for (var i = 9; i <= 15; i++) {
+        expect(
+          khoa,
+          contains('2026-11-${i.toString().padLeft(2, '0')}'),
+          reason: 'thiếu 2026-11-$i',
+        );
+      }
+      // Tháng nhuận: 2025 có tháng Sáu nhuận; nhãn luôn hiện ở amChu.
+      final anhNhuan = anhChupWidget(
+        suKien: const [],
+        bayGio: DateTime(2025, 7, 25, 9),
+      );
+      final mucNhuan = (anhNhuan['ngay'] as List).cast<Map>().where(
+        (m) => (m['amChu'] as String).contains('nhuận'),
+      );
+      expect(mucNhuan, isNotEmpty);
+      expect(
+        mucNhuan.every((m) => (m['am'] as String).contains('nhuận')),
+        isTrue,
+      );
     });
   });
 
@@ -945,7 +994,7 @@ void main() {
       expect(await channel.layNgayMoApp(), isNull);
     });
 
-    test('dongBo đặt mốc + ghi ảnh chụp ±30 ngày', () async {
+    test('dongBo đặt mốc + ghi ảnh chụp ±37 ngày', () async {
       SharedPreferences.setMockInitialValues({});
       final store = LichBaoStore();
       await store.ghi(
@@ -967,7 +1016,7 @@ void main() {
       );
       final jsonAnh = (cuocGoi[1].arguments as Map)['json'] as String;
       final anh = jsonDecode(jsonAnh) as Map;
-      expect(anh['ngay'] as List, hasLength(61));
+      expect(anh['ngay'] as List, hasLength(75));
     });
 
     test('đồng bộ thường ngay sau không xóa mốc báo bù vừa đặt', () async {

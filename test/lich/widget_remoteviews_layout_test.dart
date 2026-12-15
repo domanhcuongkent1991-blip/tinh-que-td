@@ -89,23 +89,22 @@ void main() {
     String boChuThich(String xml) =>
         xml.replaceAll(RegExp(r'<!--[\s\S]*?-->'), '');
 
-    test('values-night giữ cùng palette giấy dó sáng', () {
-      Map<String, String> mau(String duongDan) {
-        final xml = doc(duongDan);
-        return {
-          for (final m in RegExp(
-            r'<color name="([^"]+)">([^<]+)</color>',
-          ).allMatches(xml))
-            m.group(1)!: m.group(2)!,
-        };
-      }
-
-      final sang = mau('android/app/src/main/res/values/colors_widget.xml');
-      final toi = mau(
-        'android/app/src/main/res/values-night/colors_widget.xml',
+    test('một palette sáng khóa cứng, không values-night widget', () {
+      // Hướng A 2012: bỏ hẳn values-night/colors_widget.xml để chế
+      // độ tối hệ thống không tự đổi nền khỏi mẫu giấy dó.
+      expect(
+        File(
+          'android/app/src/main/res/values-night/colors_widget.xml',
+        ).existsSync(),
+        isFalse,
       );
-      expect(toi, sang, reason: 'chế độ tối không đổi diện mạo khỏi mẫu');
-      expect(sang['widget_nen'], '#FFF9EC');
+      final sang = doc('android/app/src/main/res/values/colors_widget.xml');
+      expect(sang, contains('<color name="widget_nen">#FFF9EC</color>'));
+      // Hắc đạo xám ấm, không đỏ báo động.
+      expect(
+        sang,
+        contains('<color name="widget_vien_thuoc_hac_nen">#E7DFD2</color>'),
+      );
     });
 
     test('layout không dựa autoSize/ellipsis để giữ chữ chính', () {
@@ -141,18 +140,47 @@ void main() {
       final lon = boChuThich(
         doc('android/app/src/main/res/layout/widget_lich_lon.xml'),
       );
-      // Âm lịch tháng nhuận, viên thuốc tên thần dài, sự kiện dài và
-      // dải đủ 6 giờ đều nhiều dòng; triện chồng góc ngoài hàng giữa.
-      for (final id in ['tv_am_lich', 'tv_vien_thuoc', 'tv_gio_tot']) {
+      // Âm lịch tháng nhuận + viên thuốc tên thần dài xuống dòng;
+      // sự kiện đúng 1 dòng + …; dải giờ 6 ô + dải tuần 7 ô có mặt.
+      for (final id in ['tv_am_lich', 'tv_vien_thuoc']) {
         expect(theCua(lon, id), contains('android:maxLines="2"'), reason: id);
       }
-      expect(theCua(lon, 'tv_su_kien'), contains('android:maxLines="3"'));
-      // Triện chỉ chừa 14dp ở dòng âm lịch, không bóp cột chữ.
-      expect(theCua(lon, 'tv_am_lich'), contains('android:paddingEnd="14dp"'));
+      expect(theCua(lon, 'tv_su_kien'), contains('android:maxLines="1"'));
+      expect(theCua(lon, 'tv_su_kien'), contains('android:ellipsize="end"'));
+      for (var i = 0; i < 6; i++) {
+        expect(lon, contains('@+id/tv_gio_$i'), reason: 'ô giờ $i');
+      }
+      for (var i = 0; i < 7; i++) {
+        expect(lon, contains('@+id/tv_tuan_$i'), reason: 'ô tuần $i');
+        // Ô tuần đúng 2 dòng (B2), không quay lại 3 dòng kẹp lõi.
+        expect(
+          theCua(lon, 'tv_tuan_$i'),
+          contains('android:maxLines="2"'),
+          reason: 'ô tuần $i 2 dòng',
+        );
+      }
+      expect(lon, contains('@+id/dai_gio'));
+      expect(lon, contains('@+id/dai_tuan'));
+      expect(lon, contains('@+id/tv_tiet_khi'));
+      // Nút ‹ › vùng chạm 48dp ở hàng đầu (cột phải >=55% bề ngang:
+      // số 72dp + kẻ 15dp, phần còn lại là cột chữ).
+      for (final id in ['btn_ngay_truoc', 'btn_ngay_sau']) {
+        expect(
+          theCua(lon, id),
+          contains('android:layout_width="48dp"'),
+          reason: id,
+        );
+        expect(
+          theCua(lon, id),
+          contains('android:layout_height="48dp"'),
+          reason: id,
+        );
+      }
       expect(
-        theCua(lon, 'tv_trien'),
-        contains('android:layout_gravity="end|top"'),
+        theCua(lon, 'btn_hom_nay'),
+        contains('android:layout_height="48dp"'),
       );
+      expect(theCua(lon, 'tv_so_ngay'), contains('android:layout_width="72dp"'));
 
       final nho = boChuThich(
         doc('android/app/src/main/res/layout/widget_lich_nho.xml'),
@@ -207,17 +235,55 @@ void main() {
         doanOptions.indexOf('OPTION_APPWIDGET_MAX_WIDTH'),
         lessThan(doanOptions.indexOf('OPTION_APPWIDGET_MAX_HEIGHT')),
       );
-      // Hình học soát lại 2011: số ngày không vượt hộp 64dp, âm
-      // lịch khổ hẹp rút dạng giữ chữ nhuận, triện/nút bù fontScale.
-      expect(kt, isNot(contains('else 62f')));
-      expect(kt, isNot(contains('62.5f')));
-      expect(kt, contains('else 54f'));
+      // Hướng A: số rất lớn 60sp hộp 72dp, âm lịch khổ hẹp rút dạng
+      // giữ chữ nhuận, nút bù fontScale qua buPhongChu có trần.
+      expect(kt, contains('else -> 60f'));
       expect(kt, contains(r'"Âm $amNgan"'));
-      expect(kt, contains('co(R.id.tv_trien'));
       expect(kt, contains('co(R.id.btn_hom_nay'));
-      expect(kt, contains('coerceIn(0.5f, 1f)'));
+      expect(kt, contains('buPhongChu(fontScale)'));
+      expect(kt, contains('tangLon(rongDp, caoDp, fontScale)'));
+      expect(kt, contains('khungGioGanNhat('));
+      expect(kt, contains('daiTuan(ngayXem, homNay)'));
+      expect(kt, contains('nhoMoRong('));
       expect(kt, contains('optionsSanCo = newOptions'));
-      expect(kt, contains('val anNut = rongDp in 1 until 130 ||'));
+    });
+
+    test('initialLayout không hiện ngày giả, hàng đầu gọn 34dp', () {
+      for (final tep in tepWidget) {
+        final xml = boChuThich(tep.readAsStringSync());
+        // N5: chữ đệm chờ cập nhật, không ngày mẫu như ngày thật.
+        expect(xml, contains('Tinh Quẻ'), reason: tep.path);
+        expect(xml, contains('Đang cập nhật…'), reason: tep.path);
+        expect(xml, isNot(contains('28 tháng Mười')), reason: tep.path);
+        expect(xml, isNot(contains('android:text="15"')), reason: tep.path);
+        expect(xml, isNot(contains('android:text="12"')), reason: tep.path);
+      }
+      final lon = boChuThich(
+        doc('android/app/src/main/res/layout/widget_lich_lon.xml'),
+      );
+      // B1: hàng đầu 34dp nhường ngân sách dọc cho cột phải,
+      // nút phủ vẫn 48dp vùng chạm.
+      expect(lon, contains('android:layout_height="34dp"'));
+      // Hàng viên thuốc có id để ẩn hẳn cả margin khi trống;
+      // ô tuần 2 dòng nhường chiều cao cho phần lõi (B2).
+      expect(lon, contains('@+id/hang_vien_thuoc'));
+      expect(lon, contains('android:layout_height="48dp"'));
+      final kt = doc(
+        'android/app/src/main/kotlin/com/tinhque/tinhque/LichWidget.kt',
+      );
+      // N3: 2x2 giữ nút chuyển ngày ở mọi khổ, không ẩn nút nữa.
+      expect(kt, isNot(contains('val anNut')));
+      expect(kt, contains('ACTION_CHON_NGAY'));
+      expect(kt, contains('nhanNgayAm('));
+      // C2/N-a: ô giờ nổi minWidth theo phóng chữ + nhãn rút.
+      expect(kt, contains('"setMinWidth"'));
+      expect(kt, contains('minWidthOGioNoi(rongDp, fontScale)'));
+      expect(kt, contains('if (hep) "Giờ tốt" else "Giờ hoàng đạo"'));
+      // B1/N-b: nhãn hoàng/hắc gộp dòng âm ở khổ sàn, ô tuần có
+      // mô tả TalkBack riêng.
+      expect(kt, contains('nhanGopDongAm'));
+      expect(kt, contains('moTaONgayTuan(o, soDuong)'));
+      expect(kt, contains('setContentDescription('));
     });
   });
 }

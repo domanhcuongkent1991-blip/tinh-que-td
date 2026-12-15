@@ -2,9 +2,10 @@
 <!-- Màu widget tờ lịch giấy dó — đồng bộ token Hướng 1
      "Giấy dó tinh xảo" với theme app (thẻ #FFF9EC, viền đậm #C9AE7E,
      nâu mực #38271A, chữ phụ đậm #5D4A2E, đỏ son #A93226, xanh tốt
-     #256B4C). Mẫu duyệt giữ nền kem cả trên nền màn hình sáng và
-     tối; values-night dùng CÙNG palette này (bản 2011) để widget
-     không tự đổi sang nâu tối sau cập nhật RemoteViews. -->
+     #256B4C). Hướng A khóa cứng MỘT palette sáng này cho cả
+     initialLayout + RemoteViews + mọi cỡ; không còn
+     values-night/colors_widget.xml để hệ thống tối tự đổi nền
+     (lỗi máy thật 13/12/2026, chốt 15/12/2026). -->
 <resources>
     <color name="widget_nen">#FFF9EC</color>
     <color name="widget_vien">#C9AE7E</color>
@@ -15,8 +16,8 @@
     <color name="widget_ke">#DEC99E</color>
     <color name="widget_vien_thuoc_hoang_nen">#DCE8D2</color>
     <color name="widget_vien_thuoc_hoang_chu">#256B4C</color>
-    <color name="widget_vien_thuoc_hac_nen">#F1DFBA</color>
-    <color name="widget_vien_thuoc_hac_chu">#5D4A2E</color>
+    <color name="widget_vien_thuoc_hac_nen">#E7DFD2</color>
+    <color name="widget_vien_thuoc_hac_chu">#66573F</color>
     <color name="widget_dai_gio_nen">#F1DFBA</color>
     <color name="widget_nut_nen">#FFFDF6</color>
     <color name="widget_nut_vien">#C9AE7E</color>

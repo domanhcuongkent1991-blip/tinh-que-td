@@ -37,7 +37,7 @@
             android:gravity="center"
             android:letterSpacing="0.02"
             android:maxLines="2"
-            android:text="Thứ Bảy"
+            android:text="Tinh Quẻ"
             android:textColor="@color/widget_do_son"
             android:textSize="13sp" />
 
@@ -51,7 +51,7 @@
             android:maxLines="1"
             android:paddingStart="24dp"
             android:paddingEnd="24dp"
-            android:text="12"
+            android:text="–"
             android:textColor="@color/widget_chu"
             android:textSize="48sp" />
 
@@ -64,7 +64,7 @@
             android:maxLines="2"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
-            android:text="Âm 4/11 · Canh Thân"
+            android:text="Đang cập nhật…"
             android:textColor="@color/widget_chu_phu"
             android:textSize="12.5sp" />
 
@@ -87,10 +87,42 @@
                 android:paddingTop="3dp"
                 android:paddingEnd="10dp"
                 android:paddingBottom="3dp"
-                android:text="Hoàng đạo"
+                android:text="…"
                 android:textColor="@color/widget_vien_thuoc_hoang_chu"
                 android:textSize="12.5sp" />
         </LinearLayout>
+
+        <!-- Kéo cao (2x3): thêm can chi + giờ tốt gần nhất;
+             ẩn mặc định, Kotlin bật theo khổ thật (Hướng A). -->
+        <TextView
+            android:id="@+id/tv_can_chi"
+            style="@style/WidgetLichSans"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:maxLines="2"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text=""
+            android:textColor="@color/widget_chu_phu"
+            android:textSize="12.5sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_gio_gan"
+            style="@style/WidgetLichSansDam"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:gravity="center"
+            android:maxLines="2"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text=""
+            android:textColor="@color/widget_do_son"
+            android:textSize="12.5sp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/tv_cap_nhat"
@@ -118,7 +150,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_gravity="start|center_vertical"
-        android:background="@drawable/widget_nut_tron"
+        android:background="@drawable/widget_nut_trong"
         android:contentDescription="@string/widget_nut_ngay_truoc"
         android:gravity="center"
         android:includeFontPadding="false"
@@ -132,7 +164,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_gravity="end|center_vertical"
-        android:background="@drawable/widget_nut_tron"
+        android:background="@drawable/widget_nut_trong"
         android:contentDescription="@string/widget_nut_ngay_sau"
         android:gravity="center"
         android:includeFontPadding="false"

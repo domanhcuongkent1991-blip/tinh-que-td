@@ -333,11 +333,17 @@ void main() {
   });
 
   group('Widget lịch lớn (bug 1 + letterSpacing)', () {
-    test('dải giờ tối đa 2 dòng, header letterSpacing nhỏ', () {
+    test('dải giờ 6 ô một dòng (Hướng A 2012), header letterSpacing nhỏ', () {
       final lon = File('android/app/src/main/res/layout/widget_lich_lon.xml')
           .readAsStringSync();
-      final daiGio = lon.substring(lon.indexOf('@+id/tv_gio_tot'));
-      expect(daiGio, contains('android:maxLines="2"'));
+      // Bản 2012 thay tv_gio_tot một dòng chữ bằng dải 6 ô tv_gio_0..5,
+      // mỗi ô đúng một dòng để không tràn/cắt ở khổ thật.
+      final daiGio = lon.substring(lon.indexOf('@+id/dai_gio'));
+      for (var i = 0; i < 6; i++) {
+        expect(daiGio, contains('@+id/tv_gio_$i'));
+      }
+      expect('android:maxLines="1"'.allMatches(daiGio).length,
+          greaterThanOrEqualTo(6));
       for (final ten in ['widget_lich_lon.xml', 'widget_lich_nho.xml']) {
         final xml = File('android/app/src/main/res/layout/$ten')
             .readAsStringSync();

@@ -39,6 +39,14 @@ của Tinh Quẻ; chuyến nhỏ một module được rút gọn làn nhưng kh
    hành sửa trước khi bàn giao**, sửa theo thứ tự chủ nhân duyệt danh
    sách bug. (Test xanh không thay được soát độc lập — 12/12/2026 test
    493/0 mà vẫn còn 3 bug chặn phát hành.)
+   **Ca kiểm bắt buộc — đường cập nhật widget trên máy thật:** sau khi
+   cài đè bản mới và sau khi khởi động lại máy, chờ app cập nhật widget
+   rồi đối chiếu nền giấy dó, dải Giờ hoàng đạo, cắt chữ và kéo giãn
+   widget với mẫu đã duyệt; ghi kết quả vào báo cáo soát bug. Không chỉ
+   nhìn widget ngay lúc khởi động/cài xong, vì bản đệm có thể giống mẫu
+   rồi đổi khác khi RemoteViews cập nhật. (Bài học 13/12/2026: widget
+   đổi nền nâu tối, mất dải Giờ hoàng đạo sau cập nhật; chat chính quyết
+   bổ sung ca kiểm này ngày 13/12/2026.)
 8. **Đối chiếu web tại thời điểm cố định trước bàn giao** (skill
    `doi-chieu-web-vector`): lập quẻ/lá số/bàn trên trang chuẩn
    (tuvivietnam.vn; Kỳ Môn: phongthuythanglong.vn) tại một thời điểm cố
@@ -69,6 +77,9 @@ của Tinh Quẻ; chuyến nhỏ một module được rút gọn làn nhưng kh
 - [ ] Bảng đối chiếu web sau sửa (khớp/lệch từng module)
 - [ ] Báo cáo soát bug: bug chặn còn mở (kỳ vọng 0), bug nên sửa/nhỏ
       còn lại ghi rõ để đợt sau
+- [ ] Ca kiểm đường cập nhật widget trên máy thật đã ghi trong báo cáo
+      soát bug: cài đè bản mới + khởi động lại máy, chờ widget cập nhật,
+      đối chiếu nền giấy dó/dải Giờ hoàng đạo/cắt chữ/kéo giãn với mẫu
 - [ ] Ghi công tài sản mới (icon/font/ảnh/dữ liệu) đã vào Credits +
       NOTICE trong cùng chuyến thêm tài sản
 - [ ] Mục chưa kiểm trên điện thoại thật ghi rõ CHƯA KIỂM

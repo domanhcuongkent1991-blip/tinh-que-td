@@ -29,7 +29,7 @@ import java.util.Locale
  * nay và nút "Hôm nay" (chỉ hiện khi đang xem ngày khác); bấm thân
  * widget mở chi tiết ngày đang xem.
  *
- * Dữ liệu: phía Dart ghi "ảnh chụp" JSON ±30 ngày qua method
+ * Dữ liệu: phía Dart ghi "ảnh chụp" JSON ±37 ngày qua method
  * ghiAnhChupWidget (SharedPreferences 'tinhque_lich_widget' /
  * 'anh_chup_json', schema trong anhChupWidget ở lich_bao_logic.dart).
  * Ngày đang xem lưu bền cùng prefs, RIÊNG theo từng appWidgetId
@@ -41,9 +41,9 @@ import java.util.Locale
  * hiện số/thứ suy tại chỗ + "Mở Tinh Quẻ để cập nhật", nút ‹ › vẫn
  * chuyển được.
  *
- * Sáng/tối: mẫu duyệt giữ nền kem giấy dó cả trên nền sáng và tối,
- * nên values-night dùng cùng palette sáng; widget không tự đổi
- * sang nâu tối sau cập nhật RemoteViews (lỗi máy thật 13/12/2026).
+ * Sáng/tối: Hướng A khóa cứng một palette giấy dó sáng, không
+ * values-night/colors_widget.xml; widget không tự đổi sang nâu
+ * tối sau cập nhật RemoteViews (lỗi máy thật 13/12/2026).
  * Phông Noto đóng gói qua style values-v26 (API 26+), máy
  * cũ/launcher không hỗ trợ rơi về serif/sans-serif hệ thống.
  *
@@ -144,6 +144,12 @@ object LichWidget {
     /** Bấm "Hôm nay" trên widget. */
     const val ACTION_VE_HOM_NAY = "com.tinhque.tinhque.widget.VE_HOM_NAY"
 
+    /** Bấm một ô dải tuần: nhảy tới ngày của ô đó (extra ngày). */
+    const val ACTION_CHON_NGAY = "com.tinhque.tinhque.widget.CHON_NGAY"
+
+    /** Extra ngày đích khi bấm ô dải tuần (yyyy-MM-dd). */
+    const val EXTRA_NGAY_CHON = "lich_ngay_chon"
+
     /** Extra appWidgetId đích của nút bấm (chỉ đổi đúng widget đó). */
     const val EXTRA_APP_WIDGET_ID = "lich_app_widget_id"
 
@@ -163,6 +169,7 @@ object LichWidget {
             ACTION_NGAY_TRUOC -> -1
             ACTION_NGAY_SAU -> 1
             ACTION_VE_HOM_NAY -> 0
+            ACTION_CHON_NGAY -> Int.MAX_VALUE
             else -> return false
         }
         try {
@@ -183,12 +190,23 @@ object LichWidget {
                 LichBaoNative.PREFS_WIDGET,
                 Context.MODE_PRIVATE,
             )
-            val moi = LichWidgetLogic.ngaySauNutBam(
-                prefs.getString(LichWidgetLogic.khoaNgayDangXem(appWidgetId), null),
-                prefs.getString(LichWidgetLogic.khoaNgayGoc(appWidgetId), null),
-                homNay,
-                delta,
-            )
+            val moi = if (delta == Int.MAX_VALUE) {
+                // Ô dải tuần: nhảy thẳng ngày của ô, kẹp ±30 quanh
+                // hôm nay; ngày hỏng thì về hôm nay.
+                val chon = intent.getStringExtra(EXTRA_NGAY_CHON).orEmpty()
+                if (LichWidgetLogic.lichUtc(chon) == null) {
+                    homNay
+                } else {
+                    LichWidgetLogic.kepTrongKhoang(chon, homNay)
+                }
+            } else {
+                LichWidgetLogic.ngaySauNutBam(
+                    prefs.getString(LichWidgetLogic.khoaNgayDangXem(appWidgetId), null),
+                    prefs.getString(LichWidgetLogic.khoaNgayGoc(appWidgetId), null),
+                    homNay,
+                    delta,
+                )
+            }
             prefs.edit()
                 .putString(LichWidgetLogic.khoaNgayDangXem(appWidgetId), moi)
                 .putString(LichWidgetLogic.khoaNgayGoc(appWidgetId), homNay)
@@ -304,7 +322,8 @@ object LichWidget {
                 .remove(LichBaoNative.KEY_NGAY_GOC)
                 .apply()
         }
-        val muc = docMucTheoNgay(context, ngayXem)
+        val tatCaMuc = docTatCaMuc(context)
+        val muc = tatCaMuc[ngayXem]
         // Ưu tiên bundle launcher vừa truyền trong
         // onAppWidgetOptionsChanged; đọc lại từ manager có thể
         // nhận options cũ một nhịp trên một số launcher.
@@ -344,7 +363,7 @@ object LichWidget {
             if (lon) R.layout.widget_lich_lon else R.layout.widget_lich_nho,
         )
         if (lon) {
-            dienBanLon(context, views, ngayXem, homNay, muc, rongDp, caoDp)
+            dienBanLon(context, views, appWidgetId, ngayXem, homNay, muc, tatCaMuc, rongDp, caoDp)
         } else {
             dienBanNho(context, views, ngayXem, homNay, muc, rongDp, caoDp)
         }
@@ -440,12 +459,16 @@ object LichWidget {
     private fun dienBanLon(
         context: Context,
         views: RemoteViews,
+        appWidgetId: Int,
         ngayXem: String,
         homNay: String,
         muc: JSONObject?,
+        tatCaMuc: Map<String, JSONObject>,
         rongDp: Int,
         caoDp: Int,
     ) {
+        val fontScale = context.resources.configuration.fontScale
+        val tang = LichWidgetLogic.tangLon(rongDp, caoDp, fontScale)
         val thu = chuoi(muc, "thu").ifEmpty { thuCuaNgay(ngayXem) }
         val thangNam = chuoi(muc, "thangNam").ifEmpty { thangNamCua(ngayXem) }
         views.setTextViewText(
@@ -454,29 +477,32 @@ object LichWidget {
                 .filter { it.isNotEmpty() }
                 .joinToString(" · "),
         )
-        views.setTextViewText(R.id.tv_so_ngay, soNgayCua(muc, ngayXem))
-        datCoChuBanLon(
-            views, rongDp, caoDp,
-            context.resources.configuration.fontScale,
-            context.resources.displayMetrics.density,
+        // Dấu hiệu đang xem ngày khác: dòng đầu đổi đỏ son (nút
+        // "Hôm nay" ở hàng đầu cũng hiện, xem dienNutChuyenNgay).
+        views.setTextColor(
+            R.id.tv_dau_to,
+            context.getColor(
+                if (ngayXem == homNay) R.color.widget_chu_phu
+                else R.color.widget_do_son,
+            ),
         )
-        // Triện chồng góc, không bóp cột chữ; chỉ ẩn khi cực hẹp.
-        val coTrien = LichWidgetLogic.hienTrien(rongDp, caoDp)
-        views.setViewVisibility(
-            R.id.tv_trien,
-            if (coTrien) View.VISIBLE else View.GONE,
-        )
-        // Triện ẩn thì dòng âm dùng trọn cột, không chừa 14dp.
-        val matDoAm = context.resources.displayMetrics.density
+        // Chừa bề ngang cho cụm nút phủ góc phải (‹ › 96dp, thêm
+        // "Hôm nay" ~72dp khi xem ngày khác) để tiêu đề không chui
+        // dưới nút; tiêu đề được xuống 2 dòng trong hàng 40dp.
+        val matDo = context.resources.displayMetrics.density
         views.setViewPadding(
-            R.id.tv_am_lich, 0, 0,
-            if (coTrien) (14 * matDoAm).toInt() else 0, 0,
+            R.id.tv_dau_to, 0, 0,
+            ((if (ngayXem == homNay) 100 else 172) * matDo).toInt(), 0,
         )
+        views.setTextViewText(R.id.tv_so_ngay, soNgayCua(muc, ngayXem))
+        datCoChuBanLon(views, rongDp, caoDp, fontScale, tang)
 
         if (muc == null) {
+            // Hết dữ liệu đệm: mời mở app, không hiện ngày cũ lặng lẽ.
             an(
                 views, R.id.tv_am_lich, R.id.tv_can_chi, R.id.tv_vien_thuoc,
-                R.id.tv_su_kien, R.id.tv_gio_tot,
+                R.id.tv_tiet_khi, R.id.tv_su_kien, R.id.dai_gio, R.id.dai_tuan,
+                R.id.hang_vien_thuoc,
             )
             views.setViewVisibility(R.id.tv_cap_nhat, View.VISIBLE)
             return
@@ -484,77 +510,249 @@ object LichWidget {
         views.setViewVisibility(R.id.tv_cap_nhat, View.GONE)
 
         val amNgan = chuoi(muc, "am", "amLich", "ngayAm")
-        val amDayDu = chuoi(muc, "amDayDu").ifEmpty {
-            amNgan.let { if (it.isEmpty()) "" else "Âm lịch $it" }
+        val amChu = chuoi(muc, "amChu")
+        val amDayDu = when {
+            amChu.isNotEmpty() -> "Âm lịch $amChu"
+            else -> chuoi(muc, "amDayDu").ifEmpty {
+                if (amNgan.isEmpty()) "" else "Âm lịch $amNgan"
+            }
         }
-        // Khổ hẹp dưới 320dp: dạng rút "Âm 30/12 nhuận" giữ đủ
-        // nghĩa tháng nhuận trong 2 dòng; dạng đầy đủ cần 3 dòng
-        // và bị maxLines cắt mất chữ "nhuận" (soát lại 2011).
+        // Khổ hẹp: dạng rút "Âm 28/10" (tháng nhuận vẫn đủ chữ
+        // "nhuận" trong amNgan) để không cắt nhãn nhuận.
+        val nhanAm = LichWidgetLogic.nhanNgayAm(
+            muc.optInt("amNgay", 0).takeIf { it in 1..30 }
+                ?: amNgan.substringBefore("/").toIntOrNull() ?: 0,
+        )
+        val dongAm = if (tang.amRutGon && amNgan.isNotEmpty()) {
+            "Âm $amNgan"
+        } else {
+            amDayDu
+        }
+        // Nhãn hoàng/hắc đạo LUÔN hiện (B1): viên thuốc, hoặc gộp
+        // dòng can chi, hoặc gộp dòng âm lịch ở khổ sàn khi cả hai
+        // dòng kia bị ngân sách dọc hy sinh.
+        val nhanHoangHac = when (hoangDaoCua(muc)) {
+            true -> "Hoàng đạo"
+            false -> "Hắc đạo"
+            null -> ""
+        }
         datDong(
             views,
             R.id.tv_am_lich,
-            if ((rongDp in 1 until 320 || (rongDp in 320 until 340 && caoDp in 1 until 170)) &&
-                amNgan.isNotEmpty()) {
-                "Âm $amNgan"
-            } else {
-                amDayDu
-            },
+            listOf(
+                dongAm,
+                nhanAm,
+                if (tang.nhanGopDongAm) nhanHoangHac else "",
+            ).filter { it.isNotEmpty() }
+                .joinToString(" · "),
         )
         val canChi = chuoi(muc, "canChi")
-        val suKien = chuoiHoacMang(muc, "suKien", "suKienNgay")
-        // Ngân sách chiều cao (soát độc lập 2011): phần giữa chỉ
-        // còn khoảng caoDp-78dp. Thấp mà có sự kiện thì ẩn dòng
-        // can chi phụ và sự kiện còn 1 dòng, giữ âm lịch + viên
-        // thuốc + dải giờ không bị kẹp; cao dần mới mở 2-3 dòng.
+        val canChiThang = chuoi(muc, "canChiThang")
         datDong(
             views,
             R.id.tv_can_chi,
-            if (canChi.isEmpty() || (suKien.isNotEmpty() && caoDp in 1 until 220) ||
-                (caoDp in 1 until 190 && rongDp in 1 until 320)) {
-                ""
-            } else {
-                "Ngày $canChi"
-            },
-        )
-        dienVienThuoc(context, views, muc, kemThan = true, rongDp = rongDp, caoDp = caoDp)
-        views.setInt(
-            R.id.tv_su_kien,
-            "setMaxLines",
             when {
-                caoDp >= 220 && rongDp >= 320 -> 3
-                caoDp >= 205 -> 2
-                else -> 1
+                !tang.hienCanChiNgay -> ""
+                canChi.isEmpty() ->
+                    if (tang.hienVienThuoc) "" else nhanHoangHac
+                tang.hienCanChiThang && canChiThang.isNotEmpty() ->
+                    "Ngày $canChi · tháng $canChiThang"
+                tang.hienVienThuoc -> "Ngày $canChi"
+                nhanHoangHac.isEmpty() -> "Ngày $canChi"
+                else -> "Ngày $canChi · $nhanHoangHac"
             },
         )
-        datDong(views, R.id.tv_su_kien, suKien)
-
-        val gioNgan = chuoi(muc, "gioTotNgan")
-            .ifEmpty { chuoiHoacMang(muc, "gioTot", "gioHoangDao") }
-        if (gioNgan.isEmpty() || !LichWidgetLogic.hienDaiGio(caoDp)) {
-            views.setViewVisibility(R.id.tv_gio_tot, View.GONE)
+        if (tang.hienVienThuoc) {
+            dienVienThuoc(
+                context, views, muc,
+                kemThan = tang.vienThuocKemThan,
+            )
         } else {
-            views.setViewVisibility(R.id.tv_gio_tot, View.VISIBLE)
-            views.setTextViewText(R.id.tv_gio_tot, "Giờ hoàng đạo: $gioNgan")
-            // Nút Hôm nay chồng góc phải dải giờ khi xem ngày khác:
-            // chừa chỗ cuối dòng và căn trái để chữ không chui dưới nút.
-            val xemNgayKhac = ngayXem != homNay
+            views.setViewVisibility(R.id.tv_vien_thuoc, View.GONE)
+        }
+        val tietKhi = chuoi(muc, "tietKhi")
+        val tietHien = tang.hienTietKhi && tietKhi.isNotEmpty()
+        datDong(
+            views,
+            R.id.tv_tiet_khi,
+            if (tietHien) "Tiết $tietKhi" else "",
+        )
+        // Hàng viên thuốc ẩn HẲN khi cả viên lẫn tiết khí ẩn, để
+        // marginTop 5dp không ăn ngân sách dọc (B1).
+        val vienHien = tang.hienVienThuoc && hoangDaoCua(muc) != null
+        views.setViewVisibility(
+            R.id.hang_vien_thuoc,
+            if (vienHien || tietHien) View.VISIBLE else View.GONE,
+        )
+        // Sự kiện: hôm đó trước, không có thì gần nhất sắp tới;
+        // đúng 1 dòng + … (ellipsize trong layout).
+        val suKien = chuoiHoacMang(muc, "suKien", "suKienNgay")
+            .ifEmpty { chuoi(muc, "suKienGan") }
+        datDong(
+            views,
+            R.id.tv_su_kien,
+            if (tang.hienSuKien) suKien else "",
+        )
+        dienDaiGio(context, views, muc, ngayXem == homNay, rongDp, caoDp, fontScale)
+        dienDaiTuan(context, views, appWidgetId, ngayXem, homNay, tatCaMuc, tang.hienDaiTuan)
+    }
+
+    /**
+     * Dải Giờ hoàng đạo cố định đáy: 6 ô chi, khung gần nhất nổi
+     * son kèm khoảng giờ. Chỉ ẩn ở khổ ngang cực thấp
+     * ([LichWidgetLogic.hienDaiGio]) hoặc ảnh chụp cũ thiếu giờ.
+     */
+    private fun dienDaiGio(
+        context: Context,
+        views: RemoteViews,
+        muc: JSONObject,
+        laHomNay: Boolean,
+        rongDp: Int,
+        caoDp: Int,
+        fontScale: Float,
+    ) {
+        val khung = LichWidgetLogic.khungGioTuChuoi(chuoi(muc, "gioTot"))
+        if (khung.isEmpty() || !LichWidgetLogic.hienDaiGio(caoDp)) {
+            views.setViewVisibility(R.id.dai_gio, View.GONE)
+            return
+        }
+        views.setViewVisibility(R.id.dai_gio, View.VISIBLE)
+        // Hẹp: nhãn rút "Giờ tốt" nhường bề ngang cho 6 ô (C2).
+        val hep = rongDp in 1 until 320
+        views.setTextViewText(
+            R.id.tv_gio_nhan,
+            if (hep) "Giờ tốt" else "Giờ hoàng đạo",
+        )
+        val ganNhat = LichWidgetLogic.khungGioGanNhat(
+            khung,
+            Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+            laHomNay,
+        )
+        val ids = intArrayOf(
+            R.id.tv_gio_0, R.id.tv_gio_1, R.id.tv_gio_2,
+            R.id.tv_gio_3, R.id.tv_gio_4, R.id.tv_gio_5,
+        )
+        ids.forEachIndexed { i, id ->
+            val k = khung.getOrNull(i)
+            if (k == null) {
+                views.setViewVisibility(id, View.GONE)
+                return@forEachIndexed
+            }
+            views.setViewVisibility(id, View.VISIBLE)
+            val noi = i == ganNhat
+            // Ô nổi giữ đủ "Ngọ 11–13": RemoteViews không đặt được
+            // layout_weight nên dùng minWidth tương đương weight 2,
+            // nhân hệ số phóng chữ vật lý (N-a) để phóng 130% ở
+            // rộng 250dp không cắt ô nổi; ô còn lại giờ rút
+            // "Tý 23h" khi đủ rộng, hẹp chỉ tên chi.
             val matDo = context.resources.displayMetrics.density
-            val demDoc = if (caoDp in 1 until 190) 2 else 4
-            views.setViewPadding(
-                R.id.tv_gio_tot,
-                (10 * matDo).toInt(),
-                (demDoc * matDo).toInt(),
-                ((if (xemNgayKhac) 84 else 10) * matDo).toInt(),
-                (demDoc * matDo).toInt(),
+            views.setInt(
+                id,
+                "setMinWidth",
+                if (noi) {
+                    (LichWidgetLogic.minWidthOGioNoi(rongDp, fontScale) *
+                        matDo).toInt()
+                } else {
+                    0
+                },
+            )
+            views.setTextViewText(
+                id,
+                when {
+                    noi -> k.nhanDayDu
+                    hep -> k.chi
+                    else -> "${k.chi} ${k.tuGio}h"
+                },
             )
             views.setInt(
-                R.id.tv_gio_tot,
-                "setGravity",
-                if (xemNgayKhac) {
-                    Gravity.START or Gravity.CENTER_VERTICAL
-                } else {
-                    Gravity.CENTER
+                id,
+                "setBackgroundResource",
+                if (noi) R.drawable.widget_o_gio_son else R.drawable.widget_nut_trong,
+            )
+            views.setTextColor(
+                id,
+                context.getColor(
+                    if (noi) R.color.widget_tren_do_son else R.color.widget_chu,
+                ),
+            )
+        }
+    }
+
+    /**
+     * Dải tuần T2–CN khi kéo 4×3: dương/âm từng ô, hôm nay nổi
+     * son, ngày đang xem khác hôm nay viền son. Thiếu mục ngày nào
+     * (ảnh chụp cũ ±30) thì ô đó chỉ hiện số dương suy tại chỗ.
+     */
+    private fun dienDaiTuan(
+        context: Context,
+        views: RemoteViews,
+        appWidgetId: Int,
+        ngayXem: String,
+        homNay: String,
+        tatCaMuc: Map<String, JSONObject>,
+        hien: Boolean,
+    ) {
+        val tuan = if (hien) LichWidgetLogic.daiTuan(ngayXem, homNay) else emptyList()
+        if (tuan.size != 7) {
+            views.setViewVisibility(R.id.dai_tuan, View.GONE)
+            return
+        }
+        views.setViewVisibility(R.id.dai_tuan, View.VISIBLE)
+        val ids = intArrayOf(
+            R.id.tv_tuan_0, R.id.tv_tuan_1, R.id.tv_tuan_2, R.id.tv_tuan_3,
+            R.id.tv_tuan_4, R.id.tv_tuan_5, R.id.tv_tuan_6,
+        )
+        tuan.forEachIndexed { i, o ->
+            val mucO = tatCaMuc[o.ngay]
+            val soDuong = soNgayCua(mucO, o.ngay)
+            val amNgay = mucO?.optInt("amNgay", 0) ?: 0
+            // Ô tuần 2 dòng (B2): thứ / dương÷âm, nhường chiều
+            // cao cho phần lõi khi kéo 4×3.
+            views.setTextViewText(
+                ids[i],
+                "${o.thuNgan}\n$soDuong/${if (amNgay in 1..30) amNgay else "—"}",
+            )
+            views.setContentDescription(
+                ids[i],
+                LichWidgetLogic.moTaONgayTuan(o, soDuong),
+            )
+            views.setInt(
+                ids[i],
+                "setBackgroundResource",
+                when {
+                    o.laHomNay -> R.drawable.widget_o_tuan_hom_nay
+                    o.laNgayXem -> R.drawable.widget_o_tuan_xem
+                    else -> R.drawable.widget_nut_trong
                 },
+            )
+            views.setTextColor(
+                ids[i],
+                context.getColor(
+                    when {
+                        o.laHomNay -> R.color.widget_tren_do_son
+                        o.laNgayXem -> R.color.widget_do_son
+                        else -> R.color.widget_chu
+                    },
+                ),
+            )
+            // Bấm ô nhảy tới ngày đó trên chính widget này (N2).
+            val intent = Intent(context, LichWidgetProviderLon::class.java)
+                .apply {
+                    action = ACTION_CHON_NGAY
+                    putExtra(EXTRA_APP_WIDGET_ID, appWidgetId)
+                    putExtra(EXTRA_WIDGET_LON, true)
+                    putExtra(EXTRA_NGAY_CHON, o.ngay)
+                    data = Uri.parse("tinhque://widget/$appWidgetId/tuan$i")
+                }
+            views.setOnClickPendingIntent(
+                ids[i],
+                PendingIntent.getBroadcast(
+                    context,
+                    appWidgetId * 10 + 10 + i,
+                    intent,
+                    PendingIntent.FLAG_UPDATE_CURRENT or
+                        PendingIntent.FLAG_IMMUTABLE,
+                ),
             )
         }
     }
@@ -569,17 +767,11 @@ object LichWidget {
         caoDp: Int,
     ) {
         datCoChuBanNho(views, rongDp, caoDp, context.resources.configuration.fontScale)
-        // Khổ sàn dưới 150dp cả hai chiều: vòng nút ‹ › chồng lên
-        // dòng âm lịch căn giữa (soát vòng năm 2011) nên ẩn nút;
-        // kéo widget lớn hơn là nút hiện lại, bấm thân vẫn mở app.
-        val anNut = rongDp in 1 until 130 ||
-            (rongDp in 1 until 150 && caoDp in 1 until 150)
-        views.setViewVisibility(
-            R.id.btn_ngay_truoc, if (anNut) View.GONE else View.VISIBLE,
-        )
-        views.setViewVisibility(
-            R.id.btn_ngay_sau, if (anNut) View.GONE else View.VISIBLE,
-        )
+        // Nút ‹ › giữ ở mọi khổ kể cả 2×2 chuẩn (phản biện N3):
+        // nền trong suốt + số ngày thu lại ở khổ sàn, dòng âm chừa
+        // hai bên để chữ không chui dưới nút.
+        views.setViewVisibility(R.id.btn_ngay_truoc, View.VISIBLE)
+        views.setViewVisibility(R.id.btn_ngay_sau, View.VISIBLE)
         val thu = chuoi(muc, "thu").ifEmpty { thuCuaNgay(ngayXem) }
         views.setTextViewText(R.id.tv_dau_to, hoaDau(thu))
         // Nút Hôm nay chồng góc trên phải khi xem ngày khác: dòng thứ
@@ -600,89 +792,135 @@ object LichWidget {
         )
         views.setTextViewText(R.id.tv_so_ngay, soNgayCua(muc, ngayXem))
         if (muc == null) {
-            an(views, R.id.tv_am_lich, R.id.tv_vien_thuoc)
+            an(
+                views, R.id.tv_am_lich, R.id.tv_vien_thuoc,
+                R.id.tv_can_chi, R.id.tv_gio_gan,
+            )
             views.setViewVisibility(R.id.tv_cap_nhat, View.VISIBLE)
             return
         }
         views.setViewVisibility(R.id.tv_cap_nhat, View.GONE)
-        val am = chuoi(muc, "am", "amLich", "ngayAm")
-        val canChi = chuoi(muc, "canChi")
+        // 2×2 rút gọn: thứ + số lớn + âm chữ + nhãn hoàng/hắc đạo.
+        // Nhãn tháng nhuận luôn hiện (amChu/amNgan đều mang "nhuận").
+        val amChu = chuoi(muc, "amChu")
+        val amNgan = chuoi(muc, "am", "amLich", "ngayAm")
+        val nhanAm = LichWidgetLogic.nhanNgayAm(
+            muc.optInt("amNgay", 0).takeIf { it in 1..30 }
+                ?: amNgan.substringBefore("/").toIntOrNull() ?: 0,
+        )
+        val dongAm = when {
+            amChu.isNotEmpty() ->
+                if (amChu.contains("nhuận")) amChu else "$amChu âm"
+            amNgan.isNotEmpty() -> "Âm $amNgan"
+            else -> ""
+        }
         datDong(
             views,
             R.id.tv_am_lich,
-            listOf(
-                if (am.isEmpty()) "" else "Âm $am",
-                // Khổ sàn 110dp bỏ can chi để viên thuốc không bị
-                // kẹp; can chi vẫn có trong chi tiết ngày.
-                if (rongDp in 1 until 150 || caoDp in 1 until 150) "" else canChi,
-            ).filter { it.isNotEmpty() }.joinToString(" · "),
+            listOf(dongAm, nhanAm).filter { it.isNotEmpty() }
+                .joinToString(" · "),
         )
-        if (rongDp in 1 until 150 || caoDp in 1 until 150) {
+        if (rongDp in 1 until 150) {
+            val matDoAm = context.resources.displayMetrics.density
             views.setViewPadding(
                 R.id.tv_am_lich,
-                (6 * matDo).toInt(), 0, (6 * matDo).toInt(), 0,
+                (24 * matDoAm).toInt(), 0, (24 * matDoAm).toInt(), 0,
+            )
+            // Khổ sàn: viên thuốc thu padding ngang để hai mép
+            // không chui dưới nút phủ 48dp hai bên (N-c).
+            views.setViewPadding(
+                R.id.tv_vien_thuoc,
+                (6 * matDoAm).toInt(), (2 * matDoAm).toInt(),
+                (6 * matDoAm).toInt(), (2 * matDoAm).toInt(),
             )
         }
         dienVienThuoc(context, views, muc, kemThan = false)
+        // Kéo cao: thêm can chi + giờ tốt gần nhất.
+        val moRong = LichWidgetLogic.nhoMoRong(
+            caoDp,
+            context.resources.configuration.fontScale,
+        )
+        val canChi = chuoi(muc, "canChi")
+        datDong(
+            views,
+            R.id.tv_can_chi,
+            if (moRong && canChi.isNotEmpty()) "Ngày $canChi" else "",
+        )
+        val khung = LichWidgetLogic.khungGioTuChuoi(chuoi(muc, "gioTot"))
+        val ganNhat = LichWidgetLogic.khungGioGanNhat(
+            khung,
+            Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+            ngayXem == homNay,
+        )
+        datDong(
+            views,
+            R.id.tv_gio_gan,
+            if (moRong && ganNhat >= 0) {
+                "Giờ tốt: ${khung[ganNhat].nhanDayDu}"
+            } else {
+                ""
+            },
+        )
     }
 
     /**
      * Đặt cỡ chữ THẬT theo kích thước widget. Không dựa
      * autoSizeTextType: launcher ColorOS bỏ qua thuộc tính đó nên
      * bản 2010 chữ âm lịch/viên thuốc bị ellipsis dù đã khai
-     * autoSizeMinTextSize (máy thật 13/12/2026).
-     *
-     * Bề ngang quyết định cột chữ: ở 250dp cột chữ còn khoảng
-     * 103dp sau padding/nút/số ngày, nên hạ cỡ và để xuống dòng;
-     * 300-339dp cỡ trung gian, từ 340dp giữ cỡ mẫu. Chiều cao
-     * thấp hạ cỡ tiếp để phần giữa không bị kẹp; kéo cao thì tăng
-     * nhẹ số/chữ để nội dung không bé lại giữa khoảng trống.
+     * autoSizeMinTextSize (máy thật 13/12/2026). Khổ thật đọc đúng
+     * hướng màn hình ở capNhatMot (dọc minWidth×maxHeight, ngang
+     * maxWidth×minHeight); bù phóng chữ qua
+     * [LichWidgetLogic.buPhongChu].
      */
     private fun datCoChuBanLon(
         views: RemoteViews,
         rongDp: Int,
         caoDp: Int,
         fontScale: Float,
-        matDo: Float,
+        tang: LichWidgetLogic.TangLon,
     ) {
         val hep = rongDp in 1 until 300
-        val vua = rongDp in 300 until 340
         val thap = caoDp in 1 until 170
-        // Dải 170–189 vẫn dùng cỡ thấp cho chữ phụ: nhảy cỡ ngay tại
-        // 170 từng làm tràn đúng chiều cao 2 hàng ô của nhiều máy.
-        val vuaThap = caoDp in 1 until 190
-        val cao = caoDp >= 190
-        // Bù phóng chữ hệ thống có trần: sp tự nhân fontScale nên
-        // không bù thì hình học dp đứng yên mà chữ dài thêm, vượt
-        // maxLines và cắt lặng. Sàn 0,5 bù đủ tới phóng chữ 2,0× trong widget cố định.
-        val bu = (1f / fontScale.coerceAtLeast(1f)).coerceIn(0.5f, 1f)
+        val bu = LichWidgetLogic.buPhongChu(fontScale)
+        // Cỡ chữ lấy từ cùng nguồn ngân sách dọc (coChuLon +
+        // coAmSp của tang) để số học test khớp chữ thật trên máy.
+        val coChu = LichWidgetLogic.coChuLon(rongDp, caoDp)
         fun co(id: Int, sp: Float) =
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * bu)
-        // Thấp: thu padding dọc để phần giữa đủ chỗ ở khổ tối thiểu.
-        val demDoc = if (vuaThap) 4 else 8
-        views.setViewPadding(
-            R.id.widget_noi_dung,
-            (10 * matDo).toInt(),
-            (demDoc * matDo).toInt(),
-            (10 * matDo).toInt(),
-            (demDoc * matDo).toInt(),
-        )
-        co(R.id.tv_dau_to, if (vuaThap) 11f else if (hep) 12.5f else 13.5f)
-        co(R.id.tv_so_ngay, if (thap) 38f else if (hep) 46f else 54f)
+        co(R.id.tv_dau_to, if (hep) 12f else 13.5f)
+        // Số dương rất lớn trái; hộp 72dp chứa 2 chữ số ở 60sp,
+        // khổ hẹp/thấp hạ để phần giữa không bị kẹp.
         co(
-            R.id.tv_am_lich,
-            if (hep && vuaThap) 12.5f else if (vuaThap) 13f else if (hep) 13.5f else if (vua) 16f else if (cao) 18f else 17f,
+            R.id.tv_so_ngay,
+            when {
+                caoDp in 1..124 -> 38f
+                thap -> 44f
+                hep -> 52f
+                else -> 60f
+            },
         )
-        co(R.id.tv_can_chi, if (vuaThap || hep) 11.5f else 13.5f)
-        co(R.id.tv_vien_thuoc, if (vuaThap || hep) 11f else 13f)
-        co(R.id.tv_su_kien, if (vuaThap) 10.5f else if (hep) 12f else 12.5f)
-        co(R.id.tv_gio_tot, if (vuaThap || hep) 10.5f else 12.5f)
+        co(R.id.tv_am_lich, tang.coAmSp)
+        co(R.id.tv_can_chi, tang.coCanChiSp)
+        co(R.id.tv_vien_thuoc, coChu.vienThuoc)
+        co(R.id.tv_tiet_khi, coChu.vienThuoc)
+        co(R.id.tv_su_kien, tang.coSuKienSp)
+        co(R.id.tv_gio_nhan, coChu.gio)
+        for (id in intArrayOf(
+            R.id.tv_gio_0, R.id.tv_gio_1, R.id.tv_gio_2,
+            R.id.tv_gio_3, R.id.tv_gio_4, R.id.tv_gio_5,
+        )) {
+            co(id, coChu.gio)
+        }
+        for (id in intArrayOf(
+            R.id.tv_tuan_0, R.id.tv_tuan_1, R.id.tv_tuan_2, R.id.tv_tuan_3,
+            R.id.tv_tuan_4, R.id.tv_tuan_5, R.id.tv_tuan_6,
+        )) {
+            co(id, coChu.tuan)
+        }
         co(R.id.tv_cap_nhat, if (hep) 12f else 12.5f)
-        // Triện/nút cũng bù phóng chữ, không đè nhau ở fontScale lớn.
-        co(R.id.tv_trien, 12.5f)
-        co(R.id.btn_hom_nay, 12.5f)
-        co(R.id.btn_ngay_truoc, 20f)
-        co(R.id.btn_ngay_sau, 20f)
+        co(R.id.btn_hom_nay, 13f)
+        co(R.id.btn_ngay_truoc, 24f)
+        co(R.id.btn_ngay_sau, 24f)
     }
 
     /** Cỡ chữ widget nhỏ theo kích thước thật; bù fontScale có trần. */
@@ -695,19 +933,26 @@ object LichWidget {
         val hep = rongDp in 1 until 130
         val thap = caoDp in 1 until 130
         val cao = caoDp >= 180
-        val bu = (1f / fontScale.coerceAtLeast(1f)).coerceIn(0.5f, 1f)
+        val bu = LichWidgetLogic.buPhongChu(fontScale)
         fun co(id: Int, sp: Float) =
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * bu)
-        co(R.id.tv_dau_to, if (hep || thap) 11f else 13f)
-        co(R.id.tv_so_ngay, if (hep || thap) 20f else if (cao) 56f else 48f)
-        co(R.id.tv_am_lich, if (hep || thap) 10f else 12.5f)
-        co(R.id.tv_vien_thuoc, if (hep || thap) 10.5f else 12.5f)
+        val san = hep && thap
+        co(R.id.tv_dau_to, if (san) 10.5f else if (hep || thap) 11f else 13f)
+        co(
+            R.id.tv_so_ngay,
+            if (san) 32f else if (hep || thap) 34f else if (cao) 56f else 48f,
+        )
+        co(R.id.tv_am_lich, if (san) 10f else if (hep || thap) 10.5f else 13f)
+        co(
+            R.id.tv_vien_thuoc,
+            if (san) 10f else if (hep || thap) 10.5f else 12.5f,
+        )
+        co(R.id.tv_can_chi, 12.5f)
+        co(R.id.tv_gio_gan, 12.5f)
         co(R.id.tv_cap_nhat, 11.5f)
         co(R.id.btn_hom_nay, 11.5f)
         co(R.id.btn_ngay_truoc, 20f)
         co(R.id.btn_ngay_sau, 20f)
-        // Âm lịch nhỏ khổ hẹp/thấp được 3 dòng để không mất can chi
-        // tháng nhuận; khổ thường giữ 2 dòng như mẫu.
         views.setInt(
             R.id.tv_am_lich,
             "setMaxLines",
@@ -725,19 +970,15 @@ object LichWidget {
         views: RemoteViews,
         muc: JSONObject,
         kemThan: Boolean,
-        rongDp: Int = 0,
-        caoDp: Int = 0,
     ) {
         val hoang = hoangDaoCua(muc)
         if (hoang == null) {
             views.setViewVisibility(R.id.tv_vien_thuoc, View.GONE)
             return
         }
-        // Khổ hẹp + thấp: bỏ tên thần, viên thuốc còn một dòng
-        // "Hoàng đạo/Hắc đạo" để ngân sách chiều cao vừa khổ tối
-        // thiểu; tên thần vẫn có trong chi tiết ngày khi bấm vào.
-        val boThan = rongDp in 1 until 320 && caoDp in 1 until 190
-        val than = if (kemThan && !boThan) chuoi(muc, "thanNgay", "than") else ""
+        // Tên thần chỉ kèm khi tầng hiển thị cho phép (khổ đủ rộng/
+        // cao); khổ hẹp viên thuốc còn "Hoàng đạo/Hắc đạo" một dòng.
+        val than = if (kemThan) chuoi(muc, "thanNgay", "than") else ""
         val nhan = if (hoang) "hoàng đạo" else "hắc đạo"
         views.setViewVisibility(R.id.tv_vien_thuoc, View.VISIBLE)
         views.setTextViewText(
@@ -757,9 +998,8 @@ object LichWidget {
                 R.drawable.widget_vien_thuoc_hac
             },
         )
-        // Màu chữ viên thuốc tra @color; values-night giữ cùng
-        // palette giấy dó sáng như mẫu nên màu tra trong tiến trình
-        // app khớp nền viên thuốc launcher vẽ, cả khi máy tối.
+        // Màu chữ viên thuốc tra @color trong palette sáng duy
+        // nhất (không values-night) nên khớp nền launcher vẽ.
         views.setTextColor(
             R.id.tv_vien_thuoc,
             context.getColor(
@@ -803,20 +1043,22 @@ object LichWidget {
 
     // ---- Đọc ảnh chụp --------------------------------------------------
 
-    /** Mục của [ngay] trong ảnh chụp, hoặc null nếu không có/hỏng. */
-    private fun docMucTheoNgay(context: Context, ngay: String): JSONObject? {
+    /** Mọi mục ảnh chụp theo khóa ngày; rỗng nếu thiếu/hỏng. */
+    private fun docTatCaMuc(context: Context): Map<String, JSONObject> {
         val raw = context
             .getSharedPreferences(LichBaoNative.PREFS_WIDGET, Context.MODE_PRIVATE)
-            .getString(LichBaoNative.KEY_ANH_CHUP_JSON, null) ?: return null
+            .getString(LichBaoNative.KEY_ANH_CHUP_JSON, null) ?: return emptyMap()
         return try {
-            val danhSach = danhSachMuc(raw) ?: return null
-            for (i in 0 until danhSach.length()) {
-                val muc = danhSach.optJSONObject(i) ?: continue
-                if (muc.optString("ngay") == ngay) return muc
+            val danhSach = danhSachMuc(raw) ?: return emptyMap()
+            buildMap {
+                for (i in 0 until danhSach.length()) {
+                    val muc = danhSach.optJSONObject(i) ?: continue
+                    val ngay = muc.optString("ngay")
+                    if (ngay.isNotEmpty()) put(ngay, muc)
+                }
             }
-            null
         } catch (e: Exception) {
-            null
+            emptyMap()
         }
     }
 

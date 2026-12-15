@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ô ngày đang xem (khác hôm nay) trong dải tuần: nền kem đậm,
+     viền son để phân biệt với ô hôm nay. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="10dp" />
+    <solid android:color="@color/widget_dai_gio_nen" />
+    <stroke android:width="1.5dp" android:color="@color/widget_do_son" />
+</shape>

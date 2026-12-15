@@ -12,6 +12,7 @@ import 'package:tinhque/core/history/history_provider.dart';
 import 'package:tinhque/core/theme/app_theme.dart';
 import 'package:tinhque/core/theme/giay_do_components.dart';
 import 'package:tinhque/core/nav/root_appbar_actions.dart';
+import 'package:tinhque/tuvi/ai/tuvi_ai_section.dart';
 import 'package:tinhque/tuvi/data/tuvi_dien_giai_loader.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/model/ngu_hanh_sao.dart';
@@ -54,6 +55,13 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   /// Chữ ký lượt lập đã lưu gần nhất — lập lại y hệt không tạo bản ghi
   /// trùng (mục nhỏ 19); bấm "Nhập lá số khác" thì xóa chữ ký.
   String? _chuKyDaLuu;
+
+  /// Id bản ghi lịch sử của lá đang xem (để lưu luận giải AI đúng
+  /// bản ghi). Null khi chưa lưu/tìm thấy; [_luuFuture] là lượt
+  /// lưu đang chạy để không tạo bản ghi trùng khi hỏi AI ngay.
+  int? _historyId;
+  Future<int?>? _luuFuture;
+  String? _chuKyHistoryId;
 
   @override
   void initState() {
@@ -209,26 +217,23 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     final chuKy = jsonEncode(input.toJson());
     if (chuKy == _chuKyDaLuu) return;
     _chuKyDaLuu = chuKy;
+    _historyId = null;
+    _chuKyHistoryId = chuKy;
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
-    unawaited(() async {
+    _luuFuture = () async {
       try {
         final repo = await container.read(historyRepositoryProvider.future);
-        await repo.add(
+        final id = await repo.add(
           phanLoai: 'tuvi',
           ngayGio: DateTime.now(),
           inputJson: input.toJson(),
-          ketQuaJson: {
-            'hoTen': input.hoTen,
-            'namXem': input.namXem,
-            'tenCuc': chart.tenCuc,
-            'napAmBanMenh': chart.napAmBanMenh,
-            'chuMenh': chart.chuMenh,
-            'chuThan': chart.chuThan,
-          },
+          ketQuaJson: _ketQuaGoc(input, chart),
         );
+        if (_chuKyHistoryId == chuKy) _historyId = id;
         container.invalidate(historyListFamily('tuvi'));
         container.invalidate(historyTrangFamily('tuvi'));
+        return id;
       } catch (e) {
         // Cho phép thử lưu lại ở lần lập sau.
         if (_chuKyDaLuu == chuKy) _chuKyDaLuu = null;
@@ -237,8 +242,70 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
             content: Text('Chưa lưu được lịch sử Tử Vi. Lá số vẫn xem được.'),
           ),
         );
+        return null;
       }
-    }());
+    }();
+    unawaited(_luuFuture);
+  }
+
+  Map<String, dynamic> _ketQuaGoc(TuViInput input, TuViChart chart) => {
+    'hoTen': input.hoTen,
+    'namXem': input.namXem,
+    'tenCuc': chart.tenCuc,
+    'napAmBanMenh': chart.napAmBanMenh,
+    'chuMenh': chart.chuMenh,
+    'chuThan': chart.chuThan,
+  };
+
+  /// Id bản ghi lịch sử của [chart]: dùng id đã lưu khi lập, hoặc
+  /// tìm bản ghi trùng chữ ký input (mở lại từ lịch sử). Chỉ tạo
+  /// bản ghi mới khi [taoNeuChuaCo] (lưu bài luận AI) và chưa có.
+  Future<int?> _layBanGhiId(
+    TuViChart chart, {
+    required bool taoNeuChuaCo,
+  }) async {
+    final container = ProviderScope.containerOf(context, listen: false);
+    final chuKy = jsonEncode(chart.input.toJson());
+    if (_chuKyHistoryId == chuKy && _historyId != null) return _historyId;
+    if (_chuKyHistoryId == chuKy && _luuFuture != null) {
+      final id = await _luuFuture;
+      if (id != null) return id;
+    }
+    final repo = await container.read(historyRepositoryProvider.future);
+    final tatCa = await repo.getAll(phanLoai: 'tuvi');
+    for (final e in tatCa) {
+      if (jsonEncode(e.inputJson) == chuKy) {
+        _chuKyHistoryId = chuKy;
+        _historyId = e.id;
+        return e.id;
+      }
+    }
+    if (!taoNeuChuaCo) return null;
+    final id = await repo.add(
+      phanLoai: 'tuvi',
+      ngayGio: DateTime.now(),
+      inputJson: chart.input.toJson(),
+      ketQuaJson: _ketQuaGoc(chart.input, chart),
+    );
+    _chuKyHistoryId = chuKy;
+    _historyId = id;
+    _chuKyDaLuu = chuKy;
+    container.invalidate(historyListFamily('tuvi'));
+    container.invalidate(historyTrangFamily('tuvi'));
+    return id;
+  }
+
+  /// Mở tấm luận giải AI cho lá đang xem (bố cục 12 cung giữ nguyên).
+  void _moLuanGiaiAI(TuViChart chart) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => TuViAiSheet(
+        chart: chart,
+        layBanGhiId: ({required taoNeuChuaCo}) =>
+            _layBanGhiId(chart, taoNeuChuaCo: taoNeuChuaCo),
+      ),
+    );
   }
 
   @override
@@ -598,10 +665,19 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                       'Chụp ảnh lá số',
                       () => unawaited(_chupAnhLaSo()),
                     ),
+                    nutCongCu(
+                      Icons.auto_awesome_outlined,
+                      'Hỏi AI luận giải',
+                      'Hỏi AI luận giải lá số này',
+                      () => _moLuanGiaiAI(chart),
+                    ),
                     nutCongCu(Icons.edit, 'Lá số khác', 'Nhập lá số khác', () {
                       setState(() {
                         _chart = null;
                         _chuKyDaLuu = null;
+                        _historyId = null;
+                        _chuKyHistoryId = null;
+                        _luuFuture = null;
                       });
                     }),
                   ],

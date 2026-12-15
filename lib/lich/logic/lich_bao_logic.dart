@@ -2,7 +2,7 @@
 ///
 /// Không đụng Flutter/native: đầu vào là sự kiện + cấu hình + thời
 /// điểm hiện tại, đầu ra là danh sách [MocBao] (3 năm tới) và JSON
-/// ảnh chụp widget ±30 ngày. Quy tắc đã chốt:
+/// ảnh chụp widget ±37 ngày. Quy tắc đã chốt:
 /// - Giỗ âm qua [LichEngine.ngayGioTrongNam]: 30 tháng thiếu → 29,
 ///   chỉ tháng chính (nhuận không lặp).
 /// - Hằng tháng âm: kẹp 30→29 khi tháng thiếu, bỏ tháng nhuận.
@@ -32,10 +32,10 @@ const int tranMocBao = 400;
 const Duration treBaoBu = Duration(minutes: 1);
 
 /// Ảnh chụp widget phủ ±[soNgayMoiChieuAnhChupWidget] ngày quanh hôm
-/// nay (tổng 61 ngày) để nút ‹ › trên widget chuyển ngày không cần mở
-/// app (mẫu tờ lịch bloc duyệt 12/12/2026). Phía native kẹp ngày đang
-/// xem trong đúng khoảng này.
-const int soNgayMoiChieuAnhChupWidget = 30;
+/// nay (tổng 75 ngày): nút ‹ › kẹp ±30 ngày, cộng thêm 7 ngày mỗi
+/// chiều để dải tuần T2–CN của ngày ở biên ±30 vẫn đủ 7 ô và sự kiện
+/// gần nhất sau ngày biên vẫn tra được (Hướng A, 15/12/2026).
+const int soNgayMoiChieuAnhChupWidget = 37;
 
 DateTime _chiNgay(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -358,26 +358,30 @@ List<MocBao> tinhMocBao({
 }
 
 /// Ảnh chụp widget: ±[soNgayMoiChieu] ngày quanh hôm nay (mặc định
-/// ±30, tổng 61 ngày) cho widget tờ lịch 4×2 + 2×2 và nút ‹ ›
-/// chuyển ngày trên widget.
+/// ±37, tổng 75 ngày) cho widget tờ lịch 4×2 + 2×2, nút ‹ › kẹp ±30,
+/// dải tuần khi kéo 4×3 và sự kiện gần nhất.
 ///
 /// Định dạng JSON (hợp đồng với làn native):
-/// `{"capNhat": "ISO 8601", "ngay": [{ngay, thu, soNgay, thangNam,
-/// duong, duongNgan, am, amDayDu, canChi, hoangDao, than, cham,
-/// gioTot, gioTotNgan, suKien}]}` trong đó `ngay` là `yyyy-MM-dd`,
+/// `{"capNhat": "ISO 8601", "ngay": [{ngay, thu, thuNgan, soNgay,
+/// thangNam, duong, duongNgan, am, amNgay, amChu, amDayDu, canChi,
+/// canChiThang, tietKhi, hoangDao, than, cham, gioTot, gioTotNgan,
+/// suKien, suKienGan}]}` trong đó `ngay` là `yyyy-MM-dd`,
 /// `thu` vd "thứ Bảy", `soNgay` là số ngày dương trong tháng (số rất
 /// lớn trên tờ lịch), `thangNam` vd "Tháng 12 · 2026" (dòng đầu
 /// tờ lịch), `duong` vd "12/12/2026", `duongNgan` vd "12/12",
-/// `am` vd "4/11" ("1/6 nhuận" nếu tháng nhuận), `amDayDu` vd
-/// "Âm lịch 4 tháng 11" ("Âm lịch 1 tháng 6 nhuận" nếu tháng nhuận),
-/// `canChi` là can chi ngày vd "Canh Thân", `than` vd "Thanh Long",
+/// `am` vd "4/11" ("1/6 nhuận" nếu tháng nhuận), `amNgay` là số ngày
+/// âm cho dải tuần, `amChu` vd "4 tháng Một" ("1 tháng Sáu nhuận"
+/// nếu tháng nhuận — nhãn nhuận luôn hiện), `amDayDu` vd
+/// "Âm lịch 4 tháng 11", `canChi`/`canChiThang` vd "Canh Thân"/
+/// "Kỷ Hợi", `tietKhi` vd "Đại tuyết", `than` vd "Thanh Long",
 /// `cham` là nhãn chấm ngày ("Tốt"/"Bình thường"/"Xấu"),
 /// `gioTot` (khóa hợp đồng native, không hiển thị) nối đủ 6 giờ
 /// hoàng đạo dạng ngắn bằng " · " vd
 /// "Tý 23–1 · Thìn 7–9", `gioTotNgan` chỉ tên chi vd
 /// "Tý · Sửu · Thìn · Tỵ · Mùi · Tuất" cho dải giờ đáy 4×2,
 /// `suKien` là tên các sự kiện đang bật rơi vào ngày đó nối bằng
-/// " · " hoặc rỗng.
+/// " · " hoặc rỗng, `suKienGan` là sự kiện đang bật gần nhất SAU
+/// ngày đó trong ảnh chụp dạng "Tên — còn N ngày" hoặc rỗng.
 ///
 /// Ngày ngoài phạm vi engine 1900–2100 bị bỏ khỏi ảnh chụp (chỉ xảy
 /// ra sát hai đầu phạm vi); phía native thiếu mục nào thì hiện
@@ -399,6 +403,23 @@ Map<String, dynamic> anhChupWidget({
     }
   }
 
+  // Ngày sự kiện tăng dần để tra sự kiện gần nhất sau từng ngày.
+  final ngaySuKien = suKienTheoNgay.keys.toList()..sort();
+  String suKienGanSau(DateTime d) {
+    for (final khoa in ngaySuKien) {
+      final ngaySk = DateTime.parse(khoa);
+      if (!ngaySk.isAfter(d)) continue;
+      final con = ngaySk.difference(d).inDays;
+      final ten = suKienTheoNgay[khoa]!.first;
+      return '$ten — còn $con ngày';
+    }
+    return '';
+  }
+
+  const tenThangAm = [
+    'Giêng', 'Hai', 'Ba', 'Tư', 'Năm', 'Sáu',
+    'Bảy', 'Tám', 'Chín', 'Mười', 'Một', 'Chạp',
+  ];
   final dsNgay = <Map<String, dynamic>>[];
   for (var i = -soNgayMoiChieu; i <= soNgayMoiChieu; i++) {
     final d = homNay.add(Duration(days: i));
@@ -407,15 +428,30 @@ Map<String, dynamic> anhChupWidget({
     dsNgay.add({
       'ngay': maNgay(d),
       'thu': tenThu(d),
+      'thuNgan': switch (d.weekday) {
+        DateTime.monday => 'T2',
+        DateTime.tuesday => 'T3',
+        DateTime.wednesday => 'T4',
+        DateTime.thursday => 'T5',
+        DateTime.friday => 'T6',
+        DateTime.saturday => 'T7',
+        _ => 'CN',
+      },
       'soNgay': d.day,
       'thangNam': 'Tháng ${d.month} · ${d.year}',
       'duong': ngayDuongNgan(d),
       'duongNgan': '${d.day}/${d.month}',
       'am': n.am.tenNgan,
+      'amNgay': n.am.ngay,
+      'amChu':
+          '${n.am.ngay} tháng ${tenThangAm[n.am.thang - 1]}'
+          '${n.am.nhuan ? ' nhuận' : ''}',
       'amDayDu':
           'Âm lịch ${n.am.ngay} tháng ${n.am.thang}'
           '${n.am.nhuan ? ' nhuận' : ''}',
       'canChi': n.canChiNgay.ten,
+      'canChiThang': n.canChiThang.ten,
+      'tietKhi': n.tietKhi.tenHienHanh,
       'hoangDao': n.hoangDao,
       'than': n.than.ten,
       'cham': n.cham.muc.nhan,
@@ -426,6 +462,7 @@ Map<String, dynamic> anhChupWidget({
       'gioTotNgan': [for (final gio in n.gioHoangDao) gio.canChi.tenChi]
           .join(' · '),
       'suKien': (suKienTheoNgay[maNgay(d)] ?? const []).join(' · '),
+      'suKienGan': suKienGanSau(d),
     });
   }
   return {'capNhat': bayGio.toIso8601String(), 'ngay': dsNgay};

@@ -59,9 +59,31 @@ class AiService {
 
   /// Gửi [messages] và trả về nội dung trả lời.
   ///
+  /// [temperature]/[maxTokens] tùy chọn (chuyến 2012, chặn C4):
+  /// chỉ gửi khi nơi gọi truyền; mặc định null giữ nguyên hành vi
+  /// cũ của Kinh Dịch/Tarot/Kỳ Môn. Nhà cung cấp từ chối tham số
+  /// (400 nhắc tên tham số/không hỗ trợ) thì đường lui thử
+  /// `max_completion_tokens` thay `max_tokens` (bỏ temperature)
+  /// để GIỮ trần đầu ra; vẫn bị từ chối thì báo lỗi rõ và dừng,
+  /// không gọi không trần (phản biện lại B3). Nơi gọi không
+  /// truyền [maxTokens] thì đường lui bỏ temperature như cũ.
+  ///
+  /// [daHuy] (B3): cờ hủy của nơi gọi, kiểm trước mỗi request
+  /// (gồm thử lại mạng/429 và đường lui tham số) — đã hủy thì
+  /// không phát sinh request mới. Request đã gửi không rút lại
+  /// được và có thể vẫn bị tính phí.
+  ///
+  /// Tối đa 3 request cho một lượt [chat]: gọi đầu + tối đa một
+  /// đường lui tham số + tối đa một thử lại mạng/429/5xx.
+  ///
   /// Ném [AiException] với message tiếng Việt khi: chưa cấu hình, lỗi 401/403,
   /// timeout, lỗi mạng, hoặc response không có nội dung.
-  Future<String> chat(List<Map<String, String>> messages) async {
+  Future<String> chat(
+    List<Map<String, String>> messages, {
+    double? temperature,
+    int? maxTokens,
+    bool Function()? daHuy,
+  }) async {
     if (baseUrl.trim().isEmpty) {
       throw const AiException(
         'Chưa có địa chỉ API. Vào Cài đặt để điền Địa chỉ API.',
@@ -85,6 +107,16 @@ class AiService {
         'Địa chỉ API không hợp lệ. Kiểm tra lại Địa chỉ API trong Cài đặt.',
       );
     }
+    // m1 audit 2012: từ chối userinfo trong URL
+    // (https://user:pass@host/v1) — thông tin đăng nhập không
+    // đi kèm địa chỉ, khóa API đã có trường riêng trong Cài đặt.
+    if (uri.userInfo.isNotEmpty) {
+      throw const AiException(
+        'Địa chỉ API không được chứa tên đăng nhập/mật khẩu '
+        'dạng user:pass@. Xóa phần đó khỏi Địa chỉ API trong '
+        'Cài đặt, khóa API điền ở trường Khóa API.',
+      );
+    }
     // Key được gửi kèm mọi request → bắt buộc HTTPS, trừ server chạy local
     // (Ollama/LM Studio...). HTTP thường sẽ lộ key trên đường truyền.
     final laLocalhost =
@@ -98,10 +130,23 @@ class AiService {
       );
     }
 
-    // Thử tối đa 2 lần: lỗi 429/5xx hoặc lỗi mạng được thử lại 1 lần
-    // sau retryDelay (mục nhỏ 23). Timeout không thử lại (đã chờ đủ lâu).
+    // Thử lại tối đa 1 lần khi lỗi 429/5xx/mạng (mục nhỏ 23).
+    // Riêng đường lui tham số (B3) không tính vào lượt thử lại
+    // mạng đó: bậc 0 = temperature + max_tokens; bậc 1 =
+    // max_completion_tokens (bỏ temperature, giữ trần); bậc 1
+    // vẫn bị từ chối tham số thì dừng báo lỗi, không bỏ trần.
+    // Timeout không thử lại (đã chờ đủ lâu).
     http.Response? res;
-    for (var lan = 0; lan < 2; lan++) {
+    var daThuLaiMang = false;
+    var bacThamSo = 0;
+    void kiemHuy() {
+      if (daHuy?.call() ?? false) {
+        throw const AiException('Đã hủy lượt gọi AI.');
+      }
+    }
+
+    while (true) {
+      kiemHuy();
       try {
         res = await _client
             .post(
@@ -114,6 +159,12 @@ class AiService {
                 'model': model,
                 'messages': messages,
                 'stream': false,
+                if (bacThamSo == 0 && temperature != null)
+                  'temperature': temperature,
+                if (bacThamSo == 0 && maxTokens != null)
+                  'max_tokens': maxTokens,
+                if (bacThamSo == 1 && maxTokens != null)
+                  'max_completion_tokens': maxTokens,
               }),
             )
             .timeout(timeout);
@@ -129,7 +180,9 @@ class AiService {
         // host endpoint (bug N2 soát 12/12/2026). Lỗi khác (lập
         // trình) vẫn ném nguyên để không nuốt bug.
         if (e is! http.ClientException && e is! IOException) rethrow;
-        if (lan == 0) {
+        if (!daThuLaiMang) {
+          kiemHuy();
+          daThuLaiMang = true;
           await Future<void>.delayed(retryDelay);
           continue;
         }
@@ -140,14 +193,38 @@ class AiService {
           'trong Cài đặt rồi thử lại.',
         );
       }
+      // Đường lui tham số (B3): 400 nhắc tham số/không hỗ trợ ở
+      // bậc 0 → bậc 1 max_completion_tokens giữ trần. Bậc 1 vẫn
+      // bị từ chối mà nơi gọi có đòi trần → dừng báo lỗi rõ,
+      // không gọi không trần. Không đòi trần (maxTokens null)
+      // thì bậc 1 chỉ bỏ temperature, hành vi cũ giữ nguyên.
+      if (res.statusCode == 400 &&
+          (temperature != null || maxTokens != null) &&
+          _laLoiThamSo(res.body)) {
+        if (bacThamSo == 0) {
+          kiemHuy();
+          bacThamSo = 1;
+          continue;
+        }
+        if (maxTokens != null) {
+          throw const AiException(
+            'Nhà cung cấp không chấp nhận giới hạn độ dài trả '
+            'lời (max_tokens/max_completion_tokens) nên app dừng '
+            'để tránh chi phí không trần. Kiểm tra lại địa chỉ '
+            'API và tên mô hình trong Cài đặt.',
+          );
+        }
+      }
       final loiTamThoi = res.statusCode == 429 || res.statusCode >= 500;
-      if (loiTamThoi && lan == 0) {
+      if (loiTamThoi && !daThuLaiMang) {
+        kiemHuy();
+        daThuLaiMang = true;
         await Future<void>.delayed(_choThuLai(res));
         continue;
       }
       break;
     }
-    final phanHoi = res!;
+    final phanHoi = res;
 
     if (phanHoi.statusCode == 401 || phanHoi.statusCode == 403) {
       throw const AiException(
@@ -192,6 +269,19 @@ class AiService {
       throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
     }
     return content;
+  }
+
+  /// Body lỗi 400 có phải do nhà cung cấp từ chối
+  /// temperature/max_tokens/max_completion_tokens không (B3).
+  bool _laLoiThamSo(String body) {
+    final b = body.toLowerCase();
+    return b.contains('temperature') ||
+        b.contains('max_tokens') ||
+        b.contains('max_completion_tokens') ||
+        b.contains('max tokens') ||
+        b.contains('unsupported parameter') ||
+        b.contains('unknown parameter') ||
+        b.contains('unrecognized');
   }
 
   /// Thời gian chờ thử lại: tôn trọng Retry-After (giây) nhưng kẹp

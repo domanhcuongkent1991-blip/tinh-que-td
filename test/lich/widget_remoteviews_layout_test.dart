@@ -238,20 +238,30 @@ void main() {
       // MT-01: hộp 80dp + trần cỡ động 1,28em qua logic thuần,
       // không khóa hồi quy cặp 72dp/60sp gây cắt số; âm lịch khổ
       // hẹp rút dạng giữ chữ nhuận, bù fontScale qua buPhongChu.
-      expect(kt, contains('coSoNgayLon(rongDp, caoDp, fontScale)'));
+      // MT-04: cỡ số ngày qua tang.coSoNgaySp (trần ngang MT-01
+      // + trần dọc chốt lõi giữa trong Logic).
+      expect(kt, contains('tang.coSoNgaySp'));
       expect(kt, contains('coSoNgayNho(rongDp, caoDp, fontScale)'));
       expect(kt, contains('moTaSoNgay('));
       expect(kt, contains(r'"Âm $amNgan"'));
       expect(kt, contains('co(R.id.btn_hom_nay'));
       expect(kt, contains('buPhongChu(fontScale)'));
-      expect(kt, contains('tangLon(rongDp, caoDp, fontScale)'));
+      // MT-04: tangLon nhận em hai dòng tiêu đề thật + cờ ngày
+      // khác; cỡ tiêu đề/số ngày lấy từ tang (trần vật lý/chốt
+      // lõi giữa), nút ↩ khổ hẹp.
+      expect(kt, contains('xemNgayKhac = ngayXem != homNay'));
+      expect(kt, contains('emThietKeTieuDe(thu)'));
+      expect(kt, contains('tang.tieuDe.coDanhNghiaSp'));
+      expect(kt, contains('tang.coSoNgaySp'));
+      expect(kt, contains('btn_hom_nay_rut'));
+      expect(kt, contains('moTaTieuDeLon(thu, thang, nam)'));
       expect(kt, contains('khungGioGanNhat('));
       expect(kt, contains('daiTuan(ngayXem, homNay)'));
       expect(kt, contains('nhoMoRong('));
       expect(kt, contains('optionsSanCo = newOptions'));
     });
 
-    test('initialLayout không hiện ngày giả, hàng đầu gọn 34dp', () {
+    test('initialLayout không hiện ngày giả, hàng đầu cao theo nội dung', () {
       for (final tep in tepWidget) {
         final xml = boChuThich(tep.readAsStringSync());
         // N5: chữ đệm chờ cập nhật, không ngày mẫu như ngày thật.
@@ -264,9 +274,14 @@ void main() {
       final lon = boChuThich(
         doc('android/app/src/main/res/layout/widget_lich_lon.xml'),
       );
-      // B1: hàng đầu 34dp nhường ngân sách dọc cho cột phải,
-      // nút phủ vẫn 48dp vùng chạm.
-      expect(lon, contains('android:layout_height="34dp"'));
+      // MT-04: hàng đầu wrap_content + minHeight 34dp cao theo
+      // nội dung, KHÔNG khóa hằng số 34dp cố định từng cắt dòng
+      // hai tiêu đề; bất đẳng thức tổng khóa ở test Kotlin.
+      // Nút phủ vẫn 48dp vùng chạm, nút ↩ khổ hẹp có mặt.
+      expect(lon, contains('android:minHeight="34dp"'));
+      expect(lon, isNot(contains('android:layout_height="34dp"')));
+      expect(lon, contains('@+id/btn_hom_nay_rut'));
+      expect(lon, contains('android:text="↩"'));
       // Hàng viên thuốc có id để ẩn hẳn cả margin khi trống;
       // ô tuần 2 dòng nhường chiều cao cho phần lõi (B2).
       expect(lon, contains('@+id/hang_vien_thuoc'));

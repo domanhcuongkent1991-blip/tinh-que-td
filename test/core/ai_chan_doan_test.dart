@@ -18,9 +18,9 @@ import 'package:tinhque/tuvi/model/tuvi_input.dart';
 
 /// MT-03 lớp 1 + lớp 3: chẩn đoán finish_reason/refusal/kiểu
 /// content/usage, ghép mảnh allowlist, log metadata allowlist,
-/// không thử lại cùng trần 1.200 ở Tử Vi. Lớp 2 trần 3.000
-/// CHƯA mở: test khóa maxTokens gửi đi vẫn 1200 ở section
-/// (kiểm bằng grep hồ sơ), ở đây khóa hành vi không thử lại.
+/// không thử lại cùng trần ở Tử Vi. Lớp 2 đã mở sau đo
+/// mercury-3 thật 15/12/2026 (trần 3.000 + reasoning_effort
+/// instant, test tham số ở ai_service_tham_so_test).
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

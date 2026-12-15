@@ -24,10 +24,14 @@
         android:paddingEnd="10dp"
         android:paddingBottom="6dp">
 
+        <!-- Hàng đầu cao theo nội dung (MT-04): minHeight 34dp,
+             tiêu đề ngắt cấu trúc tối đa 2 dòng không bị cắt đáy
+             như hàng cố định 34dp ở bản 2014. -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="34dp"
+            android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="34dp"
             android:orientation="horizontal">
 
             <TextView
@@ -222,9 +226,9 @@
             android:textSize="12.5sp"
             android:visibility="gone" />
     </LinearLayout>
-    <!-- Nút ‹ Hôm nay › chồng góc trên phải: hàng đầu chỉ 34dp
-         (phản biện C1) nhưng vùng chạm vẫn 48dp cao nhờ lớp phủ
-         trong suốt tràn xuống phần giữa. -->
+    <!-- Nút ‹ Hôm nay › chồng góc trên phải: vùng chạm 48dp nhờ
+         lớp phủ trong suốt tràn xuống phần giữa; tiêu đề chừa
+         bề ngang theo cụm nút (MT-04: 100/148/172dp). -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="48dp"
@@ -259,6 +263,25 @@
                 android:text="Hôm nay"
                 android:textColor="@color/widget_do_son"
                 android:textSize="13sp"
+                android:visibility="gone" />
+
+            <!-- Nút Hôm nay rút biểu tượng ở khổ hẹp ngày khác
+                 (MT-04 mục C): rộng đúng 48dp, TalkBack vẫn đọc
+                 "Hôm nay" qua contentDescription; Kotlin bật/tắt
+                 luân phiên với btn_hom_nay chữ đầy đủ. -->
+            <TextView
+                android:id="@+id/btn_hom_nay_rut"
+                style="@style/WidgetLichSansDam"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/widget_nut_trong"
+                android:contentDescription="@string/widget_nut_hom_nay"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="↩"
+                android:textColor="@color/widget_do_son"
+                android:textSize="20sp"
                 android:visibility="gone" />
 
             <TextView

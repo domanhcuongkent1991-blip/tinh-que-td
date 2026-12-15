@@ -307,9 +307,9 @@ class TuViAiLuanGiaiService {
     try {
       // MT-03 lớp 1: lượt đầu gặp AI-EMPTY-LENGTH/AI-TRUNCATED
       // thì lỗi mã chẩn đoán ném thẳng ra ngoài, KHÔNG thử lại
-      // lượt hai cùng trần 1.200 token (thử lại vô ích tốn
-      // request). Lớp 2 trần 3.000 chờ tên model reasoning + đo
-      // provider thật, chưa tăng trần hiện tại.
+      // lượt hai cùng trần (thử lại vô ích tốn request). Lớp 2
+      // đã mở sau đo mercury-3 thật 15/12/2026: trần tổng
+      // 3.000 + reasoning_effort 'instant' ở section.
       var raw = await _goiCoHuy(TuViAiPrompt.messages(duLieu, cauHoi));
       var kiem = TuViAiKiem.kiem(raw, duLieu);
       // Phần đạt lượt 1 đủ tối thiểu giữ làm dự phòng (N2 phản

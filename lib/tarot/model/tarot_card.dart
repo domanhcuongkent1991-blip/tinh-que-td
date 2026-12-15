@@ -132,6 +132,17 @@ class TarotDeck {
   /// null = bộ dùng nghĩa chung `assets/data/tarot/laconthe_78_vi.json`.
   final String? nghiaFile;
 
+  /// Tác giả hiện trên thẻ bộ bài. MT-07: nhãn "Ảnh do AI tạo" không
+  /// hiện trên thẻ (trước đây lặp ở cả dòng tác giả lẫn nhãn giấy phép);
+  /// ghi công nguồn gốc vẫn giữ trong manifest và màn Credits.
+  String get tacGiaHienThi => _anNhanAiTao(tacGia);
+
+  /// Giấy phép hiện trên thẻ bộ bài; cùng quy tắc MT-07 như trên.
+  String get licenseHienThi => _anNhanAiTao(license);
+
+  static String _anNhanAiTao(String giaTri) =>
+      giaTri.trim().toLowerCase() == 'ảnh do ai tạo' ? '' : giaTri;
+
   /// Đường dẫn asset đầy đủ của 1 lá (chỉ dùng cho bộ đóng gói sẵn).
   String assetPath(String file) => 'assets/tarot/decks/$id/$file';
 

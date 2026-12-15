@@ -916,7 +916,7 @@ class _FormSuKienState extends State<_FormSuKien> {
                     ),
                   ),
                   Tooltip(
-                    message: 'Đổi giờ nhắc',
+                    message: 'Lựa chọn giờ nhắc',
                     child: OutlinedButton(
                       onPressed: () => unawaited(_chonGio()),
                       child: Text(gioChu),

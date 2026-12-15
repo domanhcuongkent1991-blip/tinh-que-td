@@ -367,7 +367,9 @@ object LichWidget {
         } else {
             dienBanNho(context, views, ngayXem, homNay, muc, rongDp, caoDp)
         }
-        dienNutChuyenNgay(context, views, appWidgetId, lon, ngayXem, homNay)
+        dienNutChuyenNgay(
+            context, views, appWidgetId, lon, ngayXem, homNay, rongDp,
+        )
 
         val moApp = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or
@@ -401,6 +403,7 @@ object LichWidget {
         lon: Boolean,
         ngayXem: String,
         homNay: String,
+        rongDp: Int,
     ) {
         val provider = if (lon) {
             LichWidgetProviderLon::class.java
@@ -432,6 +435,13 @@ object LichWidget {
             R.id.btn_hom_nay,
             nut(ACTION_VE_HOM_NAY, 3),
         )
+        if (lon) {
+            // Nút ↩ khổ hẹp (MT-04): cùng hành động về hôm nay.
+            views.setOnClickPendingIntent(
+                R.id.btn_hom_nay_rut,
+                nut(ACTION_VE_HOM_NAY, 3),
+            )
+        }
         // Chạm biên ±30 thì mờ + khóa nút phía đó.
         datTrangThaiNut(
             views,
@@ -443,10 +453,29 @@ object LichWidget {
             R.id.btn_ngay_sau,
             LichWidgetLogic.conNgaySau(ngayXem, homNay),
         )
+        // Xem ngày khác nút Hôm nay quay về (MT-04): khổ lớn
+        // <300dp rút biểu tượng ↩ 48dp để không ép tiêu đề xuống
+        // dòng/cắt; khổ ≥300 và widget nhỏ giữ chữ đầy đủ.
+        val xemNgayKhac = ngayXem != homNay
+        val rutBieuTuong = lon && rongDp in 1 until 300
         views.setViewVisibility(
             R.id.btn_hom_nay,
-            if (ngayXem == homNay) View.GONE else View.VISIBLE,
+            if (xemNgayKhac && !rutBieuTuong) {
+                View.VISIBLE
+            } else {
+                View.GONE
+            },
         )
+        if (lon) {
+            views.setViewVisibility(
+                R.id.btn_hom_nay_rut,
+                if (xemNgayKhac && rutBieuTuong) {
+                    View.VISIBLE
+                } else {
+                    View.GONE
+                },
+            )
+        }
     }
 
     private fun datTrangThaiNut(views: RemoteViews, id: Int, bat: Boolean) {
@@ -468,17 +497,42 @@ object LichWidget {
         caoDp: Int,
     ) {
         val fontScale = context.resources.configuration.fontScale
-        val tang = LichWidgetLogic.tangLon(rongDp, caoDp, fontScale)
-        val thu = chuoi(muc, "thu").ifEmpty { thuCuaNgay(ngayXem) }
-        val thangNam = chuoi(muc, "thangNam").ifEmpty { thangNamCua(ngayXem) }
+        val thu = hoaDau(
+            chuoi(muc, "thu").ifEmpty { thuCuaNgay(ngayXem) },
+        )
+        val thangNam = chuanHoaThangNam(
+            chuoi(muc, "thangNam").ifEmpty { thangNamCua(ngayXem) },
+        )
+        val calXem = LichWidgetLogic.lichUtc(ngayXem)
+        val thang = (calXem?.get(Calendar.MONTH) ?: 0) + 1
+        val nam = calXem?.get(Calendar.YEAR) ?: 0
+        val thangNamRut = "Th.$thang/$nam"
+        // MT-04: em hai dòng từ chuỗi thật một nguồn glyph trong
+        // Logic; thuật toán chọn 1 dòng/ngắt cấu trúc/rút + trần
+        // vật lý 14dp/sàn 12dp, hàng đầu cao theo nội dung nên
+        // nút Hôm nay quay về không ép tiêu đề cắt dòng hai.
+        val tang = LichWidgetLogic.tangLon(
+            rongDp,
+            caoDp,
+            fontScale,
+            xemNgayKhac = ngayXem != homNay,
+            emDong1 = LichWidgetLogic.emThietKeTieuDe(thu),
+            emDong2 = LichWidgetLogic.emThietKeTieuDe(thangNam),
+            emDong2Rut = LichWidgetLogic.emThietKeTieuDe(thangNamRut),
+        )
         views.setTextViewText(
             R.id.tv_dau_to,
-            listOf(hoaDau(thu), chuanHoaThangNam(thangNam))
-                .filter { it.isNotEmpty() }
-                .joinToString(" · "),
+            LichWidgetLogic.chuTieuDeLon(
+                thu, thangNam, thangNamRut, tang.tieuDe,
+            ),
+        )
+        // TalkBack luôn dạng đầy đủ dù hiển thị rút "Th.12/2026".
+        views.setContentDescription(
+            R.id.tv_dau_to,
+            LichWidgetLogic.moTaTieuDeLon(thu, thang, nam),
         )
         // Dấu hiệu đang xem ngày khác: dòng đầu đổi đỏ son (nút
-        // "Hôm nay" ở hàng đầu cũng hiện, xem dienNutChuyenNgay).
+        // "Hôm nay"/↩ ở hàng đầu cũng hiện, xem dienNutChuyenNgay).
         views.setTextColor(
             R.id.tv_dau_to,
             context.getColor(
@@ -486,13 +540,14 @@ object LichWidget {
                 else R.color.widget_do_son,
             ),
         )
-        // Chừa bề ngang cho cụm nút phủ góc phải (‹ › 96dp, thêm
-        // "Hôm nay" ~72dp khi xem ngày khác) để tiêu đề không chui
-        // dưới nút; tiêu đề được xuống 2 dòng trong hàng 40dp.
+        // Chừa bề ngang cho cụm nút phủ góc phải đúng số thuật
+        // toán tiêu đề đã dùng (100 hôm nay; 148 ngày khác khổ
+        // hẹp nút ↩; 172 ngày khác khổ rộng chữ "Hôm nay") để
+        // tiêu đề không chui dưới nút ở cả hai dòng.
         val matDo = context.resources.displayMetrics.density
         views.setViewPadding(
             R.id.tv_dau_to, 0, 0,
-            ((if (ngayXem == homNay) 100 else 172) * matDo).toInt(), 0,
+            (tang.tieuDe.cheNutDp * matDo).toInt(), 0,
         )
         views.setTextViewText(R.id.tv_so_ngay, soNgayCua(muc, ngayXem))
         datCoChuBanLon(views, rongDp, caoDp, fontScale, tang)
@@ -904,14 +959,14 @@ object LichWidget {
         val coChu = LichWidgetLogic.coChuLon(rongDp, caoDp)
         fun co(id: Int, sp: Float) =
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * bu)
-        co(R.id.tv_dau_to, if (hep) 12f else 13.5f)
+        // Tiêu đề MT-04: cỡ danh nghĩa đã gồm trần bề ngang +
+        // trần vật lý 14dp/sàn 12dp từ Logic, áp qua bù đúng một
+        // lần ở co() — không nhân bù hai lần.
+        co(R.id.tv_dau_to, tang.tieuDe.coDanhNghiaSp)
         // Số dương rất lớn trái; hộp 80dp + trần cỡ động 1,28em
-        // (MT-01) để hai chữ số trọn vẹn ở phóng 130% trên fallback
-        // sans ColorOS, không cắt "15" thành "1".
-        co(
-            R.id.tv_so_ngay,
-            LichWidgetLogic.coSoNgayLon(rongDp, caoDp, fontScale),
-        )
+        // (MT-01) trọn hai chữ số, thêm trần dọc chốt lõi giữa
+        // (MT-04) glyph không vượt phần giữa ở phóng 200%.
+        co(R.id.tv_so_ngay, tang.coSoNgaySp)
         co(R.id.tv_am_lich, tang.coAmSp)
         co(R.id.tv_can_chi, tang.coCanChiSp)
         co(R.id.tv_vien_thuoc, coChu.vienThuoc)
@@ -932,6 +987,7 @@ object LichWidget {
         }
         co(R.id.tv_cap_nhat, if (hep) 12f else 12.5f)
         co(R.id.btn_hom_nay, 13f)
+        co(R.id.btn_hom_nay_rut, 20f)
         co(R.id.btn_ngay_truoc, 24f)
         co(R.id.btn_ngay_sau, 24f)
     }

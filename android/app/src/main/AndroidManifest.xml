@@ -6,6 +6,12 @@
          setAndAllowWhileIdle không exact nên KHÔNG cần USE_EXACT_ALARM. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Lưu ảnh lá số vào Pictures/TinhQue (MT-06): chỉ Android 9
+         trở xuống (API 28-) cần quyền ghi; API 29+ dùng MediaStore
+         không cần quyền nên khai maxSdkVersion để không xin thừa. -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"/>
 
     <application
         android:label="@string/app_name"

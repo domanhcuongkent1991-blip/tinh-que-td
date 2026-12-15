@@ -99,8 +99,14 @@ class AiService {
   /// không phát sinh request mới. Request đã gửi không rút lại
   /// được và có thể vẫn bị tính phí.
   ///
-  /// Tối đa 3 request cho một lượt [chat]: gọi đầu + tối đa một
-  /// đường lui tham số + tối đa một thử lại mạng/429/5xx.
+  /// [reasoningEffort] tùy chọn (MT-03 lớp 2, đo mercury-3
+  /// 15/12/2026): giá trị 'instant' tắt phần suy luận riêng ở
+  /// provider hỗ trợ; nhà cung cấp từ chối tham số này thì
+  /// đường lui bỏ riêng nó trước, giữ temperature + trần.
+  ///
+  /// Tối đa 3 request cho một lượt [chat] trong mọi tổ hợp
+  /// đường lui tham số + thử lại mạng/429/5xx (trần 6 request
+  /// cho hai lượt Tử Vi không bị vượt).
   ///
   /// Ném [AiException] với message tiếng Việt khi: chưa cấu hình, lỗi 401/403,
   /// timeout, lỗi mạng, hoặc response không có nội dung.
@@ -108,6 +114,7 @@ class AiService {
     List<Map<String, String>> messages, {
     double? temperature,
     int? maxTokens,
+    String? reasoningEffort,
     bool Function()? daHuy,
   }) async {
     if (baseUrl.trim().isEmpty) {
@@ -157,10 +164,13 @@ class AiService {
     }
 
     // Thử lại tối đa 1 lần khi lỗi 429/5xx/mạng (mục nhỏ 23).
-    // Riêng đường lui tham số (B3) không tính vào lượt thử lại
-    // mạng đó: bậc 0 = temperature + max_tokens; bậc 1 =
-    // max_completion_tokens (bỏ temperature, giữ trần); bậc 1
-    // vẫn bị từ chối tham số thì dừng báo lỗi, không bỏ trần.
+    // Đường lui tham số (B3 + MT-03 lớp 2): bậc 0 = temperature
+    // + max_tokens + reasoning_effort (nếu nơi gọi truyền);
+    // bậc 1 = bỏ riêng reasoning_effort khi có, không có thì
+    // max_completion_tokens bỏ temperature; bậc 2 =
+    // max_completion_tokens bỏ temperature. Bậc cuối vẫn bị từ
+    // chối mà nơi gọi đòi trần thì dừng báo lỗi, không bỏ trần.
+    // Mọi đường lui/thử lại đều tính vào trần 3 request/lượt.
     // Timeout không thử lại (đã chờ đủ lâu).
     http.Response? res;
     var daThuLaiMang = false;
@@ -218,11 +228,20 @@ class AiService {
             'model': model,
             'messages': messages,
             'stream': false,
-            if (bacThamSo == 0 && temperature != null)
+            if ((bacThamSo == 0 ||
+                    (bacThamSo == 1 && reasoningEffort != null)) &&
+                temperature != null)
               'temperature': temperature,
-            if (bacThamSo == 0 && maxTokens != null) 'max_tokens': maxTokens,
-            if (bacThamSo == 1 && maxTokens != null)
+            if ((bacThamSo == 0 ||
+                    (bacThamSo == 1 && reasoningEffort != null)) &&
+                maxTokens != null)
+              'max_tokens': maxTokens,
+            if (bacThamSo >= 1 &&
+                !(bacThamSo == 1 && reasoningEffort != null) &&
+                maxTokens != null)
               'max_completion_tokens': maxTokens,
+            if (bacThamSo == 0 && reasoningEffort != null)
+              'reasoning_effort': reasoningEffort,
           }),
         ).timeout(timeout);
       } on TimeoutException {
@@ -238,7 +257,7 @@ class AiService {
         // host endpoint (bug N2 soát 12/12/2026). Lỗi khác (lập
         // trình) vẫn ném nguyên để không nuốt bug.
         if (e is! http.ClientException && e is! IOException) rethrow;
-        if (!daThuLaiMang) {
+        if (!daThuLaiMang && soRequest < 3) {
           kiemHuy();
           daThuLaiMang = true;
           await Future<void>.delayed(retryDelay);
@@ -258,11 +277,14 @@ class AiService {
       // không gọi không trần. Không đòi trần (maxTokens null)
       // thì bậc 1 chỉ bỏ temperature, hành vi cũ giữ nguyên.
       if (res.statusCode == 400 &&
-          (temperature != null || maxTokens != null) &&
+          (temperature != null ||
+              maxTokens != null ||
+              reasoningEffort != null) &&
           _laLoiThamSo(res.body)) {
-        if (bacThamSo == 0) {
+        final bacCuoi = reasoningEffort != null ? 2 : 1;
+        if (bacThamSo < bacCuoi && soRequest < 3) {
           kiemHuy();
-          bacThamSo = 1;
+          bacThamSo++;
           continue;
         }
         if (maxTokens != null) {
@@ -276,7 +298,7 @@ class AiService {
         }
       }
       final loiTamThoi = res.statusCode == 429 || res.statusCode >= 500;
-      if (loiTamThoi && !daThuLaiMang) {
+      if (loiTamThoi && !daThuLaiMang && soRequest < 3) {
         kiemHuy();
         daThuLaiMang = true;
         await Future<void>.delayed(_choThuLai(res));
@@ -492,7 +514,8 @@ class AiService {
         );
         throw loiChanDoan(
           'Mô hình dùng hết giới hạn độ dài cho phần suy nghĩ nên '
-          'chưa viết được bài. Hãy đổi sang mô hình thường trong '
+          'chưa viết được bài, dù app đã xin giới hạn cao và giảm '
+          'phần suy luận. Hãy đổi sang mô hình thường trong '
           'Cài đặt rồi thử lại.',
           AiMaChanDoan.emptyLength,
         );
@@ -505,8 +528,8 @@ class AiService {
       );
       throw loiChanDoan(
         'Bài bị cắt cụt vì hết giới hạn độ dài nên app không hiện '
-        'bài dở. Hãy đổi sang mô hình thường trong Cài đặt rồi '
-        'thử lại.',
+        'bài dở, dù app đã xin giới hạn cao. Hãy đổi sang mô '
+        'hình thường trong Cài đặt rồi thử lại.',
         AiMaChanDoan.truncated,
       );
     }
@@ -558,13 +581,16 @@ class AiService {
   }
 
   /// Body lỗi 400 có phải do nhà cung cấp từ chối
-  /// temperature/max_tokens/max_completion_tokens không (B3).
+  /// temperature/max_tokens/max_completion_tokens/
+  /// reasoning_effort không (B3 + MT-03 lớp 2).
   bool _laLoiThamSo(String body) {
     final b = body.toLowerCase();
     return b.contains('temperature') ||
         b.contains('max_tokens') ||
         b.contains('max_completion_tokens') ||
         b.contains('max tokens') ||
+        b.contains('reasoning_effort') ||
+        b.contains('reasoning effort') ||
         b.contains('unsupported parameter') ||
         b.contains('unknown parameter') ||
         b.contains('unrecognized');

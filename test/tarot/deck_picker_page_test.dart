@@ -160,8 +160,10 @@ void main() {
       await tester.scrollUntilVisible(find.text('Con đường Tơ lụa'), 200);
       await tester.pumpAndSettle();
       expect(find.text('Con đường Tơ lụa'), findsOneWidget);
-      // "Ảnh do AI tạo" xuất hiện ở dòng tác giả của các bộ AI tạo.
-      expect(find.text('Ảnh do AI tạo'), findsWidgets);
+      // MT-07: thẻ bộ bài không hiện "Ảnh do AI tạo" (trước đây lặp ở
+      // dòng tác giả + nhãn giấy phép); ghi công giữ ở màn Credits,
+      // kiểm riêng trong data_credits_test.
+      expect(find.text('Ảnh do AI tạo'), findsNothing);
     });
 
     testWidgets('bộ người dùng thêm xuất hiện, ảnh đọc từ file trên đĩa', (

@@ -235,10 +235,12 @@ class _LuanNhanhCardState extends State<LuanNhanhCard> {
         children: [
           khoiLuonThay,
           const SizedBox(height: 12),
-          // MT-02: thanh tóm tắt mặc định đóng, toàn thanh là một
-          // nút ≥48dp; mở ra ba nhóm có nhãn. Tóm tắt suy từ cung
-          // thật, cung ngoài bốn cung thí điểm ghi "Tùy chọn",
-          // xuống hai dòng không ellipsis mất lựa chọn.
+          // MT-02/MT-05: thanh tóm tắt mặc định đóng, toàn thanh
+          // là một nút ≥48dp; mở ra ba nhóm có nhãn. Tóm tắt suy
+          // từ cung thật, cung ngoài bốn cung thí điểm ghi "Tùy
+          // chọn", trọn bề ngang dòng trên không ellipsis; chữ
+          // "Lựa chọn" nằm dòng dưới tóm tắt (MT-05, thay "Đổi"
+          // cạnh tóm tắt bị lệch dòng trên máy thật).
           _thanhLuaChon(context, chuPhu),
           if (_moLuaChon) ...[
             const SizedBox(height: 4),
@@ -270,7 +272,7 @@ class _LuanNhanhCardState extends State<LuanNhanhCard> {
                 ),
             ]),
             Text(
-              'Bấm ô cung trên bàn lá số cũng đổi cung đang xem.',
+              'Bấm ô cung trên bàn lá số cũng chọn cung đang xem.',
               style: chuPhu,
             ),
           ],
@@ -364,9 +366,11 @@ class _LuanNhanhCardState extends State<LuanNhanhCard> {
     );
   }
 
-  /// Thanh tóm tắt lựa chọn (MT-02): một nút duy nhất cao tối
-  /// thiểu 48dp, TalkBack đọc đủ lựa chọn + trạng thái thu
-  /// gọn/mở rộng.
+  /// Thanh tóm tắt lựa chọn (MT-02/MT-05): một nút duy nhất cao
+  /// tối thiểu 48dp, TalkBack đọc đủ lựa chọn + trạng thái thu
+  /// gọn/mở rộng. Dòng trên là tóm tắt trọn bề ngang; dòng dưới
+  /// là "Lựa chọn ▾"/"Thu gọn ▴" (MT-05: thay chữ "Đổi" đứng
+  /// cạnh tóm tắt bị lệch dòng trên máy thật).
   Widget _thanhLuaChon(BuildContext context, TextStyle? chuPhu) {
     final g = context.giayDo;
     final chuDeHien = _chuDeKhop?.nhan ?? 'Tùy chọn';
@@ -378,7 +382,7 @@ class _LuanNhanhCardState extends State<LuanNhanhCard> {
       label:
           'Lựa chọn luận nhanh, $chuDeHien, ${_khung.nhan}, '
           'Cung ${tenCung[widget.chiCungChon]}, '
-          '${_moLuaChon ? 'đang mở rộng, bấm để thu gọn' : 'đang thu gọn, bấm để đổi'}',
+          '${_moLuaChon ? 'đang mở rộng, bấm để thu gọn' : 'đang thu gọn, bấm để mở lựa chọn'}',
       onTap: _batTatLuaChon,
       child: ExcludeSemantics(
         child: InkWell(
@@ -388,35 +392,40 @@ class _LuanNhanhCardState extends State<LuanNhanhCard> {
           borderRadius: BorderRadius.circular(8),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
-            child: Row(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    tomTat,
-                    // Xuống hai dòng ở phóng chữ lớn, không
-                    // ellipsis mất lựa chọn.
-                    maxLines: 2,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      height: 21 / 15,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Text(
-                  _moLuaChon ? 'Thu gọn' : 'Đổi',
-                  style: TextStyle(
+                  tomTat,
+                  // Trọn bề ngang dòng trên; xuống hai dòng ở
+                  // phóng chữ lớn, không ellipsis mất lựa chọn.
+                  maxLines: 2,
+                  style: const TextStyle(
                     fontSize: 15,
                     height: 21 / 15,
-                    fontWeight: FontWeight.w700,
-                    color: g.doSonDam,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                Icon(
-                  _moLuaChon ? Icons.expand_less : Icons.expand_more,
-                  size: 20,
-                  color: g.doSonDam,
+                const SizedBox(height: 2),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      _moLuaChon ? 'Thu gọn' : 'Lựa chọn',
+                      style: TextStyle(
+                        fontSize: 15,
+                        height: 21 / 15,
+                        fontWeight: FontWeight.w700,
+                        color: g.doSonDam,
+                      ),
+                    ),
+                    Icon(
+                      _moLuaChon ? Icons.expand_less : Icons.expand_more,
+                      size: 20,
+                      color: g.doSonDam,
+                    ),
+                  ],
                 ),
               ],
             ),

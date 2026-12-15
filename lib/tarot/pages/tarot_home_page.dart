@@ -384,8 +384,8 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
     final g = context.giayDo;
     final phu = [
-      if (deck.tacGia.isNotEmpty) deck.tacGia,
-      if (deck.license.isNotEmpty) deck.license,
+      if (deck.tacGiaHienThi.isNotEmpty) deck.tacGiaHienThi,
+      if (deck.licenseHienThi.isNotEmpty) deck.licenseHienThi,
     ].join(' · ');
     return PaperCard(
       semanticLabel:

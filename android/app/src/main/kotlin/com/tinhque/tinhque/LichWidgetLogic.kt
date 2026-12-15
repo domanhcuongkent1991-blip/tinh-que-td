@@ -202,23 +202,187 @@ object LichWidgetLogic {
             "Ngày $soNgay, $nhanHoangHac"
         }
 
+    // ---- MT-04: tiêu đề widget lớn không cắt dòng hai ----
+
+    /**
+     * Bảng glyph (advance, em) đo fontTools 15/12/2026 trên
+     * noto_sans_bold.ttf đóng gói — một nguồn duy nhất cho dự đoán
+     * số dòng/cỡ tiêu đề/ngân sách dọc (thiết kế MT-04 mục 3).
+     * Launcher ColorOS bỏ font đóng gói dùng fallback sans hệ
+     * thống (cổng đo MT-01) nên bề rộng thiết kế nhân biên 1,12.
+     */
+    private val GLYPH_TIEU_DE: Map<Char, Float> = mapOf(
+        ' ' to 0.260f, '.' to 0.285f, '/' to 0.413f, '·' to 0.285f,
+        '0' to 0.572f, '1' to 0.572f, '2' to 0.572f, '3' to 0.572f,
+        '4' to 0.572f, '5' to 0.572f, '6' to 0.572f, '7' to 0.572f,
+        '8' to 0.572f, '9' to 0.572f,
+        'B' to 0.672f, 'C' to 0.637f, 'H' to 0.765f, 'N' to 0.813f,
+        'S' to 0.551f, 'T' to 0.579f,
+        'a' to 0.604f, 'g' to 0.633f, 'h' to 0.657f, 'i' to 0.305f,
+        'm' to 0.982f, 'n' to 0.657f, 't' to 0.434f, 'u' to 0.657f,
+        'y' to 0.569f,
+        'á' to 0.604f, 'ă' to 0.604f, 'ư' to 0.760f, 'ả' to 0.604f,
+        'ậ' to 0.604f, 'ủ' to 0.657f, 'ứ' to 0.760f,
+    )
+
+    /**
+     * Bề rộng thiết kế (em) của một chuỗi tiêu đề: glyph đo thật +
+     * letterSpacing 0,02em/ký tự (khai trong layout), nhân biên
+     * fallback 1,12. Ký tự ngoài bảng lấy 0,55em bảo thủ. Chuỗi
+     * dài nhất "Chủ nhật · Tháng 12 · 2026" = 15,14em khớp bảng
+     * đo thiết kế MT-04 mục 3.
+     */
+    fun emThietKeTieuDe(chuoi: String): Float {
+        val glyph = chuoi.sumOf {
+            (GLYPH_TIEU_DE[it] ?: 0.55f).toDouble()
+        }.toFloat()
+        return (glyph + 0.02f * chuoi.length) * 1.12f
+    }
+
+    /** Trần cỡ vật lý tiêu đề (dp), duyệt 15/12/2026 (MT-04). */
+    const val TRAN_VAT_LY_TIEU_DE_DP = 14f
+
+    /** Sàn cỡ vật lý tiêu đề (dp): phóng lớn chữ không nhỏ dần. */
+    const val SAN_VAT_LY_TIEU_DE_DP = 12f
+
+    /**
+     * Hệ số chiều cao dòng tiêu đề: hhea font đóng gói 1,362em,
+     * lấy 1,40 biên fallback + dấu tiếng Việt chồng tầng. Giữ
+     * includeFontPadding mặc định, không lineSpacingMultiplier.
+     */
+    const val HE_SO_DONG_TIEU_DE = 1.40f
+
+    /**
+     * Kết quả thuật toán tiêu đề MT-04: số dòng dự đoán, cỡ danh
+     * nghĩa đã gồm mọi trần (tầng điền áp qua bù phóng chữ đúng
+     * một lần), chiều cao hàng đầu theo công thức, dạng rút
+     * "Th.12/2026" hay không, bề ngang chừa cụm nút phủ.
+     */
+    data class TieuDeLon(
+        val soDong: Int,
+        val coDanhNghiaSp: Float,
+        val coVatLyDp: Float,
+        val caoHangDauDp: Float,
+        val dangRut: Boolean,
+        val cheNutDp: Int,
+        val khaDungDp: Float,
+    )
+
+    /**
+     * Thuật toán tiêu đề một nguồn (thiết kế MT-04 mục 4B/C):
+     * khả dụng = rộng − 20 padding gốc − chừa nút (100dp hôm nay;
+     * 172dp ngày khác khổ ≥300 giữ chữ "Hôm nay"; 148dp ngày khác
+     * khổ <300 nút ↩ 48dp — nút Hôm nay quay về không còn ép tiêu
+     * đề cắt dòng hai như ảnh máy thật 2014). Thứ tự cố định:
+     * 1 dòng đầy đủ → ngắt cấu trúc 2 dòng (thứ / tháng-năm) →
+     * dòng hai rút. Cỡ danh nghĩa = min(bậc 12/13,5sp theo ngưỡng
+     * rộng <300/≥300, trần bề ngang, trần vật lý 14/heSo); chỉ
+     * nhận dạng khi cỡ vật lý ≥ sàn 12dp, dạng rút cuối cùng giữ
+     * sàn vật lý 12dp. Hàng đầu cao max(34, dòng × 1,40 × vật lý)
+     * nên hai dòng tối đa 39,2dp mọi phóng chữ kể cả 200%.
+     */
+    fun tieuDeLon(
+        rongDp: Int,
+        fontScale: Float,
+        xemNgayKhac: Boolean,
+        emDong1: Float,
+        emDong2: Float,
+        emDong2Rut: Float,
+    ): TieuDeLon {
+        val rong = if (rongDp == 0) 340 else rongDp
+        val heSo = heSoPhongChu(fontScale)
+        val cheNut = when {
+            !xemNgayKhac -> 100
+            rong < 300 -> 148
+            else -> 172
+        }
+        val khaDung = (rong - 20 - cheNut).toFloat()
+        val bac = if (rong < 300) 12f else 13.5f
+        val tranDanhNghia = TRAN_VAT_LY_TIEU_DE_DP / heSo
+        fun coTheoEm(em: Float): Float =
+            minOf(bac, khaDung / (em * heSo), tranDanhNghia)
+        val emDayDu = emDong1 + emThietKeTieuDe(" · ") + emDong2
+        val coMotDong = coTheoEm(emDayDu)
+        val coHaiDong = coTheoEm(maxOf(emDong1, emDong2))
+        // Nhận dạng đầy đủ khi cỡ vật lý ≥ sàn 12dp VÀ bề rộng
+        // dòng còn biên mép 2dp: ca 276dp ngày khác cấu trúc đầy
+        // đủ cần 106,6dp sát khả dụng 108dp thì rút cho chắc
+        // (bảng thiết kế MT-04), hôm nay khả dụng rộng vẫn giữ
+        // cấu trúc đầy đủ ở phóng 100%.
+        fun nhanDang(co: Float, em: Float): Boolean =
+            co * heSo >= SAN_VAT_LY_TIEU_DE_DP - 0.001f &&
+                em * co * heSo <= khaDung - 2f
+        val (soDong, co, dangRut) = when {
+            nhanDang(coMotDong, emDayDu) ->
+                Triple(1, coMotDong, false)
+            nhanDang(coHaiDong, maxOf(emDong1, emDong2)) ->
+                Triple(2, coHaiDong, false)
+            else -> Triple(
+                2,
+                maxOf(
+                    coTheoEm(maxOf(emDong1, emDong2Rut)),
+                    minOf(SAN_VAT_LY_TIEU_DE_DP / heSo, tranDanhNghia),
+                ),
+                true,
+            )
+        }
+        val coVatLy = co * heSo
+        return TieuDeLon(
+            soDong = soDong,
+            coDanhNghiaSp = co,
+            coVatLyDp = coVatLy,
+            caoHangDauDp = maxOf(
+                34f,
+                soDong * HE_SO_DONG_TIEU_DE * coVatLy,
+            ),
+            dangRut = dangRut,
+            cheNutDp = cheNut,
+            khaDungDp = khaDung,
+        )
+    }
+
+    /** Chuỗi tiêu đề hiển thị theo dạng đã chọn (ngắt cấu trúc). */
+    fun chuTieuDeLon(
+        thu: String,
+        thangNam: String,
+        thangNamRut: String,
+        tieuDe: TieuDeLon,
+    ): String = when {
+        tieuDe.soDong == 1 ->
+            listOf(thu, thangNam).filter { it.isNotEmpty() }
+                .joinToString(" · ")
+        tieuDe.dangRut -> "$thu\n$thangNamRut"
+        else -> "$thu\n$thangNam"
+    }
+
+    /** TalkBack tiêu đề luôn dạng đầy đủ dù hiển thị rút (MT-04). */
+    fun moTaTieuDeLon(thu: String, thang: Int, nam: Int): String =
+        "$thu, tháng $thang năm $nam"
+
     /**
      * Phần phụ nào hiện trên widget lớn theo NGÂN SÁCH DỌC THẬT
      * (phản biện lại B1/B2 15/12/2026), không theo ngưỡng cao tuyệt
      * đối như bản đầu 2012: trừ cố định (padding dọc 10dp + hàng
-     * đầu 34dp + dải giờ + dải tuần nếu hiện) khỏi chiều cao thật,
-     * rồi chọn tập dòng cột phải vừa phần giữa còn lại, ước số dòng
-     * theo bề ngang cột phải và hệ số phóng chữ vật lý. Ưu tiên giữ:
-     * can chi ngày (mang nhãn hoàng/hắc) > viên thuốc > sự kiện >
-     * can chi tháng > tiết khí — đúng thứ tự hy sinh của brief
-     * (tiết khí mất trước, rồi can chi tháng, rồi sự kiện phụ).
-     * Nhãn hoàng/hắc đạo LUÔN có chỗ: ở viên thuốc, hoặc gộp dòng
-     * can chi, hoặc gộp dòng âm lịch ([nhanGopDongAm]) khi cả hai
-     * dòng kia bị hy sinh ở khổ sàn 117–121dp. Dải tuần hiện ở khổ
-     * 4×3 thì tiết khí/can chi tháng/sự kiện bị hy sinh trước
-     * (phần giữa dưới 105dp, tức khổ 4×3); chỉ khi kéo cao hẳn (4×4) mới xét lại
-     * theo ngân sách. [nganSachGiuaDp]/[chieuCaoCotPhaiDp] phơi ra
-     * để test số học khóa tổng chiều cao, không chỉ ngưỡng bật/tắt.
+     * đầu theo công thức MT-04 + dải giờ + dải tuần nếu hiện) khỏi
+     * chiều cao thật, rồi chọn tập dòng cột phải vừa phần giữa còn
+     * lại, ước số dòng theo bề ngang cột phải và hệ số phóng chữ
+     * vật lý. Bất đẳng thức tổng bắt buộc mọi ô ma trận:
+     * 10 + hàng đầu + phần giữa + dải giờ (+ dải tuần) ≤ cao thật;
+     * thiếu chỗ hy sinh theo thứ tự cứng dòng phụ → dải tuần → cỡ
+     * số ngày theo trần dọc → cỡ âm tới sàn 10,5sp, không cắt tiêu
+     * đề/âm/nhãn/dải giờ kể cả phóng 200% khổ sàn (MT-04 mục 4A).
+     * Ưu tiên giữ: can chi ngày (mang nhãn hoàng/hắc) > viên thuốc
+     * > sự kiện > can chi tháng > tiết khí. Nhãn hoàng/hắc đạo
+     * LUÔN có chỗ: ở viên thuốc, hoặc gộp dòng can chi, hoặc gộp
+     * dòng âm lịch ([nhanGopDongAm]) khi cả hai dòng kia bị hy
+     * sinh ở khổ sàn 117–121dp. Dải tuần hiện ở khổ 4×3 thì tiết
+     * khí/can chi tháng/sự kiện bị hy sinh trước (phần giữa dưới
+     * 105dp, tức khổ 4×3); chỉ khi kéo cao hẳn (4×4) mới xét lại
+     * theo ngân sách. Đầu vào em hai dòng tiêu đề do tầng điền
+     * tính từ chuỗi thứ/tháng-năm thật bằng [emThietKeTieuDe]
+     * (mặc định chuỗi dài nhất chỉ cho test cũ); không đoán chuỗi.
+     * [nganSachGiuaDp]/[chieuCaoCotPhaiDp] phơi ra để test số học
+     * khóa bất đẳng thức tổng, không chỉ ngưỡng bật/tắt.
      */
     data class TangLon(
         val hienTietKhi: Boolean,
@@ -237,9 +401,28 @@ object LichWidgetLogic {
         val chieuCaoCotPhaiDp: Float,
         /** Bề ngang cột phải thật = rộng − 115dp (MT-01), không sàn giả. */
         val cotPhaiDp: Float,
+        /** Tiêu đề MT-04 đã chọn dạng/cỡ/chiều cao hàng đầu. */
+        val tieuDe: TieuDeLon,
+        /** Chiều cao dải giờ trong ngân sách (0 khi ẩn khổ cực thấp). */
+        val caoDaiGioDp: Float,
+        /** Chiều cao dải tuần trong ngân sách (0 khi ẩn). */
+        val caoDaiTuanDp: Float,
+        /**
+         * Cỡ số ngày đã kẹp trần dọc chốt lõi giữa (MT-04): glyph
+         * ≈0,75×cỡ vật lý không vượt phần giữa trừ 1dp biên.
+         */
+        val coSoNgaySp: Float,
     )
 
-    fun tangLon(rongDp: Int, caoDp: Int, fontScale: Float): TangLon {
+    fun tangLon(
+        rongDp: Int,
+        caoDp: Int,
+        fontScale: Float,
+        xemNgayKhac: Boolean = false,
+        emDong1: Float = emThietKeTieuDe("Chủ nhật"),
+        emDong2: Float = emThietKeTieuDe("Tháng 12 · 2026"),
+        emDong2Rut: Float = emThietKeTieuDe("Th.12/2026"),
+    ): TangLon {
         val cao = if (caoDp == 0) 190 else caoDp
         val rong = if (rongDp == 0) 340 else rongDp
         val heSo = heSoPhongChu(fontScale)
@@ -259,13 +442,40 @@ object LichWidgetLogic {
         fun caoDong(sp: Float, heSoDong: Float = 1.22f): Float =
             sp * heSoDong * heSo
 
+        // Tiêu đề MT-04: dạng/cỡ/hàng đầu từ em chuỗi thật; hàng
+        // đầu cao theo công thức thay hằng số 34dp cắt dòng hai.
+        var tieuDe = tieuDeLon(
+            rong, fontScale, xemNgayKhac, emDong1, emDong2, emDong2Rut,
+        )
+        // Dải giờ: margin 4 + padding 6 + padding ô 4 + một dòng.
+        val caoDaiGio = if (hienDaiGio(cao)) {
+            14f + caoDong(co.gio)
+        } else {
+            0f
+        }
         // Dải tuần 4×3: ngưỡng 185dp (N1) + ô tuần đủ rộng cho
         // dòng "14/25" ở phóng chữ hiện tại, không thì ẩn hẳn thay
-        // vì cắt chữ ô tuần.
+        // vì cắt chữ ô tuần. Thứ tự suy giảm MT-04: dải tuần hy
+        // sinh trước lõi giữa — phần giữa còn lại sau hàng đầu +
+        // dải giờ + dải tuần mà dưới lõi âm/nhãn sàn 10,5sp hai
+        // dòng thì tắt dải tuần, không cắt lõi.
         val oTuanDp = (rong - 20) / 7f
-        val hienDaiTuan = cao >= 185 && rong >= 260 &&
+        var hienDaiTuan = cao >= 185 && rong >= 260 &&
             fontScale <= 1.3f &&
             oTuanDp >= 5 * 0.58f * co.tuan * heSo
+        var caoTuan = if (hienDaiTuan) {
+            12f + 2 * caoDong(co.tuan)
+        } else {
+            0f
+        }
+        val loiAmSanDp = 2 * 10.5f * 1.16f * heSo
+        if (hienDaiTuan &&
+            cao - 10f - tieuDe.caoHangDauDp - caoDaiGio - caoTuan <
+            loiAmSanDp
+        ) {
+            hienDaiTuan = false
+            caoTuan = 0f
+        }
         val amRutGon = rong < 300 || cao < 150 || hienDaiTuan
         // Cỡ âm lịch: dải tuần ăn chiều cao nên trần 15sp; phóng
         // chữ lớn hạ thêm để dòng âm không tràn cột phải.
@@ -277,17 +487,47 @@ object LichWidgetLogic {
         val coCanChi = co.canChi - if (heSo > 1.05f) 1f else 0f
         val coSuKien = co.suKien - if (heSo > 1.05f) 1f else 0f
 
-        // Cố định dọc: padding 4+6, hàng đầu 34, dải giờ (margin 4
-        // + padding 6 + padding ô 4 + một dòng chữ), dải tuần
-        // (margin 4 + padding ô 8 + 2 dòng).
-        val coDinh = 10f + 34f +
-            if (hienDaiGio(cao)) 14f + caoDong(co.gio) else 0f
-        val caoTuan = if (hienDaiTuan) {
-            12f + 2 * caoDong(co.tuan)
-        } else {
-            0f
+        // Cố định dọc: padding 4+6, hàng đầu theo công thức
+        // MT-04 (max 34, dòng × 1,40 × cỡ vật lý ≤39,2dp), dải
+        // giờ, dải tuần (margin 4 + padding ô 8 + 2 dòng).
+        var giua = cao - 10f - tieuDe.caoHangDauDp - caoDaiGio -
+            caoTuan
+        // Lõi âm/nhãn sàn 10,5sp thiếu chỗ (vd 340×117 ngày khác
+        // phóng 200%: hàng đầu 39,2 + dải giờ 34,7 để phần giữa
+        // 33,1 < lõi 34,4dp): hạ cỡ tiêu đề trong [sàn 12, trần
+        // 14]dp nhường lõi, không cắt tiêu đề/âm/nhãn/dải giờ.
+        if (giua < loiAmSanDp) {
+            val caoHangMoi = maxOf(
+                34f,
+                cao - 10f - caoDaiGio - caoTuan - loiAmSanDp,
+            )
+            if (caoHangMoi < tieuDe.caoHangDauDp) {
+                val coVatLyMoi = maxOf(
+                    SAN_VAT_LY_TIEU_DE_DP,
+                    caoHangMoi /
+                        (tieuDe.soDong * HE_SO_DONG_TIEU_DE),
+                )
+                tieuDe = tieuDe.copy(
+                    coVatLyDp = coVatLyMoi,
+                    coDanhNghiaSp = coVatLyMoi / heSo,
+                    caoHangDauDp = maxOf(
+                        34f,
+                        tieuDe.soDong * HE_SO_DONG_TIEU_DE *
+                            coVatLyMoi,
+                    ),
+                )
+                giua = cao - 10f - tieuDe.caoHangDauDp -
+                    caoDaiGio - caoTuan
+            }
         }
-        val giua = cao - coDinh - caoTuan
+        // Chốt lõi giữa (MT-04): cỡ số ngày thêm trần dọc danh
+        // nghĩa ≤ (phần giữa − 1dp biên)/(0,75 × heSo) bên cạnh
+        // trần ngang MT-01, glyph số ngày không vượt phần giữa
+        // (276×117 phóng 200%: hạ bậc 38 → 31,9sp).
+        val coSoNgay = minOf(
+            coSoNgayLon(rong, cao, fontScale),
+            ((giua - 1f) / (0.75f * heSo)).coerceAtLeast(0f),
+        )
 
         // Chuỗi dài nhất dự kiến: âm rút "Âm 15/6 nhuận · Rằm"
         // (tháng nhuận + Rằm), âm đầy đủ dài hơn; nhãn gộp thêm
@@ -414,6 +654,10 @@ object LichWidgetLogic {
             nganSachGiuaDp = giua,
             chieuCaoCotPhaiDp = caoCot,
             cotPhaiDp = cotPhaiDp,
+            tieuDe = tieuDe,
+            caoDaiGioDp = caoDaiGio,
+            caoDaiTuanDp = caoTuan,
+            coSoNgaySp = coSoNgay,
         )
     }
 

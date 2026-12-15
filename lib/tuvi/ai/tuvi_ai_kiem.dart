@@ -1278,6 +1278,12 @@ abstract final class TuViAiKiem {
       var coChieuDungKhac = false;
       for (final c in cungTrongCau) {
         if (cungDung.contains(c.ten)) continue;
+        // Sao trùng tên cung (Phúc Đức) chồng vùng cung: bỏ qua
+        // như vòng dưới, tránh substring ngược sập kiểm mã khi
+        // model thật viết "Thân cư Phúc Đức" (đo MT-03 15/12).
+        if (viTri < c.viTri + c.doDai && c.viTri < viTri + doDai) {
+          continue;
+        }
         final dichDung = cungDung.any(
           (d) => duLieu.quanHeCung[d]?.contains(c.ten) ?? false,
         );

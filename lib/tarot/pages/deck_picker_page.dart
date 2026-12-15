@@ -160,9 +160,9 @@ class _DeckTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(deck.ten, style: theme.textTheme.titleMedium),
-                if (deck.tacGia.isNotEmpty) ...[
+                if (deck.tacGiaHienThi.isNotEmpty) ...[
                   const SizedBox(height: 3),
-                  Text(deck.tacGia, style: phu15),
+                  Text(deck.tacGiaHienThi, style: phu15),
                 ],
                 const SizedBox(height: 10),
                 Wrap(
@@ -181,8 +181,8 @@ class _DeckTile extends StatelessWidget {
                           : 'Bạn tự thêm',
                       compact: true,
                     ),
-                    if (deck.license.isNotEmpty)
-                      StatusLabel(text: deck.license, compact: true),
+                    if (deck.licenseHienThi.isNotEmpty)
+                      StatusLabel(text: deck.licenseHienThi, compact: true),
                   ],
                 ),
                 if (deck.tieuLe.isNotEmpty) ...[

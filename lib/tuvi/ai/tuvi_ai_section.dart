@@ -66,7 +66,14 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
         return await svc.chat(
           messages,
           temperature: 0.3,
-          maxTokens: 1200,
+          // MT-03 lớp 2 (đo mercury-3 thật 15/12/2026): trần
+          // tổng 3.000 + reasoning_effort 'instant' — trần
+          // 3.000 một mình vẫn content rỗng trên mercury-3,
+          // 'instant' cho bài đạt kiểm mã phần lọc 3/3 lượt đo.
+          // Provider từ chối tham số thì AiService bỏ riêng nó,
+          // giữ trần, vẫn trong trần 6 request/lần bấm.
+          maxTokens: 3000,
+          reasoningEffort: 'instant',
           daHuy: daHuy,
         );
       } finally {
@@ -523,11 +530,17 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
                 'lượt hoặc đổi tên tham số giới hạn độ dài). Bấm '
                 'hủy sẽ chặn các yêu cầu thử lại chưa gửi; yêu '
                 'cầu đã gửi có thể vẫn bị tính phí. Chi phí tính '
-                'vào khóa API của bạn. Dữ liệu gửi đi ước tính thô '
-                'khoảng ${TuViAiPrompt.uocTinhTokenPrompt(_duLieu)} '
-                'token (ước tính theo độ dài chữ, số thật do nhà '
-                'cung cấp tính), chưa tính câu hỏi và phần trả lời '
-                'tối đa 1.200 token mỗi lượt.',
+                'vào khóa API của bạn, kể cả yêu cầu thử lại và '
+                'đường lui đổi tham số. Dữ liệu gửi đi ước tính '
+                'thô khoảng '
+                '${TuViAiPrompt.uocTinhTokenPrompt(_duLieu)} token '
+                'mỗi yêu cầu (tối đa khoảng '
+                '${TuViAiPrompt.uocTinhTokenPrompt(_duLieu) * 6} '
+                'token gửi đi cho một lần bấm, chưa tính câu hỏi; '
+                'ước tính theo độ dài chữ, số thật do nhà cung '
+                'cấp tính), phần trả lời tối đa 3.000 token mỗi '
+                'lượt, tối đa 18.000 token trả lời cho một lần '
+                'bấm.',
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 8),

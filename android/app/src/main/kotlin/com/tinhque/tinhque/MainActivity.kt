@@ -1,11 +1,15 @@
 package com.tinhque.tinhque
 
 import android.Manifest
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.media.MediaScannerConnection
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.os.Bundle
 import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
@@ -14,6 +18,8 @@ import android.util.Base64
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
+import java.io.FileOutputStream
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -50,6 +56,14 @@ class MainActivity : FlutterActivity() {
      * trong onRequestPermissionsResult với kết quả thật người dùng chọn.
      */
     private var ketQuaXinQuyenCho: MethodChannel.Result? = null
+
+    /**
+     * Ảnh đang chờ quyền WRITE_EXTERNAL_STORAGE (chỉ API 24–28,
+     * MT-06): giữ bytes/tên/thư mục + Result để ghi tiếp trong
+     * onRequestPermissionsResult.
+     */
+    private var anhChoQuyen: Triple<ByteArray, String, String>? = null
+    private var ketQuaLuuAnhCho: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -131,6 +145,29 @@ class MainActivity : FlutterActivity() {
                     result.success(false)
                 }
             }
+
+        // Kênh lưu ảnh vào thư viện (MT-06). Hợp đồng Dart:
+        // lib/core/luu_anh/luu_anh_thu_vien.dart. Trả map
+        // {trangThai: da_luu|can_quyen|loi}; lỗi nội bộ trả "loi"
+        // để Dart lưu dự phòng, không ném qua kênh.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            CHANNEL_LUU_ANH,
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "luuAnhPng" -> luuAnhPng(
+                        call.argument<ByteArray>("bytes"),
+                        call.argument<String>("tenFile"),
+                        call.argument<String>("thuMuc"),
+                        result,
+                    )
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                result.success(mapOf("trangThai" to "loi"))
+            }
+        }
         }
     }
 
@@ -191,6 +228,26 @@ class MainActivity : FlutterActivity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_WRITE_EXTERNAL) {
+            val anh = anhChoQuyen
+            val ketQua = ketQuaLuuAnhCho
+            anhChoQuyen = null
+            ketQuaLuuAnhCho = null
+            val duocCap = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            if (anh != null && ketQua != null) {
+                ketQua.success(
+                    mapOf(
+                        "trangThai" to if (duocCap && ghiAnhCu(anh.first, anh.second, anh.third)) {
+                            "da_luu"
+                        } else {
+                            "can_quyen"
+                        },
+                    ),
+                )
+            }
+            return
+        }
         if (requestCode != REQUEST_POST_NOTIFICATIONS) return
         val result = ketQuaXinQuyenCho ?: return
         ketQuaXinQuyenCho = null
@@ -233,6 +290,126 @@ class MainActivity : FlutterActivity() {
                     Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.fromParts("package", packageName, null),
                 ),
+            )
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+
+    /**
+     * Lưu PNG vào Pictures/<thuMuc> hiện trong thư viện ảnh.
+     * API 29+: MediaStore RELATIVE_PATH, không cần quyền.
+     * API 24–28: cần WRITE_EXTERNAL_STORAGE (manifest khai
+     * maxSdkVersion=28); chưa có thì xin runtime rồi ghi tiếp
+     * trong onRequestPermissionsResult, từ chối trả "can_quyen".
+     */
+    private fun luuAnhPng(
+        bytes: ByteArray?,
+        tenFile: String?,
+        thuMuc: String?,
+        result: MethodChannel.Result,
+    ) {
+        if (bytes == null || bytes.isEmpty() || tenFile.isNullOrBlank() ||
+            thuMuc.isNullOrBlank()
+        ) {
+            result.success(mapOf("trangThai" to "loi"))
+            return
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            result.success(
+                mapOf(
+                    "trangThai" to if (ghiAnhMediaStore(bytes, tenFile, thuMuc)) {
+                        "da_luu"
+                    } else {
+                        "loi"
+                    },
+                ),
+            )
+            return
+        }
+        val daCo = checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) ==
+            PackageManager.PERMISSION_GRANTED
+        if (daCo) {
+            result.success(
+                mapOf(
+                    "trangThai" to if (ghiAnhCu(bytes, tenFile, thuMuc)) {
+                        "da_luu"
+                    } else {
+                        "loi"
+                    },
+                ),
+            )
+            return
+        }
+        // Lần chờ trước còn treo (hiếm): khép bằng can_quyen.
+        ketQuaLuuAnhCho?.success(mapOf("trangThai" to "can_quyen"))
+        anhChoQuyen = Triple(bytes, tenFile, thuMuc)
+        ketQuaLuuAnhCho = result
+        requestPermissions(
+            arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
+            REQUEST_WRITE_EXTERNAL,
+        )
+    }
+
+    /** API 29+: ghi qua MediaStore, IS_PENDING tránh ảnh dở hiện ra. */
+    private fun ghiAnhMediaStore(
+        bytes: ByteArray,
+        tenFile: String,
+        thuMuc: String,
+    ): Boolean {
+        val resolver = contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, tenFile)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(
+                MediaStore.Images.Media.RELATIVE_PATH,
+                Environment.DIRECTORY_PICTURES + "/" + thuMuc,
+            )
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            values,
+        ) ?: return false
+        return try {
+            val out = resolver.openOutputStream(uri) ?: return false
+            out.use { it.write(bytes) }
+            values.clear()
+            values.put(MediaStore.Images.Media.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+            true
+        } catch (e: Exception) {
+            // Xóa bản ghi dở để thư viện không hiện ảnh hỏng.
+            try {
+                resolver.delete(uri, null, null)
+            } catch (_: Exception) {
+            }
+            false
+        }
+    }
+
+    /** API 24–28 (đã có quyền): ghi file Pictures/<thuMuc> + quét. */
+    private fun ghiAnhCu(
+        bytes: ByteArray,
+        tenFile: String,
+        thuMuc: String,
+    ): Boolean {
+        return try {
+            @Suppress("DEPRECATION")
+            val goc = Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_PICTURES,
+            )
+            val dir = File(goc, thuMuc)
+            if (!dir.exists()) dir.mkdirs()
+            val file = File(dir, tenFile)
+            FileOutputStream(file).use { it.write(bytes) }
+            MediaScannerConnection.scanFile(
+                this,
+                arrayOf(file.absolutePath),
+                arrayOf("image/png"),
+                null,
             )
             true
         } catch (e: Exception) {
@@ -309,6 +486,8 @@ class MainActivity : FlutterActivity() {
         const val CHANNEL = "com.tinhque.tinhque/secure_store"
         const val CHANNEL_LICH_BAO = "com.tinhque.tinhque/lich_bao"
         const val REQUEST_POST_NOTIFICATIONS = 1001
+        const val CHANNEL_LUU_ANH = "com.tinhque.tinhque/luu_anh"
+        const val REQUEST_WRITE_EXTERNAL = 1002
         const val KEYSTORE = "AndroidKeyStore"
         const val KEY_ALIAS = "tinhque_ai_api_key_aes"
         const val PREFS_NAME = "tinhque_secure_store"

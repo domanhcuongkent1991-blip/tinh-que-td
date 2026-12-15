@@ -248,11 +248,12 @@ class _SettingsPageState extends State<SettingsPage> {
                                   // Lớp 3 MT-03: hướng dẫn model
                                   // suy luận, không tự đổi model.
                                   helperText:
-                                      'Mô hình suy luận (reasoning) '
-                                      'cần giới hạn độ dài lớn hơn '
-                                      'mô hình thường. Nếu luận giải '
-                                      'AI báo lỗi AI-EMPTY-LENGTH, '
-                                      'hãy đổi sang mô hình thường.',
+                                      'Luận giải Tử Vi đã xin giới '
+                                      'hạn trả lời 3.000 token và '
+                                      'giảm phần suy luận của mô '
+                                      'hình. Nếu vẫn báo lỗi '
+                                      'AI-EMPTY-LENGTH, hãy đổi '
+                                      'sang mô hình thường.',
                                   helperMaxLines: 3,
                                 ),
                               ),

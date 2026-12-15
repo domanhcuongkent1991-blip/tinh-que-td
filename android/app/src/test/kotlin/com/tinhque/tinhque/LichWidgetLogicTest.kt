@@ -626,6 +626,186 @@ class LichWidgetLogicTest {
     }
 
     @Test
+    fun `MT04 glyph tieu de khop bang do thiet ke`() {
+        // Bảng đo fontTools thiết kế MT-04 mục 3.
+        assertEquals(
+            15.14f,
+            LichWidgetLogic.emThietKeTieuDe("Chủ nhật · Tháng 12 · 2026"),
+            0.01f,
+        )
+        assertEquals(
+            5.29f,
+            LichWidgetLogic.emThietKeTieuDe("Chủ nhật"),
+            0.01f,
+        )
+        assertEquals(
+            8.88f,
+            LichWidgetLogic.emThietKeTieuDe("Tháng 12 · 2026"),
+            0.01f,
+        )
+        assertEquals(
+            6.23f,
+            LichWidgetLogic.emThietKeTieuDe("Th.12/2026"),
+            0.01f,
+        )
+    }
+
+    @Test
+    fun `MT04 nut Hom nay quay ve khong ep tieu de cat dong hai`() {
+        // Phản ví dụ ảnh máy thật 2014: xem ngày khác nút Hôm nay
+        // quay về chừa 172dp ép tiêu đề 2 dòng cắt đáy hàng 34dp.
+        // Nay khổ hẹp nút ↩ chừa 148dp, ngắt cấu trúc/rút, hàng
+        // đầu cao theo công thức, cỡ vật lý trong [12, 14]dp.
+        val em1 = LichWidgetLogic.emThietKeTieuDe("Chủ nhật")
+        val em2 = LichWidgetLogic.emThietKeTieuDe("Tháng 12 · 2026")
+        val emRut = LichWidgetLogic.emThietKeTieuDe("Th.12/2026")
+        for (rong in listOf(250, 276)) {
+            for (fs in listOf(1f, 1.3f, 1.5f, 2f)) {
+                val td = LichWidgetLogic.tieuDeLon(
+                    rong, fs, true, em1, em2, emRut,
+                )
+                assertEquals("chừa nút ↩ ở rộng $rong", 148, td.cheNutDp)
+                assertTrue(td.soDong <= 2)
+                assertTrue(
+                    "cỡ vật lý ngoài [12,14] ở $rong fs=$fs: " +
+                        td.coVatLyDp,
+                    td.coVatLyDp in 11.99f..14.01f,
+                )
+                // Hàng đầu chứa trọn số dòng dự đoán, tối đa 39,2.
+                assertTrue(
+                    td.caoHangDauDp >=
+                        td.soDong * 1.40f * td.coVatLyDp - 0.01f,
+                )
+                assertTrue(td.caoHangDauDp <= 39.21f)
+                // Bề rộng dòng dài nhất vừa khả dụng ở cỡ đã chọn.
+                val emDong = if (td.dangRut) {
+                    maxOf(em1, emRut)
+                } else {
+                    maxOf(em1, em2)
+                }
+                assertTrue(
+                    "dòng tiêu đề tràn khả dụng ở $rong fs=$fs",
+                    emDong * td.coVatLyDp <= td.khaDungDp + 0.01f,
+                )
+            }
+        }
+        // Dạng rút đúng ca ngày khác khổ hẹp; hôm nay ngắt cấu
+        // trúc đầy đủ; khổ rộng hôm nay 1 dòng.
+        assertTrue(
+            LichWidgetLogic.tieuDeLon(276, 1f, true, em1, em2, emRut)
+                .dangRut,
+        )
+        val homNay276 = LichWidgetLogic.tieuDeLon(
+            276, 1.3f, false, em1, em2, emRut,
+        )
+        assertEquals(2, homNay276.soDong)
+        assertFalse(homNay276.dangRut)
+        assertEquals(
+            "Chủ nhật\nTháng 12 · 2026",
+            LichWidgetLogic.chuTieuDeLon(
+                "Chủ nhật", "Tháng 12 · 2026", "Th.12/2026", homNay276,
+            ),
+        )
+        val rong340 = LichWidgetLogic.tieuDeLon(
+            340, 1f, false, em1, em2, emRut,
+        )
+        assertEquals(1, rong340.soDong)
+        assertEquals(
+            "Chủ nhật · Tháng 12 · 2026",
+            LichWidgetLogic.chuTieuDeLon(
+                "Chủ nhật", "Tháng 12 · 2026", "Th.12/2026", rong340,
+            ),
+        )
+        // Ngày khác khổ rộng giữ chữ Hôm nay chừa 172dp.
+        assertEquals(
+            172,
+            LichWidgetLogic.tieuDeLon(340, 1f, true, em1, em2, emRut)
+                .cheNutDp,
+        )
+        // TalkBack dạng đầy đủ dù hiển thị rút.
+        assertEquals(
+            "Chủ nhật, tháng 12 năm 2026",
+            LichWidgetLogic.moTaTieuDeLon("Chủ nhật", 12, 2026),
+        )
+        // Hồi quy cũ phải đỏ: hàng cố định 34dp ở phóng 130% hai
+        // dòng 12sp vật lý 13,68dp cần 38,3dp > 34dp.
+        assertTrue(2 * 1.40f * homNay276.coVatLyDp > 34f)
+        // Bỏ trần vật lý 14dp ở 200% hàng đầu 47,5dp phải đỏ:
+        // cỡ bậc 12sp × heSo 1,414 = 16,97dp vật lý.
+        val td200 = LichWidgetLogic.tieuDeLon(
+            276, 2f, false, em1, em2, emRut,
+        )
+        assertTrue(td200.coVatLyDp <= 14.01f)
+        assertTrue(2 * 1.40f * 12f * LichWidgetLogic.heSoPhongChu(2f) > 39.2f)
+    }
+
+    @Test
+    fun `MT04 bat dang thuc tong ma tran phong den 200`() {
+        // Ma trận thiết kế mục 5, chuỗi dài nhất, cả hôm nay lẫn
+        // ngày khác: 10 + hàng đầu + phần giữa + dải giờ (+ tuần)
+        // ≤ cao thật; cột phải lõi vừa phần giữa; glyph số ngày
+        // trần dọc không vượt phần giữa; nhãn luôn có chỗ.
+        val kho = listOf(
+            276 to 117, 276 to 122, 250 to 130, 276 to 130,
+            320 to 170, 340 to 190, 276 to 185, 340 to 117,
+        )
+        for ((rong, cao) in kho) {
+            for (fs in listOf(1f, 1.3f, 1.5f, 2f)) {
+                for (ngayKhac in listOf(false, true)) {
+                    val t = LichWidgetLogic.tangLon(
+                        rong, cao, fs, xemNgayKhac = ngayKhac,
+                    )
+                    val tong = 10f + t.tieuDe.caoHangDauDp +
+                        t.nganSachGiuaDp + t.caoDaiGioDp +
+                        t.caoDaiTuanDp
+                    assertTrue(
+                        "tổng dọc $tong > cao $cao ở ${rong}x$cao " +
+                            "fs=$fs ngayKhac=$ngayKhac",
+                        tong <= cao + 0.01f,
+                    )
+                    assertTrue(
+                        "cột phải vượt phần giữa ở ${rong}x$cao " +
+                            "fs=$fs ngayKhac=$ngayKhac: " +
+                            "${t.chieuCaoCotPhaiDp} > " +
+                            t.nganSachGiuaDp,
+                        t.chieuCaoCotPhaiDp <=
+                            t.nganSachGiuaDp + 0.01f,
+                    )
+                    assertTrue(
+                        "glyph số ngày vượt phần giữa ở " +
+                            "${rong}x$cao fs=$fs",
+                        0.75f * t.coSoNgaySp *
+                            LichWidgetLogic.heSoPhongChu(fs) <=
+                            t.nganSachGiuaDp - 1f + 0.01f,
+                    )
+                    assertTrue(
+                        "nhãn mất chỗ ở ${rong}x$cao fs=$fs",
+                        t.hienVienThuoc || t.hienCanChiNgay ||
+                            t.nhanGopDongAm,
+                    )
+                    assertTrue(t.tieuDe.soDong <= 2)
+                    assertTrue(
+                        t.tieuDe.coVatLyDp in 11.99f..14.01f,
+                    )
+                }
+            }
+        }
+        // Ô xấu nhất 276x117 phóng 200%: phần giữa 34,8dp, lõi
+        // âm/nhãn sàn 10,5sp vừa, cỡ số ngày hạ bậc 38 → ~31,9sp.
+        val xau = LichWidgetLogic.tangLon(276, 117, 2f)
+        assertEquals(34.8f, xau.nganSachGiuaDp, 0.15f)
+        assertEquals(31.9f, xau.coSoNgaySp, 0.15f)
+        assertTrue(xau.nhanGopDongAm)
+        assertEquals(10.5f, xau.coAmSp, 0.01f)
+        // Bỏ trần dọc phải đỏ: glyph bậc 38sp ở 200% = 40,3dp >
+        // phần giữa 34,8dp.
+        assertTrue(
+            0.75f * 38f * LichWidgetLogic.heSoPhongChu(2f) >
+                xau.nganSachGiuaDp,
+        )
+    }
+
+    @Test
     fun `MT01 TalkBack so ngay va nhan hoang hac`() {
         assertEquals(
             "Ngày 15, Hắc đạo",

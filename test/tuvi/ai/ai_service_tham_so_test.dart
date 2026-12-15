@@ -15,12 +15,16 @@ void main() {
   late List<Map<String, dynamic>> bodies;
   var tuChoiThamSo = false;
   var tuChoiTran = false;
+  var tuChoiReasoning = false;
+  var loi500SauReasoning = false;
   var loi500 = false;
 
   setUp(() async {
     bodies = [];
     tuChoiThamSo = false;
     tuChoiTran = false;
+    tuChoiReasoning = false;
+    loi500SauReasoning = false;
     loi500 = false;
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     baseUrl = 'http://127.0.0.1:${server.port}/v1';
@@ -29,7 +33,8 @@ void main() {
       bodies.add(jsonDecode(raw) as Map<String, dynamic>);
       req.response.headers.contentType = ContentType.json;
       final b = bodies.last;
-      if (loi500) {
+      if (loi500 ||
+          (loi500SauReasoning && !b.containsKey('reasoning_effort'))) {
         req.response.statusCode = 500;
         req.response.write('{"error":{"message":"server error"}}');
       } else if (tuChoiTran &&
@@ -39,6 +44,11 @@ void main() {
         req.response.statusCode = 400;
         req.response.write(
           '{"error":{"message":"unsupported parameter: max_tokens"}}',
+        );
+      } else if (tuChoiReasoning && b.containsKey('reasoning_effort')) {
+        req.response.statusCode = 400;
+        req.response.write(
+          '{"error":{"message":"unsupported parameter: reasoning_effort"}}',
         );
       } else if (tuChoiThamSo && b.containsKey('temperature')) {
         req.response.statusCode = 400;
@@ -171,6 +181,88 @@ void main() {
       ),
     );
     expect(bodies, isEmpty);
+  });
+
+  test('MT-03 lớp 2: reasoning_effort instant gửi kèm trần 3000', () async {
+    final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
+    final out = await svc.chat(
+      [
+        {'role': 'user', 'content': 'hỏi'},
+      ],
+      temperature: 0.3,
+      maxTokens: 3000,
+      reasoningEffort: 'instant',
+    );
+    expect(out, 'OK');
+    expect(bodies.single['reasoning_effort'], 'instant');
+    expect(bodies.single['max_tokens'], 3000);
+    expect(bodies.single['temperature'], 0.3);
+  });
+
+  test('MT-03 lớp 2: từ chối reasoning_effort → bỏ riêng nó, giữ trần',
+      () async {
+    tuChoiReasoning = true;
+    final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
+    final out = await svc.chat(
+      [
+        {'role': 'user', 'content': 'hỏi'},
+      ],
+      temperature: 0.3,
+      maxTokens: 3000,
+      reasoningEffort: 'instant',
+    );
+    expect(out, 'OK');
+    expect(bodies, hasLength(2));
+    expect(bodies.last.containsKey('reasoning_effort'), isFalse);
+    expect(bodies.last['max_tokens'], 3000);
+    expect(bodies.last['temperature'], 0.3);
+  });
+
+  test('MT-03 lớp 2: từ chối reasoning + temperature → '
+      'max_completion_tokens, tối đa 3 request', () async {
+    tuChoiReasoning = true;
+    tuChoiThamSo = true;
+    final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
+    final out = await svc.chat(
+      [
+        {'role': 'user', 'content': 'hỏi'},
+      ],
+      temperature: 0.3,
+      maxTokens: 3000,
+      reasoningEffort: 'instant',
+    );
+    expect(out, 'OK');
+    expect(bodies, hasLength(3));
+    expect(bodies.last.containsKey('reasoning_effort'), isFalse);
+    expect(bodies.last.containsKey('temperature'), isFalse);
+    expect(bodies.last['max_completion_tokens'], 3000);
+  });
+
+  test('MT-03 lớp 2: đường lui + lỗi mạng không vượt 3 request/lượt',
+      () async {
+    // Request 1 bị từ chối reasoning_effort, request 2-3 lỗi
+    // 500: trần 3 request/lượt chặn thử lại mạng tiếp theo,
+    // giữ tổng tối đa 6 request cho hai lượt Tử Vi.
+    tuChoiReasoning = true;
+    loi500SauReasoning = true;
+    final svc = AiService(
+      baseUrl: baseUrl,
+      apiKey: 'k',
+      model: 'm',
+      retryDelay: Duration.zero,
+    );
+    await expectLater(
+      svc.chat(
+        [
+          {'role': 'user', 'content': 'hỏi'},
+        ],
+        temperature: 0.3,
+        maxTokens: 3000,
+        reasoningEffort: 'instant',
+      ),
+      throwsA(isA<AiException>()),
+    );
+    expect(bodies, hasLength(3));
   });
 
   test('B3: đã hủy từ đầu → không gửi request nào', () async {

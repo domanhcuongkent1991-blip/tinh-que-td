@@ -343,6 +343,18 @@ void main() {
       expect(k.loi.join(), contains('Thân không cư'));
     });
 
+    test('MT-03 đo mercury-3: "Thân cư Phúc Đức" không sập kiểm mã', () {
+      // Sao trùng tên cung Phúc Đức chồng vùng cung: vòng chiếu
+      // đúng đích thiếu chặn chồng vùng làm substring ngược
+      // RangeError trên bài model thật 15/12/2026.
+      final raw = baiHopLe(duLieu).replaceAll(
+        'tích lũy hơn bứt phá',
+        'Thân cư Phúc Đức nên tích lũy hơn bứt phá',
+      );
+      final k = TuViAiKiem.kiem(raw, duLieu);
+      expect(k.loi, isA<List<String>>());
+    });
+
     test('nhắc cách cục khi không cấp mã cách cục bị chặn', () {
       for (final cach in ['cách Tử Phủ Vũ Tướng', 'Sát Phá Tham đắc địa']) {
         final raw = baiHopLe(duLieu).replaceAll('chủ động', cach);

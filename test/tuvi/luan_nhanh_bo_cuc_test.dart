@@ -114,9 +114,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Luận nhanh — cung Mệnh'), findsOneWidget);
-    // MT-02: thanh lựa chọn mặc định đóng, bấm Đổi mới thấy chip.
+    // MT-02/MT-05: thanh mặc định đóng, bấm Lựa chọn mới thấy chip.
     expect(find.text('Tiền bạc'), findsNothing);
-    await tester.tap(find.text('Đổi'));
+    await tester.tap(find.text('Lựa chọn'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tiền bạc'));
     await tester.pumpAndSettle();
@@ -256,7 +256,7 @@ void mt02() {
     ('100', const TextScaler.linear(1)),
     ('130', const TextScaler.linear(1.3)),
   ]) {
-    testWidgets('MT-02 mẫu 360dp phóng $ten%: đo thanh đóng/mở + render', (
+    testWidgets('MT-05 mẫu 360dp phóng $ten%: đo thanh đóng/mở + render', (
       tester,
     ) async {
       await dungTrang(tester, scaler);
@@ -268,6 +268,20 @@ void mt02() {
       expect(find.byType(ChoiceChip), findsNothing);
       final caoDong = tester.getSize(thanh).height;
       expect(caoDong, greaterThanOrEqualTo(48));
+      // MT-05: "Lựa chọn" nằm dòng dưới tóm tắt, cùng mép trái,
+      // không đứng cạnh gây lệch dòng (kể cả phóng 130%).
+      final tomTatFinder = find.text('Tổng quan · Năm nay · Cung Mệnh');
+      final luaChonFinder = find.text('Lựa chọn');
+      expect(luaChonFinder, findsOneWidget);
+      expect(find.text('Đổi'), findsNothing);
+      expect(
+        tester.getTopLeft(luaChonFinder).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(tomTatFinder).dy),
+      );
+      expect(
+        tester.getTopLeft(luaChonFinder).dx,
+        tester.getTopLeft(tomTatFinder).dx,
+      );
       // TalkBack: nút, đang thu gọn, nhãn đủ lựa chọn.
       expect(
         tester.getSemantics(thanh),
@@ -278,12 +292,12 @@ void mt02() {
           hasTapAction: true,
           label:
               'Lựa chọn luận nhanh, Tổng quan, Năm nay, Cung Mệnh, '
-              'đang thu gọn, bấm để đổi',
+              'đang thu gọn, bấm để mở lựa chọn',
         ),
       );
-      await _renderMauMt02(tester, 'mau-mt02-thanh-360-phong-$ten-dong.png');
+      await _renderMauMt02(tester, 'mau-mt05-thanh-360-phong-$ten-dong.png');
 
-      await tester.tap(find.text('Đổi'));
+      await tester.tap(find.text('Lựa chọn'));
       await tester.pumpAndSettle();
       // Mở: đủ ba nhãn nhóm, chip vùng chạm ≥48dp, giữ thanh tóm tắt.
       for (final nhan in ['Chủ đề', 'Thời gian', 'Cung đang xem']) {
@@ -331,17 +345,17 @@ void mt02() {
       final dinhThanh = tester.getTopLeft(thanh).dy;
       final dayNhom = tester
           .getBottomLeft(
-            find.text('Bấm ô cung trên bàn lá số cũng đổi cung đang xem.'),
+            find.text('Bấm ô cung trên bàn lá số cũng chọn cung đang xem.'),
           )
           .dy;
       // ignore: avoid_print
       print(
-        'MT-02 mẫu phóng $ten%: thanh đóng cao '
+        'MT-05 mẫu phóng $ten%: thanh đóng cao '
         '${caoDong.toStringAsFixed(1)}dp; mở: thanh+ba nhóm cao '
         '${(dayNhom - dinhThanh).toStringAsFixed(1)}dp '
         '(đỉnh thanh ${dinhThanh.toStringAsFixed(1)}dp)',
       );
-      await _renderMauMt02(tester, 'mau-mt02-thanh-360-phong-$ten-mo.png');
+      await _renderMauMt02(tester, 'mau-mt05-thanh-360-phong-$ten-mo.png');
 
       // Đóng lại: tiêu điểm quay về thanh, nhóm biến mất.
       await tester.ensureVisible(find.text('Thu gọn'));
@@ -361,7 +375,7 @@ void mt02() {
     tester,
   ) async {
     await dungTrang(tester, const TextScaler.linear(1));
-    await tester.tap(find.text('Đổi'));
+    await tester.tap(find.text('Lựa chọn'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Công việc'));
     await tester.pumpAndSettle();
@@ -434,13 +448,13 @@ void mt02() {
 
   testWidgets('MT-02 rời trang vào lại thanh về mặc định đóng', (tester) async {
     await dungTrang(tester, const TextScaler.linear(1));
-    await tester.tap(find.text('Đổi'));
+    await tester.tap(find.text('Lựa chọn'));
     await tester.pumpAndSettle();
     expect(find.text('Chủ đề'), findsOneWidget);
     // Rời trang (pop) rồi vào lại: State mới, thanh đóng.
     await tester.pumpWidget(const SizedBox());
     await dungTrang(tester, const TextScaler.linear(1));
-    expect(find.text('Đổi'), findsOneWidget);
+    expect(find.text('Lựa chọn'), findsOneWidget);
     expect(find.text('Chủ đề'), findsNothing);
     expect(find.text('Tổng quan · Năm nay · Cung Mệnh'), findsOneWidget);
   });

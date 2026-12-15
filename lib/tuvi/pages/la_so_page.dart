@@ -1,14 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:tinhque/core/history/history_provider.dart';
+import 'package:tinhque/core/luu_anh/luu_anh_thu_vien.dart';
 import 'package:tinhque/core/theme/app_theme.dart';
 import 'package:tinhque/core/theme/giay_do_components.dart';
 import 'package:tinhque/core/nav/root_appbar_actions.dart';
@@ -822,9 +821,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     setState(() {});
   }
 
-  /// Chụp lá số thành PNG, lưu vào thư mục tài liệu của app và hiện ảnh
-  /// xem trước phóng to/thu nhỏ được. Sao chép ảnh vào bộ nhớ tạm cần
-  /// thư viện/native riêng — chưa cài, xem báo cáo bàn giao.
+  /// Chụp lá số thành PNG, lưu vào thư viện ảnh của máy
+  /// (Pictures/TinhQue qua MediaStore, MT-06) và hiện ảnh xem trước
+  /// phóng to/thu nhỏ được. Native lỗi/thiếu quyền thì lưu dự phòng
+  /// thư mục tài liệu app và báo rõ chưa vào thư viện.
   Future<void> _chupAnhLaSo() async {
     if (_dangChup) return;
     _dangChup = true;
@@ -852,19 +852,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
     if (byteData == null || !mounted) return;
     final bytes = byteData.buffer.asUint8List();
-    String? duongDan;
-    try {
-      final dir = await getApplicationDocumentsDirectory();
-      final thuMuc = Directory('${dir.path}/la-so-tuvi');
-      await thuMuc.create(recursive: true);
-      final file = File(
-        '${thuMuc.path}/la-so-${DateTime.now().millisecondsSinceEpoch}.png',
-      );
-      await file.writeAsBytes(bytes);
-      duongDan = file.path;
-    } catch (_) {
-      duongDan = null;
-    }
+    final ketQuaLuu = await const LuuAnhThuVien().luuAnhPng(
+      bytes,
+      'la-so-${DateTime.now().millisecondsSinceEpoch}.png',
+    );
     if (!mounted) return;
     await showDialog<void>(
       context: context,
@@ -888,9 +879,7 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  duongDan == null
-                      ? 'Chưa lưu được ảnh vào máy.'
-                      : 'Đã lưu ảnh vào thư mục tài liệu của ứng dụng.',
+                  ketQuaLuu.thongBao,
                   style: Theme.of(ctx).textTheme.bodyMedium?.copyWith(
                     fontSize: 15,
                     height: 22 / 15,

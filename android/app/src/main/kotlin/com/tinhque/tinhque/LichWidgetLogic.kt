@@ -122,6 +122,86 @@ object LichWidgetLogic {
     fun heSoPhongChu(fontScale: Float): Float =
         fontScale.coerceAtLeast(0.5f) * buPhongChu(fontScale)
 
+    // ---- MT-01: trần cỡ số ngày theo glyph (thiết kế gộp 1.2–1.3) ----
+
+    /**
+     * Bề rộng thiết kế của ngày hai chữ số: 1,28em. Bảng đo font
+     * thật 15/12/2026: Noto Serif Bold đóng gói 1,118em, Noto Sans
+     * Bold đóng gói 1,144em; cổng đo ảnh máy thật realme 8 Pro kết
+     * luận launcher bỏ font đóng gói, fallback sans hệ thống rộng
+     * ước lượng 1,10–1,13em (docs/nghien-cuu/mt01-do-fallback/).
+     * 1,28em bao phủ fallback + bold tổng hợp, thay biên 8% cũ.
+     */
+    const val BE_RONG_HAI_CHU_SO_EM = 1.28f
+
+    /** Hộp số ngày widget lớn (dp), nới 72 → 80 ở MT-01. */
+    const val HOP_SO_NGAY_LON_DP = 80
+
+    /**
+     * Trần cỡ danh nghĩa (sp) của số ngày để bề rộng bảo thủ
+     * 1,28em vừa [khaDungDp] trừ 2dp biên mép, ở hệ số phóng chữ
+     * vật lý hiện tại. Cỡ vật lý = danh nghĩa × [heSoPhongChu]
+     * (= sqrt(fontScale) khi fontScale ≥ 1).
+     */
+    fun tranCoSoNgay(khaDungDp: Float, fontScale: Float): Float =
+        // M1 phản biện 2014: KHÔNG sàn 20sp — khổ cực hẹp/phóng
+        // cực đoan sàn cũ vượt khả dụng và cắt lại hai chữ số.
+        // Chỉ chặn âm khi khả dụng ≤ biên mép; cỡ nhỏ dần theo
+        // đúng công thức, trọn chữ số quan trọng hơn cỡ tối thiểu.
+        ((khaDungDp - 2f) / (BE_RONG_HAI_CHU_SO_EM * heSoPhongChu(fontScale)))
+            .coerceAtLeast(0f)
+
+    /**
+     * Cỡ số ngày widget lớn: bậc theo khổ hiện tại, kẹp trần động
+     * hộp 80dp. Phóng 100% trần 60,9sp giữ bậc 60sp; 130% trần
+     * 53,4sp trọn hai chữ số thay vì cắt "15" thành "1" (MT-01).
+     */
+    fun coSoNgayLon(rongDp: Int, caoDp: Int, fontScale: Float): Float {
+        val hep = rongDp in 1 until 300
+        val thap = caoDp in 1 until 170
+        val bac = when {
+            caoDp in 1..124 -> 38f
+            thap -> 44f
+            hep -> 52f
+            else -> 60f
+        }
+        return minOf(
+            bac,
+            tranCoSoNgay(HOP_SO_NGAY_LON_DP.toFloat(), fontScale),
+        )
+    }
+
+    /**
+     * Cỡ số ngày widget nhỏ: khả dụng = rộng − 64dp (padding gốc
+     * 8+8 + padding số ngày 24+24), trần (rộng − 66)/(1,28 × hệ
+     * số phóng) theo thiết kế 1.3 sửa công thức B1. Rộng chưa biết
+     * (0) lấy sàn provider 110dp.
+     */
+    fun coSoNgayNho(rongDp: Int, caoDp: Int, fontScale: Float): Float {
+        val rong = if (rongDp == 0) 110 else rongDp
+        val hep = rong in 1 until 130
+        val thap = caoDp in 1 until 130
+        val cao = caoDp >= 180
+        val bac = if (hep && thap) {
+            32f
+        } else if (hep || thap) {
+            34f
+        } else if (cao) {
+            56f
+        } else {
+            48f
+        }
+        return minOf(bac, tranCoSoNgay((rong - 64).toFloat(), fontScale))
+    }
+
+    /** Mô tả TalkBack số ngày + nhãn hoàng/hắc đạo (MT-01 1.5). */
+    fun moTaSoNgay(soNgay: String, nhanHoangHac: String): String =
+        if (nhanHoangHac.isEmpty()) {
+            "Ngày $soNgay"
+        } else {
+            "Ngày $soNgay, $nhanHoangHac"
+        }
+
     /**
      * Phần phụ nào hiện trên widget lớn theo NGÂN SÁCH DỌC THẬT
      * (phản biện lại B1/B2 15/12/2026), không theo ngưỡng cao tuyệt
@@ -155,6 +235,8 @@ object LichWidgetLogic {
         val coSuKienSp: Float,
         val nganSachGiuaDp: Float,
         val chieuCaoCotPhaiDp: Float,
+        /** Bề ngang cột phải thật = rộng − 115dp (MT-01), không sàn giả. */
+        val cotPhaiDp: Float,
     )
 
     fun tangLon(rongDp: Int, caoDp: Int, fontScale: Float): TangLon {
@@ -163,9 +245,13 @@ object LichWidgetLogic {
         val heSo = heSoPhongChu(fontScale)
         val co = coChuLon(rong, cao)
         // Bề ngang cột chữ phải: trừ padding ngang 20dp, hộp số
-        // dương 72dp, kẻ dọc + margin 15dp (widget_lich_lon.xml).
-        val cotPhaiDp = (rong - 107).coerceAtLeast(80).toFloat()
+        // dương 80dp (MT-01), kẻ dọc + margin 15dp
+        // (widget_lich_lon.xml) = rộng − 115dp. Bỏ coerceAtLeast(80)
+        // che số học: khổ cực hẹp cột dưới 80dp phải lộ rõ để ngân
+        // sách hy sinh dòng phụ theo thứ tự, không dùng số giả.
+        val cotPhaiDp = (rong - 115).toFloat()
         fun dong(chu: Int, sp: Float): Int {
+            if (cotPhaiDp <= 0f) return 3
             val beChu = chu * 0.55f * sp * heSo
             return kotlin.math.ceil(beChu / cotPhaiDp).toInt()
                 .coerceIn(1, 3)
@@ -327,6 +413,7 @@ object LichWidgetLogic {
             coSuKienSp = coSuKien,
             nganSachGiuaDp = giua,
             chieuCaoCotPhaiDp = caoCot,
+            cotPhaiDp = cotPhaiDp,
         )
     }
 

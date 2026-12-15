@@ -511,4 +511,130 @@ class LichWidgetLogicTest {
         assertTrue(LichWidgetLogic.nhoMoRong(180, 1f))
         assertFalse(LichWidgetLogic.nhoMoRong(180, 1.5f))
     }
+
+    // ---- MT-01: hình học glyph số ngày (thiết kế gộp 1.5) ----
+
+    /** Bề rộng bảo thủ hai chữ số ở cỡ danh nghĩa [sp]. */
+    private fun beRongBaoThu(sp: Float, fontScale: Float): Float =
+        LichWidgetLogic.BE_RONG_HAI_CHU_SO_EM * sp *
+            LichWidgetLogic.heSoPhongChu(fontScale)
+
+    @Test
+    fun `MT01 ma tran hinh hoc so ngay lon nho khong tran kha dung`() {
+        val rongs = intArrayOf(110, 130, 150, 180, 240, 276, 300, 340)
+        val caos = intArrayOf(117, 122, 130, 165, 185)
+        val phong = floatArrayOf(1f, 1.15f, 1.3f, 1.5f)
+        for (rong in rongs) for (cao in caos) for (fs in phong) {
+            // Widget lớn: hộp 80dp, bảo thủ ≤ khả dụng − 2dp biên.
+            val coLon = LichWidgetLogic.coSoNgayLon(rong, cao, fs)
+            assertTrue(
+                "lon $rong x $cao fs$fs co$coLon",
+                beRongBaoThu(coLon, fs) <=
+                    LichWidgetLogic.HOP_SO_NGAY_LON_DP - 2f + 0.01f,
+            )
+            // Widget nhỏ: khả dụng rộng − 64dp.
+            val coNho = LichWidgetLogic.coSoNgayNho(rong, cao, fs)
+            assertTrue(
+                "nho $rong x $cao fs$fs co$coNho",
+                beRongBaoThu(coNho, fs) <= rong - 64f - 2f + 0.01f,
+            )
+        }
+        // Trần danh nghĩa đúng số thiết kế 1.3.
+        assertEquals(60.9f, LichWidgetLogic.tranCoSoNgay(80f, 1f), 0.1f)
+        assertEquals(56.8f, LichWidgetLogic.tranCoSoNgay(80f, 1.15f), 0.1f)
+        assertEquals(53.4f, LichWidgetLogic.tranCoSoNgay(80f, 1.3f), 0.1f)
+        assertEquals(49.8f, LichWidgetLogic.tranCoSoNgay(80f, 1.5f), 0.1f)
+        // Phóng 100% giữ bậc 60sp; 130% hạ còn ~53,4sp trọn số.
+        assertEquals(60f, LichWidgetLogic.coSoNgayLon(340, 190, 1f), 0.01f)
+        assertEquals(53.4f, LichWidgetLogic.coSoNgayLon(340, 190, 1.3f), 0.1f)
+        // Nhỏ rộng 130dp: trần 50,0/43,9/40,8sp ở 100/130/150%.
+        assertEquals(50f, LichWidgetLogic.tranCoSoNgay(66f, 1f), 0.1f)
+        assertEquals(43.9f, LichWidgetLogic.tranCoSoNgay(66f, 1.3f), 0.1f)
+        assertEquals(40.8f, LichWidgetLogic.tranCoSoNgay(66f, 1.5f), 0.1f)
+    }
+
+    @Test
+    fun `MT01 hoi quy cu 72dp 60sp va cong thuc nho rong tru 48 phai do`() {
+        // Cặp cũ hộp 72dp + 60sp ở phóng 130% tràn bảo thủ: chính
+        // lỗi cắt "15" thành "1" trên máy thật, không được quay lại.
+        assertTrue(beRongBaoThu(60f, 1.3f) > 72f - 2f)
+        // Công thức nhỏ cũ khả dụng rộng − 48dp ở rộng 130dp phóng
+        // 130% cho bậc 48sp rộng bảo thủ 66,1dp > khả dụng thật 66dp.
+        assertTrue(beRongBaoThu(48f, 1.3f) > 130f - 64f)
+        assertTrue(
+            LichWidgetLogic.coSoNgayNho(130, 165, 1.3f) < 48f,
+        )
+    }
+
+    @Test
+    fun `M1 tran co so ngay khong san 20sp o kho cuc hep`() {
+        // Khả dụng 30dp phóng 200%: công thức cho ~15,5sp; sàn
+        // 20sp cũ rộng bảo thủ vượt khả dụng và cắt hai chữ số.
+        val tran = LichWidgetLogic.tranCoSoNgay(30f, 2f)
+        assertTrue("tran $tran phai duoi san cu 20sp", tran < 20f)
+        assertTrue(beRongBaoThu(tran, 2f) <= 30f - 2f + 0.01f)
+        // Widget nhỏ rộng 90dp (dưới ma trận thiết kế) phóng
+        // 150%: cỡ áp vẫn trọn hai chữ số trong khả dụng 26dp.
+        val coNho = LichWidgetLogic.coSoNgayNho(90, 117, 1.5f)
+        assertTrue(beRongBaoThu(coNho, 1.5f) <= 90f - 64f - 2f + 0.01f)
+        // Khả dụng ≤ biên mép: trần 0, không âm.
+        assertEquals(0f, LichWidgetLogic.tranCoSoNgay(2f, 1f), 0.01f)
+    }
+
+    @Test
+    fun `MT01 ngan sach doc cot phai rong tru 115 nhan luon co cho`() {
+        // Cột phải khổ 276dp còn 161dp sau hộp 80dp; không sàn giả.
+        for (cao in intArrayOf(117, 122, 130)) {
+            val tang = LichWidgetLogic.tangLon(276, cao, 1.3f)
+            assertEquals(161f, tang.cotPhaiDp, 0.01f)
+            // Nhãn hoàng/hắc luôn có chỗ: viên thuốc, gộp can chi,
+            // hoặc gộp dòng âm — không mất nhãn ở khổ sàn.
+            assertTrue(
+                "cao $cao",
+                tang.hienVienThuoc || tang.hienCanChiNgay ||
+                    tang.nhanGopDongAm,
+            )
+            // Cột phải vừa ngân sách giữa (không tràn dọc).
+            assertTrue(
+                "cao $cao cot ${tang.chieuCaoCotPhaiDp} " +
+                    "giua ${tang.nganSachGiuaDp}",
+                tang.chieuCaoCotPhaiDp <= tang.nganSachGiuaDp + 0.01f,
+            )
+        }
+        // Khổ cực hẹp lộ cột dưới 80dp, không coerceAtLeast che.
+        assertEquals(
+            65f,
+            LichWidgetLogic.tangLon(180, 130, 1f).cotPhaiDp,
+            0.01f,
+        )
+        // Dải tuần bật (185dp) hy sinh tiết/tháng/sự kiện trước,
+        // nhãn vẫn có chỗ; tắt ở 130dp cùng rộng/phóng.
+        val tuan = LichWidgetLogic.tangLon(276, 185, 1.3f)
+        assertTrue(tuan.hienDaiTuan)
+        assertFalse(tuan.hienTietKhi)
+        assertFalse(tuan.hienCanChiThang)
+        assertFalse(tuan.hienSuKien)
+        assertTrue(tuan.hienVienThuoc || tuan.hienCanChiNgay)
+        assertFalse(LichWidgetLogic.tangLon(276, 130, 1.3f).hienDaiTuan)
+        // Glyph dòng lõi: âm rút tháng nhuận + Rằm 10,60em ở cỡ âm
+        // phóng 130% xuống tối đa 2 dòng trong cột 161dp (maxLines
+        // 2, không ellipsis dòng lõi).
+        val tang130 = LichWidgetLogic.tangLon(276, 130, 1.3f)
+        val beDongAm = 10.60f * tang130.coAmSp *
+            LichWidgetLogic.heSoPhongChu(1.3f)
+        assertTrue(beDongAm <= 2 * tang130.cotPhaiDp)
+    }
+
+    @Test
+    fun `MT01 TalkBack so ngay va nhan hoang hac`() {
+        assertEquals(
+            "Ngày 15, Hắc đạo",
+            LichWidgetLogic.moTaSoNgay("15", "Hắc đạo"),
+        )
+        assertEquals(
+            "Ngày 1, Hoàng đạo",
+            LichWidgetLogic.moTaSoNgay("1", "Hoàng đạo"),
+        )
+        assertEquals("Ngày 15", LichWidgetLogic.moTaSoNgay("15", ""))
+    }
 }

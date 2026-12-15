@@ -536,6 +536,12 @@ object LichWidget {
             false -> "Hắc đạo"
             null -> ""
         }
+        // TalkBack đọc đúng số ngày + nhãn hoàng/hắc đạo (MT-01),
+        // không phụ thuộc chữ hiển thị có bị gộp dòng hay không.
+        views.setContentDescription(
+            R.id.tv_so_ngay,
+            LichWidgetLogic.moTaSoNgay(soNgayCua(muc, ngayXem), nhanHoangHac),
+        )
         datDong(
             views,
             R.id.tv_am_lich,
@@ -835,6 +841,18 @@ object LichWidget {
             )
         }
         dienVienThuoc(context, views, muc, kemThan = false)
+        // TalkBack số ngày + nhãn hoàng/hắc đạo (MT-01).
+        views.setContentDescription(
+            R.id.tv_so_ngay,
+            LichWidgetLogic.moTaSoNgay(
+                soNgayCua(muc, ngayXem),
+                when (hoangDaoCua(muc)) {
+                    true -> "Hoàng đạo"
+                    false -> "Hắc đạo"
+                    null -> ""
+                },
+            ),
+        )
         // Kéo cao: thêm can chi + giờ tốt gần nhất.
         val moRong = LichWidgetLogic.nhoMoRong(
             caoDp,
@@ -880,7 +898,6 @@ object LichWidget {
         tang: LichWidgetLogic.TangLon,
     ) {
         val hep = rongDp in 1 until 300
-        val thap = caoDp in 1 until 170
         val bu = LichWidgetLogic.buPhongChu(fontScale)
         // Cỡ chữ lấy từ cùng nguồn ngân sách dọc (coChuLon +
         // coAmSp của tang) để số học test khớp chữ thật trên máy.
@@ -888,16 +905,12 @@ object LichWidget {
         fun co(id: Int, sp: Float) =
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * bu)
         co(R.id.tv_dau_to, if (hep) 12f else 13.5f)
-        // Số dương rất lớn trái; hộp 72dp chứa 2 chữ số ở 60sp,
-        // khổ hẹp/thấp hạ để phần giữa không bị kẹp.
+        // Số dương rất lớn trái; hộp 80dp + trần cỡ động 1,28em
+        // (MT-01) để hai chữ số trọn vẹn ở phóng 130% trên fallback
+        // sans ColorOS, không cắt "15" thành "1".
         co(
             R.id.tv_so_ngay,
-            when {
-                caoDp in 1..124 -> 38f
-                thap -> 44f
-                hep -> 52f
-                else -> 60f
-            },
+            LichWidgetLogic.coSoNgayLon(rongDp, caoDp, fontScale),
         )
         co(R.id.tv_am_lich, tang.coAmSp)
         co(R.id.tv_can_chi, tang.coCanChiSp)
@@ -932,15 +945,16 @@ object LichWidget {
     ) {
         val hep = rongDp in 1 until 130
         val thap = caoDp in 1 until 130
-        val cao = caoDp >= 180
         val bu = LichWidgetLogic.buPhongChu(fontScale)
         fun co(id: Int, sp: Float) =
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sp * bu)
         val san = hep && thap
         co(R.id.tv_dau_to, if (san) 10.5f else if (hep || thap) 11f else 13f)
+        // Trần cỡ động khả dụng rộng − 64dp (MT-01): bậc cũ kẹp
+        // theo glyph 1,28em, phóng lớn không cắt hai chữ số.
         co(
             R.id.tv_so_ngay,
-            if (san) 32f else if (hep || thap) 34f else if (cao) 56f else 48f,
+            LichWidgetLogic.coSoNgayNho(rongDp, caoDp, fontScale),
         )
         co(R.id.tv_am_lich, if (san) 10f else if (hep || thap) 10.5f else 13f)
         co(
@@ -982,6 +996,14 @@ object LichWidget {
         val nhan = if (hoang) "hoàng đạo" else "hắc đạo"
         views.setViewVisibility(R.id.tv_vien_thuoc, View.VISIBLE)
         views.setTextViewText(
+            R.id.tv_vien_thuoc,
+            if (than.isEmpty()) {
+                nhan.replaceFirstChar { it.uppercase(Locale.forLanguageTag("vi")) }
+            } else {
+                "$than $nhan"
+            },
+        )
+        views.setContentDescription(
             R.id.tv_vien_thuoc,
             if (than.isEmpty()) {
                 nhan.replaceFirstChar { it.uppercase(Locale.forLanguageTag("vi")) }

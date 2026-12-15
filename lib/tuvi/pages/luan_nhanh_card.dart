@@ -41,9 +41,46 @@ class LuanNhanhCard extends StatefulWidget {
 }
 
 class _LuanNhanhCardState extends State<LuanNhanhCard> {
-  ChuDeLuanNhanh _chuDe = ChuDeLuanNhanh.tongQuan;
+  /// Chủ đề chỉ là lối tắt đặt cung (MT-02 + phản biện 2014 N1):
+  /// KHÔNG giữ trạng thái chủ đề riêng; chủ đề hiện trên tóm
+  /// tắt/chip selected suy thuần từ cung đang xem thật, nên cùng
+  /// một cung cho cùng một tóm tắt dù đổi bằng chip chủ đề, chip
+  /// cung hay ô cung trên bàn lá số. Luận dùng cung + khung.
   KhungThoiGian _khung = KhungThoiGian.namNay;
   bool _moViSao = false;
+
+  /// Thanh lựa chọn mặc định đóng; sống trong State nên rời trang
+  /// (pop) vào lại về đóng, cuộn/rebuild không reset, đổi lựa
+  /// chọn giữ mở.
+  bool _moLuaChon = false;
+  final _focusThanh = FocusNode(debugLabel: 'thanh-lua-chon-luan-nhanh');
+  final _focusChuDe = FocusNode(debugLabel: 'nhom-chu-de-luan-nhanh');
+
+  @override
+  void dispose() {
+    _focusThanh.dispose();
+    _focusChuDe.dispose();
+    super.dispose();
+  }
+
+  /// Chủ đề hiện trên tóm tắt/chip selected: suy thuần từ cung
+  /// đang xem thật (N1); cung ngoài bốn cung thí điểm thì null,
+  /// tóm tắt ghi "Tùy chọn".
+  ChuDeLuanNhanh? get _chuDeKhop {
+    for (final cd in ChuDeLuanNhanh.values) {
+      if (cd.chiCung == widget.chiCungChon) return cd;
+    }
+    return null;
+  }
+
+  void _batTatLuaChon() {
+    setState(() => _moLuaChon = !_moLuaChon);
+    // Thứ tự tiêu điểm: mở thì vào nhóm Chủ đề, đóng quay về thanh.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      (_moLuaChon ? _focusChuDe : _focusThanh).requestFocus();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -198,41 +235,45 @@ class _LuanNhanhCardState extends State<LuanNhanhCard> {
         children: [
           khoiLuonThay,
           const SizedBox(height: 12),
-          // Chủ đề chọn sẵn + khung thời gian (bỏ sức khỏe vòng đầu).
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
+          // MT-02: thanh tóm tắt mặc định đóng, toàn thanh là một
+          // nút ≥48dp; mở ra ba nhóm có nhãn. Tóm tắt suy từ cung
+          // thật, cung ngoài bốn cung thí điểm ghi "Tùy chọn",
+          // xuống hai dòng không ellipsis mất lựa chọn.
+          _thanhLuaChon(context, chuPhu),
+          if (_moLuaChon) ...[
+            const SizedBox(height: 4),
+            _nhomLuaChon('Chủ đề', [
               for (final cd in ChuDeLuanNhanh.values)
-                ChoiceChip(
-                  label: Text(cd.nhan),
-                  selected: _chuDe == cd && widget.chiCungChon == cd.chiCung,
-                  onSelected: (_) {
-                    setState(() => _chuDe = cd);
-                    widget.onChonCung(cd.chiCung);
-                  },
+                _chipLuaChon(
+                  nhan: cd.nhan,
+                  selected: _chuDeKhop == cd,
+                  onSelected: () => widget.onChonCung(cd.chiCung),
                 ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
+            ], focusNode: _focusChuDe),
+            _nhomLuaChon('Thời gian', [
               for (final k in KhungThoiGian.values)
-                ChoiceChip(
-                  label: Text(k.nhan),
+                _chipLuaChon(
+                  nhan: k.nhan,
                   selected: _khung == k,
-                  onSelected: (_) => setState(() => _khung = k),
+                  onSelected: () => setState(() => _khung = k),
                 ),
+            ]),
+            _nhomLuaChon('Cung đang xem', [
               for (final chiCung in [0, 4, 8, 2])
-                ChoiceChip(
-                  label: Text('Cung ${tenCung[chiCung]}'),
+                _chipLuaChon(
+                  nhan: 'Cung ${tenCung[chiCung]}',
                   selected: widget.chiCungChon == chiCung,
-                  onSelected: (_) => widget.onChonCung(chiCung),
+                  // Chủ đề suy từ cung thật (N1): bấm chip Cung
+                  // Quan Lộc cho tóm tắt "Công việc" như bấm chip
+                  // chủ đề Công việc.
+                  onSelected: () => widget.onChonCung(chiCung),
                 ),
-            ],
-          ),
+            ]),
+            Text(
+              'Bấm ô cung trên bàn lá số cũng đổi cung đang xem.',
+              style: chuPhu,
+            ),
+          ],
           if (ketQua.coLuanNhanh) ...[
             const SizedBox(height: 12),
             if (xepDoc) ...[
@@ -319,6 +360,114 @@ class _LuanNhanhCardState extends State<LuanNhanhCard> {
             Text(quyUocLuanNhanh, style: chuPhu),
           ],
         ],
+      ),
+    );
+  }
+
+  /// Thanh tóm tắt lựa chọn (MT-02): một nút duy nhất cao tối
+  /// thiểu 48dp, TalkBack đọc đủ lựa chọn + trạng thái thu
+  /// gọn/mở rộng.
+  Widget _thanhLuaChon(BuildContext context, TextStyle? chuPhu) {
+    final g = context.giayDo;
+    final chuDeHien = _chuDeKhop?.nhan ?? 'Tùy chọn';
+    final tomTat =
+        '$chuDeHien · ${_khung.nhan} · Cung ${tenCung[widget.chiCungChon]}';
+    return Semantics(
+      button: true,
+      expanded: _moLuaChon,
+      label:
+          'Lựa chọn luận nhanh, $chuDeHien, ${_khung.nhan}, '
+          'Cung ${tenCung[widget.chiCungChon]}, '
+          '${_moLuaChon ? 'đang mở rộng, bấm để thu gọn' : 'đang thu gọn, bấm để đổi'}',
+      onTap: _batTatLuaChon,
+      child: ExcludeSemantics(
+        child: InkWell(
+          key: const ValueKey('luan-nhanh-thanh-lua-chon'),
+          focusNode: _focusThanh,
+          onTap: _batTatLuaChon,
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    tomTat,
+                    // Xuống hai dòng ở phóng chữ lớn, không
+                    // ellipsis mất lựa chọn.
+                    maxLines: 2,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      height: 21 / 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  _moLuaChon ? 'Thu gọn' : 'Đổi',
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 21 / 15,
+                    fontWeight: FontWeight.w700,
+                    color: g.doSonDam,
+                  ),
+                ),
+                Icon(
+                  _moLuaChon ? Icons.expand_less : Icons.expand_more,
+                  size: 20,
+                  color: g.doSonDam,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Một nhóm lựa chọn có nhãn (Chủ đề/Thời gian/Cung đang xem).
+  Widget _nhomLuaChon(String nhan, List<Widget> chips, {FocusNode? focusNode}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Focus(
+            focusNode: focusNode,
+            child: Semantics(
+              header: true,
+              child: Text(
+                nhan,
+                style: const TextStyle(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Wrap(spacing: 8, runSpacing: 8, children: chips),
+        ],
+      ),
+    );
+  }
+
+  /// Chip lựa chọn vùng chạm ≥48dp; trạng thái đã chọn do
+  /// ChoiceChip khai cho TalkBack (không chỉ màu).
+  Widget _chipLuaChon({
+    required String nhan,
+    required bool selected,
+    required VoidCallback onSelected,
+  }) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: ChoiceChip(
+        label: Text(nhan),
+        selected: selected,
+        materialTapTargetSize: MaterialTapTargetSize.padded,
+        onSelected: (_) => onSelected(),
       ),
     );
   }

@@ -163,7 +163,7 @@ void main() {
       expect(lon, contains('@+id/dai_tuan'));
       expect(lon, contains('@+id/tv_tiet_khi'));
       // Nút ‹ › vùng chạm 48dp ở hàng đầu (cột phải >=55% bề ngang:
-      // số 72dp + kẻ 15dp, phần còn lại là cột chữ).
+      // số 80dp MT-01 + kẻ 15dp, cột phải = rộng − 115dp).
       for (final id in ['btn_ngay_truoc', 'btn_ngay_sau']) {
         expect(
           theCua(lon, id),
@@ -180,7 +180,7 @@ void main() {
         theCua(lon, 'btn_hom_nay'),
         contains('android:layout_height="48dp"'),
       );
-      expect(theCua(lon, 'tv_so_ngay'), contains('android:layout_width="72dp"'));
+      expect(theCua(lon, 'tv_so_ngay'), contains('android:layout_width="80dp"'));
 
       final nho = boChuThich(
         doc('android/app/src/main/res/layout/widget_lich_nho.xml'),
@@ -235,9 +235,12 @@ void main() {
         doanOptions.indexOf('OPTION_APPWIDGET_MAX_WIDTH'),
         lessThan(doanOptions.indexOf('OPTION_APPWIDGET_MAX_HEIGHT')),
       );
-      // Hướng A: số rất lớn 60sp hộp 72dp, âm lịch khổ hẹp rút dạng
-      // giữ chữ nhuận, nút bù fontScale qua buPhongChu có trần.
-      expect(kt, contains('else -> 60f'));
+      // MT-01: hộp 80dp + trần cỡ động 1,28em qua logic thuần,
+      // không khóa hồi quy cặp 72dp/60sp gây cắt số; âm lịch khổ
+      // hẹp rút dạng giữ chữ nhuận, bù fontScale qua buPhongChu.
+      expect(kt, contains('coSoNgayLon(rongDp, caoDp, fontScale)'));
+      expect(kt, contains('coSoNgayNho(rongDp, caoDp, fontScale)'));
+      expect(kt, contains('moTaSoNgay('));
       expect(kt, contains(r'"Âm $amNgan"'));
       expect(kt, contains('co(R.id.btn_hom_nay'));
       expect(kt, contains('buPhongChu(fontScale)'));

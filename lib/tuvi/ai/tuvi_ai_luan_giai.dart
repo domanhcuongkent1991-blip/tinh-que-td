@@ -305,6 +305,11 @@ class TuViAiLuanGiaiService {
     if (token == null) return null;
     _daHuyLuot = false;
     try {
+      // MT-03 lớp 1: lượt đầu gặp AI-EMPTY-LENGTH/AI-TRUNCATED
+      // thì lỗi mã chẩn đoán ném thẳng ra ngoài, KHÔNG thử lại
+      // lượt hai cùng trần 1.200 token (thử lại vô ích tốn
+      // request). Lớp 2 trần 3.000 chờ tên model reasoning + đo
+      // provider thật, chưa tăng trần hiện tại.
       var raw = await _goiCoHuy(TuViAiPrompt.messages(duLieu, cauHoi));
       var kiem = TuViAiKiem.kiem(raw, duLieu);
       // Phần đạt lượt 1 đủ tối thiểu giữ làm dự phòng (N2 phản
@@ -319,7 +324,16 @@ class TuViAiLuanGiaiService {
             TuViAiPrompt.messagesThuLai(duLieu, cauHoi, kiem.loi),
           );
           kiem = TuViAiKiem.kiem(raw, duLieu);
-        } catch (_) {
+        } catch (e) {
+          // MT-03 lớp 1: lượt hai gặp AI-EMPTY-LENGTH/
+          // AI-TRUNCATED thì hiện đúng thông báo phân loại, không
+          // gọi thêm lượt nào cùng trần và không lặng lẽ dùng dự
+          // phòng che lỗi chẩn đoán.
+          if (e is AiException &&
+              (e.maChanDoan == AiMaChanDoan.emptyLength ||
+                  e.maChanDoan == AiMaChanDoan.truncated)) {
+            rethrow;
+          }
           // Hủy thì không lưu gì cả, kể cả dự phòng lượt 1.
           if (_daHuyLuot || baiLocLuot1 == null) rethrow;
           kiem = (ketQua: null, loi: kiem.loi, baiLoc: baiLocLuot1);

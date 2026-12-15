@@ -4,6 +4,7 @@ import '../app_version.dart';
 import '../data_credits/data_credits_page.dart';
 import '../theme/app_theme.dart';
 import '../theme/giay_do_components.dart';
+import 'ai_chan_doan_log_page.dart';
 import 'settings_repository.dart';
 
 /// Màn Cài đặt — khóa API (KHÔNG log/in khóa), địa chỉ API, tên mô hình,
@@ -244,6 +245,39 @@ class _SettingsPageState extends State<SettingsPage> {
                                 controller: _model,
                                 decoration: const InputDecoration(
                                   labelText: 'Tên mô hình (model)',
+                                  // Lớp 3 MT-03: hướng dẫn model
+                                  // suy luận, không tự đổi model.
+                                  helperText:
+                                      'Mô hình suy luận (reasoning) '
+                                      'cần giới hạn độ dài lớn hơn '
+                                      'mô hình thường. Nếu luận giải '
+                                      'AI báo lỗi AI-EMPTY-LENGTH, '
+                                      'hãy đổi sang mô hình thường.',
+                                  helperMaxLines: 3,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: GiayDoIcon(
+                                  GiayDoIconType.thongTin,
+                                  size: 24,
+                                  color: g.vangDam,
+                                ),
+                                title: const Text('Nhật ký chẩn đoán AI'),
+                                subtitle: Text(
+                                  'Số liệu kỹ thuật lượt gọi AI, '
+                                  'tối đa 20 bản ghi trong 30 ngày',
+                                  style: chuPhu15,
+                                ),
+                                trailing: GiayDoIcon(
+                                  GiayDoIconType.sau,
+                                  size: 20,
+                                  color: g.chuPhuDam,
+                                ),
+                                onTap: () => Navigator.push(
+                                  context,
+                                  AiChanDoanLogPage.route(),
                                 ),
                               ),
                             ],

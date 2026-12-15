@@ -4,19 +4,33 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import 'ai_chan_doan_log.dart';
+
 /// Dòng nhắc riêng tư hiện cạnh nút AI (mục nhỏ 25).
 const String kNhacRiengTuAI =
     'Câu hỏi và nội dung quẻ/bài/bàn sẽ được gửi tới địa chỉ API '
     'bạn đã cấu hình trong Cài đặt.';
 
 /// Lỗi gọi AI — message tiếng Việt để hiện thẳng cho người dùng.
+/// [maChanDoan] (MT-03 lớp 1): mã khoanh vùng đặt SAU thông báo
+/// tiếng Việt trong [message], vd `AI-EMPTY-LENGTH`; nơi gọi
+/// dùng mã này để quyết định không thử lại cùng trần.
 class AiException implements Exception {
-  const AiException(this.message);
+  const AiException(this.message, {this.maChanDoan});
 
   final String message;
+  final String? maChanDoan;
 
   @override
   String toString() => message;
+}
+
+/// Mã chẩn đoán MT-03 lớp 1 (thiết kế gộp chuyến sửa mục 3.2).
+abstract final class AiMaChanDoan {
+  static const String emptyLength = 'AI-EMPTY-LENGTH';
+  static const String truncated = 'AI-TRUNCATED';
+  static const String refusal = 'AI-REFUSAL';
+  static const String badShape = 'AI-BAD-SHAPE';
 }
 
 /// Client OpenAI-compatible (`POST {baseUrl}/chat/completions`).
@@ -30,7 +44,19 @@ class AiService {
     this.timeout = const Duration(seconds: 60),
     this.retryDelay = const Duration(seconds: 2),
     http.Client? client,
-  }) : _client = client ?? http.Client();
+    Future<void> Function(AiChanDoanBanGhi banGhi)? ghiNhatKy,
+  }) : _client = client ?? http.Client(),
+       _ghiNhatKy = ghiNhatKy ?? AiChanDoanLog.ghi;
+
+  /// Ghi nhật ký metadata chẩn đoán (MT-03 lớp 1); test chèn
+  /// hàm thu thập thay vì ghi SharedPreferences thật.
+  final Future<void> Function(AiChanDoanBanGhi banGhi) _ghiNhatKy;
+
+  /// Trần body phản hồi trước ghép/parse: 256KB (MT-03 lớp 1).
+  static const int tranBodyByte = 256 * 1024;
+
+  /// Trần content ghép: 64.000 ký tự (MT-03 lớp 1).
+  static const int tranContentKyTu = 64000;
 
   final String baseUrl;
   final String apiKey;
@@ -139,6 +165,43 @@ class AiService {
     http.Response? res;
     var daThuLaiMang = false;
     var bacThamSo = 0;
+    var soRequest = 0;
+
+    // Nhật ký metadata allowlist (MT-03 lớp 1): chỉ ghi ở kết
+    // cục LỖI cuối của lượt (N4: thành công không ghi), không
+    // khóa/prompt/câu hỏi/body/refusal thô/host thô. Ghi hỏng
+    // không làm hỏng lượt gọi.
+    void ghiLog({
+      String? maChanDoan,
+      int? httpStatus,
+      String? finishReason,
+      bool coRefusal = false,
+      String kieuContent = 'rong',
+      int doDaiContent = 0,
+      int? tokenVao,
+      int? tokenRa,
+    }) {
+      unawaited(
+        _ghiNhatKy(
+          AiChanDoanBanGhi(
+            thoiDiem: DateTime.now(),
+            maChanDoan: maChanDoan,
+            httpStatus: httpStatus,
+            finishReason: finishReason,
+            coRefusal: coRefusal,
+            kieuContent: kieuContent,
+            doDaiContent: doDaiContent,
+            tokenVao: tokenVao,
+            tokenRa: tokenRa,
+            tenModel: model,
+            loaiEndpoint: 'tuy-chinh',
+            bamHost: bamHostAi(uri.host),
+            soRequest: soRequest,
+          ),
+        ).catchError((_) {}),
+      );
+    }
+
     void kiemHuy() {
       if (daHuy?.call() ?? false) {
         throw const AiException('Đã hủy lượt gọi AI.');
@@ -147,28 +210,23 @@ class AiService {
 
     while (true) {
       kiemHuy();
+      soRequest++;
       try {
-        res = await _client
-            .post(
-              uri,
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': 'Bearer $apiKey',
-              },
-              body: jsonEncode({
-                'model': model,
-                'messages': messages,
-                'stream': false,
-                if (bacThamSo == 0 && temperature != null)
-                  'temperature': temperature,
-                if (bacThamSo == 0 && maxTokens != null)
-                  'max_tokens': maxTokens,
-                if (bacThamSo == 1 && maxTokens != null)
-                  'max_completion_tokens': maxTokens,
-              }),
-            )
-            .timeout(timeout);
+        res = await _guiDocBodyCoTran(
+          uri,
+          jsonEncode({
+            'model': model,
+            'messages': messages,
+            'stream': false,
+            if (bacThamSo == 0 && temperature != null)
+              'temperature': temperature,
+            if (bacThamSo == 0 && maxTokens != null) 'max_tokens': maxTokens,
+            if (bacThamSo == 1 && maxTokens != null)
+              'max_completion_tokens': maxTokens,
+          }),
+        ).timeout(timeout);
       } on TimeoutException {
+        ghiLog();
         throw const AiException(
           'Quá thời gian chờ phản hồi. Kiểm tra mạng hoặc thử lại.',
         );
@@ -188,6 +246,7 @@ class AiService {
         }
         // Không kèm chi tiết lỗi gốc: nó có thể chứa URL endpoint
         // người dùng cấu hình (mục nhỏ 25).
+        ghiLog();
         throw const AiException(
           'Không gọi được API. Kiểm tra mạng và địa chỉ API '
           'trong Cài đặt rồi thử lại.',
@@ -207,6 +266,7 @@ class AiService {
           continue;
         }
         if (maxTokens != null) {
+          ghiLog(httpStatus: res.statusCode);
           throw const AiException(
             'Nhà cung cấp không chấp nhận giới hạn độ dài trả '
             'lời (max_tokens/max_completion_tokens) nên app dừng '
@@ -227,48 +287,274 @@ class AiService {
     final phanHoi = res;
 
     if (phanHoi.statusCode == 401 || phanHoi.statusCode == 403) {
+      ghiLog(httpStatus: phanHoi.statusCode);
       throw const AiException(
         'Khóa API không đúng hoặc không có quyền truy cập. Kiểm tra lại Khóa API trong Cài đặt.',
       );
     }
     if (phanHoi.statusCode == 429) {
+      ghiLog(httpStatus: phanHoi.statusCode);
       throw AiException(
         'API đang giới hạn lượt gọi (lỗi 429)${_chiTietLoi(phanHoi)} '
         'Chờ một lúc rồi thử lại.',
       );
     }
     if (phanHoi.statusCode >= 400) {
+      ghiLog(httpStatus: phanHoi.statusCode);
       throw AiException(
         'API trả lỗi ${phanHoi.statusCode}${_chiTietLoi(phanHoi)}',
       );
+    }
+
+    // MT-03 lớp 1: chẩn đoán được thay vì "không nhận được nội
+    // dung" chung chung. Thông báo tiếng Việt trước, mã sau.
+    AiException loiChanDoan(String thongBao, String ma) =>
+        AiException('$thongBao (Mã chẩn đoán: $ma)', maChanDoan: ma);
+    const thongBaoBadShape =
+        'Phản hồi trống hoặc không đúng chuẩn nên app không hiện '
+        'được bài. Kiểm tra địa chỉ API và tên mô hình trong Cài đặt.';
+    const thongBaoRefusal =
+        'Nhà cung cấp từ chối câu hỏi này. Thử câu hỏi khác hoặc '
+        'đổi mô hình trong Cài đặt.';
+
+    if (phanHoi.bodyBytes.length > tranBodyByte) {
+      ghiLog(
+        maChanDoan: AiMaChanDoan.badShape,
+        httpStatus: phanHoi.statusCode,
+        kieuContent: 'khac',
+        doDaiContent: phanHoi.bodyBytes.length,
+      );
+      throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
     }
 
     Map<String, dynamic> body;
     try {
       body = jsonDecode(phanHoi.body) as Map<String, dynamic>;
     } catch (_) {
-      throw const AiException(
-        'Phản hồi từ API không đúng định dạng. Thử lại sau ít phút.',
+      ghiLog(
+        maChanDoan: AiMaChanDoan.badShape,
+        httpStatus: phanHoi.statusCode,
+        kieuContent: 'khac',
+      );
+      throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+    }
+
+    // usage: token vào/ra nếu provider trả (chỉ số, vào log).
+    int? tokenVao;
+    int? tokenRa;
+    final usage = body['usage'];
+    if (usage is Map) {
+      int? so(Object? v) => v is int ? v : null;
+      tokenVao = so(usage['prompt_tokens']) ?? so(usage['input_tokens']);
+      tokenRa = so(usage['completion_tokens']) ?? so(usage['output_tokens']);
+    }
+
+    void ghiLogPhanHoi({
+      String? maChanDoan,
+      String? finishReason,
+      bool coRefusal = false,
+      String kieuContent = 'rong',
+      int doDaiContent = 0,
+    }) => ghiLog(
+      maChanDoan: maChanDoan,
+      httpStatus: phanHoi.statusCode,
+      finishReason: finishReason,
+      coRefusal: coRefusal,
+      kieuContent: kieuContent,
+      doDaiContent: doDaiContent,
+      tokenVao: tokenVao,
+      tokenRa: tokenRa,
+    );
+
+    final choices = body['choices'];
+    if (choices is! List || choices.isEmpty || choices.first is! Map) {
+      ghiLogPhanHoi(maChanDoan: AiMaChanDoan.badShape);
+      throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+    }
+    final first = choices.first as Map;
+    // N2: finish_reason là chuỗi tùy ý của provider — chuẩn
+    // hóa về tập đóng ngay khi đọc, lạ/dài ghi 'khac', không
+    // lưu/hiện nguyên văn vào nhật ký/màn log.
+    final finishReason = chuanHoaFinishReason(
+      first['finish_reason'] is String
+          ? first['finish_reason'] as String
+          : null,
+    );
+    final message = first['message'];
+    if (message is! Map) {
+      ghiLogPhanHoi(
+        maChanDoan: AiMaChanDoan.badShape,
+        finishReason: finishReason,
+      );
+      throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+    }
+
+    // refusal ở message hoặc finish_reason từ chối: không hiện
+    // nguyên văn refusal của provider.
+    final refusalTho = message['refusal'];
+    final coRefusal =
+        (refusalTho is String && refusalTho.trim().isNotEmpty) ||
+        finishReason == 'content_filter' ||
+        finishReason == 'refusal';
+    if (coRefusal) {
+      ghiLogPhanHoi(
+        maChanDoan: AiMaChanDoan.refusal,
+        finishReason: finishReason,
+        coRefusal: true,
+      );
+      throw loiChanDoan(thongBaoRefusal, AiMaChanDoan.refusal);
+    }
+
+    // content: chuỗi thường (Kinh Dịch/Tarot/Kỳ Môn không đổi)
+    // hoặc danh sách mảnh ghép theo allowlist text/output_text.
+    // Mảnh refusal → AI-REFUSAL; mảnh reasoning/tool/annotation/
+    // loại lạ → AI-BAD-SHAPE, không bao giờ ghép phần nghĩ thô.
+    final contentTho = message['content'];
+    final String kieuContent;
+    final String content;
+    if (contentTho is String) {
+      kieuContent = contentTho.trim().isEmpty ? 'rong' : 'chuoi';
+      content = contentTho;
+    } else if (contentTho is List) {
+      kieuContent = 'danh-sach-manh';
+      final cacManh = <String>[];
+      for (final manh in contentTho) {
+        if (manh is! Map) {
+          ghiLogPhanHoi(
+            maChanDoan: AiMaChanDoan.badShape,
+            finishReason: finishReason,
+            kieuContent: kieuContent,
+          );
+          throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+        }
+        final loai = manh['type'];
+        if (loai == 'refusal') {
+          ghiLogPhanHoi(
+            maChanDoan: AiMaChanDoan.refusal,
+            finishReason: finishReason,
+            coRefusal: true,
+            kieuContent: kieuContent,
+          );
+          throw loiChanDoan(thongBaoRefusal, AiMaChanDoan.refusal);
+        }
+        if (loai != 'text' && loai != 'output_text') {
+          ghiLogPhanHoi(
+            maChanDoan: AiMaChanDoan.badShape,
+            finishReason: finishReason,
+            kieuContent: kieuContent,
+          );
+          throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+        }
+        final chu = manh['text'];
+        if (chu is! String) {
+          ghiLogPhanHoi(
+            maChanDoan: AiMaChanDoan.badShape,
+            finishReason: finishReason,
+            kieuContent: kieuContent,
+          );
+          throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+        }
+        cacManh.add(chu);
+      }
+      content = cacManh.join();
+    } else if (contentTho == null) {
+      kieuContent = 'rong';
+      content = '';
+    } else {
+      ghiLogPhanHoi(
+        maChanDoan: AiMaChanDoan.badShape,
+        finishReason: finishReason,
+        kieuContent: 'khac',
+      );
+      throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+    }
+
+    if (content.length > tranContentKyTu) {
+      ghiLogPhanHoi(
+        maChanDoan: AiMaChanDoan.badShape,
+        finishReason: finishReason,
+        kieuContent: kieuContent,
+        doDaiContent: content.length,
+      );
+      throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
+    }
+
+    // Hết giới hạn độ dài: content rỗng (model suy luận đốt hết
+    // trần vào phần nghĩ) khác bài bị cắt cụt; cả hai không hiện
+    // bài dở và nơi gọi không thử lại cùng trần.
+    if (finishReason == 'length') {
+      if (content.trim().isEmpty) {
+        ghiLogPhanHoi(
+          maChanDoan: AiMaChanDoan.emptyLength,
+          finishReason: finishReason,
+          kieuContent: kieuContent,
+          doDaiContent: content.length,
+        );
+        throw loiChanDoan(
+          'Mô hình dùng hết giới hạn độ dài cho phần suy nghĩ nên '
+          'chưa viết được bài. Hãy đổi sang mô hình thường trong '
+          'Cài đặt rồi thử lại.',
+          AiMaChanDoan.emptyLength,
+        );
+      }
+      ghiLogPhanHoi(
+        maChanDoan: AiMaChanDoan.truncated,
+        finishReason: finishReason,
+        kieuContent: kieuContent,
+        doDaiContent: content.length,
+      );
+      throw loiChanDoan(
+        'Bài bị cắt cụt vì hết giới hạn độ dài nên app không hiện '
+        'bài dở. Hãy đổi sang mô hình thường trong Cài đặt rồi '
+        'thử lại.',
+        AiMaChanDoan.truncated,
       );
     }
 
-    final choices = body['choices'];
-    if (choices is! List || choices.isEmpty) {
-      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
+    if (content.trim().isEmpty) {
+      ghiLogPhanHoi(
+        maChanDoan: AiMaChanDoan.badShape,
+        finishReason: finishReason,
+        kieuContent: kieuContent,
+        doDaiContent: content.length,
+      );
+      throw loiChanDoan(thongBaoBadShape, AiMaChanDoan.badShape);
     }
-    final first = choices.first;
-    if (first is! Map) {
-      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
-    }
-    final message = first['message'];
-    if (message is! Map) {
-      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
-    }
-    final content = message['content'];
-    if (content is! String || content.trim().isEmpty) {
-      throw const AiException('Không nhận được nội dung. Thử lại sau ít phút.');
-    }
+
+    // N4: lượt thành công KHÔNG ghi nhật ký, tránh đẩy bản ghi
+    // lỗi cần khoanh vùng ra khỏi trần 20 bản ghi.
     return content;
+  }
+
+  /// Gửi request và đọc body dạng stream có trần [tranBodyByte]
+  /// (phản biện 2014 N3): vượt trần thì hủy đăng ký stream ngay
+  /// và chỉ giữ trần+1 byte đầu làm dấu vượt, thay vì tải trọn
+  /// body nhiều MB vào bộ nhớ rồi mới kiểm. Body lỗi HTTP bị
+  /// cắt ở trần vẫn đủ cho nhận diện lỗi tham số/chi tiết ngắn;
+  /// body thành công vượt trần bị nhánh AI-BAD-SHAPE chặn như cũ.
+  Future<http.Response> _guiDocBodyCoTran(Uri uri, String body) async {
+    final yeuCau = http.Request('POST', uri)
+      ..headers.addAll({
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $apiKey',
+      })
+      ..body = body;
+    final streamed = await _client.send(yeuCau);
+    final bytes = <int>[];
+    await for (final manh in streamed.stream) {
+      final conLai = tranBodyByte + 1 - bytes.length;
+      if (manh.length >= conLai) {
+        bytes.addAll(manh.sublist(0, conLai));
+        break; // hủy stream: không đọc phần còn lại
+      }
+      bytes.addAll(manh);
+    }
+    return http.Response.bytes(
+      bytes,
+      streamed.statusCode,
+      headers: streamed.headers,
+      request: yeuCau,
+    );
   }
 
   /// Body lỗi 400 có phải do nhà cung cấp từ chối

@@ -59,7 +59,7 @@ void main() {
     );
   });
 
-  test('body rỗng choices → exception "không nhận được nội dung"', () async {
+  test('body rỗng choices → exception AI-BAD-SHAPE (MT-03)', () async {
     body = '{"choices":[]}';
     final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
     await expectLater(
@@ -70,13 +70,13 @@ void main() {
         isA<AiException>().having(
           (e) => e.message.toLowerCase(),
           'message',
-          contains('không nhận được nội dung'),
+          contains('ai-bad-shape'),
         ),
       ),
     );
   });
 
-  test('content rỗng → exception "không nhận được nội dung"', () async {
+  test('content rỗng → exception AI-BAD-SHAPE (MT-03)', () async {
     body = '{"choices":[{"message":{"content":""}}]}';
     final svc = AiService(baseUrl: baseUrl, apiKey: 'k', model: 'm');
     await expectLater(
@@ -87,7 +87,7 @@ void main() {
         isA<AiException>().having(
           (e) => e.message.toLowerCase(),
           'message',
-          contains('không nhận được nội dung'),
+          contains('ai-bad-shape'),
         ),
       ),
     );

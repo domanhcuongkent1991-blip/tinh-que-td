@@ -61,8 +61,13 @@ void main() {
 
       // Thẻ Luận nhanh hiện ngay, không cuộn: nhãn thử nghiệm,
       // câu khuynh hướng, Thuận/Vướng trong màn đầu 640dp.
+      // Nhãn này nay có ở cả thẻ Luận nhanh lẫn mục Luận sâu
+      // dưới nó — thu hẹp vào thẻ Luận nhanh.
       expect(
-        find.textContaining('Thử nghiệm — chưa duyệt chuyên gia'),
+        find.descendant(
+          of: find.byType(LuanNhanhCard),
+          matching: find.textContaining('Thử nghiệm — chưa duyệt chuyên gia'),
+        ),
         findsOneWidget,
       );
       expect(find.textContaining('Luận nhanh — cung Mệnh'), findsOneWidget);

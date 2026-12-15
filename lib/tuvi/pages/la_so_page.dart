@@ -19,6 +19,7 @@ import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
 import 'package:tinhque/tuvi/pages/luan_nhanh_card.dart';
+import 'package:tinhque/tuvi/pages/luan_sau_noi.dart';
 
 /// Màn hình Tử Vi: form nhập → lá số 4×4, bấm ô cung xem chi tiết.
 class LaSoPage extends ConsumerStatefulWidget {
@@ -700,6 +701,18 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                           unawaited(_hienChiTietCung(context, chart, c.chi));
                         },
                       ),
+                    ),
+                    // Luận sâu mức A (3 lớp) dưới Luận nhanh: bài
+                    // offline thật từ engine + thuật toán tháng,
+                    // nút AI diễn đạt lại dàn ý qua điểm nối
+                    // luan_sau_noi.dart (đồng ý endpoint, ước tính
+                    // chi phí, hủy/thử lại, hỏng rơi offline).
+                    Padding(
+                      // Lề ngoài 8dp ở khổ 360 (le − 6) để bề ngang
+                      // trong thẻ Luận sâu 328dp, khớp ngân sách
+                      // màn thiết kế mục 3.
+                      padding: EdgeInsets.fromLTRB(le - 6, 12, le - 6, 0),
+                      child: LuanSauNoiSection(chart: chart),
                     ),
                     Padding(
                       padding: EdgeInsets.fromLTRB(le, 12, le, 10),

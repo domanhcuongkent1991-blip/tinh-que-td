@@ -33,6 +33,29 @@ abstract final class AiMaChanDoan {
   static const String badShape = 'AI-BAD-SHAPE';
 }
 
+/// Ngân sách request HTTP dùng chung nhiều lượt [AiService.chat]
+/// (làn luận sâu mức A): mỗi request thật — gồm thử lại mạng/429
+/// và đường lui tham số trong [AiService.chat] — trừ một suất
+/// TRƯỚC khi gửi; hết suất thì không request nào phát sinh nữa.
+/// Module không truyền ngân sách giữ nguyên trần cũ (3/lượt).
+class AiTranRequest {
+  AiTranRequest(int tong) : _conLai = tong < 0 ? 0 : tong;
+
+  int _conLai;
+  int _daDung = 0;
+
+  int get conLai => _conLai;
+  int get daDung => _daDung;
+
+  /// Trừ một suất cho request sắp gửi; false = đã hết trần.
+  bool tieuThu() {
+    if (_conLai <= 0) return false;
+    _conLai--;
+    _daDung++;
+    return true;
+  }
+}
+
 /// Client OpenAI-compatible (`POST {baseUrl}/chat/completions`).
 ///
 /// Cố ý KHÔNG nhúng key: key/baseUrl/model do người dùng nhập trong Cài đặt.
@@ -108,6 +131,16 @@ class AiService {
   /// đường lui tham số + thử lại mạng/429/5xx (trần 6 request
   /// cho hai lượt Tử Vi không bị vượt).
   ///
+  /// [tranRequest] tùy chọn (luận sâu mức A): ngân sách request
+  /// HTTP dùng chung nhiều lượt — mọi request thật trừ suất
+  /// trước khi gửi, hết suất thì ném [AiException] thay vì gửi.
+  /// [tranBodyByteYeuCau] tùy chọn: trần body phản hồi riêng
+  /// của lượt này (chỉ hạ xuống dưới [tranBodyByte], không nâng
+  /// lên); vượt trần hủy stream như trần mặc định.
+  /// [onUsage] tùy chọn: nhận token vào/ra provider báo trong
+  /// `usage` (null khi provider không báo) để nơi gọi cộng trần
+  /// token thật; không kèm nội dung/khóa.
+  ///
   /// Ném [AiException] với message tiếng Việt khi: chưa cấu hình, lỗi 401/403,
   /// timeout, lỗi mạng, hoặc response không có nội dung.
   Future<String> chat(
@@ -116,6 +149,9 @@ class AiService {
     int? maxTokens,
     String? reasoningEffort,
     bool Function()? daHuy,
+    AiTranRequest? tranRequest,
+    int? tranBodyByteYeuCau,
+    void Function(int? tokenVao, int? tokenRa)? onUsage,
   }) async {
     if (baseUrl.trim().isEmpty) {
       throw const AiException(
@@ -218,8 +254,26 @@ class AiService {
       }
     }
 
+    // Trần body riêng của lượt (luận sâu 64KB): chỉ hạ, không
+    // nâng quá trần chung 256KB của module khác.
+    final tranBodyLuot = tranBodyByteYeuCau == null
+        ? tranBodyByte
+        : (tranBodyByteYeuCau < 0
+              ? 0
+              : (tranBodyByteYeuCau > tranBodyByte
+                    ? tranBodyByte
+                    : tranBodyByteYeuCau));
+
     while (true) {
       kiemHuy();
+      // Ngân sách dùng chung trừ TRƯỚC mỗi request thật (kể cả
+      // thử lại/đường lui): hết suất là dừng, không gửi thêm.
+      if (tranRequest != null && !tranRequest.tieuThu()) {
+        throw const AiException(
+          'Đã chạm trần số yêu cầu cho lượt luận này nên app '
+          'dừng gọi AI và dùng bản viết sẵn trên máy.',
+        );
+      }
       soRequest++;
       try {
         res = await _guiDocBodyCoTran(
@@ -243,6 +297,7 @@ class AiService {
             if (bacThamSo == 0 && reasoningEffort != null)
               'reasoning_effort': reasoningEffort,
           }),
+          tranBodyLuot,
         ).timeout(timeout);
       } on TimeoutException {
         ghiLog();
@@ -339,7 +394,7 @@ class AiService {
         'Nhà cung cấp từ chối câu hỏi này. Thử câu hỏi khác hoặc '
         'đổi mô hình trong Cài đặt.';
 
-    if (phanHoi.bodyBytes.length > tranBodyByte) {
+    if (phanHoi.bodyBytes.length > tranBodyLuot) {
       ghiLog(
         maChanDoan: AiMaChanDoan.badShape,
         httpStatus: phanHoi.statusCode,
@@ -370,6 +425,11 @@ class AiService {
       tokenVao = so(usage['prompt_tokens']) ?? so(usage['input_tokens']);
       tokenRa = so(usage['completion_tokens']) ?? so(usage['output_tokens']);
     }
+    // Báo usage thật cho nơi gọi cộng trần (luận sâu); callback
+    // hỏng không làm hỏng lượt gọi.
+    try {
+      onUsage?.call(tokenVao, tokenRa);
+    } catch (_) {}
 
     void ghiLogPhanHoi({
       String? maChanDoan,
@@ -555,7 +615,11 @@ class AiService {
   /// body nhiều MB vào bộ nhớ rồi mới kiểm. Body lỗi HTTP bị
   /// cắt ở trần vẫn đủ cho nhận diện lỗi tham số/chi tiết ngắn;
   /// body thành công vượt trần bị nhánh AI-BAD-SHAPE chặn như cũ.
-  Future<http.Response> _guiDocBodyCoTran(Uri uri, String body) async {
+  Future<http.Response> _guiDocBodyCoTran(
+    Uri uri,
+    String body,
+    int tranBody,
+  ) async {
     final yeuCau = http.Request('POST', uri)
       ..headers.addAll({
         'Content-Type': 'application/json',
@@ -565,7 +629,7 @@ class AiService {
     final streamed = await _client.send(yeuCau);
     final bytes = <int>[];
     await for (final manh in streamed.stream) {
-      final conLai = tranBodyByte + 1 - bytes.length;
+      final conLai = tranBody + 1 - bytes.length;
       if (manh.length >= conLai) {
         bytes.addAll(manh.sublist(0, conLai));
         break; // hủy stream: không đọc phần còn lại

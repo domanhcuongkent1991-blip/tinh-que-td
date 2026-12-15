@@ -40,6 +40,11 @@ void main() {
 
     // Tap ô cung có Tử Vi → sheet mở sau khi nền diễn giải tải xong
     // (rootBundle là async thật trong test — poll bằng runAsync).
+    // Chuyến 2013: thẻ Luận nhanh trước bàn lá số, cuộn tới ô cung.
+    await tester.ensureVisible(
+      find.bySemanticsLabel(RegExp('sao chính.*Tử Vi')),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp('sao chính.*Tử Vi')));
     await tester.runAsync(() async {
       for (var i = 0; i < 100; i++) {

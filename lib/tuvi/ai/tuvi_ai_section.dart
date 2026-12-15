@@ -476,8 +476,8 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
               const SectionTitle('Luận giải AI'),
               const SizedBox(height: 4),
               Text(
-                'Bản thử nghiệm · kiểm mã căn cứ — chưa qua duyệt '
-                'chuyên gia, nội dung chỉ để tham khảo.',
+                'AI diễn đạt · kiểm mã căn cứ — bản thử nghiệm, '
+                'chưa qua duyệt chuyên gia, nội dung chỉ để tham khảo.',
                 style: theme.textTheme.bodySmall,
               ),
               const SizedBox(height: 12),

@@ -1524,6 +1524,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Hỏi AI luận giải'), findsOneWidget);
+    // Chuyến 2013: thanh công cụ dưới thẻ Luận nhanh, cuộn tới nút.
+    await tester.ensureVisible(find.text('Hỏi AI luận giải'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Hỏi AI luận giải'));
     await tester.pumpAndSettle();
 

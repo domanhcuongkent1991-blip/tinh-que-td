@@ -19,6 +19,7 @@ import 'package:tinhque/tuvi/model/ngu_hanh_sao.dart';
 import 'package:tinhque/tuvi/model/ten_tieng_viet.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
+import 'package:tinhque/tuvi/pages/luan_nhanh_card.dart';
 
 /// Màn hình Tử Vi: form nhập → lá số 4×4, bấm ô cung xem chi tiết.
 class LaSoPage extends ConsumerStatefulWidget {
@@ -44,6 +45,10 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   bool _thangNhuan = false;
   GioiTinh? _gioiTinh;
   TuViChart? _chart;
+
+  /// Cung đang chọn cho thẻ Luận nhanh (chiCung, mặc định Mệnh).
+  /// Bấm ô cung trên bàn cập nhật thẻ, không đổi vị trí nút.
+  int _chiCungChon = 0;
   String? _loi;
   final _bienAnh = GlobalKey();
   final _zoomCtrl = TransformationController();
@@ -194,6 +199,7 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       setState(() {
         _loi = null;
         _chart = chart;
+        _chiCungChon = 0;
       });
       _luuLichSu(input, chart);
     } catch (e) {
@@ -624,96 +630,171 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
       body: SafeArea(
         child: Column(
           children: [
-            RootHeader(
-              title: chart.input.hoTen.isEmpty
-                  ? 'Lá số Tử Vi'
-                  : 'Lá số — ${chart.input.hoTen}',
-              subtitle: 'Năm xem ${chart.namXem} · chạm ô cung để xem chi tiết',
-              onBack: Navigator.canPop(context)
-                  ? () => Navigator.maybePop(context)
-                  : null,
-            ),
+            // Tiêu đề gọn (chuyến 2013): tiêu đề + thông tin rút
+            // gọn trong ngân sách 96dp kể cả phóng chữ 130% để thẻ
+            // Luận nhanh nằm trọn màn đầu 360×640dp.
             Padding(
-              padding: EdgeInsets.fromLTRB(le, 2, le, 10),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    nutCongCu(
-                      Icons.zoom_out,
-                      'Thu nhỏ',
-                      'Thu nhỏ lá số',
-                      () => _datZoom(_zoom / 1.25),
+              padding: EdgeInsets.fromLTRB(le, 8, le, 6),
+              child: Row(
+                children: [
+                  if (Navigator.canPop(context))
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back),
+                      tooltip: 'Quay lại',
+                      visualDensity: VisualDensity.compact,
+                      onPressed: () => Navigator.maybePop(context),
                     ),
-                    nutCongCu(
-                      Icons.zoom_in,
-                      'Phóng to',
-                      'Phóng to lá số',
-                      () => _datZoom(_zoom * 1.25),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          chart.input.hoTen.isEmpty
+                              ? 'Lá số Tử Vi'
+                              : 'Lá số — ${chart.input.hoTen}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            height: 26 / 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'Năm xem ${chart.namXem} · ${chart.tuoi} tuổi · '
+                          'chạm ô cung để xem chi tiết',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            height: 18 / 13,
+                            color: context.giayDo.chuPhuDam,
+                          ),
+                        ),
+                      ],
                     ),
-                    nutCongCu(
-                      Icons.fit_screen,
-                      'Đặt lại',
-                      'Đặt lại kích thước lá số',
-                      () => _datZoom(1),
-                    ),
-                    nutCongCu(
-                      Icons.photo_camera_outlined,
-                      'Chụp ảnh',
-                      'Chụp ảnh lá số',
-                      () => unawaited(_chupAnhLaSo()),
-                    ),
-                    nutCongCu(
-                      Icons.auto_awesome_outlined,
-                      'Hỏi AI luận giải',
-                      'Hỏi AI luận giải lá số này',
-                      () => _moLuanGiaiAI(chart),
-                    ),
-                    nutCongCu(Icons.edit, 'Lá số khác', 'Nhập lá số khác', () {
-                      setState(() {
-                        _chart = null;
-                        _chuKyDaLuu = null;
-                        _historyId = null;
-                        _chuKyHistoryId = null;
-                        _luuFuture = null;
-                      });
-                    }),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
             Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  // Lá số giữ nguyên bề ngang toàn màn như mẫu đã duyệt:
-                  // cỡ chữ từng tầng trong ô tính theo bề ngang này.
-                  final w = constraints.maxWidth;
-                  return InteractiveViewer(
-                    transformationController: _zoomCtrl,
-                    minScale: 0.8,
-                    maxScale: 4,
-                    constrained: false,
-                    // Đồng bộ mức zoom khi chụm tay để nút +/− không nhảy mức
-                    // (mục nhỏ 17).
-                    onInteractionUpdate: (_) {
-                      _zoom = _zoomCtrl.value.getMaxScaleOnAxis().clamp(
-                        0.8,
-                        4.0,
-                      );
-                    },
-                    child: RepaintBoundary(
-                      key: _bienAnh,
-                      child: Container(
-                        width: w,
-                        height: w * 1.55,
-                        color: _giay,
-                        child: _bang(context, chart, w),
+              // Dựng toàn bộ (không lười như ListView) để bàn lá số
+              // dưới thẻ luôn có mặt cho tra cứu/chụp ảnh.
+              child: SingleChildScrollView(
+                padding: EdgeInsets.only(bottom: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(le, 2, le, 0),
+                      child: LuanNhanhCard(
+                        chart: chart,
+                        chiCungChon: _chiCungChon,
+                        onChonCung: (chiCung) =>
+                            setState(() => _chiCungChon = chiCung),
+                        onHoiAI: () => _moLuanGiaiAI(chart),
+                        onChiTietCung: () {
+                          final c = chart.cung.firstWhere(
+                            (x) => x.chiCung == _chiCungChon,
+                          );
+                          unawaited(_hienChiTietCung(context, chart, c.chi));
+                        },
                       ),
                     ),
-                  );
-                },
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(le, 12, le, 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            nutCongCu(
+                              Icons.zoom_out,
+                              'Thu nhỏ',
+                              'Thu nhỏ lá số',
+                              () => _datZoom(_zoom / 1.25),
+                            ),
+                            nutCongCu(
+                              Icons.zoom_in,
+                              'Phóng to',
+                              'Phóng to lá số',
+                              () => _datZoom(_zoom * 1.25),
+                            ),
+                            nutCongCu(
+                              Icons.fit_screen,
+                              'Đặt lại',
+                              'Đặt lại kích thước lá số',
+                              () => _datZoom(1),
+                            ),
+                            nutCongCu(
+                              Icons.photo_camera_outlined,
+                              'Chụp ảnh',
+                              'Chụp ảnh lá số',
+                              () => unawaited(_chupAnhLaSo()),
+                            ),
+                            nutCongCu(
+                              Icons.auto_awesome_outlined,
+                              'Hỏi AI luận giải',
+                              'Hỏi AI luận giải lá số này',
+                              () => _moLuanGiaiAI(chart),
+                            ),
+                            nutCongCu(
+                              Icons.edit,
+                              'Lá số khác',
+                              'Nhập lá số khác',
+                              () {
+                                setState(() {
+                                  _chart = null;
+                                  _chiCungChon = 0;
+                                  _chuKyDaLuu = null;
+                                  _historyId = null;
+                                  _chuKyHistoryId = null;
+                                  _luuFuture = null;
+                                });
+                              },
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        // Bàn lá số dưới thẻ Luận nhanh, giữ bề ngang toàn
+                        // màn như mẫu đã duyệt: cỡ chữ từng tầng trong ô
+                        // tính theo bề ngang này.
+                        final w = constraints.maxWidth;
+                        return SizedBox(
+                          height: w * 1.55,
+                          child: InteractiveViewer(
+                            transformationController: _zoomCtrl,
+                            minScale: 0.8,
+                            maxScale: 4,
+                            constrained: false,
+                            // Đồng bộ mức zoom khi chụm tay để nút +/− không nhảy mức
+                            // (mục nhỏ 17).
+                            onInteractionUpdate: (_) {
+                              _zoom = _zoomCtrl.value.getMaxScaleOnAxis().clamp(
+                                0.8,
+                                4.0,
+                              );
+                            },
+                            child: RepaintBoundary(
+                              key: _bienAnh,
+                              child: Container(
+                                width: w,
+                                height: w * 1.55,
+                                color: _giay,
+                                child: _bang(context, chart, w),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
@@ -983,10 +1064,16 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
     return Semantics(
       button: true,
       label: nhanDoc,
-      onTap: () => unawaited(_hienChiTietCung(context, chart, chi)),
+      onTap: () {
+        setState(() => _chiCungChon = c.chiCung);
+        unawaited(_hienChiTietCung(context, chart, chi));
+      },
       onLongPress: () => unawaited(_chupAnhLaSo()),
       child: InkWell(
-        onTap: () => unawaited(_hienChiTietCung(context, chart, chi)),
+        onTap: () {
+          setState(() => _chiCungChon = c.chiCung);
+          unawaited(_hienChiTietCung(context, chart, chi));
+        },
         onLongPress: () => unawaited(_chupAnhLaSo()),
         child: ExcludeSemantics(
           child: Container(

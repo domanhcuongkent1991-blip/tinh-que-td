@@ -78,6 +78,21 @@ class _AiChanDoanLogPageState extends State<AiChanDoanLogPage> {
 
   String _moTa(AiChanDoanBanGhi b) {
     final t = b.thoiDiem;
+    if (b.laLuanSau) {
+      // Schema riêng luận sâu MT-09: không dòng mô hình trống,
+      // không finish_reason/host/nội dung bài.
+      final dong = <String>[
+        '${_haiSo(t.day)}/${_haiSo(t.month)}/${t.year} '
+            '${_haiSo(t.hour)}:${_haiSo(t.minute)}',
+        'Luận sâu · ${b.maChanDoan ?? 'khac'}',
+        'lớp 2 đạt ${b.soDatLop2 ?? 0}, hỏng ${b.soHongLop2 ?? 0}',
+        'tháng đạt ${b.soDatThang ?? 0}, hỏng ${b.soHongThang ?? 0}',
+        if (b.tokenVao != null || b.tokenRa != null)
+          'token vào/ra: ${b.tokenVao ?? '?'}/${b.tokenRa ?? '?'}',
+        '${b.soRequest} yêu cầu',
+      ];
+      return dong.join(' · ');
+    }
     final dong = <String>[
       '${_haiSo(t.day)}/${_haiSo(t.month)}/${t.year} '
           '${_haiSo(t.hour)}:${_haiSo(t.minute)}',
@@ -136,11 +151,14 @@ class _AiChanDoanLogPageState extends State<AiChanDoanLogPage> {
                         const PrivacyNote(
                           'Nhật ký chỉ gồm số liệu kỹ thuật của lượt '
                           'gọi AI (mã chẩn đoán, trạng thái, độ dài, '
-                          'token, tên mô hình, băm địa chỉ), không '
-                          'chứa khóa API, câu hỏi hay nội dung luận '
-                          'giải. Dù vậy, hãy cân nhắc trước khi chụp '
-                          'hoặc chia sẻ màn hình này vì tên mô hình '
-                          'và thời điểm gọi vẫn hiện rõ.',
+                          'token; bản ghi luận sâu chỉ mã đóng, số '
+                          'mục đạt/hỏng, số yêu cầu, token; bản ghi '
+                          'lỗi gọi AI thường còn hiện tên mô hình '
+                          'và mã băm địa chỉ API), không chứa khóa '
+                          'API, câu hỏi hay nội dung luận giải. Dù '
+                          'vậy, hãy cân nhắc trước khi chụp hoặc '
+                          'chia sẻ màn hình này vì thời điểm gọi '
+                          'và tên mô hình vẫn hiện rõ.',
                         ),
                         const SizedBox(height: 16),
                         if (ds.isEmpty)

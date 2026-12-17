@@ -11,6 +11,8 @@ import 'tuvi_ai_an_toan.dart';
 import 'tuvi_ai_du_lieu.dart';
 import 'tuvi_ai_luan_giai.dart';
 import 'tuvi_ai_prompt.dart';
+import '../xuat_file/xuat_bai_luan.dart';
+import '../xuat_file/xuat_file_sheet.dart';
 
 /// Tấm luận giải AI Tử Vi mở từ nút "Hỏi AI luận giải" trên trang
 /// lá số. Giữ nguyên bố cục lá số 12 cung: toàn bộ luồng AI nằm
@@ -96,8 +98,20 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
   @override
   void dispose() {
     _cauHoi.dispose();
+    for (final node in _focusNutXuat.values) {
+      node.dispose();
+    }
     super.dispose();
   }
+
+  /// FocusNode nút Xuất theo từng bài lịch sử: hộp xuất đóng
+  /// thì tiêu điểm quay lại đúng nút của bài đó (N1/S1).
+  final _focusNutXuat = <String, FocusNode>{};
+
+  FocusNode _focusXuatCua(TuViAiBanGhi banGhi) => _focusNutXuat.putIfAbsent(
+    '${banGhi.thoiGian.microsecondsSinceEpoch}|${banGhi.cauHoi}',
+    () => FocusNode(debugLabel: 'nut-xuat-tuvi-ai'),
+  );
 
   /// Nạp bài luận đã lưu của đúng bản ghi lá này — hiện đủ,
   /// không gọi lại AI.
@@ -240,8 +254,21 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
         ),
       );
       if (dongY != true) return;
-      await TuViAiDongY.ghiDongY(settings.aiBaseUrl);
+      bool daGhi;
+      try {
+        daGhi = await TuViAiDongY.ghiDongY(settings.aiBaseUrl);
+      } catch (_) {
+        daGhi = false;
+      }
       if (!mounted) return;
+      if (!daGhi) {
+        setState(() {
+          _thongBao =
+              'Chưa ghi được đồng ý do lỗi lưu trữ trên máy nên '
+              'app chưa gửi dữ liệu. Hãy thử lại.';
+        });
+        return;
+      }
     }
 
     // N1 audit: chụp cấu hình đúng bản đã kiểm đồng ý ở trên,
@@ -360,6 +387,49 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
     }
   }
 
+  /// Xuất file một bài Tử Vi AI trong lịch sử (giai đoạn 1):
+  /// chung bộ sinh với luận sâu, công tắc nhạy cảm mặc định
+  /// tắt, xem trước nguyên văn trước khi lưu/chia sẻ.
+  bool _dangMoHopXuat = false;
+
+  Future<void> _xuatBanGhi(TuViAiBanGhi banGhi) async {
+    if (_dangMoHopXuat) return;
+    _dangMoHopXuat = true;
+    try {
+      await _xuatBanGhiTrong(banGhi);
+    } finally {
+      _dangMoHopXuat = false;
+    }
+  }
+
+  Future<void> _xuatBanGhiTrong(TuViAiBanGhi banGhi) async {
+    final input = widget.chart.input;
+    String haiSo(int n) => n.toString().padLeft(2, '0');
+    final ngayGioSinh =
+        '${haiSo(input.ngay)}/${haiSo(input.thang)}/${input.nam}'
+        '${input.thangNhuan ? ' (tháng nhuận)' : ''}, '
+        '${haiSo(input.gio)}:${haiSo(input.phut)} '
+        '(${input.laAmLich ? 'âm lịch' : 'dương lịch'})';
+    final ketQua = await moHopXuatFile(
+      context,
+      focusQuayLai: _focusXuatCua(banGhi),
+      bai: BaiXuatTuViAiWrap(
+        BaiXuatTuViAi(
+          muc: banGhi.mucHienThi,
+          daQuaKiemMa: banGhi.mucCauTruc != null,
+        ),
+      ),
+      thongTin: ThongTinKemTheo(
+        hoTen: input.hoTen.trim().isEmpty ? null : input.hoTen.trim(),
+        ngayGioSinh: ngayGioSinh,
+        cauHoi: banGhi.cauHoi.trim().isEmpty ? null : banGhi.cauHoi.trim(),
+        tenModel: banGhi.model.trim().isEmpty ? null : banGhi.model.trim(),
+      ),
+    );
+    if (!mounted || ketQua == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ketQua)));
+  }
+
   /// Xóa từng bài luận (N6) khỏi lịch sử đúng bản ghi.
   Future<void> _xoaBanGhi(TuViAiBanGhi banGhi) async {
     final xacNhan = await showDialog<bool>(
@@ -368,7 +438,8 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
         title: const Text('Xóa bài luận này?'),
         content: const Text(
           'Bài luận AI này sẽ bị xóa khỏi lịch sử lá số trên máy. '
-          'Không khôi phục được.',
+          'Không khôi phục được. File đã xuất/lưu/chia sẻ ngoài '
+          'ứng dụng không bị xóa theo.',
         ),
         actions: [
           TextButton(
@@ -454,12 +525,19 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
 
   /// Thu hồi đồng ý gửi dữ liệu AI (C3).
   Future<void> _thuHoiDongY() async {
-    await TuViAiDongY.thuHoi();
+    bool daThuHoi;
+    try {
+      daThuHoi = await TuViAiDongY.thuHoi();
+    } catch (_) {
+      daThuHoi = false;
+    }
     if (!mounted) return;
     setState(() {
-      _thongBao =
-          'Đã thu hồi đồng ý gửi dữ liệu cho AI. Lần hỏi sau app '
-          'sẽ hỏi lại trước khi gửi.';
+      _thongBao = daThuHoi
+          ? 'Đã thu hồi đồng ý gửi dữ liệu cho AI. Lần hỏi sau '
+                'app sẽ hỏi lại trước khi gửi.'
+          : 'Chưa thu hồi được đồng ý do lỗi lưu trữ trên máy. '
+                'Hãy thử thu hồi lại.';
     });
   }
 
@@ -631,6 +709,17 @@ class _TuViAiSheetState extends ConsumerState<TuViAiSheet> {
             ),
           ),
           const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              key: const ValueKey('tuvi-ai-nut-xuat-file'),
+              focusNode: _focusXuatCua(banGhi),
+              onPressed: () => _xuatBanGhi(banGhi),
+              icon: const Icon(Icons.save_alt_outlined, size: 18),
+              label: const Text('Xuất file bài này'),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+            ),
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [

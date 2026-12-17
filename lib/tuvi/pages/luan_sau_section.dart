@@ -9,11 +9,21 @@ import 'package:tinhque/tuvi/luan_sau/tuvi_luan_sau_offline.dart';
 import 'package:tinhque/tuvi/luan_sau/tuvi_luan_sau_thang.dart';
 import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 
-/// Luận sâu mức A — giao diện 3 lớp (thiết kế luận văn chương
-/// phase 1, mục 3 + 6, bản tổng hợp 15/12/2026).
+/// Luận sâu mức A — giao diện 3 lớp, kiến trúc KHUNG KHÓA
+/// (thiết kế 16/12/2026 qua cổng 0 chặn; MT-08 thu gọn cấp thẻ,
+/// MT-10 trình bày (b) gạch + nhãn đậm mặc định): engine dựng
+/// nhãn đậm + gạch ý chính/căn cứ, AI chỉ viết đoạn nối trong
+/// slot; đoạn hỏng giữ câu nối offline cùng khung, hết mẫu mới
+/// slot rỗng. Lớp 1 + tháng thường/nhuận 100% offline.
 ///
-/// Lớp 1 "nhìn nhanh" (khối luôn thấy [LuanSauSection.khoaKhoiLuonThay]:
-/// nhãn thử nghiệm/kiểm mã, câu khuynh hướng, Thuận nhất/Cần chú ý,
+/// Mặc định ĐÓNG: chỉ tiêu đề năm, nhãn nguồn đầy đủ, badge trạng
+/// thái AI và nút mở (kèm nút hủy khi đang chạy) — không hiện bất
+/// kỳ nội dung luận tự sinh nào, dải nhịp 12 tháng chỉ hiện khi
+/// mở, phần ẩn không dựng khi đóng. Mở độc lập với Luận nhanh,
+/// không nhớ mở/đóng qua lần vào trang chuyến đầu (trạng thái ở
+/// State trang lá số qua [LuanSauSection.mo]/[onDoiMo]).
+/// Khi mở: lớp 1 "nhìn nhanh" (khối [LuanSauSection.khoaKhoiLuonThay]:
+/// nhãn nguồn, badge, câu khuynh hướng, Thuận nhất/Cần chú ý,
 /// dải nhịp 2×6 ô ký tự T/V/Y/!, chú thích, dòng an toàn ngắn khi có
 /// "!", hàng nút ẩn/hiện luận tháng + ô nhuận) rồi phần cuộn lớp 1
 /// (quy ước + đoạn 3 nhận định). Lớp 2 luận tổng năm. Lớp 3 thẻ
@@ -44,6 +54,53 @@ enum NhanThangLuanSau {
   final String tenDayDu;
 }
 
+/// Nguồn đoạn nối đang hiện của một khung (thiết kế mục 2/5):
+/// phân biệt bằng CHỮ kèm đoạn, không chỉ màu.
+enum NguonDoanNoi {
+  ai('Đoạn nối AI'),
+  offline('Đoạn nối offline'),
+  rong('Không có đoạn nối'),
+  khongSlot('');
+
+  const NguonDoanNoi(this.nhan);
+
+  /// Nhãn nguồn hiện kèm đoạn nối (rỗng ở khung không slot AI
+  /// như gợi ý nguyên tắc — không hiện dòng đoạn nối).
+  final String nhan;
+}
+
+/// Một khung khóa sẵn sàng hiển thị (model hiển thị của tầng
+/// giao diện; tầng nối map từ `KhungKhoa` của lõi + đoạn AI đã
+/// gộp). Thứ tự cố định: nhãn đậm → gạch ý chính → gạch căn cứ
+/// (có thể vắng, vd chuyển mạch) → đoạn nối kèm nguồn.
+class KhungKhoaHienThi {
+  const KhungKhoaHienThi({
+    required this.nhan,
+    required this.gachYChinh,
+    this.gachCanCu = '',
+    this.doanNoi = '',
+    this.nguon = NguonDoanNoi.offline,
+  });
+
+  /// Nhãn đậm bảng đóng của engine, vd "Khung đại hạn",
+  /// "Tháng 7 — khuynh hướng · ! Cần thận trọng".
+  final String nhan;
+
+  /// Gạch ý chính (engine sinh, AI không sửa). Khung nguyên tắc
+  /// (không slot) mang gợi ý đóng băng nguyên văn ở đây và hiện
+  /// thẳng, KHÔNG gạch nhãn "Ý chính" (thiết kế mục 2: nguyên
+  /// tắc chỉ gợi ý nguyên văn, không ý chính/căn cứ/đoạn nối).
+  final String gachYChinh;
+
+  /// Gạch căn cứ bằng lời; rỗng thì không hiện gạch căn cứ.
+  final String gachCanCu;
+
+  /// Đoạn nối đang hiện (AI đạt hoặc câu offline); rỗng khi
+  /// slot rỗng sau gộp khuôn.
+  final String doanNoi;
+  final NguonDoanNoi nguon;
+}
+
 /// Một tháng trong lớp 3 (tháng nhuận là một thẻ riêng, [nhuan]).
 class ThangLuanSau {
   const ThangLuanSau({
@@ -56,6 +113,7 @@ class ThangLuanSau {
     required this.canCu,
     this.nhuan = false,
     this.noiBat = false,
+    this.khung = const [],
   });
 
   /// Số tháng âm lịch 1–12 (tháng nhuận mang số tháng chính).
@@ -82,6 +140,10 @@ class ThangLuanSau {
   /// Tháng nổi bật (tối đa 4) — thẻ gắn nhãn "Tháng nổi bật".
   final bool noiBat;
 
+  /// Khung khóa của tháng nổi bật (4 khung); rỗng ở tháng
+  /// thường/nhuận thì thẻ hiện [noiDung] offline như cũ.
+  final List<KhungKhoaHienThi> khung;
+
   /// Tên tháng đọc cho TalkBack/tiêu đề thẻ.
   String get tenThang => nhuan ? 'Tháng $thangAm nhuận' : 'Tháng $thangAm';
 }
@@ -102,6 +164,7 @@ class BaiLuanSau {
     required this.doanLuanNam,
     this.canCuNam = const [],
     required this.thang,
+    this.khungLop2 = const [],
   });
 
   final int namXem;
@@ -135,6 +198,10 @@ class BaiLuanSau {
   /// đứng ngay sau tháng chính của nó).
   final List<ThangLuanSau> thang;
 
+  /// Khung khóa lớp 2 (12 khung, trình bày (b) gạch + nhãn đậm).
+  /// Rỗng thì lớp 2 hiện [doanLuanNam] như cũ (mẫu màn/test cũ).
+  final List<KhungKhoaHienThi> khungLop2;
+
   bool get coThangCanThanTrong =>
       thang.any((t) => t.nhan == NhanThangLuanSau.canThanTrong);
 
@@ -161,6 +228,27 @@ enum TrangThaiLuanSau {
   daHuy,
 }
 
+/// Badge trạng thái AI ở tiêu đề thẻ Luận sâu (MT-08 mục
+/// 1.2.4): tập đóng sáu trạng thái, chữ nguyên văn, phân biệt
+/// bằng chữ (không chỉ màu); liveRegion duy nhất của thẻ
+/// (thiết kế 1.2.8), thông báo trạng thái không đọc trùng.
+/// Suy từ trạng thái lượt + mức gộp bài đang hiện ở tầng nối,
+/// không lưu bền: rời trang vào lại bài về offline nên badge về
+/// [chuaChay]; đổi lá số badge về [chuaChay] cho lá mới.
+enum BadgeAiLuanSau {
+  chuaChay('Chưa chạy AI'),
+  dangChay('Đang chạy AI…'),
+  banAi('Bản AI'),
+  banAiMotPhan('Bản AI một phần'),
+  loi('AI lỗi — đang hiện bản offline'),
+  daHuy('Đã hủy — đang hiện bản offline');
+
+  const BadgeAiLuanSau(this.nhan);
+
+  /// Chữ badge nguyên văn thuộc tập đóng MT-08.
+  final String nhan;
+}
+
 /// Ước tính chi phí AI hiện TRƯỚC khi bấm (trần mục 6 sửa sau
 /// đo B0 15/12/2026: tối đa 4 request, 10.000 token vào +
 /// 6.000 token ra; trần vào cũ 6.000 đã đo vượt thật 13/13 bài).
@@ -180,12 +268,27 @@ class UocTinhChiPhiAi {
   /// API bạn đã cấu hình". Null thì widget ghi mặc định trung tính.
   final String? moTaGia;
 
+  static String _so(int n) => n.toString().replaceAllMapped(
+    RegExp(r'(\d)(?=(\d{3})+$)'),
+    (m) => '${m[1]}.',
+  );
+
+  /// Chi phí tối đa hiện ngay tại nút AI trước lượt chạy
+  /// (thiết kế mục 6): 4 request, 10.000 vào + 6.000 ra =
+  /// 16.000 token, tiền theo giá model BYOK người dùng chọn
+  /// (app không biết giá), thử lại tính phí, đoạn nối không
+  /// lưu bền nên bấm lại tính phí lại.
   String get dongUocTinh =>
-      'Ước tính trước khi bấm: tối đa $soRequestToiDa lượt gọi, '
-      'tối đa ${tokenVaoToiDa + tokenRaToiDa} token vào + ra '
-      'theo ước tính của ứng dụng '
-      '(${moTaGia ?? 'chi phí theo giá nhà cung cấp của bạn'}). '
-      'Hủy chặn lượt chưa gửi; phần đã gửi có thể đã tính phí.';
+      'Chi phí tối đa một lượt bấm: $soRequestToiDa lượt gọi '
+      '(request), ${_so(tokenVaoToiDa)} token vào + '
+      '${_so(tokenRaToiDa)} token ra = '
+      '${_so(tokenVaoToiDa + tokenRaToiDa)} token. '
+      '${moTaGia ?? 'Tiền theo giá mô hình (model) bạn đã cấu hình trong Cài đặt — app không biết giá đó'}. '
+      'AI chỉ viết đoạn nối trong khung app đã dựng; đoạn chưa '
+      'đạt giữ câu nối offline. Đoạn nối không lưu lại: rời trang '
+      'là về bản offline, bấm lại tính phí lại. Hủy chặn lượt '
+      'chưa gửi; phần đã gửi có thể đã tính phí và không ngắt '
+      'được lượt đang bay.';
 }
 
 class LuanSauSection extends StatefulWidget {
@@ -201,6 +304,14 @@ class LuanSauSection extends StatefulWidget {
     this.hienThangBanDau = true,
     this.onDoiHienThang,
     this.khoaNutHienThang = false,
+    this.badgeAi,
+    this.soDoanNoiAi,
+    this.tongSlotAi,
+    this.mo,
+    this.onDoiMo,
+    this.moBanDau = false,
+    this.onXuatFile,
+    this.focusNutXuatFile,
   });
 
   final BaiLuanSau bai;
@@ -211,7 +322,7 @@ class LuanSauSection extends StatefulWidget {
   final String? thongBaoTrangThai;
   final UocTinhChiPhiAi uocTinh;
 
-  /// Bấm "Nhờ AI diễn đạt lại". Null = màn này chưa nối AI: nút
+  /// Bấm "Nhờ AI viết đoạn nối". Null = màn này chưa nối AI: nút
   /// hiện nhưng không bấm được, kèm ghi chú.
   final VoidCallback? onYeuCauAi;
   final VoidCallback? onHuyAi;
@@ -228,7 +339,40 @@ class LuanSauSection extends StatefulWidget {
   /// 4 vòng 2 15/12/2026).
   final bool khoaNutHienThang;
 
-  /// Khối lớp 1 luôn thấy — mẫu màn đo chiều cao khối này.
+  /// Badge trạng thái AI (MT-08). Null = suy từ [trangThai]
+  /// (bài AI đầy đủ); tầng nối truyền rõ khi bài AI một phần.
+  final BadgeAiLuanSau? badgeAi;
+
+  /// Số đoạn nối AI đang hiện / tổng slot AI thực của bài
+  /// (thiết kế mục 5/6): có cả hai và tổng > 0 thì badge ghi rõ
+  /// "Đoạn nối AI x/tổng slot" kèm mức Bản AI/một phần/hủy;
+  /// badge là liveRegion duy nhất nên TalkBack announce tóm tắt
+  /// này một lần khi lượt xong, đoạn nối thay tại chỗ không
+  /// cướp focus.
+  final int? soDoanNoiAi;
+  final int? tongSlotAi;
+
+  /// Trạng thái mở/đóng cấp thẻ do trang lá số giữ (MT-08).
+  /// Null = thẻ tự giữ trong State của mình.
+  final bool? mo;
+  final ValueChanged<bool>? onDoiMo;
+
+  /// Chỉ dùng khi [mo] null (mẫu màn/test): mặc định đóng.
+  final bool moBanDau;
+
+  /// Bấm "Xuất file" trong thẻ đang mở (xuất file giai đoạn
+  /// 1): tầng nối chụp bài đang hiện mở hộp xuất. Null =
+  /// không hiện nút. AI đang chạy thì nút khóa cứng, không
+  /// chụp giữa lượt; thẻ đóng không dựng nút (MT-08).
+  final VoidCallback? onXuatFile;
+
+  /// FocusNode nút Xuất do tầng nối giữ: hộp xuất đóng thì
+  /// tiêu điểm quay lại nút này (N1/S1). Null = nút tự giữ
+  /// tiêu điểm mặc định.
+  final FocusNode? focusNutXuatFile;
+
+  /// Khối tiêu đề + (khi mở) lớp 1 nhìn nhanh — mẫu màn đo
+  /// chiều cao khối này ở cả trạng thái đóng và mở.
   static const khoaKhoiLuonThay = ValueKey('luan-sau-khoi-luon-thay');
 
   @override
@@ -237,6 +381,62 @@ class LuanSauSection extends StatefulWidget {
 
 class _LuanSauSectionState extends State<LuanSauSection> {
   late bool _hienThang = widget.hienThangBanDau;
+
+  /// Mở/đóng cấp thẻ khi trang không điều khiển (MT-08).
+  late bool _moNoiBo = widget.moBanDau;
+  final _focusNutMoDong = FocusNode(debugLabel: 'nut-mo-dong-luan-sau');
+
+  bool get _mo => widget.mo ?? _moNoiBo;
+
+  BadgeAiLuanSau get _badge =>
+      widget.badgeAi ??
+      switch (widget.trangThai) {
+        TrangThaiLuanSau.offline => BadgeAiLuanSau.chuaChay,
+        TrangThaiLuanSau.dangTai => BadgeAiLuanSau.dangChay,
+        TrangThaiLuanSau.ai => BadgeAiLuanSau.banAi,
+        TrangThaiLuanSau.loi => BadgeAiLuanSau.loi,
+        TrangThaiLuanSau.daHuy => BadgeAiLuanSau.daHuy,
+      };
+
+  void _datMo(bool mo) {
+    if (widget.mo == null) setState(() => _moNoiBo = mo);
+    widget.onDoiMo?.call(mo);
+  }
+
+  void _batTatMo() {
+    final moMoi = !_mo;
+    _datMo(moMoi);
+    if (!moMoi) {
+      // Thu gọn xong tiêu điểm về nút mở (MT-08 mục 1.2.1).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusNutMoDong.requestFocus();
+      });
+    }
+  }
+
+  void _huyAiKhiDong() {
+    widget.onHuyAi?.call();
+    // Bấm hủy xong tiêu điểm về nút mở (MT-08 mục 1.2.8).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNutMoDong.requestFocus();
+    });
+  }
+
+  void _huyAiKhiMo() {
+    widget.onHuyAi?.call();
+    // Hủy khi đang mở: nút hủy biến mất theo trạng thái, tiêu
+    // điểm về nút mở/thu gọn như đường hủy khi đóng (N5 phản
+    // biện 16/12/2026), không rơi mất tiêu điểm TalkBack.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNutMoDong.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNutMoDong.dispose();
+    super.dispose();
+  }
 
   /// Chỉ số thẻ tháng đang mở "Vì sao".
   final _moViSao = <int>{};
@@ -304,149 +504,159 @@ class _LuanSauSectionState extends State<LuanSauSection> {
     Widget theoThuTu(double thuTu, Widget con) =>
         Semantics(sortKey: OrdinalSortKey(thuTu), child: con);
 
-    // ── Lớp 1, khối luôn thấy ──────────────────────────────────
+    // ── Tiêu đề + nhãn nguồn + badge (luôn thấy, cả khi đóng) ──
+    final tieuDe = theoThuTu(
+      1,
+      Semantics(
+        header: true,
+        child: Text(
+          'Luận sâu — năm ${bai.namXem}',
+          style: TextStyle(
+            fontSize: 17,
+            height: heSoDong(17, 23, 1.3),
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
     final khoiLuonThay = Column(
       key: LuanSauSection.khoaKhoiLuonThay,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        theoThuTu(
-          1,
-          Semantics(
-            header: true,
-            child: Text(
-              'Luận sâu — năm ${bai.namXem}',
-              style: TextStyle(
-                fontSize: 17,
-                height: heSoDong(17, 23, 1.3),
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ),
+        tieuDe,
         const SizedBox(height: 2),
         theoThuTu(
           2,
           Text(
-            'Thử nghiệm — chưa duyệt chuyên gia · kiểm mã căn cứ',
+            // Nhãn nguồn đầy đủ cả đóng lẫn mở (MT-08 mục 1.2.3):
+            // bài đang hiện là bản AI (kể cả một phần) thì nhãn AI.
+            widget.trangThai == TrangThaiLuanSau.ai
+                ? 'Khung app dựng · đoạn nối AI (bản thử nghiệm)'
+                : 'Thử nghiệm — chưa duyệt chuyên gia · khung app dựng',
             style: phuLuonThay.copyWith(fontWeight: FontWeight.w600),
           ),
         ),
-        const SizedBox(height: 2),
-        theoThuTu(3, Text(bai.cauKhuynhHuong, style: thanLuonThay)),
-        const SizedBox(height: 2),
-        theoThuTu(
-          4,
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${bai.nhanThuanNhat}: ',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: g.xanhTot,
-                  ),
-                ),
-                TextSpan(text: bai.thuanNhat),
-              ],
-            ),
-            style: thanLuonThay,
-          ),
-        ),
-        const SizedBox(height: 2),
-        theoThuTu(
-          5,
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: 'Cần chú ý: ',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: g.doSonDam,
-                  ),
-                ),
-                TextSpan(text: bai.canChuY),
-              ],
-            ),
-            style: thanLuonThay,
-          ),
-        ),
-        if (_hienThang) ...[
+        // MT-08 (làm rõ chủ nhân): đóng không hiện câu khuynh
+        // hướng/Thuận nhất/Cần chú ý/dải nhịp — chỉ tiêu đề,
+        // nhãn nguồn, badge và nút mở/hủy ở dưới.
+        if (_mo) ...[
           const SizedBox(height: 4),
-          _daiNhip(context),
+          theoThuTu(4, Text(bai.cauKhuynhHuong, style: thanLuonThay)),
           const SizedBox(height: 2),
           theoThuTu(
-            20,
-            Text(
-              'T Thuận · V Thuận nhưng vướng · Y Yên · '
-              '! Cần thận trọng',
-              style: phuLuonThay,
+            5,
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${bai.nhanThuanNhat}: ',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: g.xanhTot,
+                    ),
+                  ),
+                  TextSpan(text: bai.thuanNhat),
+                ],
+              ),
+              style: thanLuonThay,
             ),
           ),
-          if (bai.coThangCanThanTrong) ...[
+          const SizedBox(height: 2),
+          theoThuTu(
+            6,
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'Cần chú ý: ',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: g.doSonDam,
+                    ),
+                  ),
+                  TextSpan(text: bai.canChuY),
+                ],
+              ),
+              style: thanLuonThay,
+            ),
+          ),
+          if (_hienThang) ...[
+            const SizedBox(height: 4),
+            _daiNhip(context),
             const SizedBox(height: 2),
             theoThuTu(
               21,
               Text(
-                'Nhãn ! chỉ nói mặt nhạy cảm hơn, '
-                'không dự báo sự kiện.',
-                style: phuLuonThay.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: g.doSonDam,
-                ),
+                'T Thuận · V Thuận nhưng vướng · Y Yên · '
+                '! Cần thận trọng',
+                style: phuLuonThay,
               ),
             ),
-          ],
-        ],
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            Expanded(
-              child: theoThuTu(
-                23,
-                Semantics(
-                  expanded: _hienThang,
-                  child: OutlinedButton.icon(
-                    onPressed: widget.khoaNutHienThang ? null : _batTatThang,
-                    icon: Icon(
-                      _hienThang
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 20,
-                    ),
-                    label: Text(
-                      _hienThang ? 'Ẩn luận tháng' : 'Hiện luận tháng',
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 48),
-                    ),
+            if (bai.coThangCanThanTrong) ...[
+              const SizedBox(height: 2),
+              theoThuTu(
+                22,
+                Text(
+                  'Nhãn ! chỉ nói mặt nhạy cảm hơn, '
+                  'không dự báo sự kiện.',
+                  style: phuLuonThay.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: g.doSonDam,
                   ),
-                ),
-              ),
-            ),
-            if (_hienThang && bai.thangNhuan != null) ...[
-              const SizedBox(width: 8),
-              // Ô nhuận cùng hàng nút ẩn (không phá lưới 2×6) nhưng
-              // TalkBack đọc sau tháng 12 theo thứ tự tháng: sortKey
-              // 19 nằm sau ô tháng 12 (18), trước chú thích (20).
-              SizedBox(
-                width: 88,
-                height: 48,
-                child: _oThang(
-                  context,
-                  bai.thangNhuan!,
-                  bai.thang.indexOf(bai.thangNhuan!),
-                  thuTuDoc: 19,
-                  nhanO: 'Nhuận ${bai.thangNhuan!.nhan.kyTu}',
-                  // 88dp ở phóng 130%: chữ 16sp cắt mất ký tự
-                  // nhãn (mẫu màn 130% bắt được), ô nhuận dùng
-                  // 14sp đậm vẫn rõ ký tự.
-                  coChuO: 14,
                 ),
               ),
             ],
           ],
-        ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: theoThuTu(
+                  24,
+                  Semantics(
+                    expanded: _hienThang,
+                    child: OutlinedButton.icon(
+                      onPressed: widget.khoaNutHienThang ? null : _batTatThang,
+                      icon: Icon(
+                        _hienThang
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        size: 20,
+                      ),
+                      label: Text(
+                        _hienThang ? 'Ẩn luận tháng' : 'Hiện luận tháng',
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              if (_hienThang && bai.thangNhuan != null) ...[
+                const SizedBox(width: 8),
+                // Ô nhuận cùng hàng nút ẩn (không phá lưới 2×6) nhưng
+                // TalkBack đọc sau tháng 12 theo thứ tự tháng: sortKey
+                // 20 nằm sau ô tháng 12 (18), trước chú thích (21).
+                SizedBox(
+                  width: 88,
+                  height: 48,
+                  child: _oThang(
+                    context,
+                    bai.thangNhuan!,
+                    bai.thang.indexOf(bai.thangNhuan!),
+                    thuTuDoc: 20,
+                    nhanO: 'Nhuận ${bai.thangNhuan!.nhan.kyTu}',
+                    // 88dp ở phóng 130%: chữ 16sp cắt mất ký tự
+                    // nhãn (mẫu màn 130% bắt được), ô nhuận dùng
+                    // 14sp đậm vẫn rõ ký tự.
+                    coChuO: 14,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
       ],
     );
 
@@ -456,79 +666,56 @@ class _LuanSauSectionState extends State<LuanSauSection> {
       // hướng 90 ký tự vừa 3 dòng ở phóng 130%; trong thẻ 308dp
       // như thẻ Luận nhanh thì câu chạm trần thành 4 dòng, khối
       // luôn thấy đo 582dp > trần 560dp).
-      padding: const EdgeInsets.fromLTRB(8, 10, 8, 14),
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           khoiLuonThay,
-          // ── Lớp 1, phần cuộn: quy ước + đoạn 3 nhận định ────
-          const SizedBox(height: 10),
-          Text(bai.quyUoc, style: phu),
-          const SizedBox(height: 4),
-          Text(bai.doanNhinNhanh, style: than),
-          // ── Lớp 2: luận tổng năm ─────────────────────────────
-          const SizedBox(height: 16),
-          Semantics(
-            header: true,
-            child: const Text(
-              'Luận tổng năm',
-              style: TextStyle(
-                fontSize: 17,
-                height: 23 / 17,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          for (final doan in bai.doanLuanNam) ...[
-            const SizedBox(height: 8),
-            Text(doan, style: than),
-          ],
-          if (bai.canCuNam.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          // Badge cạnh nút mở ở phóng ≤130%: thẻ đóng gọn, bàn lá
+          // số lộ sớm, khối lớp 1 khi mở không phình vì badge;
+          // phóng lớn badge xuống dòng riêng tránh ép chữ. Thứ tự
+          // đọc giữ bằng sortKey tiêu đề→nhãn→badge→nút mở→hủy
+          // (MT-08 mục 1.2.8).
+          if (phongChu <= 1.3)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(child: theoThuTu(_mo ? 25 : 4, _nutMoDong())),
+                const SizedBox(width: 8),
+                theoThuTu(3, _badgeAi(context)),
+              ],
+            )
+          else ...[
+            theoThuTu(3, _badgeAi(context)),
             const SizedBox(height: 6),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Semantics(
-                expanded: _moViSaoNam,
-                child: OutlinedButton.icon(
-                  onPressed: () => setState(() => _moViSaoNam = !_moViSaoNam),
-                  icon: Icon(
-                    _moViSaoNam ? Icons.expand_less : Icons.expand_more,
-                    size: 20,
-                  ),
-                  label: Text(
-                    _moViSaoNam
-                        ? 'Thu gọn Vì sao luận tổng năm'
-                        : 'Vì sao — luận tổng năm',
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                  ),
-                ),
+            theoThuTu(_mo ? 25 : 4, _nutMoDong()),
+          ],
+          if (!_mo && widget.trangThai == TrangThaiLuanSau.dangTai) ...[
+            const SizedBox(height: 8),
+            theoThuTu(
+              5,
+              OutlinedButton.icon(
+                key: const ValueKey('luan-sau-nut-huy-khi-dong'),
+                onPressed: widget.onHuyAi == null ? null : _huyAiKhiDong,
+                icon: const Icon(Icons.close, size: 20),
+                label: const Text('Hủy lượt AI'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
               ),
             ),
-            if (_moViSaoNam) ...[
-              const SizedBox(height: 6),
-              Text(
-                'Căn cứ luận tổng năm theo thứ tự nhận định:',
-                style: phu.copyWith(fontWeight: FontWeight.w700),
-              ),
-              for (final c in bai.canCuNam)
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Text('• $c', style: phu),
-                ),
-            ],
           ],
-          // ── Trạng thái offline/AI + ước tính chi phí ─────────
-          const SizedBox(height: 16),
-          _khoiTrangThaiAi(context, phu),
-          // ── Lớp 3: thẻ tháng ─────────────────────────────────
-          if (_hienThang) ...[
+          if (_mo) ...[
+            // ── Lớp 1, phần cuộn: quy ước + đoạn 3 nhận định ────
+            const SizedBox(height: 10),
+            Text(bai.quyUoc, style: phu),
+            const SizedBox(height: 4),
+            Text(bai.doanNhinNhanh, style: than),
+            // ── Lớp 2: luận tổng năm ─────────────────────────────
             const SizedBox(height: 16),
             Semantics(
               header: true,
               child: const Text(
-                'Luận từng tháng',
+                'Luận tổng năm',
                 style: TextStyle(
                   fontSize: 17,
                   height: 23 / 17,
@@ -536,12 +723,187 @@ class _LuanSauSectionState extends State<LuanSauSection> {
                 ),
               ),
             ),
-            for (var i = 0; i < bai.thang.length; i++) ...[
-              const SizedBox(height: 10),
-              _theThang(context, bai.thang[i], i, than, phu),
+            if (bai.khungLop2.isNotEmpty)
+              for (final khung in bai.khungLop2) ...[
+                const SizedBox(height: 12),
+                _khungKhoa(context, khung, than, phu),
+              ]
+            else
+              for (final doan in bai.doanLuanNam) ...[
+                const SizedBox(height: 8),
+                Text(doan, style: than),
+              ],
+            if (bai.canCuNam.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Semantics(
+                  expanded: _moViSaoNam,
+                  child: OutlinedButton.icon(
+                    onPressed: () => setState(() => _moViSaoNam = !_moViSaoNam),
+                    icon: Icon(
+                      _moViSaoNam ? Icons.expand_less : Icons.expand_more,
+                      size: 20,
+                    ),
+                    label: Text(
+                      _moViSaoNam
+                          ? 'Thu gọn Vì sao luận tổng năm'
+                          : 'Vì sao — luận tổng năm',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(0, 48),
+                    ),
+                  ),
+                ),
+              ),
+              if (_moViSaoNam) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Căn cứ luận tổng năm theo thứ tự nhận định:',
+                  style: phu.copyWith(fontWeight: FontWeight.w700),
+                ),
+                for (final c in bai.canCuNam)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text('• $c', style: phu),
+                  ),
+              ],
             ],
+            // ── Trạng thái offline/AI + ước tính chi phí ─────────
+            const SizedBox(height: 16),
+            _khoiTrangThaiAi(context, phu),
+            // ── Lớp 3: thẻ tháng ─────────────────────────────────
+            if (_hienThang) ...[
+              const SizedBox(height: 16),
+              Semantics(
+                header: true,
+                child: const Text(
+                  'Luận từng tháng',
+                  style: TextStyle(
+                    fontSize: 17,
+                    height: 23 / 17,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              for (var i = 0; i < bai.thang.length; i++) ...[
+                const SizedBox(height: 10),
+                _theThang(context, bai.thang[i], i, than, phu),
+              ],
+            ],
+            const SizedBox(height: 16),
+            Semantics(
+              button: true,
+              expanded: true,
+              label: 'Thu gọn',
+              onTap: _batTatMo,
+              child: ExcludeSemantics(
+                child: OutlinedButton.icon(
+                  onPressed: _batTatMo,
+                  icon: const Icon(Icons.expand_less, size: 20),
+                  label: const Text('Thu gọn'),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
+                ),
+              ),
+            ),
           ],
         ],
+      ),
+    );
+  }
+
+  /// Badge trạng thái AI: chữ nguyên văn tập đóng, không
+  /// ellipsis (xuống dòng ở phóng 200%), semantics chữ đầy đủ +
+  /// liveRegion duy nhất của thẻ (cả mở lẫn đóng).
+  /// Chữ badge nguyên văn: tập đóng MT-08, kèm số đoạn nối AI
+  /// x/tổng slot thực khi tầng nối cấp (khung khóa mục 5/6).
+  String get _chuBadge {
+    final badge = _badge;
+    final x = widget.soDoanNoiAi;
+    final tong = widget.tongSlotAi;
+    if (x == null || tong == null || tong <= 0) return badge.nhan;
+    final dem = 'Đoạn nối AI $x/$tong slot';
+    return switch (badge) {
+      BadgeAiLuanSau.banAi => '$dem · Bản AI',
+      BadgeAiLuanSau.banAiMotPhan => '$dem · Bản AI một phần',
+      BadgeAiLuanSau.daHuy => x > 0 ? '$dem · Đã hủy phần còn lại' : badge.nhan,
+      _ => badge.nhan,
+    };
+  }
+
+  Widget _badgeAi(BuildContext context) {
+    final g = context.giayDo;
+    final badge = _badge;
+    final mauChu = switch (badge) {
+      BadgeAiLuanSau.chuaChay => g.chuPhuDam,
+      BadgeAiLuanSau.dangChay => g.vangDam,
+      BadgeAiLuanSau.banAi => g.xanhTot,
+      BadgeAiLuanSau.banAiMotPhan => g.vangDam,
+      BadgeAiLuanSau.loi => g.doSonDam,
+      BadgeAiLuanSau.daHuy => g.chuPhuDam,
+    };
+    return Semantics(
+      liveRegion: true,
+      label: 'Trạng thái AI: $_chuBadge',
+      child: ExcludeSemantics(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: ConstrainedBox(
+            // Badge dài (lỗi/hủy) xuống dòng trong 160dp, không ép
+            // nút mở cạnh nó xuống dòng ở phóng 130%.
+            constraints: BoxConstraints(
+              maxWidth: switch (MediaQuery.textScalerOf(context).scale(1)) {
+                <= 1.15 => 160,
+                <= 1.3 => 132,
+                _ => double.infinity,
+              },
+            ),
+            child: Container(
+              key: const ValueKey('luan-sau-badge-ai'),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: g.theNoi,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: mauChu, width: 1.2),
+              ),
+              child: Text(
+                _chuBadge,
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 20 / 14,
+                  fontWeight: FontWeight.w700,
+                  color: mauChu,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Nút mở/thu gọn cấp thẻ (MT-08): vùng chạm ≥48dp, icon +
+  /// semantics expanded, nhãn chữ sạch không ký tự ▾/▴.
+  Widget _nutMoDong() {
+    // Semantics gộp một nút: button + expanded + nhãn sạch cho
+    // TalkBack (wrapper expanded quanh OutlinedButton bị tách
+    // node, expanded không tới nút — đo bằng widget test MT-08).
+    return Semantics(
+      button: true,
+      expanded: _mo,
+      label: _mo ? 'Thu gọn Luận sâu' : 'Mở Luận sâu',
+      onTap: _batTatMo,
+      child: ExcludeSemantics(
+        child: OutlinedButton.icon(
+          key: const ValueKey('luan-sau-nut-mo-dong'),
+          focusNode: _focusNutMoDong,
+          onPressed: _batTatMo,
+          icon: Icon(_mo ? Icons.expand_less : Icons.expand_more, size: 20),
+          label: Text(_mo ? 'Thu gọn Luận sâu' : 'Mở Luận sâu'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+        ),
       ),
     );
   }
@@ -565,9 +927,9 @@ class _LuanSauSectionState extends State<LuanSauSection> {
                 context,
                 o[j].$2,
                 o[j].$1,
-                // TalkBack đọc theo thứ tự tháng 1→12 (6..17),
-                // ô nhuận 19, chú thích 20, an toàn 21, nút 23.
-                thuTuDoc: 5.0 + o[j].$2.thangAm,
+                // TalkBack đọc theo thứ tự tháng 1→12 (7..18),
+                // ô nhuận 20, chú thích 21, an toàn 22, nút 24.
+                thuTuDoc: 6.0 + o[j].$2.thangAm,
                 nhanO: '${o[j].$2.thangAm} ${o[j].$2.nhan.kyTu}',
               ),
             ),
@@ -648,23 +1010,25 @@ class _LuanSauSectionState extends State<LuanSauSection> {
   }
 
   /// Khối trạng thái offline/AI/đang tải/lỗi/hủy + ước tính chi
-  /// phí hiện trước khi bấm (mục 6). Thông báo trạng thái là
-  /// liveRegion để TalkBack đọc khi đổi.
+  /// phí hiện trước khi bấm (mục 6). Thông báo trạng thái
+  /// KHÔNG liveRegion (thiết kế 1.2.8: liveRegion chỉ badge;
+  /// N5 phản biện 16/12/2026 — cả hai cùng liveRegion làm
+  /// TalkBack đọc trùng khi kết quả về lúc đang mở).
   Widget _khoiTrangThaiAi(BuildContext context, TextStyle phu) {
     final g = context.giayDo;
     final trangThai = widget.trangThai;
     final (dongTrangThai, mau) = switch (trangThai) {
       TrangThaiLuanSau.offline => (
-        widget.thongBaoTrangThai ?? 'Bản offline trên máy — chưa dùng AI.',
+        widget.thongBaoTrangThai ??
+            'Bản offline trên máy — đoạn nối offline, chưa dùng AI.',
         g.chuPhuDam,
       ),
       TrangThaiLuanSau.ai => (
-        widget.thongBaoTrangThai ??
-            'Bản AI diễn đạt lại dàn ý offline — đã kiểm mã căn cứ.',
+        widget.thongBaoTrangThai ?? 'Đoạn nối AI đã qua kiểm trong khung khóa; ý chính và căn cứ do app dựng.',
         g.xanhTot,
       ),
       TrangThaiLuanSau.dangTai => (
-        'Đang chờ AI diễn đạt… Bản offline vẫn hiện ở trên.',
+        'Đang chờ AI viết đoạn nối… Bản offline vẫn hiện ở trên.',
         g.chuPhuDam,
       ),
       TrangThaiLuanSau.loi => (
@@ -689,22 +1053,20 @@ class _LuanSauSectionState extends State<LuanSauSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              dongTrangThai,
-              style: phu.copyWith(fontWeight: FontWeight.w600, color: mau),
-            ),
+          Text(
+            dongTrangThai,
+            style: phu.copyWith(fontWeight: FontWeight.w600, color: mau),
           ),
           if (trangThai == TrangThaiLuanSau.dangTai) ...[
             const SizedBox(height: 10),
             Semantics(
-              label: 'Đang chờ AI diễn đạt',
+              label: 'Đang chờ AI viết đoạn nối',
               child: const LinearProgressIndicator(minHeight: 6),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              onPressed: widget.onHuyAi,
+              key: const ValueKey('luan-sau-nut-huy-khi-mo'),
+              onPressed: widget.onHuyAi == null ? null : _huyAiKhiMo,
               icon: const Icon(Icons.close, size: 20),
               label: const Text('Hủy lượt AI'),
               style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
@@ -726,8 +1088,8 @@ class _LuanSauSectionState extends State<LuanSauSection> {
                 icon: const Icon(Icons.auto_awesome_outlined, size: 20),
                 label: Text(
                   trangThai == TrangThaiLuanSau.ai
-                      ? 'Nhờ AI diễn đạt lại lần nữa'
-                      : 'Nhờ AI diễn đạt lại',
+                      ? 'Nhờ AI viết đoạn nối lần nữa'
+                      : 'Nhờ AI viết đoạn nối',
                 ),
                 style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
               ),
@@ -741,7 +1103,129 @@ class _LuanSauSectionState extends State<LuanSauSection> {
               ),
             ],
           ],
+          if (widget.onXuatFile != null) ...[
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              key: const ValueKey('luan-sau-nut-xuat-file'),
+              focusNode: widget.focusNutXuatFile,
+              // AI đang chạy: khóa cứng, không chụp giữa lượt.
+              onPressed: trangThai == TrangThaiLuanSau.dangTai
+                  ? null
+                  : widget.onXuatFile,
+              icon: const Icon(Icons.save_alt_outlined, size: 20),
+              label: Text(
+                trangThai == TrangThaiLuanSau.dangTai
+                    ? 'Xuất file (khóa khi AI đang chạy)'
+                    : 'Xuất file bài luận',
+              ),
+              style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+            ),
+          ],
         ],
+      ),
+    );
+  }
+
+  /// Một khung khóa trình bày (b): nhãn đậm (heading), gạch ý
+  /// chính, gạch căn cứ (nếu có), đoạn nối kèm nhãn nguồn bằng
+  /// chữ (AI/offline/rỗng; khung không slot không hiện dòng
+  /// đoạn nối). Semantics gộp một nút đọc nhãn + ý chính + căn
+  /// cứ + đoạn nối + nguồn (thiết kế mục 6); gạch thụt bằng
+  /// hàng bullet + Expanded nên phóng 200% chữ xuống dòng,
+  /// không cắt. Nhãn đậm dùng màu chữ chính, nguồn AI/offline
+  /// dùng màu đậm ≥4,5:1 trên nền giấy dó và phân biệt bằng chữ.
+  Widget _khungKhoa(
+    BuildContext context,
+    KhungKhoaHienThi khung,
+    TextStyle than,
+    TextStyle phu,
+  ) {
+    final g = context.giayDo;
+    Widget gach(String nhanGach, String noiDung) => Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('• ', style: than),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '$nhanGach: ',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: noiDung),
+              ],
+            ),
+            style: than,
+          ),
+        ),
+      ],
+    );
+    final coDoan = khung.nguon != NguonDoanNoi.khongSlot;
+    // Khung nguyên tắc không slot: gợi ý nguyên văn hiện thẳng,
+    // không gạch "Ý chính".
+    final laNguyenTac = !coDoan;
+    final mauNguon = switch (khung.nguon) {
+      NguonDoanNoi.ai => g.xanhTot,
+      NguonDoanNoi.offline => g.chuPhuDam,
+      NguonDoanNoi.rong => g.vangDam,
+      NguonDoanNoi.khongSlot => g.chuPhuDam,
+    };
+    final docGop = [
+      khung.nhan,
+      laNguyenTac ? khung.gachYChinh : 'Ý chính: ${khung.gachYChinh}',
+      if (khung.gachCanCu.isNotEmpty) 'Căn cứ: ${khung.gachCanCu}',
+      if (coDoan)
+        khung.nguon == NguonDoanNoi.rong
+            ? 'Không có đoạn nối cho mục này.'
+            : '${khung.nguon.nhan}: ${khung.doanNoi}',
+    ].join('. ');
+    return Semantics(
+      header: true,
+      label: docGop,
+      child: ExcludeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(khung.nhan, style: than.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            if (laNguyenTac)
+              Text(khung.gachYChinh, style: than)
+            else
+              gach('Ý chính', khung.gachYChinh),
+            if (khung.gachCanCu.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              gach('Căn cứ', khung.gachCanCu),
+            ],
+            if (coDoan) ...[
+              const SizedBox(height: 4),
+              if (khung.nguon == NguonDoanNoi.rong)
+                Text(
+                  'Không có đoạn nối cho mục này.',
+                  style: phu.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: mauNguon,
+                  ),
+                )
+              else
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${khung.nguon.nhan}: ',
+                        style: TextStyle(
+                          fontWeight: FontWeight.w700,
+                          color: mauNguon,
+                        ),
+                      ),
+                      TextSpan(text: khung.doanNoi),
+                    ],
+                  ),
+                  style: than,
+                ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -815,7 +1299,13 @@ class _LuanSauSectionState extends State<LuanSauSection> {
             style: phu,
           ),
           const SizedBox(height: 6),
-          Text(thang.noiDung, style: than),
+          if (thang.khung.isNotEmpty)
+            for (var i = 0; i < thang.khung.length; i++) ...[
+              if (i > 0) const SizedBox(height: 10),
+              _khungKhoa(context, thang.khung[i], than, phu),
+            ]
+          else
+            Text(thang.noiDung, style: than),
           const SizedBox(height: 4),
           Text('Lý do nhãn: ${thang.lyDoNhan}', style: phu),
           if (thang.nhan == NhanThangLuanSau.canThanTrong) ...[
@@ -874,7 +1364,11 @@ class _LuanSauSectionState extends State<LuanSauSection> {
 /// Map bài offline thật sang model hiển thị: nhãn, tháng nổi
 /// bật, lý do nhãn và căn cứ Vì sao lấy nguyên hồ sơ thuật toán
 /// tháng; khoảng dương lịch đổi từ lịch âm năm xem.
-BaiLuanSau baiLuanSauTuOffline(BaiLuanSauOffline bai) {
+BaiLuanSau baiLuanSauTuOffline(
+  BaiLuanSauOffline bai, {
+  List<KhungKhoaHienThi> khungLop2 = const [],
+  Map<int, List<KhungKhoaHienThi>> khungThang = const {},
+}) {
   String khoangDuong(int thang, {bool nhuan = false}) {
     final dau = LichEngine.amSangDuong(
       NgayAm(ngay: 1, thang: thang, nam: bai.namXem, nhuan: nhuan),
@@ -903,6 +1397,7 @@ BaiLuanSau baiLuanSauTuOffline(BaiLuanSauOffline bai) {
     doanNhinNhanh: bai.doanNhinNhanh,
     doanLuanNam: bai.doanLuanNam,
     canCuNam: bai.canCuLop2,
+    khungLop2: khungLop2,
     thang: [
       for (final t in bai.thang)
         ThangLuanSau(
@@ -918,6 +1413,9 @@ BaiLuanSau baiLuanSauTuOffline(BaiLuanSauOffline bai) {
           lyDoNhan: t.hoSo.cauLyDo,
           canCu: t.canCuViSao,
           noiBat: t.hoSo.noiBat,
+          khung: t.hoSo.laThangNhuan
+              ? const []
+              : khungThang[t.hoSo.thang] ?? const [],
         ),
     ],
   );

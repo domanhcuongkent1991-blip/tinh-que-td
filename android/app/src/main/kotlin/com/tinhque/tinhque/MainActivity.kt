@@ -10,6 +10,7 @@ import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.os.Bundle
 import android.provider.Settings
 import android.security.keystore.KeyGenParameterSpec
@@ -64,6 +65,14 @@ class MainActivity : FlutterActivity() {
      */
     private var anhChoQuyen: Triple<ByteArray, String, String>? = null
     private var ketQuaLuuAnhCho: MethodChannel.Result? = null
+
+    /**
+     * File bài luận đang chờ hộp SAF chọn nơi lưu (xuất file
+     * giai đoạn 1): giữ bytes + Result, ghi tiếp trong
+     * onActivityResult khi người dùng chọn xong.
+     */
+    private var bytesXuatChoSaf: ByteArray? = null
+    private var ketQuaXuatSafCho: MethodChannel.Result? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -145,6 +154,7 @@ class MainActivity : FlutterActivity() {
                     result.success(false)
                 }
             }
+        }
 
         // Kênh lưu ảnh vào thư viện (MT-06). Hợp đồng Dart:
         // lib/core/luu_anh/luu_anh_thu_vien.dart. Trả map
@@ -168,6 +178,201 @@ class MainActivity : FlutterActivity() {
                 result.success(mapOf("trangThai" to "loi"))
             }
         }
+
+        // Kênh xuất file bài luận (giai đoạn 1). Hợp đồng Dart:
+        // lib/tuvi/xuat_file/xuat_file_native.dart. luuSaf mở
+        // hộp SAF ACTION_CREATE_DOCUMENT rồi ghi mode "wt",
+        // đọc lại kích thước + DISPLAY_NAME; chiaSeText mở
+        // share sheet ACTION_SEND text/plain. Lỗi nội bộ trả
+        // trạng thái lỗi, không ném qua kênh, không log nội dung.
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            CHANNEL_XUAT_FILE,
+        ).setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "luuSaf" -> luuSaf(
+                        call.argument<ByteArray>("bytes"),
+                        call.argument<String>("tenFile"),
+                        call.argument<String>("mime"),
+                        result,
+                    )
+                    "chiaSeText" -> result.success(
+                        chiaSeText(
+                            call.argument<String>("noiDung"),
+                            call.argument<String>("tieuDe"),
+                        ),
+                    )
+                    else -> result.notImplemented()
+                }
+            } catch (e: Exception) {
+                if (call.method == "luuSaf") {
+                    result.success(mapOf("trangThai" to "loi"))
+                } else {
+                    result.success(false)
+                }
+            }
+        }
+    }
+
+    /**
+     * Mở hộp SAF chọn nơi lưu file bài luận. Người dùng chọn
+     * thư mục + tên, không cần quyền lưu trữ; file còn sau gỡ
+     * app. Hủy hộp = "huy", không ghi gì.
+     */
+    private fun luuSaf(
+        bytes: ByteArray?,
+        tenFile: String?,
+        mime: String?,
+        result: MethodChannel.Result,
+    ) {
+        if (bytes == null || bytes.isEmpty() || tenFile.isNullOrBlank() ||
+            mime.isNullOrBlank()
+        ) {
+            result.success(mapOf("trangThai" to "loi"))
+            return
+        }
+        // Lượt trước còn chờ picker: từ chối lượt mới, không
+        // cướp picker/URI của lượt đang chờ.
+        if (ketQuaXuatSafCho != null) {
+            result.success(mapOf("trangThai" to "loi"))
+            return
+        }
+        bytesXuatChoSaf = bytes
+        ketQuaXuatSafCho = result
+        try {
+            val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                addCategory(Intent.CATEGORY_OPENABLE)
+                type = mime
+                putExtra(Intent.EXTRA_TITLE, tenFile)
+            }
+            @Suppress("DEPRECATION")
+            startActivityForResult(intent, REQUEST_XUAT_SAF)
+        } catch (e: Exception) {
+            bytesXuatChoSaf = null
+            ketQuaXuatSafCho = null
+            result.success(mapOf("trangThai" to "loi"))
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_XUAT_SAF) return
+        val bytes = bytesXuatChoSaf
+        val result = ketQuaXuatSafCho
+        bytesXuatChoSaf = null
+        ketQuaXuatSafCho = null
+        if (result == null) return
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null || bytes == null) {
+            result.success(mapOf("trangThai" to "huy"))
+            return
+        }
+        // Ghi + query provider (có thể là đám mây chậm) trên
+        // luồng nền, tránh đơ/ANR luồng chính.
+        Thread {
+            val ketQua = ghiFileSaf(uri, bytes)
+            runOnUiThread { result.success(ketQua) }
+        }.start()
+    }
+
+    /**
+     * Ghi bytes vào URI SAF mode "wt" (cắt ngắn file cũ nếu
+     * người dùng chọn ghi đè), rồi đọc lại kích thước +
+     * DISPLAY_NAME thật. Không đọc được thì vẫn trả "da_luu"
+     * kèm kichThuoc/tenThat null để Dart báo chưa xác minh,
+     * không báo thành công chắc.
+     */
+    private fun ghiFileSaf(uri: Uri, bytes: ByteArray): Map<String, Any?> {
+        // Ghi + đọc lại trên luồng nền ở onActivityResult;
+        // hàm này chỉ lo ghi/xóa dở/đọc lại.
+        val out = try {
+            contentResolver.openOutputStream(uri, "wt")
+        } catch (e: Exception) {
+            null
+        }
+        if (out == null) {
+            // Mở stream hỏng trước khi cắt ngắn: document có
+            // thể là file cũ người dùng chọn ghi đè — KHÔNG xóa.
+            return mapOf("trangThai" to "loi", "fileDoDaXoa" to true)
+        }
+        try {
+            out.use { o ->
+                o.write(bytes)
+                o.flush()
+            }
+        } catch (e: Exception) {
+            // Đã mở + ghi dở thật: thử xóa file cụt chứa nội dung.
+            return mapOf(
+                "trangThai" to "loi",
+                "fileDoDaXoa" to xoaFileDo(uri),
+            )
+        }
+        // Ghi xong: lỗi đọc lại không biến thành "chưa lưu" —
+        // trả da_luu + null để Dart báo chưa xác minh.
+        var tenThat: String? = null
+        var kichThuoc: Long? = null
+        try {
+            contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val iTen = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (iTen >= 0 && !cursor.isNull(iTen)) {
+                        tenThat = cursor.getString(iTen)
+                    }
+                    val iSize = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    if (iSize >= 0 && !cursor.isNull(iSize)) {
+                        kichThuoc = cursor.getLong(iSize)
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Giữ null: Dart báo chưa xác minh.
+        }
+        return mapOf(
+            "trangThai" to "da_luu",
+            "tenThat" to tenThat,
+            "kichThuoc" to kichThuoc,
+        )
+    }
+
+    /** Thử xóa file dở tại URI SAF; true khi đã xóa được. */
+    private fun xoaFileDo(uri: Uri): Boolean {
+        return try {
+            android.provider.DocumentsContract.deleteDocument(
+                contentResolver,
+                uri,
+            )
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Mở share sheet chia sẻ text thuần; true khi đã mở. */
+    private fun chiaSeText(noiDung: String?, tieuDe: String?): Boolean {
+        if (noiDung.isNullOrEmpty()) return false
+        return try {
+            val intent = Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, noiDung)
+            }
+            startActivity(
+                Intent.createChooser(intent, tieuDe ?: "Chia sẻ bài luận"),
+            )
+            true
+        } catch (e: Exception) {
+            false
         }
     }
 
@@ -487,6 +692,8 @@ class MainActivity : FlutterActivity() {
         const val CHANNEL_LICH_BAO = "com.tinhque.tinhque/lich_bao"
         const val REQUEST_POST_NOTIFICATIONS = 1001
         const val CHANNEL_LUU_ANH = "com.tinhque.tinhque/luu_anh"
+        const val CHANNEL_XUAT_FILE = "com.tinhque.tinhque/xuat_file"
+        const val REQUEST_XUAT_SAF = 1003
         const val REQUEST_WRITE_EXTERNAL = 1002
         const val KEYSTORE = "AndroidKeyStore"
         const val KEY_ALIAS = "tinhque_ai_api_key_aes"

@@ -49,6 +49,14 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
   /// Cung đang chọn cho thẻ Luận nhanh (chiCung, mặc định Mệnh).
   /// Bấm ô cung trên bàn cập nhật thẻ, không đổi vị trí nút.
   int _chiCungChon = 0;
+
+  /// Mở/đóng cấp thẻ Luận nhanh/Luận sâu (MT-08): mặc định đóng,
+  /// mở độc lập từng thẻ, nhớ trong State trang (rời trang vào
+  /// lại về đóng, không lưu SharedPreferences chuyến đầu). Đóng
+  /// chỉ hiện tiêu đề + nhãn nguồn/badge + nút mở, không lộ nội
+  /// dung luận tự sinh.
+  bool _moLuanNhanh = false;
+  bool _moLuanSau = false;
   String? _loi;
   final _bienAnh = GlobalKey();
   final _zoomCtrl = TransformationController();
@@ -200,6 +208,12 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
         _loi = null;
         _chart = chart;
         _chiCungChon = 0;
+        // Lá mới luôn về đóng cả hai thẻ (N7 phản biện
+        // 16/12/2026): không dựa vào đường "Lá số khác" xóa
+        // lá trước, để đường vào mới (lịch sử tại chỗ, deep
+        // link) không lộ luận của lá mới ngay khi lập.
+        _moLuanNhanh = false;
+        _moLuanSau = false;
       });
       _luuLichSu(input, chart);
     } catch (e) {
@@ -700,6 +714,8 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                           );
                           unawaited(_hienChiTietCung(context, chart, c.chi));
                         },
+                        mo: _moLuanNhanh,
+                        onDoiMo: (mo) => setState(() => _moLuanNhanh = mo),
                       ),
                     ),
                     // Luận sâu mức A (3 lớp) dưới Luận nhanh: bài
@@ -712,7 +728,11 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                       // trong thẻ Luận sâu 328dp, khớp ngân sách
                       // màn thiết kế mục 3.
                       padding: EdgeInsets.fromLTRB(le - 6, 12, le - 6, 0),
-                      child: LuanSauNoiSection(chart: chart),
+                      child: LuanSauNoiSection(
+                        chart: chart,
+                        mo: _moLuanSau,
+                        onDoiMo: (mo) => setState(() => _moLuanSau = mo),
+                      ),
                     ),
                     Padding(
                       padding: EdgeInsets.fromLTRB(le, 12, le, 10),
@@ -760,6 +780,8 @@ class _LaSoPageState extends ConsumerState<LaSoPage> {
                                 setState(() {
                                   _chart = null;
                                   _chiCungChon = 0;
+                                  _moLuanNhanh = false;
+                                  _moLuanSau = false;
                                   _chuKyDaLuu = null;
                                   _historyId = null;
                                   _chuKyHistoryId = null;

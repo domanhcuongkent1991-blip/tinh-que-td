@@ -229,15 +229,16 @@ abstract final class TuViAiDongY {
     return prefs.getString(_khoaEndpoint) == dinhDanh;
   }
 
-  static Future<void> ghiDongY(String baseUrl) async {
+  static Future<bool> ghiDongY(String baseUrl) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_khoaEndpoint, dinhDanhEndpoint(baseUrl));
+    return prefs.setString(_khoaEndpoint, dinhDanhEndpoint(baseUrl));
   }
 
   /// Thu hồi đồng ý: lần hỏi AI sau sẽ hiện lại hộp thoại.
-  static Future<void> thuHoi() async {
+  /// Trả false nếu xóa khóa không thành (báo trung thực).
+  static Future<bool> thuHoi() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_khoaEndpoint);
+    return prefs.remove(_khoaEndpoint);
   }
 }
 

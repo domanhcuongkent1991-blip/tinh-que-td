@@ -56,6 +56,39 @@ class AiTranRequest {
   }
 }
 
+/// Một HTTP attempt thật của [AiService.chat] (MT-09 sổ token
+/// từng attempt): phát cho MỌI response có usage kể cả response
+/// lỗi trước đường lui/thử lại nội bộ, kèm thứ tự attempt để
+/// nơi gọi ghép đúng ước tính/trần cấp của request logic.
+/// [tuChoiTruocSinh] = provider từ chối trước sinh nội dung
+/// (mọi 4xx gồm 400 tham số và 429): sổ tính theo usage báo,
+/// không báo thì 100% ước tính vào + 0 token ra (đăng ký đo
+/// MT-09: không căn cứ chính sách provider cho sàn 60%).
+/// Còn lại (success/timeout/5xx/lỗi mạng/body vượt trần) không
+/// báo usage thì sổ tính 100% ước tính vào + trần ra đã cấp.
+class AiAttemptUsage {
+  const AiAttemptUsage({
+    required this.thuTu,
+    required this.httpStatus,
+    required this.tuChoiTruocSinh,
+    this.tokenVao,
+    this.tokenRa,
+    this.bodyVuotTran = false,
+    this.timeout = false,
+  });
+
+  /// Thứ tự attempt trong lượt [AiService.chat] (từ 1).
+  final int thuTu;
+
+  /// HTTP status; null khi timeout/lỗi mạng không có response.
+  final int? httpStatus;
+  final bool tuChoiTruocSinh;
+  final int? tokenVao;
+  final int? tokenRa;
+  final bool bodyVuotTran;
+  final bool timeout;
+}
+
 /// Client OpenAI-compatible (`POST {baseUrl}/chat/completions`).
 ///
 /// Cố ý KHÔNG nhúng key: key/baseUrl/model do người dùng nhập trong Cài đặt.
@@ -141,6 +174,26 @@ class AiService {
   /// `usage` (null khi provider không báo) để nơi gọi cộng trần
   /// token thật; không kèm nội dung/khóa.
   ///
+  /// [onAttemptUsage] tùy chọn (MT-09): nhận [AiAttemptUsage]
+  /// cho từng HTTP attempt thật, kể cả attempt lỗi trước đường
+  /// lui/thử lại nội bộ và attempt timeout/lỗi mạng, để nơi gọi
+  /// giữ sổ token từng attempt; không gán đè lượt cuối.
+  /// [ghiNhatKyTuDong] false (luận sâu MT-09): tắt ghi nhật ký
+  /// tự động của lượt này vì tầng luận sâu ghi đúng một bản
+  /// ghi/lượt bấm theo schema riêng vào cùng nhật ký.
+  ///
+  /// [cheDoKhungKhoa] true (chỉ lượt luận sâu khung khóa,
+  /// thiết kế mục 5): tắt thử lại nội bộ 429/5xx/lỗi mạng kèm
+  /// backoff và tắt đường lui đổi `max_completion_tokens`/bỏ
+  /// temperature — lịch 4 request cố định của lõi khung khóa
+  /// là nơi thử lại duy nhất, mỗi attempt tính sổ riêng. Chỉ
+  /// còn đường lui bỏ riêng `reasoning_effort` khi provider
+  /// từ chối tham số đó (giữ temperature + trần, tính
+  /// attempt). Không theo chuyển hướng HTTP
+  /// (`followRedirects=false`): 3xx là lỗi provider, khóa API
+  /// không bao giờ bị mang sang host khác theo `Location`.
+  /// Chặn chuyển hướng áp cho mọi đường AI (audit 2018 B1).
+  ///
   /// Ném [AiException] với message tiếng Việt khi: chưa cấu hình, lỗi 401/403,
   /// timeout, lỗi mạng, hoặc response không có nội dung.
   Future<String> chat(
@@ -152,6 +205,9 @@ class AiService {
     AiTranRequest? tranRequest,
     int? tranBodyByteYeuCau,
     void Function(int? tokenVao, int? tokenRa)? onUsage,
+    void Function(AiAttemptUsage attempt)? onAttemptUsage,
+    bool ghiNhatKyTuDong = true,
+    bool cheDoKhungKhoa = false,
   }) async {
     if (baseUrl.trim().isEmpty) {
       throw const AiException(
@@ -227,6 +283,7 @@ class AiService {
       int? tokenVao,
       int? tokenRa,
     }) {
+      if (!ghiNhatKyTuDong) return;
       unawaited(
         _ghiNhatKy(
           AiChanDoanBanGhi(
@@ -252,6 +309,33 @@ class AiService {
       if (daHuy?.call() ?? false) {
         throw const AiException('Đã hủy lượt gọi AI.');
       }
+    }
+
+    // Sổ attempt MT-09: usage đọc từ body mọi response (kể cả
+    // lỗi) nếu parse được; callback hỏng không làm hỏng lượt.
+    // Usage âm coi như không báo (N4 phản biện 16/12/2026):
+    // provider lỗi/độc hại trả số âm không được kéo sổ token
+    // xuống dưới 0 để gửi vượt trần công bố; nơi gọi tính
+    // 100% ước tính + trần cấp như khi không báo usage.
+    (int?, int?) docUsage(String body) {
+      try {
+        final j = jsonDecode(body);
+        if (j is Map && j['usage'] is Map) {
+          final usage = j['usage'] as Map;
+          int? so(Object? v) => v is int && v >= 0 ? v : null;
+          return (
+            so(usage['prompt_tokens']) ?? so(usage['input_tokens']),
+            so(usage['completion_tokens']) ?? so(usage['output_tokens']),
+          );
+        }
+      } catch (_) {}
+      return (null, null);
+    }
+
+    void phatAttempt(AiAttemptUsage attempt) {
+      try {
+        onAttemptUsage?.call(attempt);
+      } catch (_) {}
     }
 
     // Trần body riêng của lượt (luận sâu 64KB): chỉ hạ, không
@@ -298,8 +382,17 @@ class AiService {
               'reasoning_effort': reasoningEffort,
           }),
           tranBodyLuot,
+          followRedirects: false,
         ).timeout(timeout);
       } on TimeoutException {
+        phatAttempt(
+          AiAttemptUsage(
+            thuTu: soRequest,
+            httpStatus: null,
+            tuChoiTruocSinh: false,
+            timeout: true,
+          ),
+        );
         ghiLog();
         throw const AiException(
           'Quá thời gian chờ phản hồi. Kiểm tra mạng hoặc thử lại.',
@@ -312,7 +405,14 @@ class AiService {
         // host endpoint (bug N2 soát 12/12/2026). Lỗi khác (lập
         // trình) vẫn ném nguyên để không nuốt bug.
         if (e is! http.ClientException && e is! IOException) rethrow;
-        if (!daThuLaiMang && soRequest < 3) {
+        phatAttempt(
+          AiAttemptUsage(
+            thuTu: soRequest,
+            httpStatus: null,
+            tuChoiTruocSinh: false,
+          ),
+        );
+        if (!cheDoKhungKhoa && !daThuLaiMang && soRequest < 3) {
           kiemHuy();
           daThuLaiMang = true;
           await Future<void>.delayed(retryDelay);
@@ -326,6 +426,36 @@ class AiService {
           'trong Cài đặt rồi thử lại.',
         );
       }
+      // Attempt có response: phát usage ngay, kể cả khi sắp đi
+      // đường lui tham số/thử lại 429-5xx (sổ cộng mọi attempt).
+      {
+        final (vao, ra) = docUsage(res.body);
+        phatAttempt(
+          AiAttemptUsage(
+            thuTu: soRequest,
+            httpStatus: res.statusCode,
+            // 3xx ở chế độ khung khóa bị chặn trước sinh nội
+            // dung như 4xx: sổ tính 0 token ra khi không báo.
+            tuChoiTruocSinh:
+                (res.statusCode >= 400 && res.statusCode < 500) ||
+                (res.statusCode >= 300 && res.statusCode < 400),
+            tokenVao: vao,
+            tokenRa: ra,
+            bodyVuotTran: res.bodyBytes.length > tranBodyLuot,
+          ),
+        );
+      }
+      // Mọi đường AI không theo chuyển hướng (audit 2018 B1):
+      // 3xx dừng ngay, không gửi lại request kèm khóa API tới
+      // host trong Location (kể cả host khác endpoint đã đồng ý).
+      if (res.statusCode >= 300 && res.statusCode < 400) {
+        ghiLog(httpStatus: res.statusCode);
+        throw const AiException(
+          'Địa chỉ API trả chuyển hướng (redirect) nên app dừng '
+          'để không gửi khóa API sang máy chủ khác. Kiểm tra lại '
+          'Địa chỉ API trong Cài đặt rồi thử lại.',
+        );
+      }
       // Đường lui tham số (B3): 400 nhắc tham số/không hỗ trợ ở
       // bậc 0 → bậc 1 max_completion_tokens giữ trần. Bậc 1 vẫn
       // bị từ chối mà nơi gọi có đòi trần → dừng báo lỗi rõ,
@@ -336,7 +466,11 @@ class AiService {
               maxTokens != null ||
               reasoningEffort != null) &&
           _laLoiThamSo(res.body)) {
-        final bacCuoi = reasoningEffort != null ? 2 : 1;
+        // Khung khóa: chỉ bỏ riêng reasoning_effort (bậc 1),
+        // không đổi max_completion_tokens/bỏ temperature.
+        final bacCuoi = cheDoKhungKhoa
+            ? (reasoningEffort != null ? 1 : 0)
+            : (reasoningEffort != null ? 2 : 1);
         if (bacThamSo < bacCuoi && soRequest < 3) {
           kiemHuy();
           bacThamSo++;
@@ -344,6 +478,14 @@ class AiService {
         }
         if (maxTokens != null) {
           ghiLog(httpStatus: res.statusCode);
+          if (cheDoKhungKhoa) {
+            throw const AiException(
+              'Nhà cung cấp từ chối tham số của lượt luận sâu '
+              '(temperature/giới hạn độ dài) nên app dừng lượt '
+              'này thay vì đổi tham số giữa chừng. Kiểm tra lại '
+              'địa chỉ API và tên mô hình trong Cài đặt.',
+            );
+          }
           throw const AiException(
             'Nhà cung cấp không chấp nhận giới hạn độ dài trả '
             'lời (max_tokens/max_completion_tokens) nên app dừng '
@@ -353,7 +495,7 @@ class AiService {
         }
       }
       final loiTamThoi = res.statusCode == 429 || res.statusCode >= 500;
-      if (loiTamThoi && !daThuLaiMang && soRequest < 3) {
+      if (!cheDoKhungKhoa && loiTamThoi && !daThuLaiMang && soRequest < 3) {
         kiemHuy();
         daThuLaiMang = true;
         await Future<void>.delayed(_choThuLai(res));
@@ -417,11 +559,12 @@ class AiService {
     }
 
     // usage: token vào/ra nếu provider trả (chỉ số, vào log).
+    // Số âm coi như không báo (N4), không vào log/sổ token.
     int? tokenVao;
     int? tokenRa;
     final usage = body['usage'];
     if (usage is Map) {
-      int? so(Object? v) => v is int ? v : null;
+      int? so(Object? v) => v is int && v >= 0 ? v : null;
       tokenVao = so(usage['prompt_tokens']) ?? so(usage['input_tokens']);
       tokenRa = so(usage['completion_tokens']) ?? so(usage['output_tokens']);
     }
@@ -618,9 +761,11 @@ class AiService {
   Future<http.Response> _guiDocBodyCoTran(
     Uri uri,
     String body,
-    int tranBody,
-  ) async {
+    int tranBody, {
+    bool followRedirects = false,
+  }) async {
     final yeuCau = http.Request('POST', uri)
+      ..followRedirects = followRedirects
       ..headers.addAll({
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $apiKey',

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tinhque/core/ai/ai_chan_doan_log.dart';
 import 'package:tinhque/core/theme/app_theme.dart';
 import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/luan_sau/tuvi_luan_sau_ai.dart';
@@ -11,10 +12,12 @@ import 'package:tinhque/tuvi/model/tuvi_chart.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
 import 'package:tinhque/tuvi/pages/luan_sau_noi.dart';
 
-/// Widget nối thật luận sâu mức A: bài offline nhãn thật hiện
-/// ngay, nút AI qua đồng ý endpoint + ước tính chi phí, hủy,
-/// lỗi rơi offline + thử lại, chưa cấu hình dẫn Cài đặt. Mock
-/// chat, không gọi provider thật.
+/// Widget nối thật luận sâu khung khóa: thẻ mặc định đóng
+/// (MT-08), mở không tự gọi AI, khung gạch + đoạn nối offline
+/// hiện ngay, nút AI qua đồng ý v3 endpoint+model + chi phí tối
+/// đa tại nút, hủy giữ cờ chặn request chưa gửi, lỗi rơi
+/// offline + thử lại, chưa cấu hình/từ chối không ghi nhật ký.
+/// Mock chat, không gọi provider thật.
 TuViChart laCH1() => TuViEngine.lap(
   TuViInput(
     ngay: 12,
@@ -27,47 +30,48 @@ TuViChart laCH1() => TuViEngine.lap(
   ),
 );
 
-/// Mock AI diễn đạt đúng dàn ý trong payload: gợi ý nguyên văn
-/// đóng băng, nhận định khác một câu trung tính đạt validator.
-PhanHoiAiLuanSau traLoiDungDanY(YeuCauAiLuanSau yeuCau) {
-  final user = yeuCau.messages.last['content']!;
-  final json = user.split('<dan_y>\n')[1].split('\n</dan_y>')[0];
-  final payload = jsonDecode(json) as Map<String, dynamic>;
-  final goiY = {
-    for (final g in payload['goiYDongBang'] as List)
-      (g as Map)['ma'] as String: g['noiDung'] as String,
+/// Mock AI khung khóa: đọc payload JSON allowlist, trả đoạn
+/// nối trung tính cho từng mã khung, mẫu mở xoay 12 mẫu để
+/// không vượt khuôn 2 lần/bài.
+int _demDoanMock = 0;
+PhanHoiAiLuanSau traLoiKhungKhoa(YeuCauAiLuanSau yeuCau) {
+  final payload =
+      jsonDecode(yeuCau.messages.last['content']!) as Map<String, dynamic>;
+  const moDau = [
+    'Mạch này vì thế',
+    'Nhịp chung ở đây',
+    'Đoạn này nối tiếp',
+    'Phần này vì vậy',
+    'Chặng này theo đó',
+    'Điểm này trong mạch',
+    'Mặt này của năm',
+    'Hướng này vì thế',
+    'Lớp này nối tiếp',
+    'Khoảng này trong năm',
+    'Trục này vì vậy',
+    'Nét này của mạch',
+  ];
+  String thanTheoPhia(Object? phia) => switch (phia) {
+    'thuan' =>
+      'nghiêng về phía đỡ, với nhịp đều hơn là những bước '
+          'nhảy ngắn trong năm này.',
+    'vuong' =>
+      'điểm vướng nổi rõ hơn, làm nhịp chung chững lại so '
+          'với các đoạn yên hơn của năm.',
+    _ =>
+      'các phía cùng hiện, bức tranh đổi sắc theo từng đoạn '
+          'của mạch chung năm này.',
   };
-  // Nhận định đầu mỗi tháng nổi bật đổi mẫu mở theo tháng
-  // (prompt + kiểm khuôn C5: cùng mẫu tối đa 2 lần/bài).
-  String vanMock(Map nd) {
-    if (nd['loai'] == 'goiYNguyenTac') return goiY[nd['maGoiY']]!;
-    if (nd['loai'] == 'chuyenMach') {
-      return 'Mạch luận nối tiếp phần trước trong cùng năm xem.';
-    }
-    final ma = nd['ma'] as String;
-    final thangMo = RegExp(r'^ND-T(\d\d)-01$').firstMatch(ma);
-    if (thangMo != null) {
-      return switch (int.parse(thangMo.group(1)!) % 4) {
-        0 => 'Mạch tháng này mở ra phần việc rõ hơn thường lệ.',
-        1 => 'Nhịp tháng đang xét nghiêng về phần rõ ràng hơn.',
-        2 => 'Ở tháng này, phần việc chính rõ hơn thường lệ.',
-        _ => 'Đi qua tháng này, mạch việc chuyển sang phần rõ hơn.',
-      };
-    }
-    return 'Phần diễn đạt lại giữ đúng căn cứ của nhận định '
-        'này trong năm xem.';
-  }
-
   final muc = [
-    for (final nd in payload['nhanDinh'] as List)
+    for (final k in payload['khung'] as List)
       {
-        'ma': (nd as Map)['ma'],
-        'maCanCu': nd['maCanCu'],
-        'quanHeCauTruc': nd['quanHeBatBuoc'],
-        'noiDung': vanMock(nd),
+        'ma': (k as Map)['ma'],
+        'noiDung':
+            '${moDau[_demDoanMock++ % moDau.length]} '
+            '${thanTheoPhia(k['phia'])}',
       },
   ];
-  return PhanHoiAiLuanSau(jsonEncode({'nhanDinh': muc}));
+  return PhanHoiAiLuanSau(jsonEncode({'doanNoi': muc}));
 }
 
 void cauHinhByok() {
@@ -76,6 +80,19 @@ void cauHinhByok() {
     'aiBaseUrl': 'https://api.example.com/v1',
     'aiModel': 'mercury-3',
     'luan_sau_hien_thang': true,
+  });
+}
+
+void cauHinhByokDaDongY() {
+  SharedPreferences.setMockInitialValues({
+    'aiApiKey': 'sk-test',
+    'aiBaseUrl': 'https://api.example.com/v1',
+    'aiModel': 'mercury-3',
+    'luan_sau_hien_thang': true,
+    'tuvi_luan_sau_dong_y_endpoint_v3': jsonEncode({
+      'endpoint': 'https://api.example.com/v1',
+      'model': 'mercury-3',
+    }),
   });
 }
 
@@ -95,6 +112,13 @@ Future<void> bom(WidgetTester tester, {ChatAiLuanSauFn? chatAi}) async {
     ),
   );
   await tester.pumpAndSettle();
+  // MT-08: mặc định đóng chỉ tiêu đề/nhãn/badge/nút mở; mở thẻ
+  // rồi mới kiểm nội dung luận bên trong.
+  expect(find.text('Mở Luận sâu'), findsOneWidget);
+  expect(find.text('Chưa chạy AI'), findsOneWidget);
+  expect(find.text('Luận tổng năm'), findsNothing);
+  await tester.tap(find.text('Mở Luận sâu'));
+  await tester.pumpAndSettle();
 }
 
 Future<void> bamNutAi(WidgetTester tester, String nhan) async {
@@ -102,6 +126,16 @@ Future<void> bamNutAi(WidgetTester tester, String nhan) async {
   await tester.scrollUntilVisible(nut, 300);
   await tester.tap(nut);
   await tester.pumpAndSettle();
+}
+
+/// Bấm nút AI mà lượt treo nền (progress chạy mãi): không
+/// pumpAndSettle được, chỉ pump vài nhịp.
+Future<void> bamNutAiTreo(WidgetTester tester, String nhan) async {
+  final nut = find.text(nhan);
+  await tester.scrollUntilVisible(nut, 300);
+  await tester.tap(nut);
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 100));
 }
 
 void main() {
@@ -116,9 +150,18 @@ void main() {
     expect(find.text('1 V'), findsOneWidget);
     expect(find.textContaining('Tháng nổi bật'), findsWidgets);
     expect(find.textContaining('Lý do nhãn:'), findsWidgets);
-    expect(find.textContaining('tối đa 4 lượt gọi'), findsOneWidget);
-    expect(find.textContaining('ước tính gửi đi'), findsOneWidget);
-    expect(find.text('Nhờ AI diễn đạt lại'), findsOneWidget);
+    expect(
+      find.textContaining('Chi phí tối đa một lượt bấm: 4 lượt gọi'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('10.000 token vào + 6.000 token ra = 16.000 token'),
+      findsOneWidget,
+    );
+    expect(find.text('Nhờ AI viết đoạn nối'), findsOneWidget);
+    // Khung (b): gạch ý chính/căn cứ + đoạn nối offline kèm nguồn.
+    expect(find.textContaining('Ý chính: '), findsWidgets);
+    expect(find.textContaining('Đoạn nối offline: '), findsWidgets);
     // Không còn adapter tạm.
     expect(find.textContaining('chưa xếp nhãn'), findsNothing);
     expect(find.textContaining('chưa viết luận'), findsNothing);
@@ -131,7 +174,7 @@ void main() {
     expect(find.textContaining('Lưu nguyệt: Tân Biên cách 1'), findsWidgets);
   });
 
-  testWidgets('AI: đồng ý endpoint + ước tính rồi diễn đạt đạt kiểm', (
+  testWidgets('AI: mở không tự gọi, đồng ý v3 rồi đoạn nối đạt kiểm', (
     tester,
   ) async {
     cauHinhByok();
@@ -140,27 +183,48 @@ void main() {
       tester,
       chatAi: (yeuCau) async {
         soGoi++;
-        return traLoiDungDanY(yeuCau);
+        return traLoiKhungKhoa(yeuCau);
       },
     );
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
-    // Hộp đồng ý: endpoint đầy đủ + trần request/token.
-    expect(find.text('Đồng ý gửi dàn ý luận sâu cho AI?'), findsOneWidget);
-    expect(find.textContaining('https://api.example.com/v1'), findsWidgets);
-    expect(find.textContaining('tối đa 4 yêu cầu'), findsOneWidget);
-    expect(find.textContaining('10000 token'), findsWidgets);
-    await tester.tap(find.text('Đồng ý'));
-    await tester.pumpAndSettle();
-    expect(soGoi, 2); // lớp 2 + tháng nổi bật gộp
+    // Mở thẻ không tự gọi AI tính phí.
+    expect(soGoi, 0);
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
+    // Hộp đồng ý v3 một nguồn từ lõi DongYKhungKhoa.vanBanDongY:
+    // endpoint chuẩn hóa đầy đủ + model + cảnh báo query bị bỏ
+    // + trần 4 yêu cầu/10.000 vào + 6.000 ra.
+    expect(find.text('Đồng ý gửi khung luận sâu cho AI?'), findsOneWidget);
     expect(
-      find.textContaining('Bản AI diễn đạt lại dàn ý offline'),
+      find.textContaining(
+        'Dữ kiện gửi tới https://api.example.com/v1 với model '
+        'mercury-3',
+      ),
       findsOneWidget,
     );
+    expect(find.textContaining('phần truy vấn (query)'), findsOneWidget);
     expect(
-      find.textContaining('Phần diễn đạt lại giữ đúng căn cứ'),
-      findsWidgets,
+      find.textContaining(
+        'tối đa 4 yêu cầu, 10.000 token gửi đi và 6.000 token '
+        'trả lời',
+      ),
+      findsOneWidget,
     );
-    expect(find.text('Nhờ AI diễn đạt lại lần nữa'), findsOneWidget);
+    await tester.tap(find.text('Đồng ý'));
+    await tester.pumpAndSettle();
+    // Hướng A 15 slot, mock mẫu mở xoay 12 không rơi khuôn:
+    // đúng 2 request chính, không thử lại.
+    expect(soGoi, 2);
+    expect(find.textContaining('Đoạn nối AI 15/15 slot'), findsWidgets);
+    expect(find.textContaining('slot'), findsWidgets);
+    expect(find.textContaining('Đoạn nối AI: '), findsWidgets);
+    expect(find.text('Nhờ AI viết đoạn nối lần nữa'), findsOneWidget);
+    // Nhật ký schema đóng: đúng một bản ghi, token ghi tổng sổ
+    // (ước tính/cấp) khi provider không báo usage.
+    final nhatKy = await AiChanDoanLog.docTatCa();
+    expect(nhatKy, hasLength(1));
+    expect(nhatKy.single.laLuanSau, isTrue);
+    expect(nhatKy.single.soRequest, 2);
+    expect(nhatKy.single.tokenVao, greaterThan(0));
+    expect(nhatKy.single.tokenRa, greaterThan(0));
   });
 
   testWidgets('không đồng ý: không gọi AI, giữ offline', (tester) async {
@@ -170,17 +234,19 @@ void main() {
       tester,
       chatAi: (yeuCau) async {
         soGoi++;
-        return traLoiDungDanY(yeuCau);
+        return traLoiKhungKhoa(yeuCau);
       },
     );
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
     await tester.tap(find.text('Không đồng ý'));
     await tester.pumpAndSettle();
     expect(soGoi, 0);
     expect(find.textContaining('Bản offline trên máy'), findsOneWidget);
+    // Từ chối đồng ý không ghi nhật ký luận sâu (mục 6).
+    expect(await AiChanDoanLog.docTatCa(), isEmpty);
   });
 
-  testWidgets('hủy lượt AI: chặn request chưa gửi, rơi offline', (
+  testWidgets('hủy lượt AI: chặn request chưa gửi, giữ offline', (
     tester,
   ) async {
     cauHinhByok();
@@ -193,7 +259,7 @@ void main() {
         return treo.future;
       },
     );
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
     await tester.tap(find.text('Đồng ý'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
@@ -202,15 +268,15 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Hủy lượt AI'));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    // Request đang bay không ngắt được: lượt vẫn đang chạy tới
+    // khi phản hồi về, phần đã gửi có thể đã tính phí.
+    expect(find.text('Đang chạy AI…'), findsOneWidget);
+    treo.complete(const PhanHoiAiLuanSau('{}'));
     await tester.pumpAndSettle();
     expect(soGoi, 1); // request tháng chưa gửi đã bị chặn
     expect(find.textContaining('Đã hủy lượt AI'), findsOneWidget);
     expect(find.textContaining('có thể đã tính phí'), findsWidgets);
-    // Kết thúc request nền để guard chung toàn app mở lại
-    // cho các test sau.
-    treo.complete(const PhanHoiAiLuanSau('{}'));
-    await tester.pumpAndSettle();
+    expect(find.text('Đã hủy — đang hiện bản offline'), findsOneWidget);
   });
 
   testWidgets('AI lỗi rơi offline, thử lại đạt', (tester) async {
@@ -222,22 +288,19 @@ void main() {
       chatAi: (yeuCau) async {
         soGoi++;
         if (hong) throw Exception('provider loi');
-        return traLoiDungDanY(yeuCau);
+        return traLoiKhungKhoa(yeuCau);
       },
     );
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
     await tester.tap(find.text('Đồng ý'));
     await tester.pumpAndSettle();
     expect(find.textContaining('đang hiện bản offline'), findsWidgets);
     expect(find.text('Thử lại với AI'), findsOneWidget);
     hong = false;
     await bamNutAi(tester, 'Thử lại với AI');
-    // Đã đồng ý endpoint: không hỏi lại.
-    expect(find.text('Đồng ý gửi dàn ý luận sâu cho AI?'), findsNothing);
-    expect(
-      find.textContaining('Bản AI diễn đạt lại dàn ý offline'),
-      findsOneWidget,
-    );
+    // Đã đồng ý v3 đúng endpoint+model: không hỏi lại.
+    expect(find.text('Đồng ý gửi khung luận sâu cho AI?'), findsNothing);
+    expect(find.textContaining('Đoạn nối AI: '), findsWidgets);
     expect(soGoi, greaterThanOrEqualTo(3));
   });
 
@@ -296,7 +359,7 @@ void main() {
     expect(prefs.getBool('luan_sau_hien_thang'), isFalse);
   });
 
-  testWidgets('C2: đã đồng ý luận nhanh vẫn hỏi luận sâu; thu hồi riêng', (
+  testWidgets('C2: đồng ý luận nhanh/v1/v2 vẫn hỏi v3; thu hồi xóa v1+v2+v3', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -305,37 +368,48 @@ void main() {
       'aiModel': 'mercury-3',
       'luan_sau_hien_thang': true,
       'tuvi_ai_dong_y_endpoint_v4': 'https://api.example.com/v1',
+      'tuvi_luan_sau_dong_y_endpoint_v1': 'https://api.example.com/v1',
+      'tuvi_luan_sau_dong_y_endpoint_v2': jsonEncode({
+        'endpoint': 'https://api.example.com/v1',
+        'model': 'mercury-3',
+      }),
     });
     var soGoi = 0;
     await bom(
       tester,
       chatAi: (yeuCau) async {
         soGoi++;
-        return traLoiDungDanY(yeuCau);
+        return traLoiKhungKhoa(yeuCau);
       },
     );
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
-    // Hộp luận sâu vẫn hiện dù đã đồng ý luận nhanh cùng endpoint.
-    expect(find.text('Đồng ý gửi dàn ý luận sâu cho AI?'), findsOneWidget);
-    expect(find.textContaining('dàn ý năm và 12 tháng'), findsOneWidget);
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
+    // Hộp v3 vẫn hiện dù đã đồng ý luận nhanh + luận sâu v1/v2.
+    expect(find.text('Đồng ý gửi khung luận sâu cho AI?'), findsOneWidget);
+    expect(find.textContaining('đồng ý bản cũ'), findsOneWidget);
     expect(soGoi, 0);
     await tester.tap(find.text('Đồng ý'));
     await tester.pumpAndSettle();
-    expect(soGoi, 2);
+    expect(soGoi, 2); // Hướng A: 2 request chính, không rơi khuôn
     final thuHoi = find.text('Thu hồi đồng ý luận sâu');
     await tester.scrollUntilVisible(thuHoi, 300);
     await tester.tap(thuHoi);
     await tester.pumpAndSettle();
     expect(find.textContaining('không bị ảnh hưởng'), findsOneWidget);
+    // Thu hồi sau lượt xóa đoạn AI đang hiện + badge về chưa chạy.
+    expect(find.textContaining('Đoạn nối AI: '), findsNothing);
+    expect(find.text('Chưa chạy AI'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
+    // Thu hồi xóa cả v1, v2 và v3, đồng ý luận nhanh giữ nguyên.
     expect(prefs.getString('tuvi_luan_sau_dong_y_endpoint_v1'), isNull);
+    expect(prefs.getString('tuvi_luan_sau_dong_y_endpoint_v2'), isNull);
+    expect(prefs.getString('tuvi_luan_sau_dong_y_endpoint_v3'), isNull);
     expect(
       prefs.getString('tuvi_ai_dong_y_endpoint_v4'),
       'https://api.example.com/v1',
     );
   });
 
-  testWidgets('C3: hủy rồi bấm lại ngay không song song, nền xong mới chạy', (
+  testWidgets('C3: hủy khi nền chưa về không bấm lại được, nền xong mới chạy', (
     tester,
   ) async {
     cauHinhByok();
@@ -346,31 +420,27 @@ void main() {
       chatAi: (yeuCau) {
         soGoi++;
         if (soGoi == 1) return treo.future;
-        return Future.value(traLoiDungDanY(yeuCau));
+        return Future.value(traLoiKhungKhoa(yeuCau));
       },
     );
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
     await tester.tap(find.text('Đồng ý'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
     await tester.ensureVisible(find.text('Hủy lượt AI'));
     await tester.pump();
     await tester.tap(find.text('Hủy lượt AI'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Đã hủy lượt AI'), findsOneWidget);
-    // Bấm lại khi request nền chưa kết thúc: không gọi mới.
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
+    await tester.pump();
+    // Lượt chưa kết thúc hẳn: nút AI chưa hiện lại, không song song.
+    expect(find.text('Nhờ AI viết đoạn nối'), findsNothing);
     expect(soGoi, 1);
-    expect(find.textContaining('đang kết thúc'), findsOneWidget);
-    // Nền kết thúc: bấm lại chạy được, tổng lượt mới ≤4 request.
+    // Nền kết thúc: bấm lại chạy được (2 request chính).
     treo.complete(const PhanHoiAiLuanSau('{}'));
     await tester.pumpAndSettle();
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
-    expect(soGoi, 3);
-    expect(
-      find.textContaining('Bản AI diễn đạt lại dàn ý offline'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Đã hủy lượt AI'), findsOneWidget);
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
+    expect(soGoi, 3); // 1 lượt hủy + 2 request chính Hướng A
+    expect(find.textContaining('Đoạn nối AI: '), findsWidgets);
   });
 
   testWidgets('chưa cấu hình BYOK: dẫn Cài đặt, không gọi AI', (tester) async {
@@ -380,14 +450,155 @@ void main() {
       tester,
       chatAi: (yeuCau) async {
         soGoi++;
-        return traLoiDungDanY(yeuCau);
+        return traLoiKhungKhoa(yeuCau);
       },
     );
-    await bamNutAi(tester, 'Nhờ AI diễn đạt lại');
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
     expect(find.text('Chưa cấu hình AI'), findsOneWidget);
     expect(find.text('Mở Cài đặt'), findsOneWidget);
     await tester.tap(find.text('Để sau'));
     await tester.pumpAndSettle();
     expect(soGoi, 0);
+    // Chưa cấu hình không ghi nhật ký luận sâu (mục 6).
+    expect(await AiChanDoanLog.docTatCa(), isEmpty);
+  });
+  testWidgets('model rỗng: không chạy, không ghi nhật ký', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'aiApiKey': 'sk-test',
+      'aiBaseUrl': 'https://api.example.com/v1',
+      'aiModel': '   ',
+      'luan_sau_hien_thang': true,
+    });
+    var soGoi = 0;
+    await bom(
+      tester,
+      chatAi: (yeuCau) async {
+        soGoi++;
+        return traLoiKhungKhoa(yeuCau);
+      },
+    );
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
+    expect(find.text('Chưa cấu hình AI'), findsOneWidget);
+    await tester.tap(find.text('Để sau'));
+    await tester.pumpAndSettle();
+    expect(soGoi, 0);
+    expect(await AiChanDoanLog.docTatCa(), isEmpty);
+  });
+
+  testWidgets('C1: badge đếm doanAi, slot rơi khuôn hiện offline thay thế '
+      'từ doanHienThi', (tester) async {
+    cauHinhByokDaDongY();
+    await bom(
+      tester,
+      chatAi: (yeuCau) async {
+        // Mọi đoạn cùng mẫu mở 4 token: gộp khuôn chỉ giữ 2
+        // đoạn AI, slot còn lại hiện câu offline thay thế của
+        // doanHienThi, badge đếm đúng 2 doanAi.
+        expect(yeuCau.cheDoKhungKhoa, isTrue);
+        final payload = jsonDecode(
+          yeuCau.messages.last['content']!,
+        ) as Map<String, dynamic>;
+        String than(Object? phia) => switch (phia) {
+          'thuan' =>
+            'nghiêng về phía đỡ, với nhịp đều hơn là những bước '
+                'nhảy ngắn trong năm này.',
+          'vuong' =>
+            'điểm vướng nổi rõ hơn, làm nhịp chung chững lại so '
+                'với các đoạn yên hơn của năm.',
+          _ =>
+            'các phía cùng hiện, bức tranh đổi sắc theo từng đoạn '
+                'của mạch chung năm này.',
+        };
+        return PhanHoiAiLuanSau(
+          jsonEncode({
+            'doanNoi': [
+              for (final k in payload['khung'] as List)
+                {
+                  'ma': (k as Map)['ma'],
+                  'noiDung': 'Mạch này vì thế ${than(k['phia'])}',
+                },
+            ],
+          }),
+        );
+      },
+    );
+    await bamNutAi(tester, 'Nhờ AI viết đoạn nối');
+    expect(
+      find.text('Đoạn nối AI 2/15 slot · Bản AI một phần'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Đoạn nối AI: '), findsNWidgets(2));
+    expect(find.textContaining('Đoạn nối offline: '), findsWidgets);
+  });
+
+  testWidgets('thu hồi giữa lượt: không khóa, chặn request chưa gửi, '
+      'ghi nhật ký lượt đã gửi, xóa đoạn/badge', (tester) async {
+    cauHinhByokDaDongY();
+    final treo = Completer<PhanHoiAiLuanSau>();
+    var soGoi = 0;
+    await bom(
+      tester,
+      chatAi: (yeuCau) {
+        soGoi++;
+        return treo.future;
+      },
+    );
+    await bamNutAiTreo(tester, 'Nhờ AI viết đoạn nối');
+    expect(find.text('Đang chạy AI…'), findsOneWidget);
+    final thuHoi = find.widgetWithText(TextButton, 'Thu hồi đồng ý luận sâu');
+    await tester.scrollUntilVisible(thuHoi, 300);
+    // Thu hồi không bị khóa khi lượt đang chạy.
+    expect(tester.widget<TextButton>(thuHoi).onPressed, isNotNull);
+    await tester.tap(thuHoi);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('tuvi_luan_sau_dong_y_endpoint_v3'), isNull);
+    treo.complete(const PhanHoiAiLuanSau('{}'));
+    await tester.pumpAndSettle();
+    expect(soGoi, 1); // request tháng chưa gửi đã bị chặn
+    expect(find.text('Chưa chạy AI'), findsOneWidget);
+    expect(find.textContaining('Đoạn nối AI: '), findsNothing);
+    expect(find.textContaining('Đã thu hồi đồng ý'), findsOneWidget);
+    // Lượt đã gửi ghi đúng một bản ghi huy, đoạn hiện 0.
+    final nhatKy = await AiChanDoanLog.docTatCa();
+    expect(nhatKy, hasLength(1));
+    expect(nhatKy.single.maChanDoan, 'huy');
+    expect(nhatKy.single.soRequest, 1);
+    expect(nhatKy.single.doanAiLop2, 0);
+    expect(nhatKy.single.doanAiThang, 0);
+  });
+
+  testWidgets('đổi model giữa lượt: vô hiệu kết quả, chặn request chưa '
+      'gửi, ghi nhật ký lượt đã gửi', (tester) async {
+    cauHinhByokDaDongY();
+    final treo = Completer<PhanHoiAiLuanSau>();
+    YeuCauAiLuanSau? yeuCauDau;
+    var soGoi = 0;
+    await bom(
+      tester,
+      chatAi: (yeuCau) {
+        soGoi++;
+        yeuCauDau = yeuCau;
+        return treo.future;
+      },
+    );
+    await bamNutAiTreo(tester, 'Nhờ AI viết đoạn nối');
+    expect(soGoi, 1);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('aiModel', 'model-khac');
+    treo.complete(traLoiKhungKhoa(yeuCauDau!));
+    await tester.pumpAndSettle();
+    // Request tháng/thử lại bị cổng cấu hình chặn trước khi
+    // tới hàm chat; kết quả lớp 2 đã về cũng không áp.
+    expect(soGoi, 1);
+    expect(find.textContaining('Đoạn nối AI: '), findsNothing);
+    expect(find.text('Chưa chạy AI'), findsOneWidget);
+    expect(find.textContaining('đã đổi giữa lượt'), findsOneWidget);
+    final nhatKy = await AiChanDoanLog.docTatCa();
+    expect(nhatKy, hasLength(1));
+    expect(nhatKy.single.maChanDoan, 'huy');
+    expect(nhatKy.single.soRequest, 1);
+    expect(nhatKy.single.doanAiLop2, 0);
   });
 }

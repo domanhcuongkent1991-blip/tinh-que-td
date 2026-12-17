@@ -589,7 +589,10 @@ void main() {
       expect(kq.tokenVaoUocTinh, lessThanOrEqualTo(10000));
     });
 
-    test('mã lạ lượt chính: thử lại chỉ nhận định hỏng', () async {
+    // MT-09 chọn lọc: đạt 7/10 dưới ngưỡng 8 mới thử lại, chỉ
+    // tối thiểu 1 + dự phòng 1 theo thứ tự dàn ý (đạt ≥8 không
+    // thử lại nữa).
+    test('mã lạ lượt chính: thử lại chọn lọc tối thiểu + dự phòng', () async {
       final cacPayload = <List<String>>[];
       var luot = 0;
       final svc = TuViLuanSauAiService(
@@ -600,19 +603,25 @@ void main() {
           return PhanHoiAiLuanSau(
             jsonDatTuMessages(
               yc.messages,
-              bienDoi: luot == 1 ? (muc) => muc[2]['ma'] = 'ND-NAM-99' : null,
+              bienDoi: luot == 1
+                  ? (muc) {
+                      muc[2]['ma'] = 'ND-NAM-97';
+                      muc[3]['ma'] = 'ND-NAM-98';
+                      muc[4]['ma'] = 'ND-NAM-99';
+                    }
+                  : null,
             ),
           );
         },
       );
       final kq = await svc.chay(danYMau());
-      expect(cacPayload[1], ['ND-NAM-03']);
+      expect(cacPayload[1], ['ND-NAM-03', 'ND-NAM-04']);
       expect(kq!.soRequestDaGui, 3);
-      expect(kq.lop2, hasLength(10));
+      expect(kq.lop2, hasLength(9));
     });
 
     test(
-      'luôn hỏng: tối đa 4 request, token ra cấp ≤ 6000, rơi offline',
+      'luôn hỏng: tối đa 4 request, sàn N1 chặn thử lại lớp 2, rơi offline',
       () async {
         var soGoi = 0;
         var tongCapRa = 0;
@@ -625,8 +634,14 @@ void main() {
           },
         );
         final kq = await svc.chay(danYMau());
-        expect(soGoi, 4);
-        expect(kq!.soRequestDaGui, 4);
+        // N1 vòng đo mới: lớp 2 hỏng toàn bộ, tập tối thiểu
+        // 8 mục cần sàn ra 1.200 nhưng dự trữ tháng giữ trần
+        // vừa sổ 600 nên không gửi thử lại lớp 2 (mã dưới
+        // sàn); tháng chính + thử lại tháng vẫn chạy: 3
+        // request, tổng trần ra cấp đúng 6.000.
+        expect(soGoi, 3);
+        expect(kq!.soRequestDaGui, 3);
+        expect(kq.lyDo, contains('lop2-thu-lai-duoi-san-token-ra'));
         expect(tongCapRa, lessThanOrEqualTo(6000));
         expect(kq.tokenRaDaCap, tongCapRa);
         expect(kq.dungOfflineToanBai, isTrue);

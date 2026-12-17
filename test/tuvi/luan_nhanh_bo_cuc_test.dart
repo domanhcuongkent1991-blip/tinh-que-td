@@ -14,10 +14,12 @@ import 'package:tinhque/tuvi/pages/luan_nhanh_card.dart';
 
 import 'luan_nhanh_test.dart' show boMauVang;
 
-/// Mẫu màn chuyến 2013: thẻ Luận nhanh đầu trang trước bàn lá số,
-/// khối luôn thấy trong ngân sách dọc ở 360×640dp, phóng chữ
-/// 100% (≤320dp) và 130% (≤420dp); tiêu đề + thông tin rút gọn
-/// ≤96dp. Ảnh render lưu docs/nghien-cuu/ làm bằng chứng mẫu.
+/// Mẫu màn chuyến 2013 + MT-08: thẻ Luận nhanh đầu trang trước
+/// bàn lá số, mặc định ĐÓNG chỉ tiêu đề cung·khung + nhãn nguồn
+/// + nút mở (không lộ nội dung luận), khối đóng trong ngân sách
+/// dọc ở 360×640dp phóng 100/130%; tiêu đề trang ≤96dp. Khối
+/// tóm tắt khi MỞ vẫn đo ngân sách cũ 320/420dp ở ca 12 lá ×
+/// 4 cung. Ảnh render lưu docs/nghien-cuu/ làm bằng chứng mẫu.
 void main() {
   mt02();
   final input = TuViInput(
@@ -59,8 +61,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
-      // Thẻ Luận nhanh hiện ngay, không cuộn: nhãn thử nghiệm,
-      // câu khuynh hướng, Thuận/Vướng trong màn đầu 640dp.
+      // MT-08: thẻ đóng hiện ngay không cuộn: tiêu đề + nhãn
+      // nguồn + nút mở; KHÔNG câu khuynh hướng/Thuận/Vướng.
       // Nhãn này nay có ở cả thẻ Luận nhanh lẫn mục Luận sâu
       // dưới nó — thu hẹp vào thẻ Luận nhanh.
       expect(
@@ -70,16 +72,23 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.textContaining('Luận nhanh — cung Mệnh'), findsOneWidget);
-      // Phóng 130% gạch tóm tắt gộp một dòng Thuận/Vướng.
-      expect(find.textContaining('Thuận'), findsWidgets);
-      expect(find.textContaining('Vướng'), findsWidgets);
+      expect(
+        find.textContaining('Luận nhanh — cung Mệnh · khung Năm nay'),
+        findsOneWidget,
+      );
+      expect(find.text('Mở Luận nhanh'), findsOneWidget);
+      expect(find.text('Mở Luận sâu'), findsOneWidget);
+      expect(find.text('Chưa chạy AI'), findsOneWidget);
+      for (final lo in ['Thuận mạnh nhất', 'Vướng lớn nhất', 'Luận tổng năm']) {
+        expect(find.textContaining(lo), findsNothing, reason: lo);
+      }
       final khoi = find.byKey(LuanNhanhCard.khoaKhoiLuonThay);
       final caoKhoi = tester.getSize(khoi).height;
       final dinhKhoi = tester.getTopLeft(khoi).dy;
       // ignore: avoid_print
       print(
-        'mẫu $ten%: khối luôn thấy cao ${caoKhoi.toStringAsFixed(1)}dp, '
+        'mẫu MT-08 đóng $ten%: khối tiêu đề cao '
+        '${caoKhoi.toStringAsFixed(1)}dp, '
         'đỉnh ở ${dinhKhoi.toStringAsFixed(1)}dp',
       );
       expect(caoKhoi, lessThanOrEqualTo(tranKhoi));
@@ -119,6 +128,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.textContaining('Luận nhanh — cung Mệnh'), findsOneWidget);
+    // MT-08: mở thẻ trước, nội dung luận mới hiện.
+    await tester.tap(find.text('Mở Luận nhanh'));
+    await tester.pumpAndSettle();
     // MT-02/MT-05: thanh mặc định đóng, bấm Lựa chọn mới thấy chip.
     expect(find.text('Tiền bạc'), findsNothing);
     await tester.tap(find.text('Lựa chọn'));
@@ -166,6 +178,9 @@ void main() {
                   body: SingleChildScrollView(
                     child: LuanNhanhCard(
                       chart: chart,
+                      // Đo khối tóm tắt khi MỞ (ngân sách cũ);
+                      // trạng thái đóng đo ở mẫu MT-08 riêng.
+                      moBanDau: true,
                       chiCungChon: chiCung,
                       onChonCung: (_) {},
                       onHoiAI: () {},
@@ -255,6 +270,9 @@ void mt02() {
       ),
     );
     await tester.pumpAndSettle();
+    // MT-08: mở thẻ Luận nhanh để đo thanh lựa chọn bên trong.
+    await tester.tap(find.text('Mở Luận nhanh'));
+    await tester.pumpAndSettle();
   }
 
   for (final (ten, scaler) in [
@@ -308,7 +326,8 @@ void mt02() {
       for (final nhan in ['Chủ đề', 'Thời gian', 'Cung đang xem']) {
         expect(find.text(nhan), findsOneWidget);
       }
-      expect(find.text('Thu gọn'), findsOneWidget);
+      // "Thu gọn" của thanh lựa chọn + nút Thu gọn cuối thẻ MT-08.
+      expect(find.text('Thu gọn'), findsNWidgets(2));
       for (final chip in find.byType(ChoiceChip).evaluate()) {
         expect(
           tester.getSize(find.byWidget(chip.widget)).height,
@@ -363,9 +382,13 @@ void mt02() {
       await _renderMauMt02(tester, 'mau-mt05-thanh-360-phong-$ten-mo.png');
 
       // Đóng lại: tiêu điểm quay về thanh, nhóm biến mất.
-      await tester.ensureVisible(find.text('Thu gọn'));
+      final thuGonThanh = find.descendant(
+        of: thanh,
+        matching: find.text('Thu gọn'),
+      );
+      await tester.ensureVisible(thuGonThanh);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Thu gọn'));
+      await tester.tap(thuGonThanh);
       await tester.pumpAndSettle();
       expect(find.text('Chủ đề'), findsNothing);
       expect(

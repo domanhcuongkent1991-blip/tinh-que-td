@@ -10,8 +10,9 @@ import 'package:tinhque/tuvi/logic/tuvi_engine.dart';
 import 'package:tinhque/tuvi/model/tuvi_input.dart';
 import 'package:tinhque/tuvi/pages/luan_sau_section.dart';
 
-/// Mẫu màn Luận sâu mức A (thiết kế mục 3): khối lớp 1 luôn thấy
-/// ở 360×640dp, phóng chữ 100/130/200%, trường hợp nặng nhất —
+/// Mẫu màn Luận sâu mức A (thiết kế mục 3 + MT-08): khối lớp 1
+/// khi MỞ thẻ ở 360×640dp (mặc định đóng đo ở test MT-08 riêng),
+/// phóng chữ 100/130/200%, trường hợp nặng nhất —
 /// năm nhuận (13 thẻ + ô nhuận), có tháng "!" (dòng an toàn),
 /// chuỗi lớp 1 chạm trần (câu khuynh hướng ≤90 ký tự, Thuận nhất/
 /// Cần chú ý ≤55 ký tự gồm nhãn). Trần cứng: ≤560dp ở phóng 130%;
@@ -131,6 +132,8 @@ void main() {
                 padding: const EdgeInsets.fromLTRB(8, 8, 8, 24),
                 child: LuanSauSection(
                   bai: bai ?? baiNang,
+                  // Mẫu bố cục lớp 1 khi mở; đóng là mặc định MT-08.
+                  moBanDau: true,
                   trangThai: trangThai,
                   onYeuCauAi: onYeuCauAi,
                   onHuyAi: onHuyAi,
@@ -172,7 +175,7 @@ void main() {
       final cao = tester.getSize(khoi).height;
       // ignore: avoid_print
       print(
-        'mẫu luận sâu phóng $ten%: khối luôn thấy cao '
+        'mẫu luận sâu mở phóng $ten%: khối lớp 1 cao '
         '${cao.toStringAsFixed(1)}dp',
       );
       if (phong == 1.3) {
@@ -186,7 +189,7 @@ void main() {
       expect(
         find.text(
           'Thử nghiệm — chưa duyệt chuyên gia · '
-          'kiểm mã căn cứ',
+          'khung app dựng',
         ),
         findsOneWidget,
       );
@@ -353,22 +356,20 @@ void main() {
     var soLanBam = 0;
     await bomMau(tester, phong: 1, onYeuCauAi: () => soLanBam++);
     final uocTinh = find.textContaining(
-      'Ước tính trước khi bấm: '
-      'tối đa 4 lượt gọi, tối đa 16000 token',
+      'Chi phí tối đa một lượt bấm: 4 lượt gọi (request), '
+      '10.000 token vào + 6.000 token ra = 16.000 token',
     );
     await tester.scrollUntilVisible(uocTinh, 200);
-    expect(find.text('Bản offline trên máy — chưa dùng AI.'), findsOneWidget);
-    await tester.tap(find.text('Nhờ AI diễn đạt lại'));
+    expect(find.text('Bản offline trên máy — đoạn nối offline, chưa dùng AI.'), findsOneWidget);
+    await tester.tap(find.text('Nhờ AI viết đoạn nối'));
     await tester.pumpAndSettle();
     expect(soLanBam, 1);
   });
 
-  testWidgets('chưa nối AI: nút không bấm được + ghi chú', (
-    tester,
-  ) async {
+  testWidgets('chưa nối AI: nút không bấm được + ghi chú', (tester) async {
     await bomMau(tester, phong: 1);
     final nut = find.ancestor(
-      of: find.text('Nhờ AI diễn đạt lại'),
+      of: find.text('Nhờ AI viết đoạn nối'),
       matching: find.byType(FilledButton),
     );
     await tester.scrollUntilVisible(nut, 200);
@@ -401,7 +402,9 @@ void main() {
     );
     final nutThuLai = find.text('Thử lại với AI');
     await tester.scrollUntilVisible(nutThuLai, 200);
-    expect(find.textContaining('đang hiện bản offline'), findsOneWidget);
+    // Badge MT-08 + thông báo trạng thái cùng nói bản offline.
+    expect(find.textContaining('đang hiện bản offline'), findsWidgets);
+    expect(find.text('AI lỗi — đang hiện bản offline'), findsOneWidget);
     await tester.tap(nutThuLai);
     expect(thuLai, 1);
 
@@ -411,10 +414,10 @@ void main() {
 
     await bomMau(tester, phong: 1, trangThai: TrangThaiLuanSau.ai);
     await tester.scrollUntilVisible(
-      find.textContaining('Bản AI diễn đạt lại dàn ý offline'),
+      find.textContaining('Đoạn nối AI đã qua kiểm trong khung khóa'),
       200,
     );
-    expect(find.text('Nhờ AI diễn đạt lại lần nữa'), findsOneWidget);
+    expect(find.text('Nhờ AI viết đoạn nối lần nữa'), findsOneWidget);
   });
 
   test('bài offline thật: năm nhuận 2025 có 13 thẻ, nhuận chung cung', () {

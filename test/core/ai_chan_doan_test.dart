@@ -91,6 +91,31 @@ void main() {
     },
   );
 
+  test('usage âm coi như không báo ở attempt/onUsage (N4)', () async {
+    final body = jsonEncode({
+      'choices': [
+        {
+          'finish_reason': 'stop',
+          'message': {'role': 'assistant', 'content': 'Bài luận mẫu.'},
+        },
+      ],
+      'usage': {'prompt_tokens': -99999, 'completion_tokens': -1},
+    });
+    final attempts = <AiAttemptUsage>[];
+    (int?, int?)? usageBao;
+    final noiDung = await svcTraVe(body).chat(
+      [
+        {'role': 'user', 'content': 'câu hỏi'},
+      ],
+      onAttemptUsage: attempts.add,
+      onUsage: (vao, ra) => usageBao = (vao, ra),
+    );
+    expect(noiDung, 'Bài luận mẫu.');
+    expect(attempts.single.tokenVao, isNull);
+    expect(attempts.single.tokenRa, isNull);
+    expect(usageBao, (null, null));
+  });
+
   test('length + content dở → AI-TRUNCATED, không trả bài dở', () async {
     final e = await loiCua(
       svcTraVe(phanHoi(content: '{"tongQuan": [', finish: 'length')),
@@ -423,6 +448,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('AI-EMPTY-LENGTH'), findsOneWidget);
     expect(find.textContaining('chụp'), findsWidgets);
+    // N6: ghi chú riêng tư phải liệt kê tên mô hình + băm địa
+    // chỉ của bản ghi MT-03 và cảnh báo hiện rõ khi chụp/chia sẻ.
+    expect(find.textContaining('tên mô hình'), findsWidgets);
+    expect(find.textContaining('mã băm địa chỉ API'), findsOneWidget);
+    expect(find.textContaining('mô hình: model-test'), findsOneWidget);
     expect(find.textContaining('api.example.com'), findsNothing);
     await tester.tap(find.text('Xóa toàn bộ nhật ký chẩn đoán'));
     await tester.pumpAndSettle();
